@@ -1,0 +1,4 @@
+# Normalize line endings: Git auto-detects text files and stores/checks them out with LF.
+# Files Git detects as binary (images, audio, etc.) are left untouched.
+# No Git LFS or Unity Smart Merge configuration is used in this repository.
+* text=auto eol=lf
