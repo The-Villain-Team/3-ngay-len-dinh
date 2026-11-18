@@ -4,9 +4,48 @@ Guidance for Claude Code (and human contributors) working in this repository.
 
 ## Project
 
-- **Name:** 3 ngày lên đỉnh, a 2D narrative game for Windows PC
+- **Name:** official title **"3 Ngày lên đỉnh"** (DL-012), a 2D narrative game for Windows PC. The source documents
+  (handoff, GDD, Rev B layouts) call the game **"CÔNG QUẢ EXPRESS"**. Keep their content and filenames unchanged.
 - **Team:** small student team; version control via GitHub (GitHub Desktop), IDE: Visual Studio Code
-- **Game design:** the GDD and task tracking are maintained outside this repository. Do not invent gameplay details that are not in the repo or stated by the team.
+- **Current arrangement (temporary):** the user is the sole developer and decision-maker for all 52 Prototype 1 tasks.
+  Original Member A/B ownership in the handoff is source information only.
+- **Game design:** source copies of the GDD (Draft v0.95) and the Rev B carriage layouts are in `Documentation/Source/`
+  (never edit them). Live task status is tracked in Notion. Do not invent gameplay details that are not in the repo or stated by the user.
+
+## Project documentation
+
+Read the relevant document before working; don't re-read the Word file unless needed.
+
+| Need | Source of truth |
+|---|---|
+| Project overview, scope | `Documentation/Project/PROJECT_BRIEF.md` |
+| Task list, original owners, dependencies, readiness | `Documentation/Planning/Prototype1/TASK_INDEX.md` |
+| Full task definitions (verbatim from the handoff) + clarification notes | `Documentation/Planning/Prototype1/TASK_REFERENCE.md` (original: `Documentation/Source/Prototype1_Notion_Handoff.docx`) |
+| Execution order, phases, milestones | `Documentation/Planning/Prototype1/EXECUTION_ROADMAP.md` |
+| Decisions (confirmed, provisional, baselines for testing) | `Documentation/Design/DECISION_LOG.md` |
+| Unresolved questions and source conflicts | `Documentation/Design/OPEN_QUESTIONS.md` |
+| Approved dialogue text, flags, design rules, QA test IDs | `Documentation/Source/GDD - Ngày 1.docx` (subject to DECISION_LOG) |
+| Carriage layout reference (Rev B, baseline only) | `Documentation/Source/CarriageLayouts/index.html` |
+| Technical state and proposed architecture | `Documentation/Technical/ARCHITECTURE.md` |
+| Contracts between systems (P1-06) | `Documentation/Technical/SHARED_INTERFACES.md` |
+| Live task status | Notion (external), not the repository |
+
+Workflow: begin a task with `/start-task P1-xx`, end it with `/finish-task P1-xx` (`.claude/skills/`).
+
+## Documentation and information rules
+
+- Label information as **CONFIRMED** (stated in a source or decided by the user), **PROVISIONAL** (approved direction,
+  open to review, not frozen), **BASELINE FOR TESTING** (approved starting value, expected to change, keep configurable),
+  **PROPOSED** (suggested, not approved), **TBD** (missing/unresolved) or **INFERRED** (derived, not explicitly confirmed).
+  Never upgrade a label silently.
+- Only decisions actually made (CONFIRMED / PROVISIONAL / BASELINE FOR TESTING) go into `DECISION_LOG.md`. Conflicts between
+  sources are recorded in `OPEN_QUESTIONS.md`, and the user decides. For Prototype 1: user decision > handoff > GDD > Rev B.
+- Do not edit the verbatim text in `TASK_REFERENCE.md`; add clearly marked `[Added note – STATUS, date]` blocks instead.
+- **Ask the user before any design or architecture decision** (gameplay rules, story content, contracts, scene/code structure,
+  packages, project settings). Present options and a labeled recommendation.
+- Before editing any file: run `git status`, check the current branch, and look at existing changes.
+- Clearly mark work that needs the **Unity Editor** (scenes, prefabs, Inspector, assets, settings, Play Mode, builds).
+  Claude Code cannot open Unity; never claim an Editor/Play Mode check passed unless it was actually run and reported.
 
 ## Repository layout
 
@@ -14,8 +53,10 @@ Guidance for Claude Code (and human contributors) working in this repository.
 3-ngay-len-dinh/            ← repository root
 ├── .gitignore              ← OS/IDE rules only
 ├── .gitattributes          ← line-ending normalization (LF)
+├── .claude/skills/         ← start-task, finish-task workflows
 ├── CLAUDE.md
 ├── README.md
+├── Documentation/          ← project documentation (see "Project documentation")
 └── Game/                   ← Unity project root (open this folder in Unity Hub)
     ├── .gitignore          ← Unity rules (official GitHub Unity template)
     ├── .vscode/            ← shared VS Code workspace configuration
