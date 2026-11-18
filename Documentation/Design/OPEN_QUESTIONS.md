@@ -1,0 +1,365 @@
+# Open Questions
+
+> Unresolved questions that need the user's decision (the user is the decision-maker, see DL-004).
+> When a question is answered, add a DECISION_LOG entry and mark the question **Resolved → DL-xxx**.
+> Answered questions are kept (not deleted) so the history stays traceable. Partly answered questions stay open
+> for their remaining part.
+>
+> Labels: **Recommendation** = Claude's suggestion, not a decision. **Blocks** = the listed tasks should not be
+> finalized until this is answered. Created 2026-11-18; updated 2026-11-18 after the design clarification round
+> (DL-201 – DL-218, DL-301 – DL-304).
+
+## Priority overview (open items only)
+
+Ordered by how much downstream work each question blocks.
+
+| Priority | ID | Question (short) | Blocks |
+|---|---|---|---|
+| 1 | [GD-09](#gd-09) | When does the Timer start, and what is `PlayerFirstSit`, now that the player starts seated? | P1-15, P1-18, P1-39, P1-50 |
+| 2 | [GD-06](#gd-06) | How do the parallel Timer and journey fit the GDD Day End sequence? Station timing? | P1-36, P1-39 – P1-41, P1-46, P1-50 |
+| 3 | [GD-10](#gd-10) | Control details: arrow keys, which seat S selects, click-to-sit, A/D while seated | P1-05, P1-12 – P1-14, P1-18 – P1-20 |
+| 4 | [GD-11](#gd-11) | Báo edge cases and staging (player not at T1-04, approach start, standing point after giving the seat) | P1-28, P1-29, P1-33 |
+| 5 | [ST-01](#st-01) | What sets `D1_KHANH_CONNECTED`? | P1-34 – P1-36, P1-49 |
+| 6 | [GD-13](#gd-13) | How many seats start free per car? Who occupies the rest? | P1-10, P1-18 |
+| 7 | [GD-12](#gd-12) | Exact fixed window-view location for Ending 2 | P1-17, P1-38, P1-46 |
+| 8 | [ST-06](#st-06) | Edge cases of awarding Ending 2's +1 at "Thôi, đừng buồn" | P1-27, P1-36, P1-41, P1-49 |
+| 9 | [GD-05](#gd-05) | Interaction range (GDD 1.5× width vs Rev B r ≈ 3.4u) and seat-click edge cases | P1-19, P1-20 |
+| 10 | [TA-01](#ta-01), [TA-02](#ta-02), [TA-05](#ta-05), [TA-07](#ta-07), [TA-08](#ta-08), [CFG-03](#cfg-03), [CFG-04](#cfg-04) | Scene/code organization, dialogue data format, physics, camera, input actions, layers | P1-05 and later Editor/code work |
+| – | [ST-07](#st-07), [ST-08](#st-08), [GD-07](#gd-07), [GD-08](#gd-08), [GD-14](#gd-14), [ST-03](#st-03), [ST-04](#st-04), [ST-05](#st-05), [CFG-01](#cfg-01), [CFG-02](#cfg-02), [CFG-05](#cfg-05), [CFG-06](#cfg-06), [TA-09](#ta-09), [SRC-03](#src-03) – [SRC-05](#src-05) | narrower impact | see sections |
+
+## Status summary
+
+| Status | IDs |
+|---|---|
+| **Resolved** | SRC-01, SRC-02 (DL-013), GD-02 (DL-206/207, remainder in GD-09/GD-13), GD-03 (DL-209, remainder in GD-11), GD-04 (DL-203, remainder in GD-10), ST-02 (DL-123), TA-03 (DL-302, PROVISIONAL), TA-04 (DL-303, PROVISIONAL), TA-06 (DL-304, PROVISIONAL; font remains), TA-10 (DL-301, PROVISIONAL) |
+| **Partly resolved** | GD-01 (DL-201/202/204/205; remainder GD-14), GD-06 (DL-210/212), GD-07 (DL-204/210/213), ST-01 (DL-215), ST-04, CFG-01 (DL-012 → title; Player Settings remain), CFG-03 (DL-202/203), TA-05 (DL-303), TA-07 (DL-202) |
+| **Open** | everything else listed in the priority overview |
+
+---
+
+<a id="source-conflicts"></a>
+## Source conflicts
+
+Conflicts between the handoff, the GDD (Draft v0.95), the Rev B layouts, the repository and user decisions.
+Source files are never edited. For Prototype 1, explicit user decisions take precedence (DECISION_LOG header).
+
+| ID | Conflict | Sources | Handling | Status |
+|---|---|---|---|---|
+| C-01 | Seat arrangement: two 4-seat benches "mỗi dãy … về một phía của lối đi" vs all 12 seats in one row along the far wall | GDD §3.3 vs Rev B Sheet 1 | One gameplay row; opposite row decorative only (DL-201). Presentation of the decorative row: GD-14 | Resolved for P1 |
+| C-02 | Rev B three depth lanes (seat lane / aisle / front lane) and GDD W/S "di chuyển lên/xuống" vs no depth movement | Rev B Sheets 1, 4; GDD §4.1 | No depth movement (DL-202). Rev B lanes remain a visual/staging reference only | Resolved for P1 |
+| C-03 | Handoff P1-12 "WASD và phím mũi tên … bốn hướng" vs A/D-only horizontal movement | Handoff P1-12 | DL-202. TASK_REFERENCE carries an added note | Resolved for P1; arrows → GD-10 |
+| C-04 | GDD "Giữ phím mũi tên / w khi ngồi → đứng dậy và tiếp tục di chuyển theo hướng đó" vs W = hold-to-stand, S = sit, stand before moving | GDD §4.1, §4.4; handoff P1-13 | DL-203 | Resolved for P1; details → GD-10 |
+| C-05 | Báo triggered by `PlayerFirstSit` / "sau khi nhân vật chính ngồi", and the GDD loop where the protagonist "tìm được một ghế ngồi", vs a seated start and a station-based Báo trigger | Handoff P1-28, P1-33; GDD §2.1, §6.1 | DL-206, DL-209 | Resolved for Báo; Timer start → GD-09 |
+| C-06 | Seat transfer order: NPC sits, then protagonist stands, vs protagonist stands first | GDD §5.7 vs handoff P1-18, Rev B Sheet 3.1 | Protagonist stands first (DL-208) | Resolved |
+| C-07 | Merit values "theo quyết định GD/PM" vs "mức đề xuất ban đầu để kiểm thử" | Handoff P1-27 vs GDD §11.2 | BASELINE FOR TESTING (DL-213) | Resolved |
+| C-08 | Ending 2 +1 Merit when the scene actually triggers vs when "Thôi, đừng buồn" is chosen | Handoff P1-27 AC, P1-36 vs GDD §8.8 | Awarded at the choice (DL-214) | Resolved; edge cases → ST-06 |
+| C-09 | Connection condition: "biết bạn gái ở toa khác" (no flag) vs "Tìm thấy bạn gái" vs flag `D1_KHANH_CONNECTED` | Handoff P1-35; GDD §8.8, §9.1, §10.4 | Flag chosen (DL-215) | Trigger open → ST-01 |
+| C-10 | Ending 2 window view: unspecified ("góc nhìn từ trong toa") vs a WE point at door 2 of every car, Toa 4 primary (PROPOSED) | GDD §9.2, §12.3; handoff P1-38; Rev B Sheets 2–4 | Fixed scripted location; exact place TBD (DL-216) | Open → GD-12 |
+| C-11 | Rev B marks T1-04 both "ĐÃ XÁC NHẬN" (Sheet 3.1) and "SỐ GHẾ ĐỀ XUẤT" (notes table) | Rev B | User confirmed T1-04 (DL-206) | Resolved |
+| C-12 | Interaction range 1.5× character width vs seated range r ≈ 3.4u | GDD §5.3, handoff P1-20 vs Rev B Sheets 3.1, 4 | Both PROPOSED | Open → GD-05 |
+| C-13 | Proposal plan revealed in Khánh's Option B line, but `D1_KHANH_PROPOSAL_INFO` only set after "Thời gian..." | GDD §8.8, §10.4 | – | Open → ST-07 |
+| C-14 | Tân has ambient phone dialogue and animation vs static marker without dialogue/ambient animation | GDD §6.5, §8.6 vs handoff P1-11 | Handoff scope applies to P1 (DL-102) | Resolved for P1 |
+| C-15 | GDD MVP 1.0 features absent from the P1 task list: Dialogue camera view (§12.3), audio (§13.2), saving day results (§13.4), Quân/girl/worker/Chương/cameo content | GDD vs handoff | Dialogue camera and audio deferred (DL-217); characters out of P1 (DL-102); saving day results not in any P1 task *(INFERRED out of scope)* | Resolved for P1 except saving → see GD-06 note |
+| C-16 | Game name "CÔNG QUẢ EXPRESS" vs "3 ngày lên đỉnh" | Handoff, GDD, Rev B vs repo | Official title "3 Ngày lên đỉnh" (DL-012); sources unchanged | Resolved |
+| C-17 | "Engine và project hiện tại chưa được xác minh" vs Unity 6000.6.9f1 already in the repo | Handoff §1 vs repo | – | Open → CFG-02 |
+| C-18 | General dynamic seat request: "Nếu người chơi đang ngồi: NPC được điều hướng đến toa hiện tại" vs Báo at T1-04 as intended location | GDD §6.2 vs DL-209 | – | Open → GD-11 |
+| C-19 | Timer and journey run in parallel vs "Timer reaches 0 → … → train reaches Bến xe Suối Tiên" | DL-210 vs GDD §12.2 / DL-212 | Both kept as decided | Open → GD-06 |
+| C-20 | After giving up the seat, "P bước ra làn trước, cạnh cửa 1 (x ≈ 8,6)" uses a depth lane that no longer exists for movement | Rev B Sheets 3.1, 4 vs DL-202 | – | Open → GD-11 |
+| C-21 | Spot hold 0.4 s: stated plainly in GDD §10.1 and INT-08, but "phải để cấu hình" in the handoff | GDD vs handoff P1-30 | Treated as BASELINE value in config *(INFERRED, compatible)* | No action needed |
+
+---
+
+## 1. Missing source documents and references
+
+<a id="src-01"></a>
+### SRC-01: GDD Day 1, Draft v0.95 — **Resolved → DL-013**
+Now at `Documentation/Source/GDD - Ngày 1.docx`. Note: its own status is "Pending Final GD/PM Review", and
+statements it labels CONFIRMED are treated as source requirements, subject to user decisions (DECISION_LOG precedence).
+
+<a id="src-02"></a>
+### SRC-02: Train Map Layout Rev B — **Resolved → DL-013**
+Now at `Documentation/Source/CarriageLayouts/index.html` (+ `sheets/`). Its status is "CHỜ GAME DESIGNER DUYỆT · CHƯA CHỐT".
+For P1 it is used per DL-201, DL-202, DL-204, DL-205.
+
+<a id="src-03"></a>
+### SRC-03: Items referenced but not available — **Open**
+- **Known:** P1-01 references "quyết định Q1 của GD/PM". The Q1 list is not in any source. The Master Task Board and task comments live in Notion.
+- **Unknown:** Q1's contents; whether Notion has task changes made after the handoff export.
+- **Blocks:** no (P1-01's engine question is covered by [CFG-02](#cfg-02)). Q1 is not reconstructed or inferred.
+
+<a id="src-04"></a>
+### SRC-04: "GDD cũ" (older GDD) referenced for the reward — **Open, non-blocking**
+- **Known:** GDD TBD-09: "Phần thưởng cụ thể khi đạt 7 Công đức — Thêm theo như GDD cũ." The older GDD is not in the repo.
+- **Blocks:** no. P1 shows eligibility only (DL-116). Recorded so nobody invents a reward ([ST-05](#st-05)).
+
+<a id="src-05"></a>
+### SRC-05: Is the repository copy of the layout concept the latest? — **Open, non-blocking**
+- **Known:** GDD §3.6 links to an online claude.ai artifact as the environment concept. The repo copy (`CarriageLayouts/index.html`, titled "Công Quả Express Carriage Layouts") is Rev B dated 14/11/2026. The online version was not opened.
+- **Recommendation:** confirm the repo copy is the version to follow; treat it as the reference otherwise.
+
+---
+
+## 2. Game design decisions
+
+<a id="gd-01"></a>
+### GD-01: Train-car layout, depth lanes, movement directions, seat numbering — **Partly resolved**
+- **Decided:** one gameplay seat row with a decorative opposite row (DL-201); no depth movement, A/D horizontal (DL-202);
+  Rev B dimensions as BASELINE FOR TESTING (DL-204); Rev B seat positions and left-to-right numbering as BASELINE (DL-205).
+- **Remaining:** decorative row presentation ([GD-14](#gd-14)). Whether Rev B's closed outer ends (T1 left, T4 right) and
+  left-to-right player progression are acceptable. They are adopted as part of the Rev B baseline *(INFERRED)*; confirm if they matter.
+- **Blocks:** no longer blocks P1-08 for the first greybox.
+
+<a id="gd-02"></a>
+### GD-02: Initial player state and seat states — **Resolved → DL-206, DL-207**
+Start at Bến Thành, seated at T1-04. Most seats NPC-occupied with a few free per car. Remaining parts moved to
+[GD-09](#gd-09) (Timer start) and [GD-13](#gd-13) (counts).
+
+<a id="gd-03"></a>
+### GD-03: Báo trigger condition — **Resolved → DL-209**
+Báo boards at the station after Bến Thành and starts the event automatically. Edge cases moved to [GD-11](#gd-11).
+
+<a id="gd-04"></a>
+### GD-04: Hold-to-stand input — **Resolved → DL-203**
+W, hold for a configurable duration (BASELINE 0.45 s). Details moved to [GD-10](#gd-10).
+
+<a id="gd-05"></a>
+### GD-05: Interaction range and edge cases — **Open**
+- **Known:** range is measured from the protagonist, or from the Seat Anchor when seated (GDD §5.3, CONFIRMED in handoff P1-20).
+  No interaction through large obstacles (GDD §5.3). Seated actions: talk, choose, Investigate, receive seat request (GDD §5.4).
+  No new NPC click while an interaction is running (GDD §4.5). Clicking a non-interactable NPC opens nothing. Interaction areas must not overlap (GDD §3.5).
+- **Unknown:**
+  1. **Range value conflict** (C-12): 1.5× character width (GDD/handoff, PROPOSED) vs r ≈ 3.4u around T1-04 (Rev B, PROPOSED).
+  2. Clicking an out-of-range **seat**: show the Too Far message or ignore it?
+  3. Clicking an occupied/reserved seat: any feedback?
+  4. Priority rule when an NPC and a seat overlap (only the example "seated girl ≠ seat click" exists).
+- **Affects:** P1-18, P1-19, P1-20, P1-45, P1-47. **Blocks:** partially.
+- **Recommendation:** keep both range values in config, start with the Rev B value for seated interaction, and decide after the M2 playtest.
+
+<a id="gd-06"></a>
+### GD-06: Timer, journey and Day End — **Partly resolved**
+- **Decided:** Timer and journey run in parallel (DL-210). The GDD Day End sequence is kept: Timer 0 → transitions finish →
+  train reaches Bến xe Suối Tiên → Day End (DL-212). The journey continues after Endings (DL-211). Timer duration configurable (DL-210).
+- **Unknown (C-19):**
+  1. When the Timer reaches 0, is the train always already at (or arriving at) Bến xe Suối Tiên? If not, what happens to the remaining stations (including An Phú if not yet reached)?
+  2. If the train reaches Bến xe Suối Tiên before the Timer reaches 0, what happens?
+  3. Station timing and the An Phú arrival time (GDD TBD-02, TBD-03: "chờ playtest").
+  4. Does the journey start at Bến Thành when the scene starts (independent of the Timer)? *(INFERRED from DL-206 + DL-209, not stated.)*
+- **Why it matters:** these define the events between P1-39, P1-40, P1-36 and P1-41, and whether Ending 2 can be skipped (ST-06).
+- **Affects:** P1-36, P1-39 – P1-43, P1-46, P1-50. **Blocks:** yes for P1-40/P1-41 semantics. No timing behaviour will be invented.
+- **Note:** GDD §13.4 also lists "Lưu kết quả ngày". No P1 task covers saving *(INFERRED out of P1 scope; confirm if wanted)*.
+
+<a id="gd-07"></a>
+### GD-07: Tuning values — **Partly resolved**
+- **Decided:** carriage dimensions BASELINE (DL-204); Merit values BASELINE (DL-213); Timer duration configurable, not finalized (DL-210);
+  hold-to-stand duration configurable (DL-203, BASELINE 0.45 s).
+- **Still PROPOSED (GDD/handoff):** stand-up 0.5 s; spot hold 0.4 s; stamina max/start 100, −0.8/s moving, −0.2/s standing still,
+  +1/s seated, speed 100%/80%/60% at 31–100/11–30/0–10; Too Far toast 1.2 s; interaction range (GD-05); camera frame 10.4 × 5.85u (Rev B).
+- **Unknown:** **base movement speed has no source value** (GDD TBD-12: "Mức stamina và tốc độ di chuyển cuối cùng — chờ playtest").
+- **Blocks:** no. **Recommendation:** treat all of these as BASELINE FOR TESTING once you approve, and pick a placeholder speed at the M1 playtest.
+
+<a id="gd-08"></a>
+### GD-08: Thought UI behaviour — **Open**
+- **Unknown:** how a thought closes (click / key / timeout) and its duration. The GDD gives none.
+- **Affects:** P1-23, P1-30, P1-32. **Blocks:** minor. Make it configurable.
+
+<a id="gd-09"></a>
+### GD-09: Timer start and `PlayerFirstSit` with a seated start — **Open (new)**
+- **Known:** the protagonist starts seated at T1-04 (DL-206). The GDD (§12.2) and handoff (P1-39) say the Timer starts "ngay khi nhân vật chính ngồi
+  xuống ghế lần đầu tiên" and "không đợi đến sau sự kiện xin ghế của Báo". Handoff P1-18 requires `PlayerFirstSit` to fire once.
+  Báo no longer depends on it (DL-209).
+- **Unknown:** does the Timer start at scene start (the initial seat counts as the first sit), at a later point (e.g. departure from
+  Bến Thành), or at the player's first *manual* sit after standing? Does `PlayerFirstSit` still fire for the initial seat?
+- **Why it matters:** it decides the Timer start, and possibly stamina regen at start.
+- **Affects:** P1-15, P1-18, P1-39, P1-47, P1-50. **Blocks:** yes for P1-39.
+
+<a id="gd-10"></a>
+### GD-10: Control details after DL-202/DL-203 — **Open (new)**
+- **Known:** A left, D right, W hold-to-stand, S sit, stand before moving, no E (DL-202, DL-203, DL-105). GDD §4.1 also allows
+  "Chuột trái vào ghế trống → ngồi" (click a free seat to sit).
+- **Unknown:**
+  1. Do the **arrow keys** mirror A/D (and Up = W, Down = S), or are they unused?
+  2. When **S** is pressed, which seat is taken: the free seat the player stands in front of, the nearest free seat in range, or something else?
+     (The no-auto-select rule DL-106 concerns NPCs; a seat rule is needed.) What happens if no free seat is in range?
+  3. Does **clicking a free seat** still sit the player (GDD §4.1), in addition to S? If so, does the player walk there or must already be in range?
+  4. While seated, are A/D ignored *(INFERRED from "must stand before moving")*? After standing with W, does the player stay standing until A/D is pressed?
+- **Affects:** P1-05 (input actions), P1-12, P1-13, P1-14, P1-18, P1-19, P1-20. **Blocks:** yes for P1-05 input design and P1-14.
+
+<a id="gd-11"></a>
+### GD-11: Báo event edge cases and staging — **Open (new)**
+- **Known:** Báo boards at the station after Bến Thành, approaches T1-04, auto-starts the event (DL-209). Rev B: Báo stops at point R
+  beside the bench; his starting point is TBD (Rev B: "xuất phát TBD"; door 1, door 2 or a connector).
+- **Unknown:**
+  1. What happens if the player has stood up or left T1-04 / Toa 1 before Báo arrives? (GDD §6.2's general rule sends a seat-request NPC to the player's current car if seated, otherwise the NPC appears as a cameo. Does it apply to Báo? C-18)
+  2. Which door or connector does Báo enter from?
+  3. Where does the protagonist stand after giving up the seat, now that there is no front lane (C-20)? For example a fixed aisle position beside door 1.
+- **Affects:** P1-10, P1-28, P1-29, P1-33, P1-48. **Blocks:** yes for P1-33 robustness.
+
+<a id="gd-12"></a>
+### GD-12: Fixed Ending 2 window-view location — **Open (new)**
+- **Known:** fixed scripted location; not auto-moving the player (DL-216). GDD: "Camera chuyển sang góc nhìn từ trong toa. Người chơi nhìn qua cửa sổ."
+  Rev B proposes a WE point at door 2 of every car, with Toa 4 marked "chính (ĐỀ XUẤT)". It also asks GD "Cảnh nhìn cửa sổ kết thúc diễn ra ở toa nào?"
+- **Unknown:** which car and point. Does the scene show the protagonist at all (Rev B draws P with their back to the camera at WE)?
+  How does control return afterwards (the player stays where they were)?
+- **Affects:** P1-10, P1-17, P1-38, P1-46. **Blocks:** final staging of P1-38 (a placeholder can use a configurable point).
+
+<a id="gd-13"></a>
+### GD-13: Initial seat occupancy — **Open (new)**
+- **Known:** most seats NPC-occupied, a few free in each car, the count follows the GDD initially (DL-207). **The GDD gives no count.**
+  Rev B: non-story seats are "trống cho hành khách nền (thiết kế quyết định)". Rev B keeps T2-04/T2-06 free around Tân, T3-04/T3-06 around Khánh, T4-11 next to the girlfriend.
+- **Unknown:** the number of free seats per car and which seats. Are background passengers seated-only (no hover, non-interactive, GDD §5.2)? Do they ever leave their seats?
+- **Affects:** P1-10, P1-18, P1-44. **Blocks:** seat data for P1-18 (a configurable placeholder layout is possible).
+- **Recommendation:** start with 2 free seats per car in the seat data as a BASELINE FOR TESTING, chosen away from story seats. **Your call.**
+
+<a id="gd-14"></a>
+### GD-14: Decorative opposite seat row — **Open (new)**
+- **Known:** the row is decorative, with no occupancy or interaction (DL-201). Rev B cuts away the near wall so the far wall is the "stage".
+- **Unknown:** where it is drawn so it doesn't hide the gameplay row (background layer? low foreground silhouettes?), and whether its silhouettes block clicks.
+- **Affects:** P1-08, P1-19 (must not be pickable). **Blocks:** no (art/staging).
+
+---
+
+## 3. Story and content decisions
+
+<a id="st-01"></a>
+### ST-01: What sets `D1_KHANH_CONNECTED` — **Partly resolved → DL-215**
+- **Decided:** `D1_KHANH_CONNECTED` is the intended flag for the Ending 1 connection condition.
+- **Known context (not a decision):** GDD §8.8 lists four conditions before "Tôi nghĩ anh nên biết một chuyện..." (proposal plan;
+  "biết bạn gái đang ở toa khác"; study abroad; breakup intent). GDD §9.1 uses "Tìm thấy bạn gái" and "Thông báo cho Khánh".
+  GDD §8.9 has a confirmation dialogue ("…bạn trai của cậu có phải tên là Khánh không?") that only appears if the player already knows Khánh's An Phú 3 p.m. appointment.
+- **Unknown:**
+  1. Which event or choice sets `D1_KHANH_CONNECTED`?
+  2. Does it replace only the "knows the girlfriend is in another car" condition, or represent the whole connection step?
+- **Affects:** P1-26, P1-34, P1-35, P1-36, P1-49. **Blocks:** yes for P1-35. No trigger will be invented.
+
+<a id="st-02"></a>
+### ST-02: Composite flag conditions — **Resolved → DL-123** (GDD §9.2/§10.4). See [ST-07](#st-07) for a caveat.
+
+<a id="st-03"></a>
+### ST-03: Khánh and girlfriend after An Phú — **Open**
+- **Known:** TBD in handoff (P1-36, P1-38) and not covered in the GDD.
+- **Affects:** P1-37, P1-38, P1-46. **Blocks:** no (leave staging neutral).
+
+<a id="st-04"></a>
+### ST-04: Ánh Dương position (optional task) — **Partly resolved by source proposal**
+- **Known:** Rev B proposes T2-12 (alternatives T3-11, T4-03); GDD TBD-06 "Tech lead đề xuất". Not approved.
+- **Affects:** P1-11 only (optional).
+
+<a id="st-05"></a>
+### ST-05: Specific reward for reaching 7 Merit — **Open, non-blocking**
+TBD in all sources (GDD TBD-09 refers to an older GDD, [SRC-04](#src-04)). P1 shows eligibility only.
+
+<a id="st-06"></a>
+### ST-06: Edge cases of the Ending 2 Merit timing — **Open (new)**
+- **Decided:** +1 is awarded when "Thôi, đừng buồn" is chosen, even if the Ending 2 scene never plays (DL-214).
+- **Unknown / implications to confirm:**
+  1. Ending 2 can also play **without** that choice (one side discovered, no connection made; DL-123, GDD END-03/04). Does that path award +1 when the scene plays, or 0? (GDD §11.2 lists "Khánh – Ending 2 – +1" without a timing; MER-08 "Ending 2 → +1".)
+  2. If the choice is made but An Phú is never reached before Day End (depends on GD-06), the player keeps +1 per DL-214. Confirm this is intended.
+  3. After choosing "Thôi, đừng buồn", can Ending 1 still be triggered later (e.g. by talking to Khánh again)? If so, the "never both" rule (DL-118) interacts with an already-awarded +1.
+  4. Award ID strings are not defined by any source ([SHARED_INTERFACES §8](../Technical/SHARED_INTERFACES.md#8-merit-award-ids)).
+- **Affects:** P1-27, P1-35, P1-36, P1-41, P1-49. **Blocks:** P1-36 acceptance tests for these cases.
+
+<a id="st-07"></a>
+### ST-07: Proposal-plan knowledge vs `D1_KHANH_PROPOSAL_INFO` — **Open (new)**
+- **Known:** Khánh says "Tôi đang chuẩn bị cầu hôn bạn gái…" in Option B (and via A2). But `D1_KHANH_PROPOSAL_INFO` is set only after the "Thời gian..." option (GDD §8.8, handoff P1-34).
+  "Biết kế hoạch cầu hôn" is a condition for Khánh's side being discovered and for the connection.
+- **Unknown:** should hearing the Option B line already count as knowing the plan (which would mean another flag set point), or does only "Thời gian..." count?
+- **Affects:** P1-34, P1-35, P1-36. **Blocks:** no. The current rule follows the source literally.
+
+<a id="st-08"></a>
+### ST-08: Khánh's dismissive branch — **Open (new, low priority)**
+- **Known:** GDD §8.8 A1 "Tôi không quan tâm" → "Kết thúc, không thu thập thêm thông tin."
+- **Unknown:** does this end the conversation only, or close Khánh's story for the rest of Day 1?
+- **Affects:** P1-34, P1-49.
+
+---
+
+## 4. Technical architecture decisions
+
+<a id="ta-01"></a>
+### TA-01: Scene organization — **Open**
+- **Options:** (a) one main scene plus per-system test scenes; (b) additive scenes (Train / Systems / UI).
+- **Recommendation:** (a) for a solo developer. **Affects:** P1-05, P1-44 – P1-46. **Blocks:** P1-05.
+
+<a id="ta-02"></a>
+### TA-02: Code organization, namespace and assembly definitions — **Open**
+- **Why it matters:** EditMode tests need an asmdef for game code (test assemblies cannot reference `Assembly-CSharp`).
+- **Recommendation:** one runtime asmdef plus one EditMode test asmdef. Names can now follow the title (DL-012), e.g. an ASCII form of "3 Ngày lên đỉnh". Your call.
+- **Affects:** all code tasks. **Blocks:** P1-05/P1-06 code layout.
+
+<a id="ta-03"></a>
+### TA-03: How systems communicate — **Resolved → DL-302 (PROVISIONAL)**
+C# events, references wired in the Inspector. A small registry only where Inspector wiring becomes awkward would need a further decision.
+
+<a id="ta-04"></a>
+### TA-04: Tuning config format — **Resolved → DL-303 (PROVISIONAL)**
+ScriptableObjects. Whether there is one asset or several grouped assets is an implementation detail for P1-04, to be proposed at `/start-task P1-04`.
+
+<a id="ta-05"></a>
+### TA-05: Dialogue data format — **Partly resolved**
+- **Known:** DL-303 says ScriptableObjects for configurable gameplay data. Dialogue is content data with long verbatim Vietnamese text.
+- **Unknown:** does DL-303 cover dialogue too (ScriptableObject dialogue assets), or should dialogue use JSON TextAssets (easier diffs, easier verbatim authoring from the GDD)?
+- **Recommendation:** JSON TextAssets for dialogue, ScriptableObjects for tuning/merit/stations/seat setup. **Your call.**
+- **Affects:** P1-24, P1-25, P1-32, P1-34. **Blocks:** P1-24.
+
+<a id="ta-06"></a>
+### TA-06: UI stack and Vietnamese font — **Resolved (stack) → DL-304 (PROVISIONAL)**; font open
+A TextMeshPro font asset covering Vietnamese diacritics and "…" still has to be chosen and tested (P1-21).
+
+<a id="ta-07"></a>
+### TA-07: Movement physics — **Partly resolved**
+- **Decided:** horizontal-only movement (DL-202), so no depth representation is needed for the player.
+- **Open:** Rigidbody2D (gravityScale 0 / kinematic) vs transform-based movement with colliders; sorting of the decorative row (GD-14).
+- **Recommendation:** kinematic Rigidbody2D with a horizontal clamp; don't change global gravity. **Affects:** P1-12, P1-29, P1-44.
+
+<a id="ta-08"></a>
+### TA-08: Camera implementation — **Open**
+- **Known:** Cinemachine is not installed. With DL-202 the camera only follows horizontally (Rev B F2). The Dialogue camera view is deferred (DL-217).
+- **Recommendation:** small custom follow/clamp/override script, no package change. **Affects:** P1-16, P1-17, P1-31, P1-37, P1-38.
+
+<a id="ta-09"></a>
+### TA-09: Test execution — **Open**
+- **Options:** (a) the user runs tests in Test Runner; (b) approve Claude running `Unity.exe -batchmode -runTests` while the Editor is closed.
+- **Recommendation:** start with (a).
+
+<a id="ta-10"></a>
+### TA-10: GameState modes vs Player states — **Resolved → DL-301 (PROVISIONAL)**
+GameState owns the global modes. The Player state machine reacts to `ModeChanged` and does not set global modes itself
+*(the Player-side detail is INFERRED from DL-301; to be fixed in P1-06)*.
+
+---
+
+## 5. Unity Editor and project configuration decisions
+
+<a id="cfg-01"></a>
+### CFG-01: Official game title — **Resolved → DL-012**; follow-up open
+- **Remaining:** Player Settings `productName` is "3 Ngay Len Dinh" (ASCII) and `companyName` is "DefaultCompany". Should the build use
+  "3 Ngày lên đỉnh" with diacritics? This is a ProjectSettings change, so it needs approval; it is relevant at P1-52.
+
+<a id="cfg-02"></a>
+### CFG-02: Formal engine/version confirmation (P1-01) — **Open**
+- **Known:** Unity 6000.6.9f1 is in use and required by CLAUDE.md. The handoff says the engine is unverified (C-17).
+- **Recommendation:** confirm it as-is; that closes P1-01. **Blocks:** P1-01 acceptance.
+
+<a id="cfg-03"></a>
+### CFG-03: Replace the template input actions (P1-05) — **Partly resolved**
+- **Known:** the template asset has Interact on E (forbidden) and unused actions. Required now: A/D horizontal move, W hold-to-stand,
+  S sit (DL-202, DL-203), left mouse click and pointer position, Space/Enter advance, ESC (GDD §4.1). No E.
+- **Open:** arrow keys ([GD-10](#gd-10)); gamepad bindings kept or removed.
+- **Recommendation:** in the Unity Editor, set the Player map to `MoveHorizontal` (A/D), `Stand` (W, hold, configurable), `Sit` (S), `Point`, `Click`,
+  `Advance` (Space, Enter), `Cancel` (ESC). Keep the UI map. **Blocks:** P1-05 acceptance.
+
+<a id="cfg-04"></a>
+### CFG-04: Layers, sorting layers, tags — **Open**
+- **Recommendation:** physics layers `Player`, `NPC`, `Seat`, `Environment`, `Interactable`; sorting layers for background,
+  decorative row (GD-14), gameplay row/characters, foreground, UI. ProjectSettings change → needs approval.
+- **Affects:** P1-05, P1-08, P1-12, P1-19.
+
+<a id="cfg-05"></a>
+### CFG-05: Build Settings scene list — **Open**
+Once the main scene exists, make it the first build scene and drop SampleScene from the list. **Affects:** P1-05, P1-52.
+
+<a id="cfg-06"></a>
+### CFG-06: Git workflow and committing source files — **Open**
+- **Known:** GitHub Desktop is used. The working branch is `docs/project-foundation`. `Documentation/Source/` now holds 2 `.docx` files (~85 KB each),
+  `index.html` (~330 KB) and 8 SVGs (~29–62 KB). All untracked so far.
+- **Recommendation:** commit all source files with the docs (small; no LFS needed). Use one short-lived branch per task afterwards.
