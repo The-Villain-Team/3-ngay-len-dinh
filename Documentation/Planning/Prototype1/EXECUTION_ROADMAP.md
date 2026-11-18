@@ -29,6 +29,17 @@
 | Feel, camera, collision, UI readability, full play-throughs, validating BASELINE values | **Manual gameplay testing** (user) | Claude writes checklists. It never reports a manual test as passed. |
 | Commits, pushes, PRs, merges | **GitHub Desktop / GitHub** (user) | Claude never commits, pushes, merges or rebases without explicit approval. |
 
+**When Unity must be open or closed** (corrects the earlier P1-05 plan wording "Unity must be closed before every step touching `Game/`"):
+- **Close Unity** before external tools (Claude Code, VS Code, the shell) directly create or edit Unity project files such as `.asmdef`,
+  `.inputactions`, `.unity`, `.prefab`, `.asset`, or anything in `ProjectSettings/`. Also close it before Git operations that need an unlocked
+  project (for example checkout, pull, or discarding changes to Unity files).
+- **Open Unity** for steps explicitly assigned to the Unity Editor (creating scenes and folders, editing input actions, Tags & Layers,
+  Build Settings, Inspector wiring, Play Mode, builds).
+- **Never externally modify a file while Unity is editing that same file.** After an external edit, let Unity reimport it on focus and
+  check the console.
+- Editing C# scripts in VS Code while Unity is open is normal and allowed; Unity recompiles on focus. This follows CLAUDE.md
+  ("Close the Unity Editor before performing file operations inside `Game/` from outside Unity").
+
 ## Phase overview
 
 | Phase | Name | Tasks | Gate to leave the phase |
@@ -56,8 +67,9 @@
 | Content | Template `SampleScene` only. No scripts, prefabs, data, asmdefs, layers or tags. |
 | Input | Template actions asset, including `Interact` on **E** (forbidden). |
 | Sources | Handoff, GDD Draft v0.95 and Rev B layouts are all in `Documentation/Source/` (DL-013). The Q1 list is missing. |
-| Design | Clarification round done: layout, controls, start state, Báo trigger, Merit status, Ending 2 Merit timing (DL-201 – DL-218). Technical direction PROVISIONAL (DL-301 – DL-304). |
-| Tasks | None implemented. P1-01 and P1-05 have repository groundwork only. |
+| Design | Clarification round done: layout, controls, start state, Báo trigger, Merit status, Ending 2 Merit timing (DL-201 – DL-218). Technical direction PROVISIONAL (DL-301 – DL-304). P1-05 working baseline approved and finalized 2026-11-19 (DL-401 – DL-423), not yet applied. |
+| Tasks | None implemented. P1-01 audit done and engine formally confirmed (DL-401; record in [ARCHITECTURE §1.3](../../Technical/ARCHITECTURE.md#13-p1-01-audit-record)); its status is updated in Notion by the user. P1-05 has repository groundwork only. |
+| Branch | P1-05 work happens on `feature/prototype1-foundation` (DL-402). |
 
 ---
 
@@ -68,7 +80,7 @@
 - **Already decided:** layout baseline and one gameplay row (DL-201, DL-204, DL-205), horizontal movement and W/S
   behaviour (DL-202, DL-203), start state (DL-206, DL-207), transfer order (DL-208), Báo trigger (DL-209), Timer/journey (DL-210 – DL-212),
   Merit status (DL-213, DL-214).
-- **Still to answer:** [CFG-02](../../Design/OPEN_QUESTIONS.md#cfg-02) (closes P1-01); [GD-09](../../Design/OPEN_QUESTIONS.md#gd-09),
+- **Still to answer:** ~~CFG-02~~ (resolved 2026-11-19, DL-401: P1-01 can be closed); [GD-09](../../Design/OPEN_QUESTIONS.md#gd-09),
   [GD-10](../../Design/OPEN_QUESTIONS.md#gd-10), [GD-11](../../Design/OPEN_QUESTIONS.md#gd-11), [GD-05](../../Design/OPEN_QUESTIONS.md#gd-05) (P1-03);
   [GD-07](../../Design/OPEN_QUESTIONS.md#gd-07) (P1-04 values, especially movement speed); [GD-14](../../Design/OPEN_QUESTIONS.md#gd-14) (non-blocking for P1-02).
 - **Deliverables:** P1-01 confirmation record; P1-02 layout record (DECISION_LOG already holds it); P1-03 rule list (Confirmed/Proposed/TBD);
@@ -82,14 +94,26 @@
 
 - **Objective:** a project where every later task has a place to live, and input is correct from the start.
 - **Tasks:** P1-05 (remainder), P1-04 (config implementation as ScriptableObjects, DL-303).
-- **Prerequisites:** [TA-01](../../Design/OPEN_QUESTIONS.md#ta-01) (scenes), [TA-02](../../Design/OPEN_QUESTIONS.md#ta-02) (code organization),
-  [CFG-03](../../Design/OPEN_QUESTIONS.md#cfg-03) + [GD-10](../../Design/OPEN_QUESTIONS.md#gd-10) (input actions), [CFG-04](../../Design/OPEN_QUESTIONS.md#cfg-04) (layers),
-  [CFG-05](../../Design/OPEN_QUESTIONS.md#cfg-05) (build scene list). Project-settings changes need explicit approval (CLAUDE.md).
+- **Prerequisites:** the P1-05 working baseline is approved and finalized (DL-403 – DL-423): scenes, namespace/assemblies, script folders
+  and responsibilities, test folder, input, layers and assignment, sorting order, unit scale/camera size, editor settings, build list.
+  The one minor remainder (keep the empty UI `Navigate` action?) is in [TA-11](../../Design/OPEN_QUESTIONS.md#ta-11) and is decided during P1-05.
+  Project-settings changes still need explicit approval at the time they are made (CLAUDE.md).
 - **Deliverables:**
-  - Main greybox scene and test scene(s) under `_Project/Scenes/`; Build Settings scene list updated.
-  - Input actions: A/D horizontal, W hold-to-stand (configurable), S sit, left mouse + pointer position, Space/Enter advance, ESC. **No E.**
-  - Layers and sorting layers (including the decorative seat row, GD-14).
-  - Script folders and assembly definitions per TA-02.
+  - `Assets/_Project/Scenes/Main/Main.unity` and `Assets/_Project/Scenes/Test/Prototype1_Test.unity`; Build Settings: Main first,
+    SampleScene removed from the list (asset kept) (DL-403, DL-415). Camera orthographic size 2.925 as the seated-interaction baseline at 16:9
+    (DL-412, DL-423).
+  - Input actions per DL-406 – DL-409, DL-417, DL-419:
+    - A/D + Left/Right horizontal.
+    - W + Up stand (same hold rule, timed in code).
+    - S + Down sit.
+    - **Space + Enter Advance.**
+    - UI: Point, Click, Cancel = Escape, Submit without Enter.
+    - Only the Keyboard&Mouse scheme; unused actions and devices removed.
+    - **No E.** `InputActionReference` wiring.
+  - Layers per DL-410/DL-418 and sorting layers per DL-422 (`Default` at the back).
+  - Script folders and responsibilities (DL-405, DL-420), `Assets/_Project/Tests/EditMode/` (DL-421), `CongQuaExpress.Game` /
+    `CongQuaExpress.Tests.EditMode` assemblies, LF line endings and root namespace (DL-404, DL-413).
+  - Global gravity unchanged (DL-416); product name unchanged (DL-414).
   - Tuning ScriptableObject type plus asset(s) holding BASELINE/PROPOSED values.
   - A test Windows build.
 - **Verification:** project opens with no console errors; test build runs outside the Editor; no `<Keyboard>/e` binding; `git status` clean of generated folders.
@@ -121,7 +145,7 @@
   4. P1-16 camera horizontal follow & bounds.
   5. P1-15 stamina.
   6. **M1 → P1-44** (see Phase 6).
-- **Prerequisites:** Phase 3 contracts. [GD-10](../../Design/OPEN_QUESTIONS.md#gd-10) (seat selection for S, arrows, click-to-sit) before P1-14;
+- **Prerequisites:** Phase 3 contracts. [GD-10](../../Design/OPEN_QUESTIONS.md#gd-10) (seat selection for S, click-to-sit; arrows resolved by DL-406) before P1-14;
   [GD-13](../../Design/OPEN_QUESTIONS.md#gd-13) (free seats) for P1-18 data, otherwise a configurable placeholder layout;
   [TA-07](../../Design/OPEN_QUESTIONS.md#ta-07) (physics); [TA-08](../../Design/OPEN_QUESTIONS.md#ta-08) (camera).
 - **Deliverables:** as listed in each task.
@@ -182,7 +206,7 @@ Integration happens in three planned milestones. The main scene is the single in
 ## Phase 8: Final build
 
 - **Task:** P1-52.
-- **Deliverables:** Windows build, version/commit note, run instructions, controls (A/D, W hold, S, mouse, Space/Enter, ESC), known issues.
+- **Deliverables:** Windows build, version/commit note, run instructions, controls (A/D or ←/→, hold W or ↑, S or ↓, mouse, Space or Enter to advance, Esc), known issues.
 - **Claude Code:** release notes and known-issues list; check that no debug code is left.
 - **Unity Editor / manual:** Player Settings (title per DL-012 / CFG-01), build, smoke test outside the Editor.
 

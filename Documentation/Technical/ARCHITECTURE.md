@@ -1,9 +1,9 @@
 # Architecture
 
 > Three clearly separated parts:
-> **§1 Verified current state** (facts from the repo, 2026-11-18) ·
-> **§2 Intended architecture**: items marked **PROVISIONAL** are user-approved directions (DL-301 – DL-304),
-> everything else is **PROPOSED**; nothing in §2 is built yet ·
+> **§1 Verified current state** (facts from the repo; re-verified for the P1-01 audit, 2026-11-19) ·
+> **§2 Intended architecture**: items marked **PROVISIONAL** / **BASELINE FOR TESTING** are user-approved
+> (DL-301 – DL-304; P1-05 working baseline DL-403 – DL-416), everything else is **PROPOSED**; nothing in §2 is built yet ·
 > **§3 Unresolved technical decisions** (links to [OPEN_QUESTIONS.md](../Design/OPEN_QUESTIONS.md)).
 > When something is built and approved, move it into §1. System contracts: [SHARED_INTERFACES.md](SHARED_INTERFACES.md) (draft).
 >
@@ -43,10 +43,13 @@
 | Unity | 6000.6.9f1 (8c45277fb9c5) | `ProjectSettings/ProjectVersion.txt` |
 | Rendering | URP 17.6.0, 2D Renderer | `manifest.json`, `Assets/Settings/` |
 | Input | Input System 1.20.1, `activeInputHandler: 1` (new only) | `ProjectSettings.asset` |
-| Input actions | Unity template (Move, Look, Attack, **Interact = E**, Crouch, Jump, Previous, Next, Sprint; UI map) | `InputSystem_Actions.inputactions` |
+| Input actions | Unity template. Player map: Move (WASD, arrows, gamepad, joystick, XR), Look, Attack (LMB, **Enter**), **Interact = E (Hold)**, Crouch (C), Jump (**Space**), Previous (1), Next (2), Sprint (Shift). UI map: Navigate (incl. **WASD/arrows**), Submit `*/{Submit}`, Cancel `*/{Cancel}`, Point/Click (mouse, **pen**, touch, XR), RightClick, MiddleClick, ScrollWheel, TrackedDevice*. Control schemes: Keyboard&Mouse, Gamepad, Touch, Joystick, XR. Registered as project-wide actions (`EditorBuildSettings.asset` `m_configObjects`); `generateWrapperCode: 0` | `InputSystem_Actions.inputactions` (+ `.meta`) |
 | Serialization | Force Text (`m_SerializationMode: 2`) | `EditorSettings.asset` |
 | Enter Play Mode | options enabled, Domain + Scene Reload on (`m_EnterPlayModeOptions: 0`) | `EditorSettings.asset` |
-| Physics 2D gravity | (0, −9.81), the default | `Physics2DSettings.asset` |
+| Physics 2D | gravity (0, −9.81) (default); queries hit triggers; queries start in colliders = on; full layer collision matrix; FixedUpdate simulation, fixed timestep 0.02 s | `Physics2DSettings.asset`, `TimeManager.asset` |
+| Editor settings | new-script line endings OS native (`m_LineEndingsForNewScripts: 0` → CRLF on Windows); root namespace empty | `EditorSettings.asset` |
+| Main camera (SampleScene) | orthographic, size 5 | `Assets/Scenes/SampleScene.unity` |
+| Build platform | only the Windows Standalone module is installed with the Editor; the active Build Profile is stored per machine under `Library/` (binary, not versioned) | Editor install folder, `Library/BuildProfiles/` |
 | Tags / layers / sorting layers | none beyond built-ins | `TagManager.asset` |
 | Build scenes | `Assets/Scenes/SampleScene.unity` only | `EditorBuildSettings.asset` |
 | Player settings | `productName: 3 Ngay Len Dinh`, `companyName: DefaultCompany`, 1920×1080, fullscreen mode 1 | `ProjectSettings.asset` (official title "3 Ngày lên đỉnh", DL-012; follow-up [CFG-01](../Design/OPEN_QUESTIONS.md#cfg-01)) |
@@ -54,37 +57,60 @@
 | Not installed | Cinemachine | `manifest.json` |
 | Code | **no C# scripts, no asmdefs, no namespace** | `Assets/` |
 
+### 1.3 P1-01 audit record
+
+Written record for [P1-01](../Planning/Prototype1/TASK_REFERENCE.md#p1-01). The audit was read-only (2026-11-18/19); nothing was changed during it.
+
+| P1-01 item | Result |
+|---|---|
+| Engine and version | Unity **6000.6.9f1** (8c45277fb9c5). **Formally confirmed by the user, 2026-11-19 (DL-401)** |
+| Build platform | **Windows PC** (DL-401). Only the Windows Standalone module is installed |
+| Repository | `The-Villain-Team/3-ngay-len-dinh` (GitHub) |
+| Working branch | `feature/prototype1-foundation` (local, from `b0fea4f`, no upstream; DL-402) |
+| Project path | `Game/` (open this folder in Unity Hub) |
+| Project opens | Last Editor session (2026-11-18 14:15): no compiler errors, no exceptions, 0 compiler warnings in `Logs/Editor.log`. *Log evidence only; not re-opened during the audit* |
+| Reusable content | URP 2D pipeline assets, the 2D scene template, the `_Project/` folder skeleton, Git/IDE configuration |
+| Missing for Prototype 1 | Project input actions (template still binds E), scenes, layers/sorting layers, asmdefs/namespace, test build. These are the P1-05 scope |
+| Risks | Shared settings files (`TagManager.asset`, `EditorBuildSettings.asset`, `EditorSettings.asset`, the project-wide input actions asset); template bindings that conflict with the agreed controls; default gravity (−9.81); CRLF line endings for new scripts. Details are in the P1-05 plan review |
+| Not verifiable from the repo | The active Build Profile (binary, per machine); whether a second machine can open the project |
+
 ## 2. Intended architecture (not built yet)
 
-### 2.1 Scenes (PROPOSED, [TA-01](../Design/OPEN_QUESTIONS.md#ta-01) open)
-- `_Project/Scenes/Main/` holds the single main gameplay scene: the four-car train, the Player, the camera, a
-  `GameSystems` root object/prefab with all system components, and the UI canvas.
-- `_Project/Scenes/Test/` holds small sandbox scenes per system (movement test floor, seat test, dialogue UI test, Ending staging).
-- Build Settings: the main scene first. SampleScene removed from the build list ([CFG-05](../Design/OPEN_QUESTIONS.md#cfg-05)).
+### 2.1 Scenes (PROVISIONAL, DL-403, DL-415)
+- `Assets/_Project/Scenes/Main/Main.unity`: the single main gameplay scene. Intended content *(PROPOSED)*: the four-car train,
+  the Player, the camera, a `GameSystems` root object/prefab with the system components, and the UI canvas.
+- `Assets/_Project/Scenes/Test/Prototype1_Test.unity`: the approved test scene. Further sandbox scenes only if a task needs one.
+- `Assets/Scenes/SampleScene.unity` stays as a file.
+- Build Settings: `Main.unity` first; SampleScene removed from the build list once Main exists.
 
-### 2.2 Scripts and folders (PROPOSED, [TA-02](../Design/OPEN_QUESTIONS.md#ta-02) open)
-Folders by feature, matching the task groups. P1-05 suggests "Player, Environment, Gameplay/Systems, UI, Data/Dialogue,
-Tests … hoặc cấu trúc tương đương". The existing `_Project/` layout is compatible *(INFERRED)*.
+### 2.2 Scripts and folders
+*Status: PROVISIONAL (DL-404, DL-405, DL-413).*
+- **Approved:** root namespace `CongQuaExpress` (also the Editor root namespace). Game assembly `CongQuaExpress.Game`. EditMode test
+  assembly `CongQuaExpress.Tests.EditMode`. Script folders `Core`, `Player`, `Train`, `NPC`, `Interaction`, `Dialogue`, `Systems`, `UI`.
+  New scripts use LF line endings.
+- The source (P1-05) suggests "Player, Environment, Gameplay/Systems, UI, Data/Dialogue, Tests … hoặc cấu trúc tương đương". The approved
+  set is treated as that equivalent structure *(INFERRED)*.
+- **Responsibility mapping: PROVISIONAL, revisable (DL-420).** Test location: PROVISIONAL (DL-421). Entries marked `[TA-12]` are
+  systems the mapping does not name; their placement is a PROPOSED placeholder, decided at each task's `/start-task`
+  ([TA-12](../Design/OPEN_QUESTIONS.md#ta-12)).
 
 ```
-_Project/Scripts/
-├── Core/          GameState, InputLock, config ScriptableObject types, shared IDs/events   (P1-04, P1-06, P1-07)
-├── Environment/   carriage/anchor/marker components, seat-ID validation                    (P1-08 – P1-11)
-├── Player/        horizontal movement, stand/sit state machine, stamina                    (P1-12 – P1-15)
-├── Camera/        horizontal follow/bounds, override                                       (P1-16, P1-17)
-├── Seats/         SeatSystem / SeatRegistry (gameplay row only)                            (P1-18)
-├── Interaction/   picking, hover, range, dispatch                                          (P1-19, P1-20)
-├── Dialogue/      data model, loader, runner                                               (P1-24, P1-25)
-├── Story/         StoryState, conditions, Merit, EventDirector, Endings                    (P1-26 – P1-28, P1-33, P1-35, P1-36)
-├── NPC/           NPC mover                                                                (P1-29)
-├── Investigate/   investigate logic                                                        (P1-30)
-├── Journey/       Timer, Train Journey, Day End                                            (P1-39 – P1-41)
-└── UI/            toast, dialogue, thought, focus view, HUD, result views                  (P1-21 – P1-23, P1-31, P1-42, P1-43)
-_Project/Tests/EditMode/   tests for the pure-logic classes
-_Project/Data/             ScriptableObject assets (tuning, Merit baselines, stations, seat setup), dialogue data
+Assets/_Project/Scripts/                       (CongQuaExpress.Game.asmdef here, covering all subfolders)
+├── Core/          GameState, bootstrap, global game modes                                 (P1-07)
+│                  [TA-12] InputLock (part of the P1-07 module, INFERRED); tuning config types (P1-04); shared contracts (P1-06)
+├── Player/        player control, movement, standing and sitting                          (P1-12 – P1-14)
+│                  [TA-12] stamina (P1-15)
+├── Train/         carriage, seat system, stations                                         (P1-08 – P1-11, P1-18, P1-40)
+├── NPC/           NPC control, boarding and NPC behaviour                                 (P1-29; Báo boarding in P1-33)
+├── Interaction/   raycasting, target selection, interactable contracts                   (P1-19, P1-20)
+│                  [TA-12] Investigate logic (P1-30)
+├── Dialogue/      dialogue flow and choices                                               (P1-24, P1-25)
+├── Systems/       timer, merit and day progression                                        (P1-27, P1-39, P1-41)
+│                  [TA-12] StoryState (P1-26), EventDirector (P1-28), Ending logic (P1-35/36), camera follow/override (P1-16/17)
+└── UI/            HUD, dialogue UI and UI controllers                                     (P1-21 – P1-23, P1-31, P1-42, P1-43)
+Assets/_Project/Tests/EditMode/   CongQuaExpress.Tests.EditMode.asmdef + EditMode tests   (DL-421)
+Assets/_Project/Data/             ScriptableObject assets (tuning, Merit baselines, stations, seat setup), dialogue data
 ```
-
-Assemblies: one runtime asmdef plus one EditMode test asmdef. Names can follow the official title (DL-012); exact names TBD (TA-02).
 
 ### 2.3 Runtime composition
 - **PROVISIONAL (DL-302):** systems communicate through **C# events**; references are **wired in the Inspector**, once, from a
@@ -131,7 +157,19 @@ Assemblies: one runtime asmdef plus one EditMode test asmdef. Names can follow t
 ### 2.7 Movement, layout and camera
 - **CONFIRMED:** horizontal movement only (A/D); no depth lanes for the player (DL-202). One gameplay seat row; the opposite row is
   decorative (DL-201; presentation [GD-14](../Design/OPEN_QUESTIONS.md#gd-14)). Rev B dimensions and seat positions are BASELINE FOR TESTING (DL-204, DL-205).
-- PROPOSED: kinematic Rigidbody2D (or zero gravity) with a horizontal clamp, without changing global gravity ([TA-07](../Design/OPEN_QUESTIONS.md#ta-07)).
+- **BASELINE FOR TESTING (DL-412, DL-423):** 1 Rev B unit = 1 Unity unit. Orthographic size **2.925** is the greybox baseline for the
+  **seated interaction view** (Rev B F1, 10.4 × 5.85u) at **16:9**. It is **not a follow-camera specification**. Follow-camera framing and
+  other aspect ratios: [GD-15](../Design/OPEN_QUESTIONS.md#gd-15).
+- **PROVISIONAL (DL-410, DL-418):** layers and assignment, one layer per GameObject:
+  - `Player`: player objects and their colliders.
+  - `NPC`: NPC objects and colliders, including clickable NPCs.
+  - `Interactable`: clickable gameplay seats and generic clickable props.
+  - `World`: train geometry and non-interactable world objects.
+  - `Decorative`: decorative objects and the opposite seat row.
+  - Interaction raycasts include **`NPC` and `Interactable`**.
+- **PROVISIONAL (DL-411, DL-422):** sorting layers back to front: `Default`, `Background`, `Environment`, `DecorativeSeats`, `Characters`, `Foreground`.
+- **CONFIRMED for P1-05 (DL-416):** global Physics 2D gravity unchanged. PROPOSED for P1-12: kinematic Rigidbody2D (or gravity scale 0)
+  with a horizontal clamp ([TA-07](../Design/OPEN_QUESTIONS.md#ta-07)).
 - PROPOSED: a small custom camera script for horizontal follow/clamp plus a push/pop override stack, without Cinemachine ([TA-08](../Design/OPEN_QUESTIONS.md#ta-08)).
   The Ending 2 override uses a fixed configured viewpoint (DL-216; location [GD-12](../Design/OPEN_QUESTIONS.md#gd-12)).
 
@@ -143,7 +181,31 @@ Assemblies: one runtime asmdef plus one EditMode test asmdef. Names can follow t
 - **Manual checklists** for Play Mode checks, including validation of BASELINE values.
 - How tests are executed: [TA-09](../Design/OPEN_QUESTIONS.md#ta-09).
 
-### 2.9 Deferred (CONFIRMED, DL-217)
+### 2.9 Input (PROVISIONAL, DL-406 – DL-409, DL-417, DL-419)
+- **Player input:**
+  - A/D, plus Left/Right arrows: horizontal movement.
+  - W, plus Up arrow: stand. Both use exactly the same hold rule: measured in code against the configurable duration from the tuning
+    config (BASELINE 0.45 s); no Input System Hold interaction.
+  - S, plus Down arrow: sit.
+  - **Space and Enter: Advance (dialogue)**, as in GDD §4.1 and handoff P1-05/P1-22. Left click also advances (GDD §4.1).
+  - Mouse position and left click: pointer and click.
+  - No E.
+- **UI map:**
+  - Point and Click.
+  - Cancel bound explicitly to `<Keyboard>/escape`.
+  - Submit kept for the UI input module, **without an Enter binding** (no keyboard binding).
+  - Navigate without WASD/arrows.
+  - UI choices are mouse-driven.
+- **Removed:**
+  - The RightClick, MiddleClick, ScrollWheel and TrackedDevice* actions.
+  - Joystick, Pen, Gamepad, Touch and XR bindings.
+  - Every control scheme except Keyboard&Mouse.
+- **Note (INFERRED):** the UI input module must use this asset's UI map (P1-21). Unity's default UI actions bind Submit to Enter, which
+  would bring back the double handling that DL-417 avoids.
+- **Wiring:** `InputActionReference` fields assigned in the Inspector. The generated C# class stays off.
+- **The asset stays where it is** (`Assets/Settings/InputSystem_Actions.inputactions`, same GUID). It is registered as the project-wide actions asset.
+
+### 2.10 Deferred (CONFIRMED, DL-217)
 - Dialogue Camera View (GDD §12.3).
 - Audio implementation (GDD §13.2). The empty `_Project/Audio/` folders stay as they are.
 
@@ -151,8 +213,11 @@ Assemblies: one runtime asmdef plus one EditMode test asmdef. Names can follow t
 
 | ID | Topic | Status |
 |---|---|---|
-| [TA-01](../Design/OPEN_QUESTIONS.md#ta-01) | Scene organization | Open |
-| [TA-02](../Design/OPEN_QUESTIONS.md#ta-02) | Namespace, asmdefs, folders | Open |
+| [TA-01](../Design/OPEN_QUESTIONS.md#ta-01) | Scene organization | PROVISIONAL (DL-403) |
+| [TA-02](../Design/OPEN_QUESTIONS.md#ta-02) | Namespace, asmdefs, folders | PROVISIONAL (DL-404, DL-405, DL-413) |
+| [TA-11](../Design/OPEN_QUESTIONS.md#ta-11) | P1-05 setup details (layer assignment, test folder, folder mapping, binding details) | PROVISIONAL (DL-417 – DL-421); minor remainder (empty `Navigate`) |
+| [TA-12](../Design/OPEN_QUESTIONS.md#ta-12) | Folder for systems not named in DL-420 | Open, non-blocking for P1-05 |
+| [GD-15](../Design/OPEN_QUESTIONS.md#gd-15) | Follow-camera framing, non-16:9 aspect ratios | Open, non-blocking for P1-05 |
 | [TA-03](../Design/OPEN_QUESTIONS.md#ta-03) | System wiring and events | PROVISIONAL (DL-302) |
 | [TA-04](../Design/OPEN_QUESTIONS.md#ta-04) | Tuning config format | PROVISIONAL (DL-303) |
 | [TA-05](../Design/OPEN_QUESTIONS.md#ta-05) | Dialogue data format | Partly resolved |
@@ -161,4 +226,4 @@ Assemblies: one runtime asmdef plus one EditMode test asmdef. Names can follow t
 | [TA-08](../Design/OPEN_QUESTIONS.md#ta-08) | Camera (custom vs Cinemachine) | Open |
 | [TA-09](../Design/OPEN_QUESTIONS.md#ta-09) | Test execution | Open |
 | [TA-10](../Design/OPEN_QUESTIONS.md#ta-10) | GameState modes vs Player states | PROVISIONAL (DL-301) |
-| [CFG-03](../Design/OPEN_QUESTIONS.md#cfg-03), [CFG-04](../Design/OPEN_QUESTIONS.md#cfg-04), [CFG-05](../Design/OPEN_QUESTIONS.md#cfg-05) | Input actions, layers, build scenes | Open / partly resolved |
+| [CFG-03](../Design/OPEN_QUESTIONS.md#cfg-03), [CFG-04](../Design/OPEN_QUESTIONS.md#cfg-04), [CFG-05](../Design/OPEN_QUESTIONS.md#cfg-05) | Input actions, layers, build scenes | PROVISIONAL (DL-406 – DL-411, DL-415, DL-417 – DL-419, DL-422) |

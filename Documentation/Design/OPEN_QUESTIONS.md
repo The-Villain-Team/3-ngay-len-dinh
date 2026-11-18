@@ -7,7 +7,7 @@
 >
 > Labels: **Recommendation** = Claude's suggestion, not a decision. **Blocks** = the listed tasks should not be
 > finalized until this is answered. Created 2026-11-18; updated 2026-11-18 after the design clarification round
-> (DL-201 – DL-218, DL-301 – DL-304).
+> (DL-201 – DL-218, DL-301 – DL-304); updated 2026-11-19 after the P1-01 audit / P1-05 plan review (DL-401 – DL-416) and the P1-05 final review (DL-417 – DL-423).
 
 ## Priority overview (open items only)
 
@@ -17,22 +17,22 @@ Ordered by how much downstream work each question blocks.
 |---|---|---|---|
 | 1 | [GD-09](#gd-09) | When does the Timer start, and what is `PlayerFirstSit`, now that the player starts seated? | P1-15, P1-18, P1-39, P1-50 |
 | 2 | [GD-06](#gd-06) | How do the parallel Timer and journey fit the GDD Day End sequence? Station timing? | P1-36, P1-39 – P1-41, P1-46, P1-50 |
-| 3 | [GD-10](#gd-10) | Control details: arrow keys, which seat S selects, click-to-sit, A/D while seated | P1-05, P1-12 – P1-14, P1-18 – P1-20 |
+| 3 | [GD-10](#gd-10) | Control details: which seat S selects, click-to-sit, A/D while seated (arrow keys resolved by DL-406) | P1-12 – P1-14, P1-18 – P1-20 |
 | 4 | [GD-11](#gd-11) | Báo edge cases and staging (player not at T1-04, approach start, standing point after giving the seat) | P1-28, P1-29, P1-33 |
 | 5 | [ST-01](#st-01) | What sets `D1_KHANH_CONNECTED`? | P1-34 – P1-36, P1-49 |
 | 6 | [GD-13](#gd-13) | How many seats start free per car? Who occupies the rest? | P1-10, P1-18 |
 | 7 | [GD-12](#gd-12) | Exact fixed window-view location for Ending 2 | P1-17, P1-38, P1-46 |
 | 8 | [ST-06](#st-06) | Edge cases of awarding Ending 2's +1 at "Thôi, đừng buồn" | P1-27, P1-36, P1-41, P1-49 |
 | 9 | [GD-05](#gd-05) | Interaction range (GDD 1.5× width vs Rev B r ≈ 3.4u) and seat-click edge cases | P1-19, P1-20 |
-| 10 | [TA-01](#ta-01), [TA-02](#ta-02), [TA-05](#ta-05), [TA-07](#ta-07), [TA-08](#ta-08), [CFG-03](#cfg-03), [CFG-04](#cfg-04) | Scene/code organization, dialogue data format, physics, camera, input actions, layers | P1-05 and later Editor/code work |
-| – | [ST-07](#st-07), [ST-08](#st-08), [GD-07](#gd-07), [GD-08](#gd-08), [GD-14](#gd-14), [ST-03](#st-03), [ST-04](#st-04), [ST-05](#st-05), [CFG-01](#cfg-01), [CFG-02](#cfg-02), [CFG-05](#cfg-05), [CFG-06](#cfg-06), [TA-09](#ta-09), [SRC-03](#src-03) – [SRC-05](#src-05) | narrower impact | see sections |
+| 10 | [TA-05](#ta-05), [TA-07](#ta-07), [TA-08](#ta-08) | Dialogue data format, physics body type, camera implementation | P1-12, P1-16, P1-24 and later |
+| – | [TA-12](#ta-12), [GD-15](#gd-15), [ST-07](#st-07), [ST-08](#st-08), [GD-07](#gd-07), [GD-08](#gd-08), [GD-14](#gd-14), [ST-03](#st-03), [ST-04](#st-04), [ST-05](#st-05), [CFG-01](#cfg-01), [CFG-06](#cfg-06), [TA-09](#ta-09), [SRC-03](#src-03) – [SRC-05](#src-05) | narrower impact | see sections |
 
 ## Status summary
 
 | Status | IDs |
 |---|---|
-| **Resolved** | SRC-01, SRC-02 (DL-013), GD-02 (DL-206/207, remainder in GD-09/GD-13), GD-03 (DL-209, remainder in GD-11), GD-04 (DL-203, remainder in GD-10), ST-02 (DL-123), TA-03 (DL-302, PROVISIONAL), TA-04 (DL-303, PROVISIONAL), TA-06 (DL-304, PROVISIONAL; font remains), TA-10 (DL-301, PROVISIONAL) |
-| **Partly resolved** | GD-01 (DL-201/202/204/205; remainder GD-14), GD-06 (DL-210/212), GD-07 (DL-204/210/213), ST-01 (DL-215), ST-04, CFG-01 (DL-012 → title; Player Settings remain), CFG-03 (DL-202/203), TA-05 (DL-303), TA-07 (DL-202) |
+| **Resolved** | SRC-01, SRC-02 (DL-013), GD-02 (DL-206/207, remainder in GD-09/GD-13), GD-03 (DL-209, remainder in GD-11), GD-04 (DL-203, remainder in GD-10), ST-02 (DL-123), TA-03 (DL-302, PROVISIONAL), TA-04 (DL-303, PROVISIONAL), TA-06 (DL-304, PROVISIONAL; font remains), TA-10 (DL-301, PROVISIONAL), **CFG-02 (DL-401)**, **TA-01 (DL-403)**, **TA-02 (DL-404/405/413; details in TA-11)**, **CFG-03 (DL-406 – DL-409; details in TA-11)**, **CFG-04 (DL-410/411, DL-418, DL-422)**, **CFG-05 (DL-415)**, **TA-11 (DL-417 – DL-421; minor remainder noted there)** |
+| **Partly resolved** | GD-01 (DL-201/202/204/205; remainder GD-14), GD-06 (DL-210/212), GD-07 (DL-204/210/212/213, camera frame DL-412), GD-10 (arrow keys DL-406, Up-arrow hold DL-419), GD-14 (draw order DL-411/DL-422, layer DL-418), ST-01 (DL-215), ST-04, CFG-01 (DL-012 → title; Player Settings deferred to P1-52, DL-414), CFG-06 (branch DL-402; sources committed in `b0fea4f`), TA-05 (DL-303), TA-07 (DL-202, DL-416) |
 | **Open** | everything else listed in the priority overview |
 
 ---
@@ -61,11 +61,12 @@ Source files are never edited. For Prototype 1, explicit user decisions take pre
 | C-14 | Tân has ambient phone dialogue and animation vs static marker without dialogue/ambient animation | GDD §6.5, §8.6 vs handoff P1-11 | Handoff scope applies to P1 (DL-102) | Resolved for P1 |
 | C-15 | GDD MVP 1.0 features absent from the P1 task list: Dialogue camera view (§12.3), audio (§13.2), saving day results (§13.4), Quân/girl/worker/Chương/cameo content | GDD vs handoff | Dialogue camera and audio deferred (DL-217); characters out of P1 (DL-102); saving day results not in any P1 task *(INFERRED out of scope)* | Resolved for P1 except saving → see GD-06 note |
 | C-16 | Game name "CÔNG QUẢ EXPRESS" vs "3 ngày lên đỉnh" | Handoff, GDD, Rev B vs repo | Official title "3 Ngày lên đỉnh" (DL-012); sources unchanged | Resolved |
-| C-17 | "Engine và project hiện tại chưa được xác minh" vs Unity 6000.6.9f1 already in the repo | Handoff §1 vs repo | – | Open → CFG-02 |
+| C-17 | "Engine và project hiện tại chưa được xác minh" vs Unity 6000.6.9f1 already in the repo | Handoff §1 vs repo | User formally confirmed Unity 6000.6.9f1, Windows PC (DL-401) | Resolved |
 | C-18 | General dynamic seat request: "Nếu người chơi đang ngồi: NPC được điều hướng đến toa hiện tại" vs Báo at T1-04 as intended location | GDD §6.2 vs DL-209 | – | Open → GD-11 |
 | C-19 | Timer and journey run in parallel vs "Timer reaches 0 → … → train reaches Bến xe Suối Tiên" | DL-210 vs GDD §12.2 / DL-212 | Both kept as decided | Open → GD-06 |
 | C-20 | After giving up the seat, "P bước ra làn trước, cạnh cửa 1 (x ≈ 8,6)" uses a depth lane that no longer exists for movement | Rev B Sheets 3.1, 4 vs DL-202 | – | Open → GD-11 |
 | C-21 | Spot hold 0.4 s: stated plainly in GDD §10.1 and INT-08, but "phải để cấu hình" in the handoff | GDD vs handoff P1-30 | Treated as BASELINE value in config *(INFERRED, compatible)* | No action needed |
+| C-22 | Enter advances dialogue ("Space / Enter → chuyển sang hộp thoại tiếp theo"; "chuyển hộp thoại bằng click, Space hoặc Enter"; P1-05 "Space/Enter") vs Enter = UI Submit only, Space = Advance only | GDD §4.1; handoff P1-05, P1-22; DL-112 vs DL-406 | DL-406's Enter-as-Submit rule was withdrawn by DL-417: Space and Enter both advance, as the sources state, and UI Submit has no Enter binding. **No conflict remains.** Row kept for traceability | Resolved (withdrawn) |
 
 ---
 
@@ -154,6 +155,8 @@ W, hold for a configurable duration (BASELINE 0.45 s). Details moved to [GD-10](
   hold-to-stand duration configurable (DL-203, BASELINE 0.45 s).
 - **Still PROPOSED (GDD/handoff):** stand-up 0.5 s; spot hold 0.4 s; stamina max/start 100, −0.8/s moving, −0.2/s standing still,
   +1/s seated, speed 100%/80%/60% at 31–100/11–30/0–10; Too Far toast 1.2 s; interaction range (GD-05); camera frame 10.4 × 5.85u (Rev B).
+- **Decided 2026-11-19:** camera frame 10.4 × 5.85u → orthographic size 2.925 with 1 Rev B unit = 1 Unity unit (DL-412, BASELINE).
+  It covers the seated interaction view (Rev B F1) at 16:9 only; it is not a follow-camera spec (DL-423, [GD-15](#gd-15)).
 - **Unknown:** **base movement speed has no source value** (GDD TBD-12: "Mức stamina và tốc độ di chuyển cuối cùng — chờ playtest").
 - **Blocks:** no. **Recommendation:** treat all of these as BASELINE FOR TESTING once you approve, and pick a placeholder speed at the M1 playtest.
 
@@ -173,16 +176,18 @@ W, hold for a configurable duration (BASELINE 0.45 s). Details moved to [GD-10](
 - **Affects:** P1-15, P1-18, P1-39, P1-47, P1-50. **Blocks:** yes for P1-39.
 
 <a id="gd-10"></a>
-### GD-10: Control details after DL-202/DL-203 — **Open (new)**
+### GD-10: Control details after DL-202/DL-203 — **Partly resolved**
 - **Known:** A left, D right, W hold-to-stand, S sit, stand before moving, no E (DL-202, DL-203, DL-105). GDD §4.1 also allows
   "Chuột trái vào ghế trống → ngồi" (click a free seat to sit).
+- **Resolved → DL-406:** arrow keys. Left/Right = alternative horizontal movement, Up = alternative Stand, Down = alternative Sit.
+  **Resolved → DL-419:** the Up arrow uses exactly the same hold-duration behaviour as W (measured in code, no Hold interaction).
 - **Unknown:**
-  1. Do the **arrow keys** mirror A/D (and Up = W, Down = S), or are they unused?
+  1. *(resolved, see above)*
   2. When **S** is pressed, which seat is taken: the free seat the player stands in front of, the nearest free seat in range, or something else?
      (The no-auto-select rule DL-106 concerns NPCs; a seat rule is needed.) What happens if no free seat is in range?
   3. Does **clicking a free seat** still sit the player (GDD §4.1), in addition to S? If so, does the player walk there or must already be in range?
   4. While seated, are A/D ignored *(INFERRED from "must stand before moving")*? After standing with W, does the player stay standing until A/D is pressed?
-- **Affects:** P1-05 (input actions), P1-12, P1-13, P1-14, P1-18, P1-19, P1-20. **Blocks:** yes for P1-05 input design and P1-14.
+- **Affects:** P1-12, P1-13, P1-14, P1-18, P1-19, P1-20. **Blocks:** yes for P1-14 (no longer blocks the P1-05 input asset).
 
 <a id="gd-11"></a>
 ### GD-11: Báo event edge cases and staging — **Open (new)**
@@ -211,9 +216,19 @@ W, hold for a configurable duration (BASELINE 0.45 s). Details moved to [GD-10](
 - **Recommendation:** start with 2 free seats per car in the seat data as a BASELINE FOR TESTING, chosen away from story seats. **Your call.**
 
 <a id="gd-14"></a>
-### GD-14: Decorative opposite seat row — **Open (new)**
+### GD-14: Decorative opposite seat row — **Partly resolved**
 - **Known:** the row is decorative, with no occupancy or interaction (DL-201). Rev B cuts away the near wall so the far wall is the "stage".
-- **Unknown:** where it is drawn so it doesn't hide the gameplay row (background layer? low foreground silhouettes?), and whether its silhouettes block clicks.
+  A `Decorative` physics layer (DL-410) and a `DecorativeSeats` sorting layer drawn behind `Characters` (DL-411) now exist in the approved baseline.
+- **Unknown:** the row's on-screen position and look, given that it sorts behind characters but must not hide the gameplay row.
+  Non-interactivity is settled: the row is on `Decorative` and interaction raycasts include only `NPC` and `Interactable` (DL-418).
+
+<a id="gd-15"></a>
+### GD-15: Follow-camera framing and non-16:9 aspect ratios — **Open (new, 2026-11-19), non-blocking for P1-05**
+- **Known:** orthographic size 2.925 is the seated-interaction view (Rev B F1) at 16:9 (DL-423). Rev B also names F2 (camera follows P
+  horizontally through the cars) and F3 (window-view ending), with no separate size given.
+- **Unknown:** the follow-camera (F2) size or framing; behaviour at other aspect ratios (e.g. 16:10, ultrawide) under the
+  fullscreen-window setting. Should width or height be kept?
+- **Affects:** P1-16, P1-17, P1-38, P1-44. **Blocks:** not P1-05 (Main.unity can start with 2.925). To decide during the P1-16 / M1 testing.
 - **Affects:** P1-08, P1-19 (must not be pickable). **Blocks:** no (art/staging).
 
 ---
@@ -276,15 +291,15 @@ TBD in all sources (GDD TBD-09 refers to an older GDD, [SRC-04](#src-04)). P1 sh
 ## 4. Technical architecture decisions
 
 <a id="ta-01"></a>
-### TA-01: Scene organization — **Open**
-- **Options:** (a) one main scene plus per-system test scenes; (b) additive scenes (Train / Systems / UI).
-- **Recommendation:** (a) for a solo developer. **Affects:** P1-05, P1-44 – P1-46. **Blocks:** P1-05.
+### TA-01: Scene organization — **Resolved → DL-403 (PROVISIONAL)**
+One main scene `Assets/_Project/Scenes/Main/Main.unity` plus test scene `Assets/_Project/Scenes/Test/Prototype1_Test.unity`.
+`SampleScene.unity` kept as a file, removed from the build list (DL-415).
 
 <a id="ta-02"></a>
-### TA-02: Code organization, namespace and assembly definitions — **Open**
-- **Why it matters:** EditMode tests need an asmdef for game code (test assemblies cannot reference `Assembly-CSharp`).
-- **Recommendation:** one runtime asmdef plus one EditMode test asmdef. Names can now follow the title (DL-012), e.g. an ASCII form of "3 Ngày lên đỉnh". Your call.
-- **Affects:** all code tasks. **Blocks:** P1-05/P1-06 code layout.
+### TA-02: Code organization, namespace and assembly definitions — **Resolved → DL-404, DL-405, DL-413 (PROVISIONAL)**
+Root namespace `CongQuaExpress`; assemblies `CongQuaExpress.Game` and `CongQuaExpress.Tests.EditMode`; script folders
+`Core`, `Player`, `Train`, `NPC`, `Interaction`, `Dialogue`, `Systems`, `UI`. Remaining details (test folder location,
+task → folder mapping): [TA-11](#ta-11).
 
 <a id="ta-03"></a>
 ### TA-03: How systems communicate — **Resolved → DL-302 (PROVISIONAL)**
@@ -307,8 +322,9 @@ A TextMeshPro font asset covering Vietnamese diacritics and "…" still has to b
 
 <a id="ta-07"></a>
 ### TA-07: Movement physics — **Partly resolved**
-- **Decided:** horizontal-only movement (DL-202), so no depth representation is needed for the player.
-- **Open:** Rigidbody2D (gravityScale 0 / kinematic) vs transform-based movement with colliders; sorting of the decorative row (GD-14).
+- **Decided:** horizontal-only movement (DL-202), so no depth representation is needed for the player. Global Physics 2D gravity
+  is not changed during P1-05 (DL-416).
+- **Open:** Rigidbody2D (gravityScale 0 / kinematic) vs transform-based movement with colliders. Decided at P1-12, not P1-05.
 - **Recommendation:** kinematic Rigidbody2D with a horizontal clamp; don't change global gravity. **Affects:** P1-12, P1-29, P1-44.
 
 <a id="ta-08"></a>
@@ -326,40 +342,72 @@ A TextMeshPro font asset covering Vietnamese diacritics and "…" still has to b
 GameState owns the global modes. The Player state machine reacts to `ModeChanged` and does not set global modes itself
 *(the Player-side detail is INFERRED from DL-301; to be fixed in P1-06)*.
 
+<a id="ta-11"></a>
+### TA-11: P1-05 setup details not covered by the approved baseline — **Resolved → DL-417 – DL-421 (PROVISIONAL)**
+Raised 2026-11-19, resolved the same day by the final review:
+1. **Layer assignment** → DL-418. Clickable NPCs stay on `NPC`; seats and clickable props on `Interactable`; raycasts include `NPC` + `Interactable`.
+2. **EditMode test folder** → DL-421: `Assets/_Project/Tests/EditMode/`.
+3. **Task → folder mapping** → DL-420 for the listed responsibilities. Systems not named there: [TA-12](#ta-12).
+4. **Submit / Cancel bindings** → DL-417. UI Submit has no Enter binding (it may stay without a keyboard binding); UI Cancel is bound
+   explicitly to `<Keyboard>/escape`. Enter and Space are bound to the Player `Advance` action.
+5. **Pen and Joystick bindings** → DL-419: removed.
+6. **Unused UI actions** → DL-419: RightClick, MiddleClick, ScrollWheel and TrackedDevice* removed.
+7. **Control schemes** → DL-419: only Keyboard&Mouse kept.
+- **Minor remainder (non-blocking, decide during P1-05):** the UI `Navigate` action is left with no bindings (DL-408). Keep it empty for
+  the UI input module, or delete it? *Recommendation:* keep it empty, like Submit, so the module configuration stays standard.
+
+<a id="ta-12"></a>
+### TA-12: Folder for systems not named in the DL-420 mapping — **Open (new, 2026-11-19), non-blocking for P1-05**
+- **Known:** DL-420 maps GameState/bootstrap/modes, player, carriage/seats/stations, NPCs, raycasting/targets/interactables, dialogue,
+  timer/merit/day progression and UI.
+- **Not named:** camera follow/override (P1-16/17), StoryState and conditions (P1-26), EventDirector (P1-28), Investigate logic (P1-30),
+  Ending logic (P1-35/36), tuning config types (P1-04).
+- **Recommendation:** decide each one at its own `/start-task`. Placeholder suggestion in [ARCHITECTURE §2.2](../Technical/ARCHITECTURE.md#22-scripts-and-folders) (PROPOSED).
+- **Blocks:** no (none of these systems is created in P1-05).
+
 ---
 
 ## 5. Unity Editor and project configuration decisions
 
 <a id="cfg-01"></a>
-### CFG-01: Official game title — **Resolved → DL-012**; follow-up open
+### CFG-01: Official game title — **Resolved → DL-012**; Player Settings follow-up **deferred to P1-52 (DL-414)**
 - **Remaining:** Player Settings `productName` is "3 Ngay Len Dinh" (ASCII) and `companyName` is "DefaultCompany". Should the build use
-  "3 Ngày lên đỉnh" with diacritics? This is a ProjectSettings change, so it needs approval; it is relevant at P1-52.
+  "3 Ngày lên đỉnh" with diacritics? This is a ProjectSettings change that needs approval. Left unchanged until P1-52 (DL-414).
+  Note: the code namespace is `CongQuaExpress` (DL-404), which is independent of the product name.
 
 <a id="cfg-02"></a>
-### CFG-02: Formal engine/version confirmation (P1-01) — **Open**
-- **Known:** Unity 6000.6.9f1 is in use and required by CLAUDE.md. The handoff says the engine is unverified (C-17).
-- **Recommendation:** confirm it as-is; that closes P1-01. **Blocks:** P1-01 acceptance.
+### CFG-02: Formal engine/version confirmation (P1-01) — **Resolved → DL-401**
+The user formally confirmed Unity 6000.6.9f1 and Windows PC on 2026-11-19, supported by the P1-01 audit
+([ARCHITECTURE §1.3](../Technical/ARCHITECTURE.md#13-p1-01-audit-record)). Conflict C-17 resolved.
 
 <a id="cfg-03"></a>
-### CFG-03: Replace the template input actions (P1-05) — **Partly resolved**
-- **Known:** the template asset has Interact on E (forbidden) and unused actions. Required now: A/D horizontal move, W hold-to-stand,
-  S sit (DL-202, DL-203), left mouse click and pointer position, Space/Enter advance, ESC (GDD §4.1). No E.
-- **Open:** arrow keys ([GD-10](#gd-10)); gamepad bindings kept or removed.
-- **Recommendation:** in the Unity Editor, set the Player map to `MoveHorizontal` (A/D), `Stand` (W, hold, configurable), `Sit` (S), `Point`, `Click`,
-  `Advance` (Space, Enter), `Cancel` (ESC). Keep the UI map. **Blocks:** P1-05 acceptance.
+### CFG-03: Replace the template input actions (P1-05) — **Resolved → DL-406 – DL-409, DL-417, DL-419 (PROVISIONAL)**
+- **Player input:**
+  - A/D (+ Left/Right arrows): horizontal movement.
+  - Hold W (+ Up arrow, same hold behaviour): stand, timed in code.
+  - S (+ Down arrow): sit.
+  - **Space and Enter: Advance.**
+  - Mouse position + left click. No E.
+- **UI map:**
+  - Point, Click.
+  - Cancel = Escape.
+  - Submit without an Enter binding.
+  - Navigate without WASD/arrows.
+  - RightClick, MiddleClick, ScrollWheel and TrackedDevice* removed.
+- **Asset:** only the Keyboard&Mouse scheme; Gamepad, Touch, XR, Joystick and Pen removed.
+- **Wiring:** `InputActionReference`; no generated class.
 
 <a id="cfg-04"></a>
-### CFG-04: Layers, sorting layers, tags — **Open**
-- **Recommendation:** physics layers `Player`, `NPC`, `Seat`, `Environment`, `Interactable`; sorting layers for background,
-  decorative row (GD-14), gameplay row/characters, foreground, UI. ProjectSettings change → needs approval.
-- **Affects:** P1-05, P1-08, P1-12, P1-19.
+### CFG-04: Layers, sorting layers, tags — **Resolved → DL-410, DL-411, DL-418, DL-422 (PROVISIONAL)**
+Layers `Player`, `NPC`, `World`, `Interactable`, `Decorative`, with the assignment rules in DL-418. Sorting order back to front: `Default`, `Background`,
+`Environment`, `DecorativeSeats`, `Characters`, `Foreground`. No tags were requested.
 
 <a id="cfg-05"></a>
-### CFG-05: Build Settings scene list — **Open**
-Once the main scene exists, make it the first build scene and drop SampleScene from the list. **Affects:** P1-05, P1-52.
+### CFG-05: Build Settings scene list — **Resolved → DL-415 (PROVISIONAL)**
+`Main.unity` first; SampleScene removed from the list once Main exists; SampleScene asset kept.
 
 <a id="cfg-06"></a>
-### CFG-06: Git workflow and committing source files — **Open**
-- **Known:** GitHub Desktop is used. The working branch is `docs/project-foundation`. `Documentation/Source/` now holds 2 `.docx` files (~85 KB each),
-  `index.html` (~330 KB) and 8 SVGs (~29–62 KB). All untracked so far.
-- **Recommendation:** commit all source files with the docs (small; no LFS needed). Use one short-lived branch per task afterwards.
+### CFG-06: Git workflow and committing source files — **Partly resolved**
+- **Resolved:** the source files were committed with the docs in `b0fea4f` and pushed on `docs/project-foundation`. P1-05 works on
+  the local branch `feature/prototype1-foundation` (DL-402).
+- **Open:** a general branch-per-task convention, and when/how `feature/prototype1-foundation` is published. Pushing it needs the user's approval.

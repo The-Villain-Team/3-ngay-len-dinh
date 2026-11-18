@@ -26,7 +26,8 @@ At the end of the day, Daily Merit is compared with a reward threshold of 7.
 
 ## 3. Engine and current technical setup (verified in the repository, 2026-11-18)
 
-- Unity **6000.6.9f1**, Universal 2D / URP with 2D Renderer. Unity project root is `Game/`.
+- Unity **6000.6.9f1**, Universal 2D / URP with 2D Renderer, target Windows PC: formally confirmed by the user (DL-401, P1-01 audit).
+  Unity project root is `Game/`. The P1-05 setup baseline (scenes, input, layers, assemblies) is approved but not yet applied (DL-403 – DL-423).
 - New Input System only. The project-wide actions asset is still the **Unity template** (it includes `Interact` on **E**, which
   the sources forbid; see [CFG-03](../Design/OPEN_QUESTIONS.md#cfg-03)).
 - Force Text serialization, visible meta files, Domain Reload + Scene Reload enabled.
@@ -51,7 +52,7 @@ Greybox and functional UI only: readability and interaction come before visual p
 | 1 | The day starts at **Bến Thành**. The protagonist is already **seated at T1-04** in Toa 1 | CONFIRMED (DL-206) |
 | 2 | The train journey and the Timer run in parallel. Timer duration is configurable | CONFIRMED (DL-210). When the Timer starts: TBD ([GD-09](../Design/OPEN_QUESTIONS.md#gd-09)) |
 | 3 | At the next station Báo boards, walks to the protagonist and automatically starts the seat request: give the seat, refuse, or Investigate and expose | CONFIRMED (DL-209, DL-117) |
-| 4 | The player explores four connected cars: **A/D** move left/right, **W** (hold) stands up, **S** sits down. The player must stand before moving. No depth movement, no E key. Left-click interacts with NPCs | CONFIRMED (DL-202, DL-203, DL-105, DL-106). Arrow keys, which seat S takes, and click-to-sit: TBD ([GD-10](../Design/OPEN_QUESTIONS.md#gd-10)) |
+| 4 | The player explores four connected cars: **A/D** (or ←/→) move left/right, **W** (or ↑, hold) stands up, **S** (or ↓) sits down. The player must stand before moving. No depth movement, no E key. Left-click interacts with NPCs; click, Space or Enter advance dialogue | CONFIRMED (DL-202, DL-203, DL-105, DL-106, DL-112); arrow keys PROVISIONAL (DL-406, DL-419). Which seat S takes, and click-to-sit: TBD ([GD-10](../Design/OPEN_QUESTIONS.md#gd-10)) |
 | 5 | Talking, choosing and investigating set Story Flags. Merit is awarded once per award (values are baselines for testing) | CONFIRMED rules (DL-115); values BASELINE FOR TESTING (DL-213) |
 | 6 | Khánh (Toa 3) and his girlfriend (Toa 4): connecting both sides allows Ending 1 (proposal). Otherwise Ending 2 (open ending) plays at An Phú if at least one side was discovered | CONFIRMED (DL-118, DL-123, DL-214, DL-215) |
 | 7 | The journey continues after any story ending | CONFIRMED (DL-211) |

@@ -76,6 +76,12 @@ Mỗi task dưới đây có thể được đưa vào một trang Notion riêng
 
 _Confirm engine & perform project audit_
 
+> **[Added note – 2026-11-19, P1-01 audit]** Not part of the source text.
+>
+> - CONFIRMED: the user formally confirmed **Unity 6000.6.9f1** and **Windows PC** (DL-401). The working branch is `feature/prototype1-foundation` (DL-402).
+> - The audit report deliverable is recorded in [ARCHITECTURE.md §1.3](../../Technical/ARCHITECTURE.md#13-p1-01-audit-record). "Project mở được" is supported by
+>   Editor log evidence only (last session 2026-11-18). The "Q1" decision list is not available ([SRC-03](../../Design/OPEN_QUESTIONS.md#src-03)).
+
 | NGƯỜI PHỤ TRÁCH | TÌNH TRẠNG | NHÃN | HẠN CHÓT | TASK ID | LOẠI NỘI DUNG |
 |---|---|---|---|---|---|
 | Member A | Not started | Decision | Not set | P1-01 | Mô tả triển khai |
@@ -279,6 +285,29 @@ _Project & scene setup_
 >
 > - CONFIRMED input meaning: A/D horizontal movement, W hold-to-stand, S sit, left mouse, Space/Enter, ESC, no E (DL-202, DL-203, DL-105). The text "WASD/mũi tên" below predates this decision.
 > - TBD: arrow keys and seat selection for S ([GD-10](../../Design/OPEN_QUESTIONS.md#gd-10)); input-action layout ([CFG-03](../../Design/OPEN_QUESTIONS.md#cfg-03)).
+>
+> **[Added note – 2026-11-19, P1-05 working baseline, finalized]** Supersedes the input bullets above where they differ. Approved for implementation, revisable (DECISION_LOG §5–6).
+>
+> - PROVISIONAL: input per DL-406 – DL-409, DL-417, DL-419:
+>   - A/D + Left/Right arrows: horizontal movement.
+>   - Hold W + Up arrow: stand. Same hold rule for both, timed in code from the tuning config.
+>   - S + Down arrow: sit.
+>   - **Space and Enter both advance dialogue**, as the text below says ("Space/Enter").
+>   - UI Submit has no Enter binding. UI Cancel = Escape. Mouse position + left click.
+>   - No E. Only the Keyboard&Mouse scheme (Gamepad, Touch, XR, Joystick and Pen removed). `InputActionReference` wiring.
+> - PROVISIONAL: scenes `Assets/_Project/Scenes/Main/Main.unity` and `Assets/_Project/Scenes/Test/Prototype1_Test.unity`. Build list: Main first,
+>   SampleScene removed but its asset kept (DL-403, DL-415).
+> - PROVISIONAL: namespace/assemblies `CongQuaExpress`, `CongQuaExpress.Game`, `CongQuaExpress.Tests.EditMode`. Script folders Core, Player, Train,
+>   NPC, Interaction, Dialogue, Systems, UI, with their responsibilities (DL-420). EditMode tests in `Assets/_Project/Tests/EditMode/` (DL-421).
+>   LF line endings for new scripts (DL-404, DL-405, DL-413). This is the "cấu trúc tương đương" for the folder groups named below *(INFERRED)*.
+> - PROVISIONAL: layers Player/NPC/World/Interactable/Decorative with the assignment rules in DL-418. Sorting order back to front:
+>   Default, Background, Environment, DecorativeSeats, Characters, Foreground (DL-410, DL-411, DL-422).
+> - BASELINE FOR TESTING: 1 Rev B unit = 1 Unity unit; orthographic size 2.925 for the seated interaction view (Rev B F1), at 16:9.
+>   Not a follow-camera spec (DL-412, DL-423).
+> - CONFIRMED: engine Unity 6000.6.9f1 / Windows PC (DL-401); work on `feature/prototype1-foundation` (DL-402); global gravity unchanged (DL-416);
+>   product name unchanged until P1-52 (DL-414).
+> - Minor remainder: keep the UI `Navigate` action empty or delete it ([TA-11](../../Design/OPEN_QUESTIONS.md#ta-11)). Seat selection for S remains [GD-10](../../Design/OPEN_QUESTIONS.md#gd-10) (needed by P1-14, not P1-05).
+> - Solo arrangement (DL-001): the source's "hai thành viên" checks become "the user's machine plus a fresh clone" *(INFERRED adaptation; the source text is unchanged)*.
 
 | NGƯỜI PHỤ TRÁCH | TÌNH TRẠNG | NHÃN | HẠN CHÓT | TASK ID | LOẠI NỘI DUNG |
 |---|---|---|---|---|---|
@@ -623,6 +652,8 @@ _Player movement & collision_
 >
 > - CONFIRMED: movement is horizontal only. A = left, D = right, no depth movement; the player must be standing to move (DL-202, DL-203). This supersedes "WASD và phím mũi tên để di chuyển theo bốn hướng" and the W/S depth handling described below.
 > - TBD: arrow-key mapping ([GD-10](../../Design/OPEN_QUESTIONS.md#gd-10)).
+>
+> **[Added note – 2026-11-19, P1-05 working baseline]** PROVISIONAL: Left/Right arrows are alternative horizontal movement keys (DL-406). This resolves the arrow-key TBD above.
 
 | NGƯỜI PHỤ TRÁCH | TÌNH TRẠNG | NHÃN | HẠN CHÓT | TASK ID | LOẠI NỘI DUNG |
 |---|---|---|---|---|---|
@@ -676,6 +707,12 @@ _Player state machine & hold-to-stand_
 > - CONFIRMED: hold-to-stand uses **W** (configurable duration; BASELINE 0.45 s). **S** sits. The player must stand before moving (DL-203).
 > - TBD: whether movement continues automatically after standing (the source sentence "Nếu vẫn giữ hướng sau khi đứng xong…" assumed direction keys) ([GD-10](../../Design/OPEN_QUESTIONS.md#gd-10)).
 > - PROVISIONAL: GameState owns global modes; the Player states Dialogue/FocusView/Ending follow GameState (DL-301).
+>
+> **[Added note – 2026-11-19, P1-05 working baseline]**
+>
+> - PROVISIONAL: the Up arrow is an alternative Stand input and Down arrow an alternative Sit input (DL-406).
+> - PROVISIONAL: the hold is measured **in code** against the configurable value. The Input System Hold interaction is not used (DL-407).
+> - PROVISIONAL: the Up arrow uses exactly the same hold-duration behaviour as W (DL-419).
 
 | NGƯỜI PHỤ TRÁCH | TÌNH TRẠNG | NHÃN | HẠN CHÓT | TASK ID | LOẠI NỘI DUNG |
 |---|---|---|---|---|---|
@@ -1131,6 +1168,11 @@ Comments: Để trống – cập nhật trao đổi trong Notion sau khi import
 ## P1-22 · Dialogue Box & Choice UI
 
 _Dialogue box & choice UI_
+
+> **[Added note – 2026-11-19, P1-05 working baseline]** Not part of the source text.
+>
+> - The source requirement below applies unchanged: dialogue advances with **click, Space or Enter** (DL-112, DL-417). An earlier same-day
+>   proposal (DL-406, Enter as UI Submit only) was withdrawn. Choices remain left-click. UI Submit has no Enter binding, so Enter is not handled twice.
 
 | NGƯỜI PHỤ TRÁCH | TÌNH TRẠNG | NHÃN | HẠN CHÓT | TASK ID | LOẠI NỘI DUNG |
 |---|---|---|---|---|---|

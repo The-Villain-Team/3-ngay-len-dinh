@@ -130,6 +130,8 @@ All consumers subscribe to `ModeChanged` (C# event, DL-302 PROVISIONAL).
   cameo/background NPCs and the decorative row are not. The router checks the lock and range (from the player, or the Seat Anchor when
   seated) and then dispatches or requests the Too Far toast "Nhân vật đang ở quá xa." No auto-target, no auto-walk, no E key.
   No new NPC click while an interaction runs (GDD §4.5). No interaction through large obstacles (GDD §5.3).
+- **Layers (PROVISIONAL, DL-418):** interaction raycasts include **`NPC`** (clickable NPCs stay on their own layer) and **`Interactable`**
+  (gameplay seats, clickable props). `Decorative`, `World` and `Player` are never pick targets (`World` may still act as an obstacle for a line-of-sight check, GD-05).
 - **PROPOSED API:**
   ```csharp
   enum InteractableKind { Npc, Seat, Other }
@@ -173,7 +175,7 @@ All consumers subscribe to `ModeChanged` (C# event, DL-302 PROVISIONAL).
       void ShowLine(string speaker, string text);
       void ShowChoices(IReadOnlyList<string> choiceTexts);
       void Hide();
-      event Action AdvanceRequested;          // click / Space / Enter (DL-112)
+      event Action AdvanceRequested;          // click / Space / Enter (DL-112, DL-417)
       event Action<int> ChoiceSelected;       // left click
   }
   interface IThoughtView { void ShowThought(string text); event Action Closed; }   // close rule TBD (GD-08)
@@ -308,3 +310,4 @@ enum EventRunState { NotRun, Running, Done }
 |---|---|---|---|
 | v0 (draft) | 2026-11-18 | Initial proposal from P1-06 scope and handoff responsibility rules | not approved |
 | v0.1 (draft) | 2026-11-18 | Applied the clarification round: gameplay row only; stand-first transfer with a proposed `CompleteTransfer`; W/S/A/D player contract; Báo triggered by station arrival (`StationArrived`); `D1_KHANH_CONNECTED`; composite flags; Merit values as baselines; Ending 2 +1 as a choice effect; Timer/journey parallel; Day End sequence; fixed Ending 2 viewpoint; no Dialogue camera. Direction marked PROVISIONAL (DL-301 – DL-303) | direction approved (PROVISIONAL); contracts not approved |
+| v0.1 (draft, edit) | 2026-11-19 | Comments only, no signature change. `IDialogueView.AdvanceRequested`: click / Space / Enter (DL-417; this replaces a same-day edit based on DL-406). §4: interaction raycasts include layers `NPC` and `Interactable` (DL-418) | contracts not approved |
