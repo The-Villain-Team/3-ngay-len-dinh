@@ -7,7 +7,8 @@
 >
 > Labels: **Recommendation** = Claude's suggestion, not a decision. **Blocks** = the listed tasks should not be
 > finalized until this is answered. Created 2026-11-18; updated 2026-11-18 after the design clarification round
-> (DL-201 – DL-218, DL-301 – DL-304); updated 2026-11-19 after the P1-01 audit / P1-05 plan review (DL-401 – DL-416) and the P1-05 final review (DL-417 – DL-423).
+> (DL-201 – DL-218, DL-301 – DL-304); updated 2026-11-19 after the P1-01 audit / P1-05 plan review (DL-401 – DL-416) and the P1-05 final review (DL-417 – DL-423);
+> updated 2026-11-19 after the P1-05 implementation (DL-424 – DL-431, new TA-13).
 
 ## Priority overview (open items only)
 
@@ -25,14 +26,14 @@ Ordered by how much downstream work each question blocks.
 | 8 | [ST-06](#st-06) | Edge cases of awarding Ending 2's +1 at "Thôi, đừng buồn" | P1-27, P1-36, P1-41, P1-49 |
 | 9 | [GD-05](#gd-05) | Interaction range (GDD 1.5× width vs Rev B r ≈ 3.4u) and seat-click edge cases | P1-19, P1-20 |
 | 10 | [TA-05](#ta-05), [TA-07](#ta-07), [TA-08](#ta-08) | Dialogue data format, physics body type, camera implementation | P1-12, P1-16, P1-24 and later |
-| – | [TA-12](#ta-12), [GD-15](#gd-15), [ST-07](#st-07), [ST-08](#st-08), [GD-07](#gd-07), [GD-08](#gd-08), [GD-14](#gd-14), [ST-03](#st-03), [ST-04](#st-04), [ST-05](#st-05), [CFG-01](#cfg-01), [CFG-06](#cfg-06), [TA-09](#ta-09), [SRC-03](#src-03) – [SRC-05](#src-05) | narrower impact | see sections |
+| – | [TA-12](#ta-12), [TA-13](#ta-13), [GD-15](#gd-15), [ST-07](#st-07), [ST-08](#st-08), [GD-07](#gd-07), [GD-08](#gd-08), [GD-14](#gd-14), [ST-03](#st-03), [ST-04](#st-04), [ST-05](#st-05), [CFG-01](#cfg-01), [CFG-06](#cfg-06), [TA-09](#ta-09), [SRC-03](#src-03) – [SRC-05](#src-05) | narrower impact | see sections |
 
 ## Status summary
 
 | Status | IDs |
 |---|---|
-| **Resolved** | SRC-01, SRC-02 (DL-013), GD-02 (DL-206/207, remainder in GD-09/GD-13), GD-03 (DL-209, remainder in GD-11), GD-04 (DL-203, remainder in GD-10), ST-02 (DL-123), TA-03 (DL-302, PROVISIONAL), TA-04 (DL-303, PROVISIONAL), TA-06 (DL-304, PROVISIONAL; font remains), TA-10 (DL-301, PROVISIONAL), **CFG-02 (DL-401)**, **TA-01 (DL-403)**, **TA-02 (DL-404/405/413; details in TA-11)**, **CFG-03 (DL-406 – DL-409; details in TA-11)**, **CFG-04 (DL-410/411, DL-418, DL-422)**, **CFG-05 (DL-415)**, **TA-11 (DL-417 – DL-421; minor remainder noted there)** |
-| **Partly resolved** | GD-01 (DL-201/202/204/205; remainder GD-14), GD-06 (DL-210/212), GD-07 (DL-204/210/212/213, camera frame DL-412), GD-10 (arrow keys DL-406, Up-arrow hold DL-419), GD-14 (draw order DL-411/DL-422, layer DL-418), ST-01 (DL-215), ST-04, CFG-01 (DL-012 → title; Player Settings deferred to P1-52, DL-414), CFG-06 (branch DL-402; sources committed in `b0fea4f`), TA-05 (DL-303), TA-07 (DL-202, DL-416) |
+| **Resolved** | SRC-01, SRC-02 (DL-013), GD-02 (DL-206/207, remainder in GD-09/GD-13), GD-03 (DL-209, remainder in GD-11), GD-04 (DL-203, remainder in GD-10), ST-02 (DL-123), TA-03 (DL-302, PROVISIONAL), TA-04 (DL-303, PROVISIONAL), TA-06 (DL-304, PROVISIONAL; font remains), TA-10 (DL-301, PROVISIONAL), **CFG-02 (DL-401)**, **TA-01 (DL-403)**, **TA-02 (DL-404/405/413; details in TA-11)**, **CFG-03 (DL-406 – DL-409; details in TA-11)**, **CFG-04 (DL-410/411, DL-418, DL-422)**, **CFG-05 (DL-415)**, **TA-11 (DL-417 – DL-421; remainder DL-431)** |
+| **Partly resolved** | GD-01 (DL-201/202/204/205; remainder GD-14), GD-06 (DL-210/212), GD-07 (DL-204/210/212/213, camera frame DL-412), GD-10 (arrow keys DL-406, Up-arrow hold DL-419), GD-14 (draw order DL-411/DL-422, layer DL-418), ST-01 (DL-215), ST-04, CFG-01 (DL-012 → title; Player Settings deferred to P1-52, DL-414), CFG-06 (branch DL-402, superseded by DL-424; sources committed in `b0fea4f`), TA-05 (DL-303), TA-07 (DL-202, DL-416) |
 | **Open** | everything else listed in the priority overview |
 
 ---
@@ -343,7 +344,7 @@ GameState owns the global modes. The Player state machine reacts to `ModeChanged
 *(the Player-side detail is INFERRED from DL-301; to be fixed in P1-06)*.
 
 <a id="ta-11"></a>
-### TA-11: P1-05 setup details not covered by the approved baseline — **Resolved → DL-417 – DL-421 (PROVISIONAL)**
+### TA-11: P1-05 setup details not covered by the approved baseline — **Resolved → DL-417 – DL-421 (PROVISIONAL); remainder resolved → DL-431**
 Raised 2026-11-19, resolved the same day by the final review:
 1. **Layer assignment** → DL-418. Clickable NPCs stay on `NPC`; seats and clickable props on `Interactable`; raycasts include `NPC` + `Interactable`.
 2. **EditMode test folder** → DL-421: `Assets/_Project/Tests/EditMode/`.
@@ -355,6 +356,11 @@ Raised 2026-11-19, resolved the same day by the final review:
 7. **Control schemes** → DL-419: only Keyboard&Mouse kept.
 - **Minor remainder (non-blocking, decide during P1-05):** the UI `Navigate` action is left with no bindings (DL-408). Keep it empty for
   the UI input module, or delete it? *Recommendation:* keep it empty, like Submit, so the module configuration stays standard.
+- **[Update 2026-11-19, P1-05 implementation]** The implemented input asset **keeps `Navigate` with no bindings** (verified in
+  `InputSystem_Actions.inputactions`). This matches the recommendation, but no explicit user decision is recorded yet. Confirm or
+  change it at P1-21 at the latest.
+- **[Resolved 2026-11-19 → DL-431]** The user confirmed the recommendation: keep `Navigate` without keyboard bindings, keep `Submit`
+  without a keyboard binding, keep `Cancel` on Escape; UI choices stay mouse-driven. Nothing remains open in TA-11.
 
 <a id="ta-12"></a>
 ### TA-12: Folder for systems not named in the DL-420 mapping — **Open (new, 2026-11-19), non-blocking for P1-05**
@@ -364,6 +370,24 @@ Raised 2026-11-19, resolved the same day by the final review:
   Ending logic (P1-35/36), tuning config types (P1-04).
 - **Recommendation:** decide each one at its own `/start-task`. Placeholder suggestion in [ARCHITECTURE §2.2](../Technical/ARCHITECTURE.md#22-scripts-and-folders) (PROPOSED).
 - **Blocks:** no (none of these systems is created in P1-05).
+
+<a id="ta-13"></a>
+### TA-13: URP post-processing shader warnings in the Windows player — **Open (new, 2026-11-19), deferred (DL-430)**
+- **Observed (CONFIRMED, P1-05 build, `Player.log`):** `Shader '… /Bloom' is not supported or has been stripped from the build (in
+  'BloomPostProcessPass'). PostProcessing render passes will not execute.` 17 times, plus the same message once or twice for
+  GaussianDepthOfField, BokehDepthOfField, CameraMotionBlur and PaniniProjection. They appear right after the scene loads. No stack traces,
+  no errors, and the player runs normally.
+- **Evidence (CONFIRMED, read in the Editor):** Main Camera `renderPostProcessing = false`; no Volume in `Main.unity`; the URP asset has
+  one renderer (`Renderer2D.asset`, index 0) with no renderer features but with `postProcessData` = URP's default `PostProcessData`;
+  the URP default Volume Profile (`Assets/Settings/DefaultVolumeProfile.asset`) contains Bloom with intensity 0; URP shader stripping
+  `stripUnusedPostProcessingVariants = true`; URP 17.6.0.
+- **Diagnosis (INFERRED):** the shaders are correctly stripped because nothing in the build uses post-processing. Because `Renderer2D`
+  still references `PostProcessData`, URP creates the post-processing passes, each pass checks its shader and logs the warning, and the
+  pass then does nothing. Bloom is not enabled by mistake, and this does not look like a package bug.
+- **Options (PROPOSED):** (a) if Prototype 1 uses no post-processing, clear `postProcessData` on `Renderer2D`; (b) if post-processing is
+  planned, add a Volume and enable post-processing on the camera, or turn off "Strip Unused Post Processing Variants". Re-check the
+  player log after the next build either way.
+- **Blocks:** no. Revisit when camera/visual work starts (P1-16) or before the final build (P1-52).
 
 ---
 
@@ -411,3 +435,6 @@ Layers `Player`, `NPC`, `World`, `Interactable`, `Decorative`, with the assignme
 - **Resolved:** the source files were committed with the docs in `b0fea4f` and pushed on `docs/project-foundation`. P1-05 works on
   the local branch `feature/prototype1-foundation` (DL-402).
 - **Open:** a general branch-per-task convention, and when/how `feature/prototype1-foundation` is published. Pushing it needs the user's approval.
+- **[Update 2026-11-19]** P1-05 was actually implemented on `feature/p1-05-project-setup` (DL-424), which follows a per-task naming
+  pattern *(INFERRED)*. Still open: whether that becomes the convention, a commit-message convention, and when this branch is
+  committed, pushed and merged (each needs the user's approval).

@@ -23,22 +23,24 @@
 
 | Work | Where | Notes |
 |---|---|---|
-| C# scripts, EditMode tests, data files, documentation, diff review, code analysis | **Claude Code / VS Code** | Claude can write and read files. It **cannot** open the Unity Editor, enter Play Mode, or see the game. |
-| Scenes, GameObjects, components, prefabs, Inspector wiring (DL-302), ScriptableObject asset instances (DL-303), layers/tags, input-actions editing, Build Settings, Player Settings, package changes | **Unity Editor** (user) | Claude gives step-by-step instructions and checks the resulting YAML diff afterwards. It does not hand-edit scenes or prefabs. |
+| C# scripts, EditMode tests, data files, documentation, diff review, code analysis | **Claude Code / VS Code** | Claude can write and read files. It cannot launch the Unity Editor itself. *Since P1-05 (DL-425):* when the official Unity MCP connection to an already-running Editor is available and verified, Claude can inspect and drive that Editor (see CLAUDE.md). It never reports a manual gameplay test as passed. |
+| Scenes, GameObjects, components, prefabs, Inspector wiring (DL-302), ScriptableObject asset instances (DL-303), layers/tags, input-actions editing, Build Settings, Player Settings, package changes | **Unity Editor** (user) | Claude gives step-by-step instructions and checks the resulting YAML diff afterwards (Unity can stay open for that check). It does not hand-edit scenes or prefabs. With explicit approval, simple serialized settings (for example `ProjectSettings/` values) can instead be applied by Claude in one batch while Unity is closed (see below). |
 | Compiling, running EditMode/PlayMode tests | **Unity Editor** (Test Runner) by default | Batch mode only if the user approves and the Editor is closed ([TA-09](../../Design/OPEN_QUESTIONS.md#ta-09)). |
 | Feel, camera, collision, UI readability, full play-throughs, validating BASELINE values | **Manual gameplay testing** (user) | Claude writes checklists. It never reports a manual test as passed. |
 | Commits, pushes, PRs, merges | **GitHub Desktop / GitHub** (user) | Claude never commits, pushes, merges or rebases without explicit approval. |
 
-**When Unity must be open or closed** (corrects the earlier P1-05 plan wording "Unity must be closed before every step touching `Game/`"):
-- **Close Unity** before external tools (Claude Code, VS Code, the shell) directly create or edit Unity project files such as `.asmdef`,
-  `.inputactions`, `.unity`, `.prefab`, `.asset`, or anything in `ProjectSettings/`. Also close it before Git operations that need an unlocked
-  project (for example checkout, pull, or discarding changes to Unity files).
-- **Open Unity** for steps explicitly assigned to the Unity Editor (creating scenes and folders, editing input actions, Tags & Layers,
-  Build Settings, Inspector wiring, Play Mode, builds).
-- **Never externally modify a file while Unity is editing that same file.** After an external edit, let Unity reimport it on focus and
-  check the console.
-- Editing C# scripts in VS Code while Unity is open is normal and allowed; Unity recompiles on focus. This follows CLAUDE.md
-  ("Close the Unity Editor before performing file operations inside `Game/` from outside Unity").
+**When Unity must be open or closed:** the full rules are in
+[CLAUDE.md § Unity Editor: open or closed?](../../../CLAUDE.md#unity-editor-open-or-closed). Summary:
+- **Unity can stay open** for read-only checks (Git inspection, logs, diff verification), documentation, C# and other
+  plain-text files Unity only reads (`.cs`, `.asmdef`, JSON data), and Git `status`/`diff`/`log`/`add`/`commit`.
+- **Prefer the Unity Editor** for scenes, prefabs, Project Settings, Editor-managed assets, Play Mode, tests and builds.
+- **Unity must be closed** only before external edits to `ProjectSettings/`, scenes, prefabs or other `.asset` files,
+  external operations that replace, delete or check out files Unity manages, Git operations that overwrite them
+  (branch switch, pull/merge of Unity assets, reset, restore), and batch-mode runs.
+- **Never let Unity and an external tool write the same file at the same time.** Batch all closed-Unity edits:
+  close once, apply everything, validate the diff, reopen once.
+
+This replaces earlier, stricter wording ("close Unity before every external file operation in `Game/`").
 
 ## Phase overview
 
@@ -69,7 +71,7 @@
 | Sources | Handoff, GDD Draft v0.95 and Rev B layouts are all in `Documentation/Source/` (DL-013). The Q1 list is missing. |
 | Design | Clarification round done: layout, controls, start state, Báo trigger, Merit status, Ending 2 Merit timing (DL-201 – DL-218). Technical direction PROVISIONAL (DL-301 – DL-304). P1-05 working baseline approved and finalized 2026-11-19 (DL-401 – DL-423), not yet applied. |
 | Tasks | None implemented. P1-01 audit done and engine formally confirmed (DL-401; record in [ARCHITECTURE §1.3](../../Technical/ARCHITECTURE.md#13-p1-01-audit-record)); its status is updated in Notion by the user. P1-05 has repository groundwork only. |
-| Branch | P1-05 work happens on `feature/prototype1-foundation` (DL-402). |
+| Branch | P1-05 work happens on `feature/prototype1-foundation` (DL-402). *Superseded: P1-05 was implemented on `feature/p1-05-project-setup` (DL-424).* |
 
 ---
 
@@ -97,6 +99,7 @@
 - **Prerequisites:** the P1-05 working baseline is approved and finalized (DL-403 – DL-423): scenes, namespace/assemblies, script folders
   and responsibilities, test folder, input, layers and assignment, sorting order, unit scale/camera size, editor settings, build list.
   The one minor remainder (keep the empty UI `Navigate` action?) is in [TA-11](../../Design/OPEN_QUESTIONS.md#ta-11) and is decided during P1-05.
+  *Decided 2026-11-19: keep it without bindings (DL-431).*
   Project-settings changes still need explicit approval at the time they are made (CLAUDE.md).
 - **Deliverables:**
   - `Assets/_Project/Scenes/Main/Main.unity` and `Assets/_Project/Scenes/Test/Prototype1_Test.unity`; Build Settings: Main first,
@@ -120,6 +123,14 @@
 - **Claude Code:** config classes, asmdef files, folder plan, Editor step lists, diff review.
 - **Unity Editor / manual:** scenes, input actions, layers, Build Settings, config asset instances, test build.
 - **Blockers:** approvals for ProjectSettings changes.
+- **P1-05 result (2026-11-19, branch `feature/p1-05-project-setup`):** all P1-05 deliverables above are applied (the tuning
+  ScriptableObjects belong to P1-04 and are still to do). Verified on the user's machine: Main in Play Mode with no Console errors, Windows test build
+  succeeded and the executable ran, no `<Keyboard>/e` binding. **Not verified yet:** a fresh clone opening and running the project
+  (needs a commit/push), so P1-05 stays **partially open**; the branch/commit convention (CFG-06) is also still open. Deferred: post-processing shader warnings in the player log ([TA-13](../../Design/OPEN_QUESTIONS.md#ta-13)).
+  Record: [ARCHITECTURE §1.4](../../Technical/ARCHITECTURE.md#14-p1-05-implementation-record); decisions DL-424 – DL-430.
+- **Tooling added in P1-05 (DL-425):** Claude Code can now drive the running Unity Editor through Unity's official MCP integration
+  (scenes, settings, Play Mode, builds, Console). The rules are in CLAUDE.md; Editor changes made this way are still reported for
+  review, and manual gameplay testing stays with the user.
 
 ## Phase 3: Shared architecture & interfaces
 

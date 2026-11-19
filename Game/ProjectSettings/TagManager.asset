@@ -2,7 +2,7 @@
 %TAG !u! tag:unity3d.com,2011:
 --- !u!78 &1
 TagManager:
-  serializedVersion: 2
+  serializedVersion: 3
   tags: []
   layers:
   - Default
@@ -11,11 +11,11 @@ TagManager:
   - 
   - Water
   - UI
-  - 
-  - 
-  - 
-  - 
-  - 
+  - Player
+  - NPC
+  - World
+  - Interactable
+  - Decorative
   - 
   - 
   - 
@@ -41,3 +41,21 @@ TagManager:
   - name: Default
     uniqueID: 0
     locked: 0
+  - name: Background
+    uniqueID: 1413443358
+    locked: 0
+  - name: Environment
+    uniqueID: 719515004
+    locked: 0
+  - name: DecorativeSeats
+    uniqueID: 1138665876
+    locked: 0
+  - name: Characters
+    uniqueID: 490076961
+    locked: 0
+  - name: Foreground
+    uniqueID: 1163689760
+    locked: 0
+  m_RenderingLayers:
+  - Default
+  m_MigratedRenderPipelines: []

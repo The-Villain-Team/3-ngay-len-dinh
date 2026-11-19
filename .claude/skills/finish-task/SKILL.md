@@ -9,6 +9,8 @@ argument-hint: "P1-xx"
 Task: `$ARGUMENTS` (if missing, infer it from the conversation and confirm with the user)
 
 ## 1. Review the changes
+- This review is read-only: Unity can stay open. Ask the user to **File → Save Project** first so Editor changes are
+  on disk (CLAUDE.md § "Unity Editor: open or closed?").
 - Run `git status` and `git diff` (plus `git diff --stat`). Check untracked files too.
 - List every changed or new file. Flag anything unrelated to the task, generated folders (`Library/`, `Temp/`,
   `Logs/`, `UserSettings/`, `*.csproj`, `*.sln*`), assets missing their `.meta`, or `.meta` files without an asset.

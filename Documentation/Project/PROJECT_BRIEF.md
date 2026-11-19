@@ -24,16 +24,17 @@ details, uncovers their stories and makes moral decisions that earn or lose **C�
 At the end of the day, Daily Merit is compared with a reward threshold of 7.
 *(CONFIRMED: GDD Parts 1–3, 7, 11. The GDD describes MVP 1.0 Day 1. Prototype 1 is a smaller slice, see §7.)*
 
-## 3. Engine and current technical setup (verified in the repository, 2026-11-18)
+## 3. Engine and current technical setup (verified in the repository, 2026-11-18; updated after P1-05, 2026-11-19)
 
 - Unity **6000.6.9f1**, Universal 2D / URP with 2D Renderer, target Windows PC: formally confirmed by the user (DL-401, P1-01 audit).
-  Unity project root is `Game/`. The P1-05 setup baseline (scenes, input, layers, assemblies) is approved but not yet applied (DL-403 – DL-423).
-- New Input System only. The project-wide actions asset is still the **Unity template** (it includes `Interact` on **E**, which
-  the sources forbid; see [CFG-03](../Design/OPEN_QUESTIONS.md#cfg-03)).
+  Unity project root is `Game/`. The P1-05 setup baseline (scenes, input, layers, assemblies) is **applied** on branch
+  `feature/p1-05-project-setup`, not committed yet ([ARCHITECTURE §1.4](../Technical/ARCHITECTURE.md#14-p1-05-implementation-record)).
+- New Input System only. The project-wide actions asset now holds the P1-05 actions (no E binding; DL-406 – DL-409, DL-417, DL-419).
 - Force Text serialization, visible meta files, Domain Reload + Scene Reload enabled.
-- Packages of note: Input System 1.20.1, URP 17.6.0, uGUI 2.6.0 (includes TextMeshPro), Test Framework 1.8.0, Timeline 6.6.0.
-  Cinemachine is not installed.
-- Content: only the template `SampleScene`. No scripts, prefabs, data, asmdefs, tags or custom layers yet.
+- Packages of note: Input System 1.20.1, URP 17.6.0, uGUI 2.6.0 (includes TextMeshPro), Test Framework 1.8.0, Timeline 6.6.0,
+  Unity Pipeline 1.0.0 (Editor automation, DL-425). Cinemachine is not installed.
+- Content: `Main.unity` and `Prototype1_Test.unity` (camera + global 2D light only), layers and sorting layers, the
+  `CongQuaExpress` assemblies and script folders. No C# scripts, prefabs or data yet. SampleScene kept, not in the build.
 - Technical direction (PROVISIONAL, DL-301 – DL-304): GameState owns game modes; C# events with Inspector wiring;
   ScriptableObjects for configurable gameplay data; uGUI + TextMeshPro. Details: [ARCHITECTURE.md](../Technical/ARCHITECTURE.md).
 
