@@ -79,6 +79,7 @@ _Confirm engine & perform project audit_
 > **[Added note – 2026-11-19, P1-01 audit]** Not part of the source text.
 >
 > - CONFIRMED: the user formally confirmed **Unity 6000.6.9f1** and **Windows PC** (DL-401). The working branch is `feature/prototype1-foundation` (DL-402).
+>   *[Update 2026-11-19: P1-05 was implemented on `feature/p1-05-project-setup` instead (DL-424).]*
 > - The audit report deliverable is recorded in [ARCHITECTURE.md §1.3](../../Technical/ARCHITECTURE.md#13-p1-01-audit-record). "Project mở được" is supported by
 >   Editor log evidence only (last session 2026-11-18). The "Q1" decision list is not available ([SRC-03](../../Design/OPEN_QUESTIONS.md#src-03)).
 
@@ -308,6 +309,37 @@ _Project & scene setup_
 >   product name unchanged until P1-52 (DL-414).
 > - Minor remainder: keep the UI `Navigate` action empty or delete it ([TA-11](../../Design/OPEN_QUESTIONS.md#ta-11)). Seat selection for S remains [GD-10](../../Design/OPEN_QUESTIONS.md#gd-10) (needed by P1-14, not P1-05).
 > - Solo arrangement (DL-001): the source's "hai thành viên" checks become "the user's machine plus a fresh clone" *(INFERRED adaptation; the source text is unchanged)*.
+>
+> **[Added note – 2026-11-19, P1-05 implementation and verification]** Not part of the source text. Full record:
+> [ARCHITECTURE.md §1.4](../../Technical/ARCHITECTURE.md#14-p1-05-implementation-record). Decisions made during implementation: DL-424 – DL-430.
+>
+> - Branch: implemented on `feature/p1-05-project-setup` (DL-424). The branch named in the note above (DL-402) was not used. Not committed yet.
+> - Applied: folders and assemblies, input actions, layers and sorting layers, Editor settings, `Main.unity` and `Prototype1_Test.unity`
+>   (Lit 2D URP template; Main Camera orthographic 2.925 + Global Light 2D only), build list = Main only. Unity Pipeline package added for
+>   Editor automation (DL-425).
+> - Acceptance status *(user's machine only)*:
+>   - "Build thử hoặc run target thành công": **met (verified).** Windows build succeeded (0 errors) and the executable launched and ran;
+>     the Main scene also ran in Play Mode without errors.
+>   - "Không có binding E cho tương tác NPC/ghế": **met (verified).** No `<Keyboard>/e` binding and no `Interact` action.
+>   - "Cả hai thành viên có thể pull project và mở/chạy scene khởi động": **not verified.** It works on the user's machine. The
+>     fresh-clone check (DL-001 adaptation) needs the work committed and pushed first.
+> - Deliverables: the folder/scene structure, input mapping and project configuration exist. "Quy tắc cộng tác" is covered by CLAUDE.md
+>   (Git and Unity rules, scene ownership); the branch/commit convention is still open ([CFG-06](../../Design/OPEN_QUESTIONS.md#cfg-06)).
+> - Deferred: post-processing shader warnings in the player log ([TA-13](../../Design/OPEN_QUESTIONS.md#ta-13), DL-430). Test assembly
+>   configured, no test scripts yet. UI `Navigate` kept without bindings, confirmed by the user (DL-431, [TA-11](../../Design/OPEN_QUESTIONS.md#ta-11)).
+> - **P1-05 status: partially open** until the fresh-clone check passes. Local results (user's machine, 2026-11-19):
+>
+>   | Check | Result |
+>   |---|---|
+>   | Main scene in Play Mode | Passed |
+>   | Test scene | Passed |
+>   | Test assembly configuration | Passed; no test scripts exist yet |
+>   | Windows build | Passed |
+>   | Executable launch | Passed |
+>   | Fresh clone (pull, open, run the start scene) | **Pending**, after the work is pushed |
+>   | Branch/commit naming convention ([CFG-06](../../Design/OPEN_QUESTIONS.md#cfg-06)) | **Open** |
+>
+>   Not all original acceptance criteria are complete.
 
 | NGƯỜI PHỤ TRÁCH | TÌNH TRẠNG | NHÃN | HẠN CHÓT | TASK ID | LOẠI NỘI DUNG |
 |---|---|---|---|---|---|

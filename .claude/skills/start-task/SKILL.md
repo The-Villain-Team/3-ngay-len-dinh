@@ -53,6 +53,10 @@ Report concisely:
   - *Claude Code:* files to create or modify (paths), tests to write.
   - *Unity Editor (user):* exact manual steps (scene, GameObject, component, Inspector field, asset).
   - *Manual testing (user):* what to play and what to observe.
+  - *Unity open/closed:* for each step, say whether Unity can stay open, following CLAUDE.md
+    § "Unity Editor: open or closed?". Most steps (reading, docs, C#, `.asmdef`) need no restart. Group every
+    external edit that needs Unity closed (ProjectSettings, scenes, prefabs, `.asset`) into **one** batch, so the
+    user closes and reopens Unity only once.
 - **Risks:** shared files, ProjectSettings/package changes (these need explicit approval), scene/prefab edits.
 
 ## 8. Wait

@@ -1,9 +1,10 @@
 # Architecture
 
 > Three clearly separated parts:
-> **§1 Verified current state** (facts from the repo; re-verified for the P1-01 audit, 2026-11-19) ·
+> **§1 Verified current state** (facts from the repo; re-verified for the P1-01 audit and updated after the P1-05 implementation, 2026-11-19) ·
 > **§2 Intended architecture**: items marked **PROVISIONAL** / **BASELINE FOR TESTING** are user-approved
-> (DL-301 – DL-304; P1-05 working baseline DL-403 – DL-416), everything else is **PROPOSED**; nothing in §2 is built yet ·
+> (DL-301 – DL-304; P1-05 working baseline DL-403 – DL-423), everything else is **PROPOSED**. The P1-05 project setup
+> (scenes, input, layers, folders, assemblies, editor settings, build list) now exists, see §1.4; no gameplay system is built yet ·
 > **§3 Unresolved technical decisions** (links to [OPEN_QUESTIONS.md](../Design/OPEN_QUESTIONS.md)).
 > When something is built and approved, move it into §1. System contracts: [SHARED_INTERFACES.md](SHARED_INTERFACES.md) (draft).
 >
@@ -27,13 +28,17 @@
     ├── .gitignore                Unity rules (Library, Temp, Logs, UserSettings, *.csproj, *.slnx …)
     ├── .vscode/, .vsconfig       shared IDE config
     ├── Assets/
-    │   ├── _Project/             Art/{Characters,Environments}, Audio/{Music,SFX}, Data, Prefabs,
-    │   │                         Scenes, Scripts, UI (all empty, .gitkeep only)
-    │   ├── Scenes/SampleScene.unity   template scene: Main Camera + Global Light 2D
+    │   ├── _Project/             Art/{Characters,Environments}, Audio/{Music,SFX}, Data, Prefabs, UI (empty, .gitkeep)
+    │   │   ├── Scenes/Main/Main.unity, Scenes/Test/Prototype1_Test.unity   (P1-05)
+    │   │   ├── Scripts/          CongQuaExpress.Game.asmdef; Core, Dialogue, Interaction, NPC, Player,
+    │   │   │                     Systems, Train, UI (empty, .gitkeep; no C# yet)
+    │   │   └── Tests/EditMode/   CongQuaExpress.Tests.EditMode.asmdef (no test scripts yet)
+    │   ├── Scenes/SampleScene.unity   template scene, kept as a file, not in the build list
     │   └── Settings/             UniversalRP, Renderer2D, URP global settings, DefaultVolumeProfile,
-    │                             InputSystem_Actions.inputactions (template), scene templates
-    ├── Packages/manifest.json
-    └── ProjectSettings/
+    │                             InputSystem_Actions.inputactions (P1-05 actions), scene templates
+    ├── Packages/manifest.json    + com.unity.pipeline 1.0.0 (DL-425)
+    └── ProjectSettings/          + SceneTemplateSettings.json (DL-429)
+    (Builds/ is created by local builds and ignored by Game/.gitignore)
 ```
 
 ### 1.2 Engine and settings
@@ -43,19 +48,20 @@
 | Unity | 6000.6.9f1 (8c45277fb9c5) | `ProjectSettings/ProjectVersion.txt` |
 | Rendering | URP 17.6.0, 2D Renderer | `manifest.json`, `Assets/Settings/` |
 | Input | Input System 1.20.1, `activeInputHandler: 1` (new only) | `ProjectSettings.asset` |
-| Input actions | Unity template. Player map: Move (WASD, arrows, gamepad, joystick, XR), Look, Attack (LMB, **Enter**), **Interact = E (Hold)**, Crouch (C), Jump (**Space**), Previous (1), Next (2), Sprint (Shift). UI map: Navigate (incl. **WASD/arrows**), Submit `*/{Submit}`, Cancel `*/{Cancel}`, Point/Click (mouse, **pen**, touch, XR), RightClick, MiddleClick, ScrollWheel, TrackedDevice*. Control schemes: Keyboard&Mouse, Gamepad, Touch, Joystick, XR. Registered as project-wide actions (`EditorBuildSettings.asset` `m_configObjects`); `generateWrapperCode: 0` | `InputSystem_Actions.inputactions` (+ `.meta`) |
+| Input actions | **P1-05 actions (DL-406 – DL-409, DL-417, DL-419).** Player map: Move (1D axis: A/D, Left/Right), Stand (W, Up), Sit (S, Down), Advance (Space, Enter, numpad Enter), Point (mouse position), Click (left button). UI map: Navigate (no bindings), Submit (no bindings), Cancel (Escape), Point, Click. Only the Keyboard&Mouse scheme. **No E binding, no `Interact` action.** Same asset and GUID (`2bcd2660…`), registered as project-wide actions (`EditorBuildSettings.asset` `m_configObjects`); `generateWrapperCode: 0`. *Before P1-05: Unity template with Interact = E.* | `InputSystem_Actions.inputactions` (+ `.meta`) |
 | Serialization | Force Text (`m_SerializationMode: 2`) | `EditorSettings.asset` |
 | Enter Play Mode | options enabled, Domain + Scene Reload on (`m_EnterPlayModeOptions: 0`) | `EditorSettings.asset` |
 | Physics 2D | gravity (0, −9.81) (default); queries hit triggers; queries start in colliders = on; full layer collision matrix; FixedUpdate simulation, fixed timestep 0.02 s | `Physics2DSettings.asset`, `TimeManager.asset` |
-| Editor settings | new-script line endings OS native (`m_LineEndingsForNewScripts: 0` → CRLF on Windows); root namespace empty | `EditorSettings.asset` |
-| Main camera (SampleScene) | orthographic, size 5 | `Assets/Scenes/SampleScene.unity` |
+| Editor settings | new-script line endings **Unix/LF** (`m_LineEndingsForNewScripts: 1`); root namespace **`CongQuaExpress`** (DL-413, set in P1-05) | `EditorSettings.asset` |
+| Main camera (Main, Prototype1_Test) | orthographic, size **2.925** (DL-412, DL-423); SampleScene keeps size 5 | the scene files |
 | Build platform | only the Windows Standalone module is installed with the Editor; the active Build Profile is stored per machine under `Library/` (binary, not versioned) | Editor install folder, `Library/BuildProfiles/` |
-| Tags / layers / sorting layers | none beyond built-ins | `TagManager.asset` |
-| Build scenes | `Assets/Scenes/SampleScene.unity` only | `EditorBuildSettings.asset` |
+| Tags / layers / sorting layers | Tags: built-ins only. User layers 6 `Player`, 7 `NPC`, 8 `World`, 9 `Interactable`, 10 `Decorative` (layer 3 empty). Sorting layers back to front: `Default` (id 0), `Background`, `Environment`, `DecorativeSeats`, `Characters`, `Foreground` (DL-410, DL-422) | `TagManager.asset` (serializedVersion 3 after Unity's re-save) |
+| Build scenes | `Assets/_Project/Scenes/Main/Main.unity` only, index 0 (DL-415). SampleScene and Prototype1_Test are not in the list | `EditorBuildSettings.asset` |
 | Player settings | `productName: 3 Ngay Len Dinh`, `companyName: DefaultCompany`, 1920×1080, fullscreen mode 1 | `ProjectSettings.asset` (official title "3 Ngày lên đỉnh", DL-012; follow-up [CFG-01](../Design/OPEN_QUESTIONS.md#cfg-01)) |
-| Other packages | uGUI 2.6.0 (TextMeshPro), Test Framework 1.8.0, Timeline 6.6.0, 2D Animation/Aseprite/PSD/SpriteShape/Tilemap, Visual Scripting 1.9.13, IDE packages | `manifest.json` |
+| Other packages | uGUI 2.6.0 (TextMeshPro), Test Framework 1.8.0, Timeline 6.6.0, 2D Animation/Aseprite/PSD/SpriteShape/Tilemap, Visual Scripting 1.9.13, IDE packages, **Unity Pipeline 1.0.0** (Editor automation, DL-425; resolves Newtonsoft JSON 3.2.2) | `manifest.json`, `packages-lock.json` |
 | Not installed | Cinemachine | `manifest.json` |
-| Code | **no C# scripts, no asmdefs, no namespace** | `Assets/` |
+| Code | **No C# scripts yet.** Assemblies `CongQuaExpress.Game` (references Input System, TextMeshPro, uGUI) and `CongQuaExpress.Tests.EditMode` (Editor-only test assembly; references `CongQuaExpress.Game` and the test runner; `UNITY_INCLUDE_TESTS`). Both are registered but not compiled, because they contain no scripts | `Assets/_Project/` |
+| Unity Connect | `m_Enabled: 0` (DL-428). Unity may switch it to 1 during a build or sign-in | `UnityConnectSettings.asset` |
 
 ### 1.3 P1-01 audit record
 
@@ -66,7 +72,7 @@ Written record for [P1-01](../Planning/Prototype1/TASK_REFERENCE.md#p1-01). The 
 | Engine and version | Unity **6000.6.9f1** (8c45277fb9c5). **Formally confirmed by the user, 2026-11-19 (DL-401)** |
 | Build platform | **Windows PC** (DL-401). Only the Windows Standalone module is installed |
 | Repository | `The-Villain-Team/3-ngay-len-dinh` (GitHub) |
-| Working branch | `feature/prototype1-foundation` (local, from `b0fea4f`, no upstream; DL-402) |
+| Working branch | `feature/prototype1-foundation` (local, from `b0fea4f`, no upstream; DL-402). *Superseded: P1-05 was implemented on `feature/p1-05-project-setup` (DL-424).* |
 | Project path | `Game/` (open this folder in Unity Hub) |
 | Project opens | Last Editor session (2026-11-18 14:15): no compiler errors, no exceptions, 0 compiler warnings in `Logs/Editor.log`. *Log evidence only; not re-opened during the audit* |
 | Reusable content | URP 2D pipeline assets, the 2D scene template, the `_Project/` folder skeleton, Git/IDE configuration |
@@ -74,7 +80,57 @@ Written record for [P1-01](../Planning/Prototype1/TASK_REFERENCE.md#p1-01). The 
 | Risks | Shared settings files (`TagManager.asset`, `EditorBuildSettings.asset`, `EditorSettings.asset`, the project-wide input actions asset); template bindings that conflict with the agreed controls; default gravity (−9.81); CRLF line endings for new scripts. Details are in the P1-05 plan review |
 | Not verifiable from the repo | The active Build Profile (binary, per machine); whether a second machine can open the project |
 
-## 2. Intended architecture (not built yet)
+### 1.4 P1-05 implementation record
+
+Record for [P1-05](../Planning/Prototype1/TASK_REFERENCE.md#p1-05), 2026-11-19, branch `feature/p1-05-project-setup` (DL-424).
+Editor work was done through the connected Unity Editor (Unity MCP, DL-425) and saved by Unity. Nothing is committed yet.
+
+**Applied**
+
+| Area | Result | Decisions |
+|---|---|---|
+| Folders and assemblies | Script folders, `Tests/EditMode/`, `CongQuaExpress.Game` and `CongQuaExpress.Tests.EditMode` asmdefs (see §1.1, §1.2) | DL-404, DL-405, DL-420, DL-421 |
+| Input | Project-wide actions replaced in place (same GUID); no E | DL-406 – DL-409, DL-417, DL-419 |
+| Tags & layers, sorting layers | As in §1.2 | DL-410, DL-411, DL-418, DL-422 |
+| Editor settings | LF line endings, root namespace `CongQuaExpress`; Enter Play Mode settings unchanged (Domain + Scene Reload on) | DL-008, DL-413 |
+| Scenes | `Main.unity` and `Prototype1_Test.unity`, both from the **Lit 2D (URP)** scene template (`Assets/Settings/Lit2DSceneTemplate.scenetemplate`). Each contains only `Main Camera` (orthographic, size 2.925) and `Global Light 2D`; no EventSystem, no gameplay objects | DL-403, DL-412, DL-423 |
+| Build list | `Main.unity` only, index 0; SampleScene asset kept | DL-415 |
+| Packages | `com.unity.pipeline` 1.0.0 (+ Newtonsoft JSON 3.2.2 indirect) | DL-425 |
+| Build-generated / Unity-written files | URP prefiltering and runtime settings kept; `ProjectSettings.asset` clean (no preloaded entry); `UnityConnectSettings` `m_Enabled: 0`; `SceneTemplateSettings.json` kept | DL-426 – DL-429 |
+| Unchanged | Physics 2D gravity and collision matrix, Player Settings (product name, Mono, .NET Standard 2.0), Enter Play Mode settings, SampleScene | DL-414, DL-416 |
+
+**Verified on the user's machine (2026-11-19)**
+
+| Check | Result |
+|---|---|
+| Settings read back through the Editor | Layers, sorting layers (order + unique IDs), Editor settings, build list: as listed above |
+| Main scene in Play Mode | Entered and exited cleanly; about 1,665 frames in 5.8 s; 0 Console errors or warnings |
+| Test scene | Opens on its own; same contents as Main |
+| Test assembly | Registered in the Editor; no tests listed (no test scripts yet). Not a compile failure |
+| Windows build | `StandaloneWindows64`, Mono, scene list = Main: **Succeeded**, 0 errors, 1 warning (empty `CongQuaExpress.Game` assembly), about 105 MB, output `Game/Builds/P1-05/3 Ngay Len Dinh.exe` (ignored by Git) |
+| Executable | Launched; window "3 Ngay Len Dinh" responding; closed normally. `Player.log`: no errors or exceptions; post-processing shader warnings ([TA-13](../Design/OPEN_QUESTIONS.md#ta-13)) |
+| No E binding | No `<Keyboard>/e` path and no `Interact` action in the input asset |
+
+**P1-05 status: partially open** until the fresh-clone check below passes. Local Play Mode, Test scene, test assembly configuration
+(no test scripts yet), Windows build and executable launch passed. The branch/commit convention ([CFG-06](../Design/OPEN_QUESTIONS.md#cfg-06)) is still open.
+
+**Not verified**
+- A **fresh clone** (or second machine) opening and running the project. The changes are not committed or pushed yet, so it cannot be done
+  until they are. The handoff criterion "Cả hai thành viên có thể pull project và mở/chạy scene khởi động" maps to this check under
+  DL-001 *(INFERRED adaptation)*.
+- EditMode tests: none exist yet.
+
+**Known issues / technical debt**
+- Post-processing shader warnings in the player log: deferred, [TA-13](../Design/OPEN_QUESTIONS.md#ta-13) (DL-430).
+- `CongQuaExpress.Game` / `CongQuaExpress.Tests.EditMode` are not compiled until they contain scripts; the build logs a warning for the
+  empty game assembly.
+- Unity may set `UnityConnectSettings.m_Enabled` back to 1 (DL-428). A build can also rewrite `UniversalRP.asset`,
+  `UniversalRenderPipelineGlobalSettings.asset` and `ProjectSettings.asset` (preloaded assets); review those diffs after each build.
+- Machine-local: the Windows platform Build Profile lives in `Game/Library/BuildProfiles/` and is not shared. A fresh clone shares only
+  the scene list (`EditorBuildSettings.asset`) and may need Windows selected once in Build Profiles.
+- The URP `ComputeBuffer` garbage-collection warning appears once at player shutdown (`Player.log`). Not investigated.
+
+## 2. Intended architecture (gameplay systems not built yet; P1-05 setup built, §1.4)
 
 ### 2.1 Scenes (PROVISIONAL, DL-403, DL-415)
 - `Assets/_Project/Scenes/Main/Main.unity`: the single main gameplay scene. Intended content *(PROPOSED)*: the four-car train,
@@ -82,6 +138,7 @@ Written record for [P1-01](../Planning/Prototype1/TASK_REFERENCE.md#p1-01). The 
 - `Assets/_Project/Scenes/Test/Prototype1_Test.unity`: the approved test scene. Further sandbox scenes only if a task needs one.
 - `Assets/Scenes/SampleScene.unity` stays as a file.
 - Build Settings: `Main.unity` first; SampleScene removed from the build list once Main exists.
+- *Built in P1-05 (§1.4):* both scenes exist with only a camera and the global 2D light; Main is the only build scene.
 
 ### 2.2 Scripts and folders
 *Status: PROVISIONAL (DL-404, DL-405, DL-413).*
@@ -194,7 +251,7 @@ Assets/_Project/Data/             ScriptableObject assets (tuning, Merit baselin
   - Point and Click.
   - Cancel bound explicitly to `<Keyboard>/escape`.
   - Submit kept for the UI input module, **without an Enter binding** (no keyboard binding).
-  - Navigate without WASD/arrows.
+  - Navigate kept, without any keyboard bindings (DL-431).
   - UI choices are mouse-driven.
 - **Removed:**
   - The RightClick, MiddleClick, ScrollWheel and TrackedDevice* actions.
@@ -215,7 +272,8 @@ Assets/_Project/Data/             ScriptableObject assets (tuning, Merit baselin
 |---|---|---|
 | [TA-01](../Design/OPEN_QUESTIONS.md#ta-01) | Scene organization | PROVISIONAL (DL-403) |
 | [TA-02](../Design/OPEN_QUESTIONS.md#ta-02) | Namespace, asmdefs, folders | PROVISIONAL (DL-404, DL-405, DL-413) |
-| [TA-11](../Design/OPEN_QUESTIONS.md#ta-11) | P1-05 setup details (layer assignment, test folder, folder mapping, binding details) | PROVISIONAL (DL-417 – DL-421); minor remainder (empty `Navigate`) |
+| [TA-11](../Design/OPEN_QUESTIONS.md#ta-11) | P1-05 setup details (layer assignment, test folder, folder mapping, binding details) | PROVISIONAL (DL-417 – DL-421); remainder resolved: `Navigate` kept without bindings (DL-431) |
+| [TA-13](../Design/OPEN_QUESTIONS.md#ta-13) | Post-processing shader warnings in the player | Open, deferred (DL-430) |
 | [TA-12](../Design/OPEN_QUESTIONS.md#ta-12) | Folder for systems not named in DL-420 | Open, non-blocking for P1-05 |
 | [GD-15](../Design/OPEN_QUESTIONS.md#gd-15) | Follow-camera framing, non-16:9 aspect ratios | Open, non-blocking for P1-05 |
 | [TA-03](../Design/OPEN_QUESTIONS.md#ta-03) | System wiring and events | PROVISIONAL (DL-302) |
