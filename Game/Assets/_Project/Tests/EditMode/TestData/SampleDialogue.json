@@ -1,0 +1,40 @@
+{
+  "dialogueId": "TEST_SAMPLE_DIALOGUE",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "Người mẫu A",
+      "text": "Đây là câu thoại mẫu để kiểm thử... Không phải nội dung cốt truyện.",
+      "next": "ask"
+    },
+    {
+      "id": "ask",
+      "speaker": "Người mẫu A",
+      "text": "Dấu tiếng Việt: ă â đ ê ô ơ ư — ả ấ ầ ẩ ẫ ậ; dấu ba chấm một ký tự… và \"ngoặc kép\".",
+      "choices": [
+        {
+          "text": "Lựa chọn mẫu 1...",
+          "condition": "",
+          "effects": [
+            { "type": "SetFlag", "flag": "D1_BAO_WATCH_FOUND", "value": "true" },
+            { "type": "AwardMerit", "awardId": "D1_MERIT_BAO_SEAT_GIVEN" },
+            { "type": "Command", "command": "TEST_COMMAND", "args": "tham số mẫu" }
+          ],
+          "next": "end"
+        },
+        {
+          "text": "Lựa chọn mẫu 2 (có điều kiện)",
+          "condition": "D1_BAO_WATCH_FOUND && !D1_BAO_EXPOSED",
+          "effects": [
+            { "type": "SetFlag", "flag": "D1_BAO_SEAT_REFUSED", "value": "false" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "speaker": "Người mẫu B",
+      "text": "Kết thúc mẫu."
+    }
+  ]
+}

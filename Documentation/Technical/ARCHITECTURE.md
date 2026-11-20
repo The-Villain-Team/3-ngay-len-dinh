@@ -181,7 +181,8 @@ executed as one sequential work package and stay separate deliverables (DL-441).
 
 Record for [P1-26](../Planning/Prototype1/TASK_REFERENCE.md#p1-26) and [P1-27](../Planning/Prototype1/TASK_REFERENCE.md#p1-27)
 (original owner of both: Member B), 2026-11-20, branch `feature/p1-26-27-story-state-merit` (from `439e504` = `main`). Executed as one
-sequential work package; separate deliverables. **Not committed.** Decisions: [TA-15](../Design/OPEN_QUESTIONS.md#ta-15) →
+sequential work package; separate deliverables. **Committed as `425717e` and merged into `main` via PR #7 (merge commit `f29f195`).**
+Decisions: [TA-15](../Design/OPEN_QUESTIONS.md#ta-15) →
 DL-442 – DL-445.
 
 | Deliverable | Result | Status |
@@ -199,7 +200,37 @@ DL-442 – DL-445.
   `MeritLedgerTests` uses test-only IDs and values. The values in documentation are for reference only.
 - Dependency note: `Core.TuningConfig` references `Systems.MeritConfig` (same assembly). The root config knows each section type by design.
 
-## 2. Intended architecture (gameplay systems not built yet; P1-05 setup built, §1.4; P1-06/P1-07 code, §1.5; P1-26/P1-27 code, §1.6)
+### 1.7 P1-24 implementation record
+
+Record for [P1-24](../Planning/Prototype1/TASK_REFERENCE.md#p1-24) (original owner: Member B), 2026-11-20, branch
+`feature/p1-24-dialogue-data-loader` (from `f29f195` = `main`). **Complete on this branch; not yet committed or merged.** Decisions:
+DL-447 (JSON format, resolves TA-05), DL-448 (explicit SetFlag value, single-string args), DL-450 (contract v1.2 frozen, resolves
+[TA-16](../Design/OPEN_QUESTIONS.md#ta-16)), DL-451 (deferred items).
+
+**Approved dialogue data architecture:** dialogue content is JSON TextAssets, one dialogue per file, read with `JsonUtility` (DL-447).
+`DialogueLoader` validates each file against the frozen schema rules and builds the read-only shared model `DialogueDefinition` →
+`DialogueNode` → `DialogueChoice` (effects = `DialogueEffect`), which is the only part other systems (P1-25) depend on (DL-450).
+The loader, its result/issue types, `DialogueLibrary` and the JSON mirror types are P1-24 internals. Deferred (DL-451): the game's
+dialogue file location and loading/discovery strategy, thoughts after choices (GD-08), the Investigate tutorial text, and the real
+Báo/Khánh data (P1-32/P1-34).
+
+| Deliverable | Result | Status |
+|---|---|---|
+| Schema / format documentation | [SHARED_INTERFACES §5](SHARED_INTERFACES.md#5-dialogue-data-and-runner-communication): JSON schema, schema and validation rules, error format | **Frozen in v1.2 (DL-450)** |
+| Dialogue data loader | Shared model (v1.2): `Scripts/Dialogue/DialogueDefinition.cs`, `DialogueNode.cs`, `DialogueChoice.cs` (effects reuse `DialogueEffect`). P1-24 internals: `DialogueLoader.cs` (`JsonUtility`; validates against the approved flag catalogue, the condition evaluator and the shared `MeritConfig`), `DialogueLoadResult.cs`, `DialogueIssue.cs`, `DialogueLibrary.cs` (dialogues by ID from TextAssets, duplicate IDs rejected), JSON mirror types `DialogueFileData.cs`, `DialogueNodeData.cs`, `DialogueChoiceData.cs`, `DialogueEffectData.cs` | Complete (on branch) |
+| Validation / error reporting rules | Errors: malformed JSON, object/array in a text field, missing required fields, duplicate node IDs, missing node references, `next` + `choices`, invalid conditions, unknown/composite flags, missing or invalid SetFlag value, unknown award IDs, missing command ID, unknown effect type. Warnings: unreachable nodes, fields ignored by an effect type. Format `[Error] <file> (<dialogueId>): <path>: <message>` | Complete (on branch); rules frozen in v1.2 |
+| Sample test data | `Tests/EditMode/TestData/SampleDialogue.json`: placeholder text only (no story content), Vietnamese diacritics, `...` and `…`, all three effect types, a condition | Test-only |
+| EditMode tests | `Tests/EditMode/DialogueLoaderTests.cs` (47), `DialogueLibraryTests.cs` (5) | **52 / 52 passed**; full suite **144 / 144** (one run, Unity Test Runner via Unity MCP, 2026-11-20) |
+
+- `JsonUtility` behaviour was checked in the Editor before the schema was fixed (Unity 6000.6.9f1): a missing string field reads as `null`;
+  `"true"`/`"false"` and the literals `true`/`false` read as `"true"`/`"false"`; JSON `null` reads as `""`; an object or array in a string
+  field reads as `""` (hence the raw-text check); malformed JSON throws `ArgumentException`; a non-object root throws.
+- Compiled with 0 errors / 0 warnings. No scenes, prefabs, ProjectSettings, packages or game assets changed; no MonoBehaviour.
+  The loader does not log; callers decide how to report `DialogueLoadResult.Issues`.
+- Not in P1-24: the runner (P1-25), UI (P1-22), real Báo/Khánh data (P1-32/P1-34), the game's dialogue catalog (DL-451).
+- After the test run only documentation changed (TA-16 decisions); the 144 tests were not rerun for that, by decision.
+
+## 2. Intended architecture (gameplay systems not built yet; P1-05 setup built, §1.4; P1-06/P1-07 code, §1.5; P1-26/P1-27 code, §1.6; P1-24 code, §1.7)
 
 ### 2.1 Scenes (PROVISIONAL, DL-403, DL-415)
 - `Assets/_Project/Scenes/Main/Main.unity`: the single main gameplay scene. Intended content *(PROPOSED)*: the four-car train,
@@ -278,7 +309,8 @@ Assets/_Project/Data/             ScriptableObject assets (tuning, Merit baselin
   references one configuration asset per system; each value carries a `ConfigValueStatus`. Sections are added only when a task needs
   them. Existing: `MeritConfig` (P1-27). The other P1-04 parameters (movement, stand-up, range, spot hold, Timer, Stamina, toast,
   camera) are not implemented yet; P1-04 stays Partial.
-- **Dialogue data format:** TBD ([TA-05](../Design/OPEN_QUESTIONS.md#ta-05)). Options: ScriptableObjects or JSON TextAssets. Text is copied verbatim from the GDD.
+- **Dialogue data format (DL-447, DL-448):** JSON TextAssets, one dialogue per file, read with `JsonUtility` and validated by
+  `DialogueLoader` (§1.7). Text is copied verbatim from the GDD. Shared model frozen in v1.2 (DL-450). Location of the game's dialogue files and loading/discovery: deferred (DL-451).
 - **IDs** (seat, flag, award, event, spot, marker) are stored as strings with constants in one place; loaders/validators catch typos.
 
 ### 2.6 UI
@@ -354,7 +386,8 @@ Assets/_Project/Data/             ScriptableObject assets (tuning, Merit baselin
 | [GD-15](../Design/OPEN_QUESTIONS.md#gd-15) | Follow-camera framing, non-16:9 aspect ratios | Open, non-blocking for P1-05 |
 | [TA-03](../Design/OPEN_QUESTIONS.md#ta-03) | System wiring and events | PROVISIONAL (DL-302) |
 | [TA-04](../Design/OPEN_QUESTIONS.md#ta-04) | Tuning config format | PROVISIONAL (DL-303) |
-| [TA-05](../Design/OPEN_QUESTIONS.md#ta-05) | Dialogue data format | Partly resolved |
+| [TA-05](../Design/OPEN_QUESTIONS.md#ta-05) | Dialogue data format | Resolved: JSON TextAssets (DL-447, DL-448) |
+| [TA-16](../Design/OPEN_QUESTIONS.md#ta-16) | P1-24 review (contract v1.2) | Resolved: v1.2 frozen (DL-450); deferred items (DL-451) |
 | [TA-06](../Design/OPEN_QUESTIONS.md#ta-06) | UI stack and font | Stack PROVISIONAL (DL-304); font open |
 | [TA-07](../Design/OPEN_QUESTIONS.md#ta-07) | Movement physics | Partly resolved (horizontal only) |
 | [TA-08](../Design/OPEN_QUESTIONS.md#ta-08) | Camera (custom vs Cinemachine) | Open |
