@@ -1,10 +1,18 @@
 # Shared Interfaces (P1-06)
 
-> **Document status: v1.3, FROZEN (approved by the user, 2026-11-20, [DL-453](../Design/DECISION_LOG.md)).** v1.3 is an additive
+> **Document status: v1.4, FROZEN (approved by the user, 2026-11-21, [DL-480](../Design/DECISION_LOG.md)).** v1.4 (§12) is an additive
+> extension of **v1.3**, which stays the previous frozen baseline. The v1.3 status as written on 2026-11-20 follows unchanged:
+> **v1.3, FROZEN (approved by the user, 2026-11-20, [DL-453](../Design/DECISION_LOG.md)).** v1.3 is an additive
 > extension of **v1.2** (frozen 2026-11-20, [DL-450](../Design/DECISION_LOG.md); P1-24, merged into `main` via PR #8), which stays the
 > previous frozen baseline. Earlier baselines: **v1.1** (DL-442; P1-26 / P1-27, PR #7) and **v1** (DL-433; P1-06 / P1-07, PR #6).
 > Deliverable of [P1-06](../Planning/Prototype1/TASK_REFERENCE.md#p1-06) (original owner: Member B). The v1.3 additions come from the
 > Dialogue & UI work package (branch `feature/p1-21-22-23-25-dialogue-system`, not yet committed or merged).
+> *(Status note 2026-11-21, documentation only: that branch was merged into `main` via PR #9 (`835ed64`, merge `7a50210`); the train slice,
+> which implements v1.3 without changing it, via PR #10 (`4e32de2`, merge `d8413ee`).)*
+> - **v1.4 (approved and FROZEN, 2026-11-21, DL-480):** §12 adds the Báo package contracts (DL-468, DL-470): `INpcMover`,
+>   `IInvestigateSession`, `SpotState`, `SpotResult`, `EventRunState`, plus usage rules on existing contracts (command queue, command IDs
+>   DL-481, safety and recovery DL-479 / DL-484, Branch A outcome timing DL-483). **No v1 – v1.3 member, rule or label changed.** The C#
+>   files are written in Phase 2 (none exists yet). *(Was a draft proposal earlier the same day: r1, then r2.)*
 > - **CONFIRMED** = a responsibility rule, data item or event name stated in a source, or decided by the user (DECISION_LOG).
 > - **PROVISIONAL** = the user-approved technical direction: GameState owns modes (DL-301); C# events with Inspector wiring (DL-302);
 >   ScriptableObjects for configurable data (DL-303); contract code placement and namespaces (DL-440).
@@ -550,6 +558,202 @@ Consumers subscribe to `IGameState.ModeChanged` (C# event, DL-302 PROVISIONAL) o
   (exact GDD §5.1 text). Prefabs `Assets/_Project/Prefabs/UI/` (`UiRoot`, `DialogueBox`, `Toast`, `ThoughtPanel`). Vietnamese font:
   Liberation Sans (DL-454).
 
+## 12. Báo package contracts (v1.4)
+
+> **Status: v1.4 approved and FROZEN (user, 2026-11-21, DL-480).** Additive only (DL-470): no member, type, rule or label of v1 – v1.3
+> changes. The types below are the approved contract; their "PROPOSED" origin markers record where they came from, as in v1 (DL-433).
+> Nothing is implemented yet; the C# files are written in Phase 2. These types replace the matching §10 pseudocode (`INpcMover`,
+> `IInvestigateSession`, `EventRunState`); §10 stays as the historical sketch. Later changes need the user's approval and a change-log entry.
+> *History: draft r1 and r2 (2026-11-21, superseded); frozen text = r2 plus the DL-483 correction (Branch A outcome timing).*
+> **Revision r2 (2026-11-21, after the user's Phase 1 review):** `SpotState.Connected` removed; `SpotResult.ConsumedAttempt` defined
+> exactly; `INpcMover.Arrived` stale-event rules made explicit; `IInvestigateSession.CanInvestigate` added and the attempt rules aligned
+> with DL-478; no Merit dependency stated; command and event safety (DL-476, DL-479) added below. The first draft (r1) is superseded; its
+> differences are listed in the change log.
+
+**Why these five and nothing else.** Each type is used by more than one system (the v1.3 rule for "shared"):
+- `INpcMover`: implemented by P1-29, called by the Báo flow (P1-33) and read by the Investigate host for the camera target (P1-30).
+- `IInvestigateSession`, `SpotState`, `SpotResult`: implemented by P1-30, rendered by Focus View (P1-31), started by the Báo flow (P1-33);
+  the thought text goes to the v1.3 `IThoughtView` (P1-23).
+- `EventRunState`: owned by the EventDirector (P1-28); read by the Báo flow, the debug log / test harness (P1-28 deliverable "Debug log
+  trạng thái event") and tests. Writing stays with the EventDirector (source-of-truth table: "Event trigger state").
+
+**Deliberately not added** (implementation details or no second caller yet): an `IEventDirector` interface (only the scene host and tests
+use it), `ITrainJourney` (P1-40; until then the stub of DL-474 calls an EventDirector implementation method), the spot data / loader types
+(P1-30 / P1-32 implementation, like `DialogueLoader` in v1.2), a Focus View interface (the view only subscribes to `IInvestigateSession`; the
+session never calls the view), an NPC seated-pose API (the NPC's look follows `ISeatSystem.SeatChanged`), and `SeatRegistry.CancelTransfer`
+(implementation-only, DL-472).
+
+```csharp
+// ---- NPC/INpcMover.cs (P1-29), namespace CongQuaExpress.NPC ----
+// Moves greybox NPCs horizontally along the aisle (DL-202 INFERRED for NPCs). Never decides WHEN an NPC moves (EventDirector does)
+// and never changes seat occupancy (ISeatSystem does). One mover for all scene NPCs, looked up by NpcId.
+public interface INpcMover
+{
+    // Arrived: raised only for the NPC's CURRENT move, once, after its position has reached targetX.
+    // A move is cancelled by a newer MoveTo, Stop, Place or Remove for the same NPC; a cancelled move NEVER raises Arrived later
+    // (no stale event). Arrived is never raised inside MoveTo itself, even when the NPC is already at targetX: it comes on a later
+    // update, so the caller can finish its own bookkeeping first. A handler may call MoveTo again (that starts a new move).
+    event Action<NpcId> Arrived;
+    bool IsMoving(NpcId npc);
+    bool TryGetPosition(NpcId npc, out Vector2 position);   // false for unknown or removed NPCs
+    bool Place(NpcId npc, Vector2 position);      // snap there and make the NPC present; cancels a running move. false = unknown NPC
+    bool MoveTo(NpcId npc, float targetX);        // walk on the floor line at the configured speed, clamped to the train's inner extent;
+                                                  // cancels and replaces a running move. false = unknown or not present (nothing changes)
+    void Stop(NpcId npc);                         // cancels the running move; the NPC stays where it is; no-op if not moving
+    bool Remove(NpcId npc);                       // hide the NPC (left the area); cancels a running move. false = unknown NPC
+}
+
+// ---- Interaction/SpotState.cs (P1-30), namespace CongQuaExpress.Interaction ----
+// Handoff P1-30 / GDD §10.3 name four states. Only the three this package uses are in v1.4: Unseen → Available → Investigated.
+// "Connected" (linking clues, e.g. Quân / the girl) is out of scope (DL-468) and is NOT included; a later version may append it
+// as a new last member, which is an additive change.
+public enum SpotState { Unseen, Available, Investigated }
+
+// ---- Interaction/SpotResult.cs (P1-30) ----
+// Outcome of one completed investigation. Display data only: the spot's flags and the attempt counter are already updated when
+// this is raised.
+public readonly struct SpotResult
+{
+    public string SpotId { get; }
+    public bool IsClue { get; }            // true = correct investigation: reveals its intended clue (Báo: Đồng hồ). DL-478
+    public string InfoText { get; }        // optional factual line shown by Focus View before the thought (Báo watch:
+                                           // "300m trong ngày hôm nay."); "" = none. DL-477
+    public string ThoughtText { get; }     // verbatim protagonist thought from the data; "" = none; shown through IThoughtView
+    public bool ConsumedAttempt { get; }   // true ONLY when this completed investigation was incorrect (IsClue == false) AND it used one
+                                           // attempt of a limited budget. Always false for a correct investigation and when the budget
+                                           // is unlimited (RemainingAttempts == -1). DL-478
+}
+
+// ---- Interaction/IInvestigateSession.cs (P1-30) ----
+// One investigate session at a time. Owns spot states, hold timing (InvestigateConfig spot hold, 0.4 s PROPOSED), the attempt counter
+// (DL-478) and spot effects (SetFlag through IStoryState only). It has NO IMeritLedger dependency: Investigate never changes Merit
+// (DL-115, DL-478); spot data with an AwardMerit effect is rejected when loaded. Start = EnterMode(FocusView, this) +
+// ICameraOverride.Push(view, this) (§10); Exit disposes both, so the previous mode, camera view and the player's seat/pose are restored
+// (P1-30 AC 4). Whether a spot is a clue is NOT exposed before it is completed (the view must not reveal the answer).
+public interface IInvestigateSession
+{
+    bool IsActive { get; }
+    NpcId Npc { get; }                             // default when inactive (the view uses it to find the spot layout data)
+    IReadOnlyList<string> SpotIds { get; }         // spots of the active set; empty when inactive
+    SpotState GetSpotState(string spotId);         // Unseen for unknown IDs
+    bool CanInvestigate(string spotId);            // true when BeginHold would currently be accepted for this spot (Available, no
+                                                   // hold running, and not blocked by the attempt rule). Lets Focus View grey out spots
+                                                   // without knowing the rules. Changes are signalled by SpotStateChanged,
+                                                   // RemainingAttemptsChanged and HoldProgressChanged
+    string HeldSpotId { get; }                     // null when nothing is held
+    float HoldProgress { get; }                    // 0..1 for HeldSpotId, else 0
+    int RemainingAttempts { get; }                 // incorrect attempts left for this NPC's set in this run; -1 = no limit.
+                                                   // Báo baseline 2 (InvestigateConfig, BASELINE FOR TESTING, configurable for QA)
+
+    event Action<NpcId> Started;                   // after the FocusView mode and the camera override are in place
+    event Action<string, SpotState> SpotStateChanged;
+    event Action<string, float> HoldProgressChanged;    // 0..1; 0 after a cancel or completion
+    event Action<SpotResult> SpotCompleted;        // once per spot, after its flags and the attempt counter are updated
+    event Action<int> RemainingAttemptsChanged;    // only when the value changes
+    event Action<NpcId> Exited;                    // after the FocusView mode and the camera override are released
+
+    bool Start(NpcId npc);         // false: a session is already active, or the NPC has no investigate set
+    bool BeginHold(string spotId); // false when CanInvestigate(spotId) is false (inactive, unknown, not Available, a hold is running,
+                                   // or the spot is not a clue and RemainingAttempts == 0). The clue spot is never blocked by attempts
+    void CancelHold();             // early release or pointer left the spot: no effect, no attempt used (INT-09); no-op without a hold
+    void Exit();                   // cancels a running hold, then releases mode and camera; no-op when inactive
+}
+// Attempt rule (DL-478): completing a non-clue spot uses one attempt (if the budget is limited); completing the clue spot uses none;
+// an Investigated spot can never be held again; at RemainingAttempts == 0 only non-clue spots are blocked, nothing else is locked.
+// Note: at 0 the remaining enabled spot is necessarily the clue, so the display then hints the answer; with Báo's baseline of 2 and
+// two non-repeatable non-clue spots this state cannot occur (INFERRED, DL-478 item 6).
+// Completion is internal: when the hold time reaches the configured duration the session completes the spot (handoff
+// "Start/BeginHold/Cancel/Complete/Exit hoặc tương đương": Complete is not a public call, so the view cannot complete a spot itself).
+
+// ---- Systems/EventRunState.cs (P1-28), namespace CongQuaExpress.Systems ----
+// Per event, per run. NotRun → Running → Done; never back (exactly once, P1-28 AC 1). A trigger that arrives while the event cannot
+// start yet (GD-11 proposal 1) leaves the state NotRun; the waiting is logged, not a fourth state.
+public enum EventRunState { NotRun, Running, Done }
+```
+
+**Changes from the §10 pseudocode (all PROPOSED):** `INpcMover.MoveTo` takes `float targetX` instead of `Vector2` (horizontal only, so the
+y value had no meaning); `Place`, `Remove`, `IsMoving`, `TryGetPosition` added because Báo has to appear at a door and leave (P1-29
+"di chuyển … hoặc rời khỏi khu vực theo lệnh"). `IInvestigateSession`: `Start` / `BeginHold` return `bool` instead of `void` (rejections are
+visible, like `ISeatSystem`); `SpotCompleted(string, string)` becomes `SpotCompleted(SpotResult)` (info text, clue flag, attempt use);
+read-only state members so Focus View can render its first frame without waiting for events; `CanInvestigate` so the view needs no rule
+knowledge; `RemainingAttempts` / `RemainingAttemptsChanged` for DL-471 / DL-478; `Exited` carries the `NpcId`. `SpotState` has three members,
+not the four of the handoff (Connected is out of scope).
+
+**Is `IInvestigateSession` the minimum Focus View needs? (review, r2)** Focus View (P1-31) must: show itself and the spots (`Started`,
+`IsActive`, `Npc`, `SpotIds`), show state and highlight (`GetSpotState`, `SpotStateChanged`), show which spots can be held
+(`CanInvestigate`), draw the hold bar (`HeldSpotId`, `HoldProgress`, `HoldProgressChanged`), show the info line (`SpotCompleted`), show the
+attempt number (`RemainingAttempts`, `RemainingAttemptsChanged`), forward input (`BeginHold`, `CancelHold`, `Exit`) and hide (`Exited`).
+Every member has one of these uses or is needed by the Báo flow (`Start`, `Exited`). **Not exposed:** hold duration, clue status of
+uncompleted spots, flags, the spot data, thought handling (done by the Investigate host through `IThoughtView`) and any Merit access.
+
+**Fit with the existing contracts (checked against code at `d8413ee`):**
+| Existing piece | Relation | Duplication avoided |
+|---|---|---|
+| `IGameState` / `IInputLock` (v1) | Session enters `FocusView` through the existing handle API; the mode carries the lock (DL-435) | No second lock or mode store |
+| `ICameraOverride` / `CameraRig.Overrides` (v1, P1-17) | Session pushes its view and disposes it on Exit, exactly as ARCHITECTURE §1.9 documents | No camera code in Investigate or Focus View |
+| `IThoughtView` (v1.3, P1-23) | Investigate host shows `SpotResult.ThoughtText`; holds are ignored while `IsShowing`; the session's mode stays FocusView meanwhile (DL-455: the caller owns the mode) | Thought presentation stays in P1-23 |
+| `IStoryState` (v1) | Spot effects call `Set`; `D1_BAO_WATCH_FOUND` opens Expose through the dialogue condition (P1-32) | Session holds no flag copy |
+| `IMeritLedger` (v1.1) | Not referenced by the session, the spot loader or Focus View. Báo's only Merit change is `D1_MERIT_BAO_SEAT_GIVEN`, awarded **by the Báo flow after `CompleteTransfer` returns `Accepted`** (DL-483), not by a dialogue choice effect | Investigate never changes Merit (DL-115, DL-478); no premature Merit write |
+| `InvestigateConfig` (P1-04) | Spot hold duration; later the Focus View size and the incorrect-attempt budget (2, BASELINE FOR TESTING, DL-478) | No hard-coded timing or budget |
+| `NpcActor` (P1-10/P1-19) | Stays the pick target and NPC identity; the mover only moves its transform | Mover owns position, not interactability |
+| `ISeatSystem` / `SeatRegistry` (v1, P1-18) | Báo flow: `BeginTransfer` → `IPlayer.RequestStandUp` → player `Release` → mover `MoveTo` anchor → `Arrived` → `CompleteTransfer` (§1, DL-208) | Mover never writes occupancy |
+| `ICommandRegistry` / `IDialogueRunner.DialogueEnded` (v1) | Command queue of DL-473 (below) | No runner change |
+
+**Behaviour rules that use existing contracts (no new type; recorded here so callers agree):**
+- **Command queue (DL-473, CONFIRMED requirement):** a command whose effect is a transition (seat transfer, NPC leaving, opening Investigate,
+  showing a thought) is only recorded when `ICommandRegistry.Execute` is called during a choice; the EventDirector runs the recorded requests
+  in order after `IDialogueRunner.DialogueEnded` **with reason `Completed`**. **With reason `Aborted` the recorded requests are discarded,
+  not executed (DL-476)**, and the event recovery below runs. `SetFlag` / `AwardMerit` choice effects still apply at choice time, **except
+  for Branch A**: option A carries no SetFlag / AwardMerit effect; its outcome is written by the Báo flow after the transfer succeeds
+  (DL-483, next bullet). This answers §1's "Whether `RequestStandUp` during an active dialogue waits for the dialogue to end": **it waits**.
+  **Command IDs (DL-481):** `BAO_GIVE_SEAT`, `BAO_LEAVE`, `OPEN_INVESTIGATE` (argument: NPC ID), `SHOW_THOUGHT` (argument: verbatim
+  thought text). The §5 TBD (EventDirector's reaction to `RejectedAlreadyRunning`) is decided for Báo by DL-482: wait for `DialogueEnded`,
+  then start again.
+- **Branch A outcome timing (DL-483, CONFIRMED):** choosing option A records `BAO_GIVE_SEAT` as a pending request only. `D1_BAO_SEAT_GIVEN`
+  (`IStoryState.Set`) and `D1_MERIT_BAO_SEAT_GIVEN` (`IMeritLedger.Award`) are written **only when `CompleteTransfer` returns `Accepted`**.
+  A failed transfer or an abort before that writes neither. No rollback system exists or is needed: nothing is written early. **This
+  overrides, for `D1_MERIT_BAO_SEAT_GIVEN`, the "Awarded by: Báo branch A choice effect (P1-33)" column of §8** (frozen v1.1 text, kept
+  unchanged). Branch B and Expose keep their flags as choice effects (their outcome, the player keeping the seat, cannot fail).
+- **Command and event safety (requirements CONFIRMED by DL-476 / DL-479; steps approved, DL-484, PROVISIONAL; timeouts configurable):**
+  - **Idempotency:** the EventDirector runs the Báo event at most once per run (`EventRunState`, never back to `NotRun`). Within a run,
+    `BAO_GIVE_SEAT`, `BAO_LEAVE` and each `SHOW_THOUGHT` are executed at most once; a repeated request is ignored with a warning.
+    `OPEN_INVESTIGATE` may run again after each return to `D1_BAO_REQUEST`, but never while a session is active. Every step checks the
+    Seat System's current state before acting (for example `CompleteTransfer` only while the seat is `Reserved` for `NPC_BAO`), so a
+    repeated callback cannot apply a change twice.
+  - **`BAO_GIVE_SEAT`** (the event holds a `Cutscene` mode handle for the whole sequence, DL-482 (4)). Until step 5 succeeds, the
+    choice exists only as this pending request; no outcome flag and no Merit are written in steps 1 – 4 or on any failure:
+
+    | Step | Success condition | On failure |
+    |---|---|---|
+    | 1. Check: the player's seat (`TryGetPlayerSeat`) is the requested seat, it is `OccupiedByPlayer`, no transfer pending, Báo present | all true | Nothing changed yet → **recovery**; the player keeps the seat |
+    | 2. `BeginTransfer(seat, Báo)` | `Accepted` | Nothing changed → **recovery** |
+    | 3. `IPlayer.RequestStandUp()`, wait for `SeatChanged` showing the seat `Reserved` for Báo (the player's `Release`) | seen within a safety timeout (configurable, PROPOSED) | Timeout with the transfer still pending → `SeatRegistry.CancelTransfer` (DL-472) → **recovery**. The player keeps the seat; if a stand-up was already running it finishes and its `Release` then frees the seat (no pending holder any more), so the player ends standing with no seat, a valid state |
+    | 4. `INpcMover.MoveTo(Báo, anchor x)`, wait for `Arrived` | `Arrived` within a safety timeout | `MoveTo` rejected or timeout → `Place(Báo, anchor)` (the player has already stood up, so the transfer is finished rather than undone) |
+    | 5. `CompleteTransfer(seat, Báo)` | `Accepted` → seat `OccupiedByNpc(NPC_BAO)`; **only now is the transfer done** (DL-479). **Then** `IStoryState.Set(D1_BAO_SEAT_GIVEN, true)` and `IMeritLedger.Award(D1_MERIT_BAO_SEAT_GIVEN)` (DL-483; the ledger's award-once rule applies) | Rejected → `Release(seat, Báo)` so the seat is `Free` (never left `Reserved`), Báo **leaves** (as `BAO_LEAVE`), error logged, **recovery**. Neither the flag nor the Merit is written (the player is standing; the seat is free to sit on again) |
+    | 5b. If `Set` or `Award` reports an error after an accepted transfer (unknown ID / config) | – | Error logged; the transfer stays done (the world is consistent; the missing write is a configuration bug) |
+    | 6. Release the `Cutscene` handle; run the queued `SHOW_THOUGHT` (Branch A thought) | – | Thought view missing → warning, skip |
+    | 7. Event `Done` | – | – |
+  - **`BAO_LEAVE`:** `MoveTo(Báo, nearest connector x)`, then `Remove` on `Arrived`. If `MoveTo` is rejected or times out, `Remove` at once.
+    No seat or player change. Báo is never seated in this branch, so no seat can be left `Reserved`. Then event `Done`.
+  - **`OPEN_INVESTIGATE`:** `IInvestigateSession.Start(NPC_BAO)`; if it returns `false`, warning and `D1_BAO_REQUEST` starts again. On
+    `Exited`, `D1_BAO_REQUEST` starts again.
+  - **Recovery (abort or failure; DL-476):** (1) discard the queued commands; (2) if a transfer is pending, `CancelTransfer`; if the seat is
+    `Reserved` for Báo, `Release(seat, Báo)`; a stand-up already running is left to finish (Player owns its StandingUp lock and its
+    `Release`), so the player ends standing with no seat, which is valid; (3) `IInvestigateSession.Exit()` if active; (4) `IThoughtView.Hide()`
+    if it shows the event's thought; (5) dispose the event's own mode and lock handles (`ExitAllOwnedBy` / `ReleaseAllOwnedBy`, DL-436;
+    the `GameStateHost` safety net, DL-438, stays the last resort); (6) `Stop` and `Remove` Báo; (7) event `Done` with the outcome logged
+    as aborted/failed (no retry: a second run could repeat choice effects). **No StoryState / Merit rollback** (DL-483): Branch A's outcome
+    is never written before the transfer succeeds, and Branch B / Expose flags match what happened (the player keeps the seat).
+    ~~Flags and Merit applied at choice time are not rolled back; see TA-19 item 11.~~ *(r2 wording, superseded by DL-483.)*
+    The recovery also runs from the event component's `OnDisable` (DL-436 rule 5).
+- **Station-arrival stub (DL-474, PROVISIONAL):** until P1-40 exists, a DevTools stub reports station index 1 to the EventDirector
+  (configurable delay or debug key). P1-40 later raises `StationArrived(int)` (§9 pseudocode) and the EventDirector host subscribes to it
+  instead; the Báo condition (index 1) does not change.
+- **Seat-transfer cancel (DL-472):** `SeatRegistry.CancelTransfer(seat, npc)` is an implementation member, not on `ISeatSystem`. Proposed
+  behaviour: accepted only while the transfer is pending (player still seated, pending holder = `npc`); it clears the pending holder and frees
+  the NPC to take another seat; no `SeatChanged` (state and occupant do not change). After the player's `Release` the seat is `Reserved`
+  for the NPC, and the NPC gives it up through the existing `Release(seat, npc)`.
+
 ## Change log
 
 | Version | Date | Change | Approved by |
@@ -563,3 +767,6 @@ Consumers subscribe to `IGameState.ModeChanged` (C# event, DL-302 PROVISIONAL) o
 | **v1.1 (frozen)** | 2026-11-20 | From the P1-26 / P1-27 work package (branch `feature/p1-26-27-story-state-merit`). **Additive only, no v1 member changed.** (1) §6: condition expression syntax filled in (`!`, `&&`, `||`, parentheses; precedence NOT > AND > OR); `IConditionEvaluator` comment updated. (2) §8: `IMeritLedger` gains `TotalEarned`, `TotalLost`, `Breakdown`, `HasAwarded`; new `MeritEntry`. (3) §7: implementation notes (computed composite flags, categories, debug view); no interface change. Award ID strings approved (DL-444). v1 remains the previous frozen baseline | **approved by the user (DL-442; TA-15)** |
 | **v1.2 (frozen)** | 2026-11-20 | From P1-24 (branch `feature/p1-24-dialogue-data-loader`). **Additive; no v1.1 member changed.** §5: storage format JSON TextAssets (DL-447, decided); schema rules (first node = start; `next` xor `choices`; required fields; loops allowed; unreachable = warning); SetFlag `value` required and explicit, read as text (`"true"`/`"false"`), no default (DL-448); Command `args` stays one optional string (DL-448); objects/arrays in text fields rejected. New types `DialogueDefinition`, `DialogueNode`, `DialogueChoice`, `DialogueLoader`, `DialogueLoadResult`, `DialogueIssue`, `DialogueLibrary` (+ JSON mirror types). **At approval the shared contract was limited to the schema, its validation rules and `DialogueDefinition` / `DialogueNode` / `DialogueChoice` (reusing `DialogueEffect`); `DialogueLoader`, `DialogueLoadResult`, `DialogueIssue`, `DialogueLibrary` and the JSON mirror types are P1-24 implementation details.** v1.1 remains the previous frozen baseline | **approved by the user (DL-450; TA-16)** |
 | **v1.3 (frozen)** | 2026-11-20 | From the P1-21 / P1-22 / P1-23 / P1-25 work package (branch `feature/p1-21-22-23-25-dialogue-system`). **Additive; no v1.2 member changed.** New §11: `INotificationView`, `IThoughtView` (close PROPOSED, GD-08 open), `UiPointerGuard.IsOverUi` and the P1-19 rule to ignore world clicks over UI. §5: P1-25 runner implementation notes (implements v1 `IDialogueRunner` and is driven by v1 `IDialogueView` events; no contract change). **At approval the scope was reviewed: `UiPointerGuard` was taken out of the shared contract and kept as a P1-21 implementation detail; v1.3 keeps the rule "world picking ignores clicks over UI". Thought close confirmed (DL-455, GD-08 resolved).** v1.2 remains the previous frozen baseline | **approved by the user (DL-453; TA-17)** |
+| v1.4 (draft) | 2026-11-21 | From Phase 1 of the Báo package (branch `feature/p1-28-33-bao-first-event-investigation`, DL-468). **Additive proposal only; no v1 – v1.3 member, rule or label changed.** New §12: `INpcMover`, `SpotState`, `SpotResult`, `IInvestigateSession`, `EventRunState` (refined from the §10 pseudocode, differences listed in §12); usage rules for the command queue after `DialogueEnded` (DL-473), the station-arrival stub (DL-474) and the implementation-only `SeatRegistry.CancelTransfer` (DL-472). Header: v1.4 status line and a status note that PR #9 / PR #10 are merged (documentation only). No C# file yet | **not approved** (direction approved, DL-470; freeze pending, TA-19 item 1) |
+| v1.4 (draft r2) | 2026-11-21 | After the user's Phase 1 review (DL-475 – DL-479). **Still additive; v1 – v1.3 unchanged.** §12 r1 superseded: `SpotState.Connected` removed (out of scope; may be appended later); `SpotResult.ConsumedAttempt` = true only for an incorrect investigation that used an attempt of a limited budget; `INpcMover.Arrived` only for the current move, never stale, never raised inside `MoveTo`; `IInvestigateSession.CanInvestigate` added; `BeginHold` blocks only non-clue spots at zero attempts (DL-478; r1 blocked every spot); no Merit dependency stated; Focus View minimum-surface review; command queue: `Aborted` discards pending transitions (DL-476); command and event safety steps and recovery (DL-479, PROPOSED steps) | **not approved** (freeze pending, TA-19 item 1) |
+| **v1.4 (frozen)** | 2026-11-21 | Final Phase 1 approval. **Additive; no v1 – v1.3 member, rule or label changed.** Frozen text = draft r2 plus the required correction: Branch A's `D1_BAO_SEAT_GIVEN` and `D1_MERIT_BAO_SEAT_GIVEN` are written only after `CompleteTransfer` returns `Accepted` (DL-483; overrides the §8 "Awarded by" entry for that award, §8 text unchanged); command IDs filled in (DL-481, §6 TBD for Báo); `RejectedAlreadyRunning` reaction decided for Báo (DL-482, §5 TBD); safety steps approved, timeouts configurable (DL-484). Header: document status v1.4. §12 heading shortened (link anchor `#12-báo-package-contracts-v14`). v1.3 remains the previous frozen baseline | **approved by the user (DL-480; TA-19)** |

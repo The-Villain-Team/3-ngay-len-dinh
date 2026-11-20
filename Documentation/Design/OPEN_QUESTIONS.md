@@ -10,7 +10,7 @@
 > (DL-201 – DL-218, DL-301 – DL-304); updated 2026-11-19 after the P1-01 audit / P1-05 plan review (DL-401 – DL-416) and the P1-05 final review (DL-417 – DL-423);
 > updated 2026-11-19 after the P1-05 implementation (DL-424 – DL-431, new TA-13); updated 2026-11-20 after the P1-06/P1-07
 > implementation (new TA-14) and after the v1 contract freeze (TA-14 partly resolved, DL-433 – DL-441); updated 2026-11-20 after the
-> P1-26/P1-27 implementation (new TA-15) and after the TA-15 decisions (DL-442 – DL-446; ST-06 item 4 resolved); updated 2026-11-20 for P1-24 (TA-05 resolved → DL-447, DL-448; new TA-16) and after the TA-16 decisions (DL-450, DL-451); updated 2026-11-20 for the Dialogue & UI work package (new TA-17; proposals noted under GD-08 and TA-06) and after the TA-17 decisions (DL-453 – DL-459; GD-08 and the TA-06 font resolved); updated 2026-11-20 for the first playable train slice (PROPOSED implementations noted under GD-05, GD-09 – GD-11, GD-13 – GD-15, TA-07, TA-08, TA-14; new TA-18) and after its review decisions (GD-05, GD-10, GD-13 resolved → DL-462 – DL-464; GD-09 and TA-14 item 2 kept TBD → DL-465; TA-18 items 1 – 7 except 8 → DL-466, DL-467).
+> P1-26/P1-27 implementation (new TA-15) and after the TA-15 decisions (DL-442 – DL-446; ST-06 item 4 resolved); updated 2026-11-20 for P1-24 (TA-05 resolved → DL-447, DL-448; new TA-16) and after the TA-16 decisions (DL-450, DL-451); updated 2026-11-20 for the Dialogue & UI work package (new TA-17; proposals noted under GD-08 and TA-06) and after the TA-17 decisions (DL-453 – DL-459; GD-08 and the TA-06 font resolved); updated 2026-11-20 for the first playable train slice (PROPOSED implementations noted under GD-05, GD-09 – GD-11, GD-13 – GD-15, TA-07, TA-08, TA-14; new TA-18) and after its review decisions (GD-05, GD-10, GD-13 resolved → DL-462 – DL-464; GD-09 and TA-14 item 2 kept TBD → DL-465; TA-18 items 1 – 7 except 8 → DL-466, DL-467); updated 2026-11-21 for Phase 1 of the Báo First Event & Investigation package (DL-468 – DL-474 recorded; TA-18 item 8 closed; GD-11 proposals added; new GD-16, TA-19, conflict C-23); updated 2026-11-21 after the Phase 1 review (DL-475 – DL-479: GD-16 resolved, TA-19 partly resolved with superseded proposals marked, new TA-19 items 11 – 12); updated 2026-11-21 after the final Phase 1 approval (DL-480 – DL-484: v1.4 frozen, TA-19 and GD-11 resolved, TA-19 item 11 recommendation superseded by DL-483).
 
 ## Priority overview (open items only)
 
@@ -20,21 +20,19 @@ Ordered by how much downstream work each question blocks.
 |---|---|---|---|
 | 1 | [GD-09](#gd-09) | When does the Timer start, and what is `PlayerFirstSit`, now that the player starts seated? Kept TBD until P1-39 (DL-465); implemented as a config switch | P1-15, P1-18, P1-39, P1-50 |
 | 2 | [GD-06](#gd-06) | How do the parallel Timer and journey fit the GDD Day End sequence? Station timing? | P1-36, P1-39 – P1-41, P1-46, P1-50 |
-| 4 | [GD-11](#gd-11) | Báo edge cases and staging (player not at T1-04, approach start, standing point after giving the seat) | P1-28, P1-29, P1-33 |
 | 5 | [ST-01](#st-01) | What sets `D1_KHANH_CONNECTED`? | P1-34 – P1-36, P1-49 |
 | 7 | [GD-12](#gd-12) | Exact fixed window-view location for Ending 2 | P1-17, P1-38, P1-46 |
 | 8 | [ST-06](#st-06) | Edge cases of awarding Ending 2's +1 at "Thôi, đừng buồn" | P1-27, P1-36, P1-41, P1-49 |
 | 10 | [TA-07](#ta-07), [TA-08](#ta-08) | Physics body type, camera implementation (dialogue format TA-05 resolved, DL-447) | P1-12, P1-16 and later |
 | 11 | [TA-14](#ta-14) | Remaining item: does Stamina pause during Cutscene? (other items resolved/deferred, DL-433 – DL-440). Implemented as a TBD config switch (2026-11-20); kept TBD (DL-465) | P1-15 |
-| 12 | [TA-18](#ta-18) | Remaining item 8: removal plan for the unapproved AI package additions (items 1 – 5, 7 → DL-466; item 6 → DL-467) | `Packages/` cleanup; kept out of the train-slice commit |
 | – | [TA-12](#ta-12), [TA-13](#ta-13), [GD-15](#gd-15), [ST-07](#st-07), [ST-08](#st-08), [GD-07](#gd-07), [GD-14](#gd-14), [ST-03](#st-03), [ST-04](#st-04), [ST-05](#st-05), [CFG-01](#cfg-01), [CFG-06](#cfg-06), [TA-09](#ta-09), [SRC-03](#src-03) – [SRC-05](#src-05) | narrower impact | see sections |
 
 ## Status summary
 
 | Status | IDs |
 |---|---|
-| **Resolved** | SRC-01, SRC-02 (DL-013), GD-02 (DL-206/207, remainder in GD-09/GD-13), GD-03 (DL-209, remainder in GD-11), GD-04 (DL-203, remainder in GD-10), ST-02 (DL-123), TA-03 (DL-302, PROVISIONAL), TA-04 (DL-303, PROVISIONAL), TA-06 (stack DL-304, PROVISIONAL; font DL-454), TA-10 (DL-301, PROVISIONAL), **CFG-02 (DL-401)**, **TA-01 (DL-403)**, **TA-02 (DL-404/405/413; details in TA-11)**, **CFG-03 (DL-406 – DL-409; details in TA-11)**, **CFG-04 (DL-410/411, DL-418, DL-422)**, **CFG-05 (DL-415)**, **TA-11 (DL-417 – DL-421; remainder DL-431)**, **TA-15 (DL-442 – DL-445)**, **TA-05 (DL-447, DL-448)**, **TA-16 (DL-450; items 2 – 5 deferred, DL-451)**, **TA-17 (DL-453 – DL-459)**, **GD-08 (DL-455)**, **GD-05 (DL-462, BASELINE)**, **GD-10 (DL-406, DL-419, DL-463)**, **GD-13 (DL-464, BASELINE)** |
-| **Partly resolved** | GD-01 (DL-201/202/204/205; remainder GD-14), GD-06 (DL-210/212), GD-07 (DL-204/210/212/213, camera frame DL-412), GD-14 (draw order DL-411/DL-422, layer DL-418), ST-01 (DL-215), ST-04, CFG-01 (DL-012 → title; Player Settings deferred to P1-52, DL-414), CFG-06 (branch DL-402, superseded by DL-424; sources committed in `b0fea4f`), TA-07 (DL-202, DL-416), **TA-14 (DL-433 – DL-440; Stamina in Cutscene kept TBD, DL-465)**, **TA-18 (DL-466, DL-467; item 8 open)** |
+| **Resolved** | SRC-01, SRC-02 (DL-013), GD-02 (DL-206/207, remainder in GD-09/GD-13), GD-03 (DL-209, remainder in GD-11), GD-04 (DL-203, remainder in GD-10), ST-02 (DL-123), TA-03 (DL-302, PROVISIONAL), TA-04 (DL-303, PROVISIONAL), TA-06 (stack DL-304, PROVISIONAL; font DL-454), TA-10 (DL-301, PROVISIONAL), **CFG-02 (DL-401)**, **TA-01 (DL-403)**, **TA-02 (DL-404/405/413; details in TA-11)**, **CFG-03 (DL-406 – DL-409; details in TA-11)**, **CFG-04 (DL-410/411, DL-418, DL-422)**, **CFG-05 (DL-415)**, **TA-11 (DL-417 – DL-421; remainder DL-431)**, **TA-15 (DL-442 – DL-445)**, **TA-05 (DL-447, DL-448)**, **TA-16 (DL-450; items 2 – 5 deferred, DL-451)**, **TA-17 (DL-453 – DL-459)**, **GD-08 (DL-455)**, **GD-05 (DL-462, BASELINE)**, **GD-10 (DL-406, DL-419, DL-463)**, **GD-13 (DL-464, BASELINE)**, **TA-18 (DL-466, DL-467; item 8 closed 2026-11-21)**, **GD-16 (DL-471, DL-478)**, **GD-11 (DL-482)**, **TA-19 (DL-475 – DL-484)** |
+| **Partly resolved** | GD-01 (DL-201/202/204/205; remainder GD-14), GD-06 (DL-210/212), GD-07 (DL-204/210/212/213, camera frame DL-412), GD-14 (draw order DL-411/DL-422, layer DL-418), ST-01 (DL-215), ST-04, CFG-01 (DL-012 → title; Player Settings deferred to P1-52, DL-414), CFG-06 (branch DL-402, superseded by DL-424; sources committed in `b0fea4f`), TA-07 (DL-202, DL-416), **TA-14 (DL-433 – DL-440; Stamina in Cutscene kept TBD, DL-465)** |
 | **Open** | everything else listed in the priority overview |
 
 ---
@@ -64,11 +62,12 @@ Source files are never edited. For Prototype 1, explicit user decisions take pre
 | C-15 | GDD MVP 1.0 features absent from the P1 task list: Dialogue camera view (§12.3), audio (§13.2), saving day results (§13.4), Quân/girl/worker/Chương/cameo content | GDD vs handoff | Dialogue camera and audio deferred (DL-217); characters out of P1 (DL-102); saving day results not in any P1 task *(INFERRED out of scope)* | Resolved for P1 except saving → see GD-06 note |
 | C-16 | Game name "CÔNG QUẢ EXPRESS" vs "3 ngày lên đỉnh" | Handoff, GDD, Rev B vs repo | Official title "3 Ngày lên đỉnh" (DL-012); sources unchanged | Resolved |
 | C-17 | "Engine và project hiện tại chưa được xác minh" vs Unity 6000.6.9f1 already in the repo | Handoff §1 vs repo | User formally confirmed Unity 6000.6.9f1, Windows PC (DL-401) | Resolved |
-| C-18 | General dynamic seat request: "Nếu người chơi đang ngồi: NPC được điều hướng đến toa hiện tại" vs Báo at T1-04 as intended location | GDD §6.2 vs DL-209 | – | Open → GD-11 |
+| C-18 | General dynamic seat request: "Nếu người chơi đang ngồi: NPC được điều hướng đến toa hiện tại" vs Báo at T1-04 as intended location | GDD §6.2 vs DL-209 | Báo goes to the seat the player currently occupies (GDD §6.2 applied to Báo); if the player stands, the event waits until they sit (DL-482) | Resolved for P1 (DL-482) |
 | C-19 | Timer and journey run in parallel vs "Timer reaches 0 → … → train reaches Bến xe Suối Tiên" | DL-210 vs GDD §12.2 / DL-212 | Both kept as decided | Open → GD-06 |
-| C-20 | After giving up the seat, "P bước ra làn trước, cạnh cửa 1 (x ≈ 8,6)" uses a depth lane that no longer exists for movement | Rev B Sheets 3.1, 4 vs DL-202 | – | Open → GD-11 |
+| C-20 | After giving up the seat, "P bước ra làn trước, cạnh cửa 1 (x ≈ 8,6)" uses a depth lane that no longer exists for movement | Rev B Sheets 3.1, 4 vs DL-202 | The player stays where the stand-up ended; no front lane, no automatic walk (DL-482) | Resolved for P1 (DL-482) |
 | C-21 | Spot hold 0.4 s: stated plainly in GDD §10.1 and INT-08, but "phải để cấu hình" in the handoff | GDD vs handoff P1-30 | Treated as BASELINE value in config *(INFERRED, compatible)* | No action needed |
 | C-22 | Enter advances dialogue ("Space / Enter → chuyển sang hộp thoại tiếp theo"; "chuyển hộp thoại bằng click, Space hoặc Enter"; P1-05 "Space/Enter") vs Enter = UI Submit only, Space = Advance only | GDD §4.1; handoff P1-05, P1-22; DL-112 vs DL-406 | DL-406's Enter-as-Submit rule was withdrawn by DL-417: Space and Enter both advance, as the sources state, and UI Submit has no Enter binding. **No conflict remains.** Row kept for traceability | Resolved (withdrawn) |
+| C-23 | Investigation attempts: no source has attempts, turns or "incorrect" investigations (GDD §5.4, §8.1, §10.1 – §10.3, INT-07 – INT-09; handoff P1-30 – P1-32); the user added the rule that an incorrect investigation consumes one attempt | User decision (2026-11-21) vs sources (silent) | Addition beyond the sources, not a contradiction: the GDD spot results and thoughts are unchanged, Investigate still never awards Merit (GDD §11), early release still cancels (INT-09). Rule DL-471; mechanism [GD-16](#gd-16) | Resolved for P1 (rule DL-471, mechanism DL-478) |
 
 ---
 
@@ -211,7 +210,11 @@ W, hold for a configurable duration (BASELINE 0.45 s). Details moved to [GD-10](
     starts movement at once. A seated player must stand before taking another seat.
 
 <a id="gd-11"></a>
-### GD-11: Báo event edge cases and staging — **Open (new)**
+### GD-11: Báo event edge cases and staging — **Resolved → DL-482 (2026-11-21)**
+- **Resolved (user, 2026-11-21) → DL-482:** proposals 1 – 5 below are approved as written (PROVISIONAL; entry point and stop offset
+  BASELINE FOR TESTING). Unknown items 1 – 3 are answered by proposals 1, 2 and 3; the Cutscene staging and the `RejectedAlreadyRunning`
+  reaction by proposal 4. The marker statuses in the scene (`MK_BAO_SPAWN`, `MK_BAO_STOP`, `MK_PLAYER_AFTER_GIVE_SEAT`) are updated in the
+  Editor when the Báo scene is built (Phase 7); `MK_PLAYER_AFTER_GIVE_SEAT` is no longer used by the flow (proposal 3).
 - **Known:** Báo boards at the station after Bến Thành, approaches T1-04, auto-starts the event (DL-209). Rev B: Báo stops at point R
   beside the bench; his starting point is TBD (Rev B: "xuất phát TBD"; door 1, door 2 or a connector).
 - **Unknown:**
@@ -221,6 +224,21 @@ W, hold for a configurable duration (BASELINE 0.45 s). Details moved to [GD-10](
 - **Affects:** P1-10, P1-28, P1-29, P1-33, P1-48. **Blocks:** yes for P1-33 robustness.
 - **Placeholders (2026-11-20, P1-10):** `MK_BAO_SPAWN` at door 1 (TBD), `MK_BAO_STOP` (point R beside the bench, PROPOSED from Rev B),
   `MK_PLAYER_AFTER_GIVE_SEAT` in the aisle at x ≈ 8.6 (TBD). Movable markers only; nothing decided.
+- **Decided around this question (2026-11-21):** the trigger source until P1-40 exists is a temporary station-arrival stub (DL-474), and
+  transitions chosen in Báo's dialogue run after `DialogueEnded` (DL-473), so a stand-up never starts while the dialogue box is open.
+- **Proposals (audit 2026-11-21; PROPOSED at the time; approved by DL-482):**
+  1. Báo goes to the **seat the player currently occupies** (any car), following GDD §6.2. If the player is standing when the station
+     trigger fires, the event waits (still `NotRun`) until the player is seated and the mode is Gameplay, then runs. This keeps
+     "Báo is always the first seat request" (DL-117) without inventing a cameo branch for Báo.
+  2. Entry: the **nearest door anchor of the player's car** (for T1-04 that is door 1, matching `MK_BAO_SPAWN`). Stop point: the seat anchor
+     plus a configurable horizontal offset (initial value taken from `MK_BAO_STOP` relative to T1-04; BASELINE FOR TESTING once approved).
+  3. After giving the seat the player **stays where the stand-up ended** (the seat's x position). No automatic walk and no new player API.
+     Báo and the player overlap visually; acceptable for the greybox.
+  4. **Staging lock:** Báo's approach and the Branch A transfer run in `GameMode.Cutscene` (input locked through the `Transition` lock,
+     whose mapping is still PROPOSED, DL-435). The dialogue starts only when no other mode or lock is active; if another dialogue is running
+     (`RejectedAlreadyRunning`), the event waits for `DialogueEnded` and retries (answers the SHARED_INTERFACES §5 TBD).
+  5. Leaving (Branch B / Expose): Báo walks to the nearest connector and is hidden. Báo is never clickable (`IsInteractable = false`).
+  Review: [TA-19](#ta-19).
 
 <a id="gd-12"></a>
 ### GD-12: Fixed Ending 2 window-view location — **Open (new)**
@@ -262,6 +280,45 @@ W, hold for a configurable duration (BASELINE 0.45 s). Details moved to [GD-10](
 - **Implemented (2026-11-20, P1-16; PROPOSED):** the follow camera uses the same 2.925 size (`CameraConfig`), centre y 2.2 u, and computes
   its bounds from the real aspect ratio (keeps height). Testing at other aspect ratios is still open.
 - **Affects:** P1-08, P1-19 (must not be pickable). **Blocks:** no (art/staging).
+
+<a id="gd-16"></a>
+### GD-16: Investigation attempts after DL-471 — **Resolved → DL-471, DL-478 (2026-11-21)**
+- **Resolved (user, 2026-11-21) → DL-478:** incorrect = 1 attempt, correct = 0; an investigated spot cannot be investigated again; incorrect
+  results are neutral, no clue, no Merit; at zero only investigations that would consume an attempt are prevented (the clue stays
+  investigable; nothing else is locked); Báo's classification verified against GDD §8.1 (Trang phục and Băng keo trên mặt: not clues;
+  Đồng hồ: the clue); budget **2**, BASELINE FOR TESTING, configurable for QA. Proposal items 1 – 3 and 5 below are accepted as written;
+  **item 4 is superseded** by DL-478 rule 4. *Observation (INFERRED):* with Báo's two non-repeatable non-clue spots, a budget of 2 never
+  blocks an investigation; the limit only matters if QA lowers it. The text below is the original proposal, kept for history.
+- **Decided (DL-471):** an incorrect investigation consumes one attempt, gives no clue, does not change Merit, and its result is neutral and
+  factual (it must not falsely suggest the NPC is suspicious). A correct investigation reveals its intended clue. No large turn system.
+- **Source check (2026-11-21):** no source defines attempts, turns or "incorrect" investigations (GDD §5.4, §8.1, §10.1 – §10.3, INT-07 – INT-09;
+  handoff P1-30 – P1-32; Rev B). Conflict table C-23. Related source rules kept: early release cancels without effect (INT-09, handoff
+  P1-30); a completed spot completes once (P1-30); Investigate never awards Merit (GDD §11, DL-115).
+- **Proposed smallest mechanism (PROPOSED, not decided):**
+  1. **Which result is incorrect (Báo):** a completed hold on a spot whose data marks it as **not a clue**. For Báo: Spot 1 (Trang phục) and
+     Spot 2 (Băng keo trên mặt) are not clues (GDD: "Không mở lựa chọn mới"); Spot 3 (Đồng hồ) is the clue (opens Expose through
+     `D1_BAO_WATCH_FOUND`). Their approved GDD thoughts are already neutral and factual, so **no new text is needed** *(INFERRED reading of
+     DL-471)*. The alternative, a hold on Báo outside any spot, would need a new result text that no source approves; not proposed.
+  2. **Counter:** one integer of remaining attempts per investigate set (Báo), kept for the whole run, so leaving and reopening Focus View does
+     not refund attempts. Exposed as `IInvestigateSession.RemainingAttempts` (draft v1.4); `-1` means no limit.
+  3. **Cost:** an incorrect completion costs 1. An early release costs nothing (it is a cancel, INT-09). Holding an already investigated
+     spot is not possible, so it costs nothing.
+  4. ~~**At zero:** spots that are still `Available` can no longer be held (`BeginHold` returns false); their state does not change (the
+     handoff's four states stay as they are).~~ ***Superseded by DL-478 rule 4:*** *at zero only non-clue spots are blocked; the clue spot
+     stays investigable.* Focus View can still be left with ESC. Báo's Investigate choice stays visible (dialogue
+     conditions read flags only; no new flag is proposed).
+  5. **Display:** a plain number of remaining attempts in Focus View, without a text label until one is approved.
+- **Needs the user's decision:**
+  1. Confirm item 1 (Spot 1 and Spot 2 count as incorrect for Báo).
+  2. **Attempt budget** for Báo (no source value). Config field in `InvestigateConfig`, status TBD. Example consequences: with 3 or more, the
+     player can investigate all three spots; with 1 or 2 and a correct investigation free, the order of exploration matters.
+  3. **Does a correct investigation also cost an attempt?** DL-471 states the cost for incorrect investigations only; the proposal reads it
+     literally (correct = no cost) *(INFERRED)*.
+  4. Confirm items 2, 4 and 5 (counter per run, behaviour at zero, numeric display).
+  → *All answered by DL-478 (2026-11-21): 1 yes; 2 = 2 (BASELINE FOR TESTING); 3 no; 4 per-run counter and numeric display accepted,
+  behaviour at zero changed (see item 4).*
+- **Affects:** P1-30, P1-31, P1-32, P1-33, P1-48. **Blocks:** nothing now. *(Originally: the attempt rules in P1-30 tests and the Báo spot
+  data.)*
 
 ---
 
@@ -515,6 +572,11 @@ Raised 2026-11-19, resolved the same day by the final review:
      is still deferred.)*
   4. **First-use tutorial text** before Investigate (GDD §8.1 Option C): UI / Investigate (P1-30/P1-31), not dialogue data.
   5. **Actual Báo and Khánh dialogue data:** owned by P1-32 and P1-34.
+- **Update 2026-11-21 (still not decided):** the Báo package proposes answers for items 2 – 4 (item 2: `Assets/_Project/Data/Dialogue/`;
+  item 3: a `SHOW_THOUGHT` command whose argument is the verbatim thought text, run after `DialogueEnded` per DL-473; item 4: a banner in
+  Focus View on the first Investigate session of a run). Review in [TA-19](#ta-19). Item 5 for Báo is P1-32 in that package.
+  *Decided for Báo 2026-11-21:* item 2 → `Data/Dialogue/` (DL-475, DL-477); item 4 → Focus View banner (DL-477); item 3 → the
+  `SHOW_THOUGHT` command (DL-481). For Khánh (P1-34) items 2 – 3 stay deferred (not decided).
 - **Affects:** P1-24, P1-25, P1-30 – P1-32, P1-34. **Blocks:** nothing now. Item 2 must be decided before the runner (P1-25) loads
   real data; item 3 together with GD-08.
 
@@ -550,7 +612,7 @@ Raised 2026-11-19, resolved the same day by the final review:
   items 2, 4 – 7 block final acceptance of P1-21 / P1-22 / P1-25 but no implementation.
 
 <a id="ta-18"></a>
-### TA-18: First playable train slice review items — **Partly resolved → DL-466 (items 1 – 5, 7), DL-467 (item 6) (2026-11-20); item 8 open**
+### TA-18: First playable train slice review items — **Resolved → DL-466 (items 1 – 5, 7), DL-467 (item 6) (2026-11-20); item 8 closed (2026-11-21)**
 - **Known:** the train-slice work package ([ARCHITECTURE §1.9](../Technical/ARCHITECTURE.md#19-first-playable-train-slice-record-p1-02--p1-04-p1-08--p1-10-p1-12--p1-20))
   implements existing contracts only; SHARED_INTERFACES v1.3 is unchanged. The gameplay proposals are listed under GD-05, GD-09, GD-10,
   GD-11, GD-13, GD-14, GD-15 and TA-14 item 2. The items below are technical choices Claude made for the implementation (all PROPOSED).
@@ -587,6 +649,76 @@ Raised 2026-11-19, resolved the same day by the final review:
      *Item 6 done:* the TMP font asset was re-verified (format-only) with Unity closed and restored to HEAD (`git restore` of that one file).
 - **Recommendation:** accept items 1 – 5 and 7 as PROVISIONAL; discard item 6; decide item 8 separately. → *Decided 2026-11-20: items 1 – 5 and 7 accepted as PROVISIONAL (DL-466); item 6 discarded (DL-467); item 8 kept out of the train-slice commit, removal plan pending (DL-467).* **Blocks:** nothing; affects the
   commit of this work package.
+- **Item 8 closed (2026-11-21):** the removal was carried out as planned (record: [ARCHITECTURE §1.9](../Technical/ARCHITECTURE.md#19-first-playable-train-slice-record-p1-02--p1-04-p1-08--p1-10-p1-12--p1-20):
+  the four tracked files restored to HEAD, `ProjectSettings/Packages/com.unity.ai.assistant/` removed, EditMode 247 / 247). Verified at `d8413ee`
+  (after PR #10): `Packages/manifest.json` and `packages-lock.json` contain no `com.unity.ai` entry. The train slice was merged into `main` via
+  PR #10 (`4e32de2`, merge `d8413ee`).
+
+<a id="ta-19"></a>
+### TA-19: Báo First Event & Investigation package: proposals awaiting review — **Resolved → DL-475 – DL-484 (2026-11-21)**
+- **Final decisions (user, 2026-11-21):** item 1 → **DL-480** (v1.4 frozen); item 4 → **DL-481** (the four command IDs and arguments);
+  item 10 → **DL-482** ([GD-11](#gd-11) resolved); item 11 → **DL-483**: the recommendation below (keep values applied at choice time) is
+  **superseded**: option A writes nothing at choice time; `D1_BAO_SEAT_GIVEN` and +1 Merit are written only after `CompleteTransfer`
+  returns `Accepted`; no rollback system; item 12 → **DL-484** (steps approved, timeouts configurable). Nothing in TA-19 is open. What stays
+  deferred is listed in [ARCHITECTURE §1.10](../Technical/ARCHITECTURE.md#110-báo-first-event--investigation-package-plan-p1-23-p1-28--p1-33)
+  ("Deferred").
+- **Review decisions (user, 2026-11-21):** items 2 – 3 → **DL-475**; item 4 → the `Aborted` proposal is **superseded by DL-476** (pending
+  transitions are discarded, the event recovers safely), the command ID strings stay open; items 5 – 9 → **DL-477** (PROVISIONAL);
+  safety requirements → **DL-479**; attempts → **DL-478** ([GD-16](#gd-16)). Items 1 and 10 stay open; items 11 – 12 are new. The
+  original questions are kept below.
+- **Known:** decided for this package: DL-468 (scope, order), DL-469 (`BaoEvent_Test.unity`, no Main scene), DL-470 (v1 – v1.3 unchanged,
+  v1.4 additive and limited), DL-471 (incorrect investigation), DL-472 (`CancelTransfer` implementation-only), DL-473 (transitions after
+  `DialogueEnded`), DL-474 (station-arrival stub). Plan: [ARCHITECTURE §1.10](../Technical/ARCHITECTURE.md#110-báo-first-event--investigation-package-plan-p1-23-p1-28--p1-33).
+  Contract: [SHARED_INTERFACES §12](../Technical/SHARED_INTERFACES.md#12-báo-package-contracts-v14) (v1.4, frozen by DL-480).
+- **Needs the user's decision (each PROPOSED; recommendation given):**
+  1. **Contract v1.4 freeze** (`INpcMover`, `IInvestigateSession`, `SpotState`, `SpotResult`, `EventRunState`; SHARED_INTERFACES §12).
+     **Recommendation:** approve before Phase 2; the C# contract files are written only after that.
+  2. **Báo dialogue layout:** two JSON files, `D1_BAO_INTRO` (GDD §8.1 lines 1 – 2) and `D1_BAO_REQUEST` (line 3 as the choice node, the
+     choices and their outcome lines). After Investigate, `D1_BAO_REQUEST` starts again, so only line 3 is repeated. This avoids a
+     "start at node" API. **Recommendation:** approve.
+  3. **Speaker label for the protagonist's lines:** the dialogue schema requires a speaker on every node. The GDD labels these lines **"NVC"**
+     and gives the protagonist no name. **Recommendation:** "NVC" (the GDD's own label, nothing invented). Alternatives need new text.
+  4. **Command IDs and arguments** (the list belongs to P1-28; SHARED_INTERFACES §6 left it TBD): `BAO_GIVE_SEAT`, `BAO_LEAVE`,
+     `OPEN_INVESTIGATE` (argument: NPC ID, e.g. `NPC_BAO`), `SHOW_THOUGHT` (argument: the verbatim thought text from the data, e.g. Branch A
+     "Chắc mình nên đi coi mấy toa khác còn ghế không."). All four are queued and run after `DialogueEnded` (DL-473). ~~**On
+     `DialogueEndReason.Aborted`:** run the queued requests anyway, because the choice's flags and Merit were already applied and the world
+     must match them.~~ ***Superseded by DL-476:*** *on `Aborted` the queued requests are discarded and the event recovers to a safe state.*
+     **Recommendation (still open for the ID strings and arguments):** approve. This also answers [TA-16](#ta-16) item 3 (thought after a choice).
+  5. **Focus View rules (P1-30 / P1-31):** camera override pushed onto the NPC (size in `InvestigateConfig`) plus a screen-space overlay;
+     spot regions in NPC-local coordinates from the spot data; hold with the left mouse button through the UI; release or leaving the spot
+     cancels; an investigated spot cannot be held again; while a thought is open, holds are ignored and ESC closes the thought first;
+     leaving Focus View returns to Báo's choices (`D1_BAO_REQUEST`). **Recommendation:** approve.
+  6. **Tutorial and info display:** the first-use tutorial "Bạn có thể chọn Investigate để quan sát kĩ hơn về nhân vật này." as a banner in
+     Focus View on the first Investigate session of a run; the watch info "300m trong ngày hôm nay." as an info line shown before the watch
+     thought. Both verbatim from GDD §8.1. **Recommendation:** approve ([TA-16](#ta-16) item 4).
+  7. **Spot data format:** one JSON TextAsset per investigate set (`Data/Investigate/BAO.json`): spot ID, region, clue or not, info text,
+     thought text, SetFlag effects only (AwardMerit rejected at load: Investigate never awards Merit). Same reasons as DL-447.
+     **Recommendation:** approve.
+  8. **Story systems host:** a production `StorySystemsHost` (`Scripts/Systems/`) builds StoryState, MeritLedger, DialogueLibrary,
+     DialogueRunner, CommandRegistry and EventDirector for a scene. Today only DevTools harnesses build them; P1-45 needs a production host.
+     **Recommendation:** approve.
+  9. **Code and data placement:** `Systems/` EventDirector, CommandRegistry, Báo flow, story host; `NPC/` mover; `Interaction/` Investigate
+     logic and spot loader; `UI/` Focus View; `DevTools/` station stub; data in `Data/Dialogue/` and `Data/Investigate/` ([TA-16](#ta-16)
+     item 2). **Recommendation:** accept as PROVISIONAL (TA-12 follow-up).
+  10. **Báo staging and edge cases:** [GD-11](#gd-11) proposals 1 – 5. **Recommendation:** approve as PROVISIONAL / BASELINE FOR TESTING.
+  - *Status 2026-11-21: items 2 – 3 decided (DL-475); item 4 partly (DL-476; IDs open); items 5 – 9 decided (DL-477). Items 1 and 10 open.*
+  11. **(new, 2026-11-21) Choice effects after an abort or a failed transition.** `SetFlag` / `AwardMerit` run at choice time (P1-25,
+      unchanged), before the transition. If the dialogue is aborted or `BAO_GIVE_SEAT` fails, the world is made safe (DL-476, DL-479) but
+      the flags and Merit already applied stay (for example `D1_BAO_SEAT_GIVEN` and +1 while the player keeps the seat). `IMeritLedger` has no
+      remove operation; flags could be reset with `IStoryState.Set(flag, false)`. Aborts happen only through `IDialogueRunner.Abort`, the
+      runner's `OnDisable` (scene teardown) or a bug, never in normal play. ~~**Recommendation:** keep the applied values, log an error naming
+      them, and mark the event `Done` (no retry); do not add rollback code or move effects out of the dialogue data.~~
+      ***Superseded by DL-483 (user's required correction):*** *option A carries no SetFlag / AwardMerit effect; the Báo flow writes
+      `D1_BAO_SEAT_GIVEN` and awards `D1_MERIT_BAO_SEAT_GIVEN` only after `CompleteTransfer` returns `Accepted`; a failure or an abort before
+      that writes neither; no rollback system (premature writes are prevented). "No retry" and "event `Done`" stay (DL-484).*
+  12. **(new, 2026-11-21) Approve the proposed safety steps** of SHARED_INTERFACES §12 ("Command and event safety"): the `BAO_GIVE_SEAT`
+      step table, `BAO_LEAVE` fallback (`Remove` at once), the recovery list, the "no retry after abort" rule, and two safety timeouts
+      (stand-up confirmation, Báo arrival; values PROPOSED in config). **Recommendation:** approve.
+- **Configuration only (PROPOSED values, no decision needed now):** Báo walk speed, stub delay, Báo stop offset, Focus View camera size,
+  the two safety timeouts. The spot hold (0.4 s) already exists in `InvestigateConfig`; the attempt budget (2) is BASELINE (DL-478).
+- **Affects:** P1-23, P1-28 – P1-33. **Blocks:** nothing now. *(Originally: item 1 Phase 2 code; items 2 – 4 P1-32 data and P1-28
+  commands; items 5 – 7 P1-30 / P1-31; item 8 P1-33 wiring; items 10 – 12 P1-33.)* The configuration values above get their PROPOSED
+  starting values in the phase that creates them (DL-484).
 
 ---
 
