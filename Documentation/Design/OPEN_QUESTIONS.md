@@ -10,7 +10,7 @@
 > (DL-201 – DL-218, DL-301 – DL-304); updated 2026-11-19 after the P1-01 audit / P1-05 plan review (DL-401 – DL-416) and the P1-05 final review (DL-417 – DL-423);
 > updated 2026-11-19 after the P1-05 implementation (DL-424 – DL-431, new TA-13); updated 2026-11-20 after the P1-06/P1-07
 > implementation (new TA-14) and after the v1 contract freeze (TA-14 partly resolved, DL-433 – DL-441); updated 2026-11-20 after the
-> P1-26/P1-27 implementation (new TA-15) and after the TA-15 decisions (DL-442 – DL-446; ST-06 item 4 resolved).
+> P1-26/P1-27 implementation (new TA-15) and after the TA-15 decisions (DL-442 – DL-446; ST-06 item 4 resolved); updated 2026-11-20 for P1-24 (TA-05 resolved → DL-447, DL-448; new TA-16) and after the TA-16 decisions (DL-450, DL-451).
 
 ## Priority overview (open items only)
 
@@ -27,7 +27,7 @@ Ordered by how much downstream work each question blocks.
 | 7 | [GD-12](#gd-12) | Exact fixed window-view location for Ending 2 | P1-17, P1-38, P1-46 |
 | 8 | [ST-06](#st-06) | Edge cases of awarding Ending 2's +1 at "Thôi, đừng buồn" | P1-27, P1-36, P1-41, P1-49 |
 | 9 | [GD-05](#gd-05) | Interaction range (GDD 1.5× width vs Rev B r ≈ 3.4u) and seat-click edge cases | P1-19, P1-20 |
-| 10 | [TA-05](#ta-05), [TA-07](#ta-07), [TA-08](#ta-08) | Dialogue data format, physics body type, camera implementation | P1-12, P1-16, P1-24 and later |
+| 10 | [TA-07](#ta-07), [TA-08](#ta-08) | Physics body type, camera implementation (dialogue format TA-05 resolved, DL-447) | P1-12, P1-16 and later |
 | 11 | [TA-14](#ta-14) | Remaining item: does Stamina pause during Cutscene? (other items resolved/deferred, DL-433 – DL-440) | P1-15 |
 | – | [TA-12](#ta-12), [TA-13](#ta-13), [GD-15](#gd-15), [ST-07](#st-07), [ST-08](#st-08), [GD-07](#gd-07), [GD-08](#gd-08), [GD-14](#gd-14), [ST-03](#st-03), [ST-04](#st-04), [ST-05](#st-05), [CFG-01](#cfg-01), [CFG-06](#cfg-06), [TA-09](#ta-09), [SRC-03](#src-03) – [SRC-05](#src-05) | narrower impact | see sections |
 
@@ -35,8 +35,8 @@ Ordered by how much downstream work each question blocks.
 
 | Status | IDs |
 |---|---|
-| **Resolved** | SRC-01, SRC-02 (DL-013), GD-02 (DL-206/207, remainder in GD-09/GD-13), GD-03 (DL-209, remainder in GD-11), GD-04 (DL-203, remainder in GD-10), ST-02 (DL-123), TA-03 (DL-302, PROVISIONAL), TA-04 (DL-303, PROVISIONAL), TA-06 (DL-304, PROVISIONAL; font remains), TA-10 (DL-301, PROVISIONAL), **CFG-02 (DL-401)**, **TA-01 (DL-403)**, **TA-02 (DL-404/405/413; details in TA-11)**, **CFG-03 (DL-406 – DL-409; details in TA-11)**, **CFG-04 (DL-410/411, DL-418, DL-422)**, **CFG-05 (DL-415)**, **TA-11 (DL-417 – DL-421; remainder DL-431)**, **TA-15 (DL-442 – DL-445)** |
-| **Partly resolved** | GD-01 (DL-201/202/204/205; remainder GD-14), GD-06 (DL-210/212), GD-07 (DL-204/210/212/213, camera frame DL-412), GD-10 (arrow keys DL-406, Up-arrow hold DL-419), GD-14 (draw order DL-411/DL-422, layer DL-418), ST-01 (DL-215), ST-04, CFG-01 (DL-012 → title; Player Settings deferred to P1-52, DL-414), CFG-06 (branch DL-402, superseded by DL-424; sources committed in `b0fea4f`), TA-05 (DL-303), TA-07 (DL-202, DL-416), **TA-14 (DL-433 – DL-440; Stamina in Cutscene open)** |
+| **Resolved** | SRC-01, SRC-02 (DL-013), GD-02 (DL-206/207, remainder in GD-09/GD-13), GD-03 (DL-209, remainder in GD-11), GD-04 (DL-203, remainder in GD-10), ST-02 (DL-123), TA-03 (DL-302, PROVISIONAL), TA-04 (DL-303, PROVISIONAL), TA-06 (DL-304, PROVISIONAL; font remains), TA-10 (DL-301, PROVISIONAL), **CFG-02 (DL-401)**, **TA-01 (DL-403)**, **TA-02 (DL-404/405/413; details in TA-11)**, **CFG-03 (DL-406 – DL-409; details in TA-11)**, **CFG-04 (DL-410/411, DL-418, DL-422)**, **CFG-05 (DL-415)**, **TA-11 (DL-417 – DL-421; remainder DL-431)**, **TA-15 (DL-442 – DL-445)**, **TA-05 (DL-447, DL-448)**, **TA-16 (DL-450; items 2 – 5 deferred, DL-451)** |
+| **Partly resolved** | GD-01 (DL-201/202/204/205; remainder GD-14), GD-06 (DL-210/212), GD-07 (DL-204/210/212/213, camera frame DL-412), GD-10 (arrow keys DL-406, Up-arrow hold DL-419), GD-14 (draw order DL-411/DL-422, layer DL-418), ST-01 (DL-215), ST-04, CFG-01 (DL-012 → title; Player Settings deferred to P1-52, DL-414), CFG-06 (branch DL-402, superseded by DL-424; sources committed in `b0fea4f`), TA-07 (DL-202, DL-416), **TA-14 (DL-433 – DL-440; Stamina in Cutscene open)** |
 | **Open** | everything else listed in the priority overview |
 
 ---
@@ -315,11 +315,12 @@ C# events, references wired in the Inspector. A small registry only where Inspec
 ScriptableObjects. Whether there is one asset or several grouped assets is an implementation detail for P1-04, to be proposed at `/start-task P1-04`.
 
 <a id="ta-05"></a>
-### TA-05: Dialogue data format — **Partly resolved**
+### TA-05: Dialogue data format — **Resolved → DL-447 (JSON TextAssets), DL-448 (2026-11-20)**
 - **Known:** DL-303 says ScriptableObjects for configurable gameplay data. Dialogue is content data with long verbatim Vietnamese text.
 - **Unknown:** does DL-303 cover dialogue too (ScriptableObject dialogue assets), or should dialogue use JSON TextAssets (easier diffs, easier verbatim authoring from the GDD)?
 - **Recommendation:** JSON TextAssets for dialogue, ScriptableObjects for tuning/merit/stations/seat setup. **Your call.**
-- **Affects:** P1-24, P1-25, P1-32, P1-34. **Blocks:** P1-24.
+- **Affects:** P1-24, P1-25, P1-32, P1-34. **Blocks:** P1-24. → *Resolved: the user chose JSON TextAssets (DL-447) and required
+  explicit SetFlag values and single-string command args (DL-448). Follow-up review items: [TA-16](#ta-16).*
 
 <a id="ta-06"></a>
 ### TA-06: UI stack and Vietnamese font — **Resolved (stack) → DL-304 (PROVISIONAL)**; font open
@@ -452,6 +453,31 @@ Raised 2026-11-19, resolved the same day by the final review:
   (DL-114, DL-123); where they are set is P1-34's work. No flag exists for "biết bạn gái đang ở toa khác" (TBD, ST-01).
 - **Affects:** P1-04, P1-24 – P1-27, P1-33 – P1-36, P1-41. **Blocks:** item 2 blocks P1-27's award table and therefore P1-27 completion;
   items 1, 3 and 4 block nothing technically but are needed before the work package is accepted.
+
+<a id="ta-16"></a>
+### TA-16: P1-24 review items — **Resolved → DL-450 (v1.2 frozen), DL-451 (deferrals) (2026-11-20)**
+- **Known:** P1-24 is implemented with the JSON format (DL-447) and the explicit SetFlag value / single-string args rules (DL-448)
+  ([ARCHITECTURE §1.7](../Technical/ARCHITECTURE.md#17-p1-24-implementation-record)).
+- **Decisions (user, 2026-11-20):** item 1 → **DL-450**: v1.2 approved and frozen, with the shared contract limited to the schema,
+  its validation rules and `DialogueDefinition` / `DialogueNode` / `DialogueChoice` (reusing `DialogueEffect`); the loader, its result
+  and issue types, `DialogueLibrary` and the JSON mirror types stay P1-24 implementation details. Items 2 – 5 → **DL-451**: kept
+  deferred, still undecided (the deferral is the decision; the questions themselves remain open for their tasks). The questions as
+  asked are kept below.
+- **Questions as asked:**
+  1. **Contract v1.2:** approve the additive §5 additions in SHARED_INTERFACES (schema rules; `DialogueDefinition`, `DialogueNode`,
+     `DialogueChoice`, `DialogueLoader`, `DialogueLoadResult`, `DialogueIssue`, `DialogueLibrary`)? P1-25 will build on them.
+     **Recommendation:** approve. → *Resolved, DL-450 (narrowed scope, see above).*
+- **Deferred to later tasks (DL-451; not decided, recorded so nothing is invented):**
+  2. **Where the game's dialogue files live and how the runner finds them** (e.g. `Assets/_Project/Data/Dialogue/*.json` plus a catalog
+     asset listing the TextAssets). Decide with the first real data (P1-32) or the runner (P1-25). Until then the only JSON file is
+     test data under `Tests/EditMode/TestData/`.
+  3. **Protagonist thoughts after a choice** (GDD "Hiển thị suy nghĩ", e.g. §8.1 Option A): not dialogue lines. The schema can express
+     them as a `Command` effect with the thought text as `args`, without a schema change; whether that is the mechanism, and how the
+     thought view closes ([GD-08](#gd-08)), is decided in P1-25 / P1-32.
+  4. **First-use tutorial text** before Investigate (GDD §8.1 Option C): UI / Investigate (P1-30/P1-31), not dialogue data.
+  5. **Actual Báo and Khánh dialogue data:** owned by P1-32 and P1-34.
+- **Affects:** P1-24, P1-25, P1-30 – P1-32, P1-34. **Blocks:** nothing now. Item 2 must be decided before the runner (P1-25) loads
+  real data; item 3 together with GD-08.
 
 ---
 

@@ -1,9 +1,10 @@
 # Shared Interfaces (P1-06)
 
-> **Document status: v1.1, FROZEN (approved by the user, 2026-11-20, [DL-442](../Design/DECISION_LOG.md)).** v1.1 is an additive
-> extension of **v1** (frozen 2026-11-20, [DL-433](../Design/DECISION_LOG.md); merged into `main` via PR #6), which stays the previous
-> frozen baseline. Deliverable of [P1-06](../Planning/Prototype1/TASK_REFERENCE.md#p1-06) (original owner: Member B). The v1.1 additions
-> come from the P1-26 / P1-27 work package (branch `feature/p1-26-27-story-state-merit`, not yet merged).
+> **Document status: v1.2, FROZEN (approved by the user, 2026-11-20, [DL-450](../Design/DECISION_LOG.md)).** v1.2 is an additive
+> extension of **v1.1** (frozen 2026-11-20, [DL-442](../Design/DECISION_LOG.md); P1-26 / P1-27, merged into `main` via PR #7), which
+> stays the previous frozen baseline; v1.1 itself extends **v1** (frozen 2026-11-20, [DL-433](../Design/DECISION_LOG.md); merged via
+> PR #6). Deliverable of [P1-06](../Planning/Prototype1/TASK_REFERENCE.md#p1-06) (original owner: Member B). The v1.2 additions come
+> from P1-24 (branch `feature/p1-24-dialogue-data-loader`, not yet committed or merged).
 > - **CONFIRMED** = a responsibility rule, data item or event name stated in a source, or decided by the user (DECISION_LOG).
 > - **PROVISIONAL** = the user-approved technical direction: GameState owns modes (DL-301); C# events with Inspector wiring (DL-302);
 >   ScriptableObjects for configurable data (DL-303); contract code placement and namespaces (DL-440).
@@ -17,10 +18,15 @@
 >   (P1-06 acceptance: "Mọi thay đổi contract sau khi thống nhất đều được trao đổi và ghi nhận"). Filling in a TBD detail is also a change.
 > - **v1.1 (approved, DL-442):** condition syntax (§6) and the additive `IMeritLedger` members `TotalEarned`, `TotalLost`, `Breakdown`,
 >   `HasAwarded` + `MeritEntry` (§8). No v1 member changed. Merit award ID strings approved (DL-444); values stay BASELINE FOR TESTING.
+> - **v1.2 (approved, DL-450):** JSON dialogue format (DL-447), the dialogue schema and its validation rules (incl. DL-448), and the
+>   read-only runtime types `DialogueDefinition`, `DialogueNode`, `DialogueChoice`, reusing the v1 `DialogueEffect` (§5). No v1.1 member
+>   changed. The loader, its result/issue types, `DialogueLibrary` and the JSON mirror types are P1-24 implementation details, not
+>   shared contracts.
 > - Open decisions that affect these contracts: [GD-05](../Design/OPEN_QUESTIONS.md#gd-05), [GD-06](../Design/OPEN_QUESTIONS.md#gd-06),
 >   [GD-09](../Design/OPEN_QUESTIONS.md#gd-09), [GD-10](../Design/OPEN_QUESTIONS.md#gd-10), [GD-11](../Design/OPEN_QUESTIONS.md#gd-11),
 >   [GD-12](../Design/OPEN_QUESTIONS.md#gd-12), [ST-01](../Design/OPEN_QUESTIONS.md#st-01), [ST-06](../Design/OPEN_QUESTIONS.md#st-06),
->   [TA-05](../Design/OPEN_QUESTIONS.md#ta-05), and the remaining item of [TA-14](../Design/OPEN_QUESTIONS.md#ta-14) (Stamina in Cutscene).
+>   the deferred dialogue items of DL-451 (file location / catalog, thoughts after choices, tutorial text), and the remaining item of
+>   [TA-14](../Design/OPEN_QUESTIONS.md#ta-14) (Stamina in Cutscene).
 
 ## P1-06 scope (CONFIRMED, from the handoff)
 
@@ -267,18 +273,49 @@ Consumers subscribe to `IGameState.ModeChanged` (C# event, DL-302 PROVISIONAL) o
   EventDirector, not by a click** (DL-209).
 - **Mapping to GameState (PROPOSED):** "stores previous state and locks input" = `EnterMode(Dialogue, runner)`; "releases the lock and
   restores state" = disposing that handle. The runner keeps no copy of the previous mode.
-- **Data schema (fields CONFIRMED by P1-24; storage format TBD, [TA-05](../Design/OPEN_QUESTIONS.md#ta-05)):**
+- **Data schema (fields CONFIRMED by P1-24; storage format: **JSON TextAssets**, one dialogue per file, DL-447):**
   ```jsonc
   { "dialogueId": "<id>", "nodes": [
       { "id": "n1", "speaker": "<speaker>", "text": "<approved GDD text>", "next": "n2" },
       { "id": "n2", "speaker": "<speaker>", "text": "<approved GDD text>",
         "choices": [ { "text": "<approved GDD text>", "condition": "<expr or empty>",
-                       "effects": [ { "type": "SetFlag", "flag": "<flag id>", "value": true },
+                       "effects": [ { "type": "SetFlag", "flag": "<flag id>", "value": "true" },
                                     { "type": "AwardMerit", "awardId": "<award id>" },
                                     { "type": "Command", "command": "<registered command>", "args": "<string>" } ],
                        "next": null } ] } ] }
   ```
-  Placeholders only, **not** real content. Real text comes verbatim from GDD §8.1, §8.8, §8.9, §9.1.
+  Placeholders only, **not** real content. Real text comes verbatim from GDD §8.1, §8.8, §8.9, §9.1 (data tasks P1-32, P1-34).
+- **Schema and validation rules (v1.2, approved and frozen, DL-450; implemented by P1-24 `DialogueLoader`):**
+  - Read with Unity's built-in `JsonUtility`; files are UTF-8. Text is never trimmed, re-encoded or Unicode-normalized.
+  - The first node is the start node. `speaker` and `text` are required on every node; `text` on every choice.
+  - A node has `next` **or** `choices` or neither (end), never both. Every `next` must name an existing node. Loops are allowed.
+    A node that cannot be reached from the start node is a warning.
+  - `condition`: §6 syntax, validated at load time (syntax and approved flags). Empty = always available.
+  - **SetFlag `value` is required and explicit** (DL-448): `"true"` or `"false"` (the JSON literals `true` / `false` are read the same
+    way). Missing, `null`, empty or anything else (`"True"`, `"yes"`, `1`) is an error. No default. Reason: with `JsonUtility` a
+    missing bool cannot be told apart from `false`, so the field is read as text.
+  - SetFlag `flag` must be an approved, non-composite flag. AwardMerit `awardId` must exist in the shared `MeritConfig`.
+  - **Command `args` is one optional string** (DL-448), matching `ICommandRegistry.Execute(CommandId, string)`. No dictionaries or
+    nested objects (`JsonUtility` cannot read them). Command IDs are only checked for presence (list TBD, P1-28).
+  - Any text field given an object or array (`JsonUtility` would silently read it as `""`) is an error.
+  - Fields that an effect type does not use are warnings. Effect `type` is case-sensitive.
+  - Errors reject the file; each issue reports the file, `dialogueId` and field path, e.g.
+    `[Error] Bao (D1_X): nodes[3].choices[1].next: Unknown node 'n9'.`
+- **C# shared contract (v1.2, approved and frozen, DL-450; additive, no v1.1 member changed):** `Scripts/Dialogue/`, the read-only
+  runtime model the runner (P1-25) consumes. Effects reuse the v1 `DialogueEffect` struct.
+  ```csharp
+  sealed class DialogueDefinition { DialogueId Id; IReadOnlyList<DialogueNode> Nodes; DialogueNode StartNode;
+                                    bool TryGetNode(string nodeId, out DialogueNode node); }
+  sealed class DialogueNode   { string Id; string Speaker; string Text; string Next /*null = none*/;
+                                IReadOnlyList<DialogueChoice> Choices; bool HasChoices; bool IsEnd; }
+  sealed class DialogueChoice { string Text; string Condition; IReadOnlyList<DialogueEffect> Effects; string Next /*null = end*/; }
+  ```
+- **P1-24 implementation details (not shared contracts, DL-450; may change inside P1-24's scope without a contract change unless a
+  later task explicitly makes them shared):** `DialogueLoader` (`new DialogueLoader(flagCatalog, meritAwards)`,
+  `DialogueLoader.CreateDefault(MeritConfig)`, `Load(json, source)`), `DialogueLoadResult`, `DialogueIssue`, `DialogueLibrary`
+  (dialogues by `DialogueId` from TextAssets), and the `JsonUtility` mirror types `DialogueFileData`, `DialogueNodeData`,
+  `DialogueChoiceData`, `DialogueEffectData`. Deferred (DL-451): where the game's dialogue files live and how the runner discovers them
+  (catalog / loading strategy).
 - **C# (PROPOSED):** `Dialogue/IDialogueRunner.cs`, `IDialogueView.cs`, `DialogueContext.cs`, `DialogueStartSource.cs`,
   `DialogueStartResult.cs`, `DialogueEndedArgs.cs`, `DialogueEndReason.cs`, `DialogueEffect.cs`, `DialogueEffectKind.cs`.
   ```csharp
@@ -334,8 +371,8 @@ Consumers subscribe to `IGameState.ModeChanged` (C# event, DL-302 PROVISIONAL) o
   accepted (one syntax only). Example, GDD §9.2: `!D1_KHANH_PROPOSAL_ENDING && (D1_KHANH_STORY_DISCOVERED || D1_GF_STORY_DISCOVERED)`.
   `ConditionEvaluator.TryValidate(condition, out error)` (implementation member, not on the interface) lets the dialogue loader (P1-24)
   reject typos at load time.
-- **Unresolved:** the list of command IDs and their argument formats (P1-28/P1-33/P1-35). Whether the dialogue data format (TA-05) can
-  hold this syntax is checked in P1-24.
+- **Unresolved:** the list of command IDs and the meaning of each command's single string argument (P1-28/P1-33/P1-35). The JSON
+  dialogue format (DL-447) holds the §6 syntax as a plain string; `DialogueLoader` validates it at load time (P1-24).
 
 ## 7. StoryState and flags
 
@@ -480,3 +517,4 @@ Consumers subscribe to `IGameState.ModeChanged` (C# event, DL-302 PROVISIONAL) o
 | v0.2 (draft, edit) | 2026-11-20 | Comments only, no signature change (read-only audit findings). `GameMode.Cutscene`: "Cutscene = mandatory transition" labeled INFERRED and its mapping to `InputLockReason.Transition` labeled PROPOSED. `ITimer`: Cutscene removed from the CONFIRMED pause list and labeled INFERRED | approved by the user |
 | **v1 (frozen)** | 2026-11-20 | **Contracts frozen** (v0.2 content including the comment edit; no signature change). Documentation only: status header; v1 decisions referenced (DL-433 – DL-440); §2 host placement deferred (DL-439) and safety net in all builds (DL-438); §3 StandingUp blocks clicks (DL-437); §5 dialogue concurrency note with the EventDirector `RejectedAlreadyRunning` reaction kept TBD. INFERRED / PROPOSED / TBD labels unchanged | **approved by the user (DL-433)** |
 | **v1.1 (frozen)** | 2026-11-20 | From the P1-26 / P1-27 work package (branch `feature/p1-26-27-story-state-merit`). **Additive only, no v1 member changed.** (1) §6: condition expression syntax filled in (`!`, `&&`, `||`, parentheses; precedence NOT > AND > OR); `IConditionEvaluator` comment updated. (2) §8: `IMeritLedger` gains `TotalEarned`, `TotalLost`, `Breakdown`, `HasAwarded`; new `MeritEntry`. (3) §7: implementation notes (computed composite flags, categories, debug view); no interface change. Award ID strings approved (DL-444). v1 remains the previous frozen baseline | **approved by the user (DL-442; TA-15)** |
+| **v1.2 (frozen)** | 2026-11-20 | From P1-24 (branch `feature/p1-24-dialogue-data-loader`). **Additive; no v1.1 member changed.** §5: storage format JSON TextAssets (DL-447, decided); schema rules (first node = start; `next` xor `choices`; required fields; loops allowed; unreachable = warning); SetFlag `value` required and explicit, read as text (`"true"`/`"false"`), no default (DL-448); Command `args` stays one optional string (DL-448); objects/arrays in text fields rejected. New types `DialogueDefinition`, `DialogueNode`, `DialogueChoice`, `DialogueLoader`, `DialogueLoadResult`, `DialogueIssue`, `DialogueLibrary` (+ JSON mirror types). **At approval the shared contract was limited to the schema, its validation rules and `DialogueDefinition` / `DialogueNode` / `DialogueChoice` (reusing `DialogueEffect`); `DialogueLoader`, `DialogueLoadResult`, `DialogueIssue`, `DialogueLibrary` and the JSON mirror types are P1-24 implementation details.** v1.1 remains the previous frozen baseline | **approved by the user (DL-450; TA-16)** |
