@@ -1,0 +1,21 @@
+using CongQuaExpress.Core;
+
+namespace CongQuaExpress.NPC
+{
+    /// <summary>
+    /// NPC ID strings for the Prototype 1 characters that systems refer to (P1-10 defines the marker IDs; SHARED_INTERFACES:
+    /// NPC ID strings are chosen by their owning tasks). The strings are PROVISIONAL (DL-466). Characters outside Prototype 1 (DL-102)
+    /// have no ID here except Chương, who appears as a static P1-10 marker only.
+    /// </summary>
+    public static class NpcIds
+    {
+        public const string PinkHairGirl = "NPC_PINK_HAIR_GIRL";
+        public const string Chuong = "NPC_CHUONG";
+        public const string Bao = "NPC_BAO";
+        public const string Tan = "NPC_TAN";
+        public const string Khanh = "NPC_KHANH";
+        public const string KhanhGirlfriend = "NPC_KHANH_GIRLFRIEND";
+
+        public static NpcId Of(string value) => new NpcId(value);
+    }
+}

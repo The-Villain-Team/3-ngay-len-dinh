@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b5ea7e47b573b6b489b05a1a641bc171, type: 3}
+  m_Name: PlayerConfig
+  m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.Player.PlayerConfig
+  _moveSpeed:
+    _value: 3
+    _status: 1
+    _source: "No source value (GD-07; GDD TBD-12 'ch\u1EDD playtest'). Greybox placeholder."
+  _holdToStandSeconds:
+    _value: 0.45
+    _status: 2
+    _source: "GDD \xA74.4; DL-203 (BASELINE 0.45 s), DL-407"
+  _standUpSeconds:
+    _value: 0.5
+    _status: 1
+    _source: "GDD \xA74.4 PROPOSED VALUES; handoff P1-04 / P1-13"
+  _sitReach:
+    _value: 0.6
+    _status: 2
+    _source: No source (GD-10 item 2). About half the Rev B seat pitch (1 u).

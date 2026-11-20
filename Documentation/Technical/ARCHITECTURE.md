@@ -4,7 +4,7 @@
 > **§1 Verified current state** (facts from the repo; re-verified for the P1-01 audit and updated after the P1-05 implementation, 2026-11-19) ·
 > **§2 Intended architecture**: items marked **PROVISIONAL** / **BASELINE FOR TESTING** are user-approved
 > (DL-301 – DL-304; P1-05 working baseline DL-403 – DL-423), everything else is **PROPOSED**. The P1-05 project setup
-> (scenes, input, layers, folders, assemblies, editor settings, build list) now exists, see §1.4; no gameplay system is built yet ·
+> (scenes, input, layers, folders, assemblies, editor settings, build list) now exists, see §1.4; the gameplay systems built so far are recorded in §1.5 – §1.9 ·
 > **§3 Unresolved technical decisions** (links to [OPEN_QUESTIONS.md](../Design/OPEN_QUESTIONS.md)).
 > When something is built and approved, move it into §1. System contracts: [SHARED_INTERFACES.md](SHARED_INTERFACES.md) (draft).
 >
@@ -280,7 +280,7 @@ implementation detail). Shared contracts added in v1.3: `INotificationView`, `IT
   accepted the tested UI and dialogue flow.
 
 **Status by task:**
-- **P1-21, P1-22, P1-25: complete on this branch** (not committed or merged): EditMode 182/182, the focused Play Mode session and the
+- **P1-21, P1-22, P1-25: complete** (merged into `main` via PR #9, `835ed64` / merge `7a50210`): EditMode 182/182, the focused Play Mode session and the
   user's manual test; TA-17 decisions DL-453 – DL-458. Remaining notes: P1-21 "UI hiển thị đúng trong game window/build" was verified in
   the Game view, **no player build was made**; the toast duration value (1.2 s) stays PROPOSED.
 - **P1-23: Partial.** Done: component, API (`IThoughtView`, v1.3), exact caller text, no speaker name, distinct look, close behaviour
@@ -293,8 +293,175 @@ implementation detail). Shared contracts added in v1.3: `INotificationView`, `IT
   duration (1.2 s) is still marked PROPOSED.
 - P1-25 "không làm mất ghế": the runner never touches seats; full verification needs the Seat System (P1-18) and integration (P1-45).
 - Deferred: Too Far wiring to the router (P1-20), Main-scene integration (P1-44/P1-45), dialogue catalog (DL-451).
+  *(Update 2026-11-20: the Too Far wiring now exists, §1.9.)*
 
-## 2. Intended architecture (gameplay systems not built yet; P1-05 setup built, §1.4; P1-06/P1-07 code, §1.5; P1-26/P1-27 code, §1.6; P1-24 code, §1.7; dialogue & UI, §1.8)
+### 1.9 First playable train slice record (P1-02 – P1-04, P1-08 – P1-10, P1-12 – P1-20)
+
+Work package on branch **`feature/p1-02-20-first-playable-train-slice`** (from `7a50210` = `main` after PR #9), 2026-11-20, executed by the
+user under the temporary arrangement (DL-001, DL-460); formal owners unchanged. **Not committed.** Contracts: SHARED_INTERFACES **v1.3
+unchanged**: every new type is an implementation of an existing contract (`ISeatSystem`, `IPlayer`, `IInteractable`, `IInteractionRouter`,
+`ICameraOverride`, `INotificationView`, `IDialogueRunner`) or an implementation detail. Labels below follow CLAUDE.md; **PROPOSED rules were
+chosen by Claude for the greybox and are listed for review in [OPEN_QUESTIONS](../Design/OPEN_QUESTIONS.md) (GD-05, GD-09, GD-10, GD-13).**
+
+**Files (all under `Game/Assets/_Project/`):**
+
+| Area | Files |
+|---|---|
+| Config (P1-04) | `Scripts/Core/TunedFloat.cs`, `TunedBool.cs`, `TuningConfig.cs` (6 new sections); `Scripts/Player/PlayerConfig.cs`, `StaminaConfig.cs`; `Scripts/Interaction/InteractionConfig.cs`, `InvestigateConfig.cs`; `Scripts/Systems/CameraConfig.cs`, `TimerConfig.cs`; assets `Data/PlayerConfig.asset`, `StaminaConfig.asset`, `InteractionConfig.asset`, `CameraConfig.asset`, `InvestigateConfig.asset`, `TimerConfig.asset` (all referenced by `Data/TuningConfig.asset`) |
+| Train (P1-08 – P1-10, P1-18) | `Scripts/Train/Carriage.cs`, `CarriageAnchor.cs`, `CarriageAnchorKind.cs`, `TrainLayout.cs`, `Seat.cs`, `SeatRegistry.cs`, `SeatSystemHost.cs`, `SeatSetupConfig.cs`, `SeatSetupEntry.cs`, `SeatSetupKind.cs`, `GameplayMarker.cs`, `GameplayMarkerKind.cs`; prefab `Prefabs/Train/Carriage.prefab`; data `Data/SeatSetup_Day1.asset`; sprite `Art/Placeholder/WhiteSquare.png` (1 × 1 u) |
+| NPC placeholders (P1-10, P1-19) | `Scripts/NPC/NpcActor.cs`, `NpcIds.cs` |
+| Player (P1-12 – P1-15) | `Scripts/Player/PlayerController.cs` (implements `IPlayer`), `PlayerPoseMachine.cs`, `PlayerPoseStep.cs`, `PlayerPose.cs`, `PlayerState.cs`, `PlayerStates.cs`, `StaminaModel.cs`, `StaminaSettings.cs`, `PlayerStamina.cs` |
+| Camera (P1-16, P1-17) | `Scripts/Systems/CameraRig.cs`, `CameraOverrideStack.cs` (implements `ICameraOverride`), `CameraFollowMath.cs` |
+| Interaction (P1-19, P1-20) | `Scripts/Interaction/PointerPicker.cs`, `PickRules.cs`, `HoverHighlight.cs`, `InteractionRouter.cs` (implements `IInteractionRouter`), `InteractionRouterHost.cs`, `TooFarToastRelay.cs`, `SeatClickHandler.cs`; `Scripts/Dialogue/NpcDialogueHandler.cs` |
+| Core change | `Scripts/Core/GameStateHost.cs`: "exactly one GameStateHost per scene" check (DL-439) |
+| Test scene and tools | `Scenes/Test/TrainSlice_Test.unity` (not in the build list); `Scripts/DevTools/TrainSliceTestHarness.cs` |
+| EditMode tests | `Tests/EditMode/SeatRegistryTests.cs`, `PlayerPoseMachineTests.cs`, `StaminaModelTests.cs`, `InteractionTests.cs`, `CameraTests.cs`, `TrainSliceAssetTests.cs` |
+
+**P1-02 geometry and anchor set (BASELINE FOR TESTING, DL-204 / DL-205; 1 Rev B unit = 1 Unity unit, DL-412).** Local x = inner left wall,
+y = floor. Values were measured from Rev B Sheet 1 (seat pitch 38 px = 1 u) and live in the prefab's anchors, editable in the Editor.
+
+| Item | Value |
+|---|---|
+| Inner car length / ceiling / window band / door top | 32 u / 4.4 u / 2.0 – 3.8 u / 4.0 u |
+| Sections (left → right) | Zone A 0 – 5, door 1 5 – 8, bench 8 – 14.5, door 2 14.5 – 17.5, bench 17.5 – 24, door 3 24 – 27, Zone A 27 – 32 |
+| Seat anchors 01 – 12 (x) | 1.5, 2.5, 9.75, 10.75, 11.75, 12.75, 19.25, 20.25, 21.25, 22.25, 29.5, 30.5 (all y = 0) |
+| Door anchors D1 – D3 (x) | 6.5, 16, 25.5 (width 3 u) |
+| Window markers W1 – W4 | behind seats 01–02, 03–06, 07–10, 11–12 (y 2.9) |
+| Connector | 1.3 u stub on each car end (Rev B drawing, *INFERRED* from Sheet 1, PROPOSED); car pitch 34.6 u; train inner extent x 0 – 135.8 |
+| Outer ends | T1 left and T4 right closed by an end wall (DL-205, *INFERRED* part of the baseline) |
+| Seat colliders | 0.9 × 1.95 u trigger, layer `Interactable` (pick target only; seats are behind the aisle and do not block walking) |
+| Decorative opposite row | 12 low shapes below the floor line, layer `Decorative`, sorting `DecorativeSeats`, no collider, no `Seat` component. Presentation PROPOSED ([GD-14](../Design/OPEN_QUESTIONS.md#gd-14)) |
+
+**IDs (P1-08 / P1-09):** seats `T1-01` … `T4-12` (DL-109); door anchors `T<car>-D1..D3`, window markers `T<car>-W1..W4`, connector ends
+`T<car>-C1` (left) / `C2` (right) (format PROPOSED). IDs are derived from the car index and the prefab numbers; `TrainLayout.Validate()` checks
+uniqueness, 12 seats and 3 doors per car, order and overlap.
+
+**P1-04 configuration catalogue** (every value: asset + status + source text in the asset; nothing duplicated in code):
+
+| Parameter | Value | Status | Source |
+|---|---|---|---|
+| Move speed | 3.0 u/s | PROPOSED | no source value (GD-07, GDD TBD-12) |
+| Hold-to-stand | 0.45 s | BASELINE FOR TESTING | GDD §4.4, DL-203 |
+| Stand-up duration | 0.5 s | PROPOSED | GDD §4.4 |
+| Sit reach (S key) | 0.6 u | PROPOSED | no source (GD-10 item 2) |
+| Stamina max / start | 100 / 100 | PROPOSED | GDD §12.1 |
+| Stamina moving / standing / seated | −0.8 / −0.2 / +1 per s | PROPOSED | GDD §12.1 |
+| Speed bands | > 30 → 100 %, > 10 → 80 %, else 60 % | PROPOSED (boundary reading INFERRED) | GDD §12.1 |
+| Stamina pauses in Cutscene | false | **TBD** | TA-14 item 2 |
+| Character width / standing range | 1.0 u / 1.5 × width | PROPOSED | GDD §5.3, handoff P1-20 (GD-05) |
+| Seated range (from Seat Anchor) | 3.4 u | PROPOSED | Rev B (GD-05, C-12) |
+| Camera orthographic size | 2.925 | BASELINE FOR TESTING (seated view); use for follow PROPOSED | DL-412, DL-423, GD-15 |
+| Camera centre y / smoothing | 2.2 u / 0.1 s | PROPOSED | half ceiling (DL-204) / no source |
+| Spot hold | 0.4 s | PROPOSED | GDD §10.1, handoff P1-30 (C-21) |
+| Timer duration | 180 s | PROPOSED (not finalized) | GDD §12.2, DL-210 |
+| Toast duration | 1.2 s | PROPOSED | P1-21 (existing `UiConfig`) |
+| Merit values | +1 / +3 / +1 | BASELINE FOR TESTING | DL-213 (existing `MeritConfig`) |
+
+**Seat setup (`SeatSetup_Day1.asset`, P1-18):** player start **T1-04 (CONFIRMED, DL-206)**. Story NPC seats: pink-hair girl T1-05 (BASELINE,
+Rev B), Tân T2-05, Khánh T3-05, girlfriend T4-12 (PROPOSED seat numbers, Rev B). **Free seats (PROPOSED, GD-13): T1-02, T1-09, T2-04, T2-06,
+T3-04, T3-06, T4-03, T4-11** (2 per car; Rev B's kept-free seats where it names them). The other 35 seats hold background passengers
+`BG_T<car>_<seat>` (silhouettes, no collider, no hover). "Initial seat counts as `PlayerFirstSit`" = **false, TBD (GD-09)**.
+
+**Behaviour rules implemented (status):**
+- Seat System: atomic `TryOccupy` / `Release` / `BeginTransfer` / `CompleteTransfer`; transfer = player stands first (DL-208); one occupant
+  per seat and one seat per occupant; `SeatChanged` after every change; `PlayerFirstSit` once per run. `Reserve` and `PlaceInitial` are
+  implementation members for the setup data. Debug: seat colours and labels in the scene, `SeatRegistry.DescribeSeats()`.
+- Player pose machine (state diagram for P1-13): `Sitting --W/↑ held ≥ 0.45 s--> StandingUp --0.5 s--> Standing <--A/D--> Moving`,
+  `Standing/Moving --S/↓ or seat click, accepted by the Seat System--> Sitting`. Dialogue / FocusView / Ending are reported from the GameState
+  mode with the pose kept underneath (DL-301); Interacting is never entered (no enter/exit animation). Locked input: no hold counting, no
+  movement, no sit. The stand-up holds the StandingUp lock (DL-437) and ends with `ISeatSystem.Release` (the "stand-up completed" signal).
+  A move fully blocked by a wall counts as standing (stamina at the standing rate).
+- **PROPOSED rules (pending review):** S sits on the nearest free seat whose anchor is within 0.6 u horizontally, nothing otherwise
+  (GD-10 item 2); a click on a free seat in range sits the standing player by snapping to the anchor, no walking (GD-10 item 3); a seated
+  player must stand before taking another seat; A/D held when the stand-up ends starts movement (GD-10 item 4); occupied/reserved seats are
+  not interactable (no hover, a click does nothing) and an out-of-range seat click shows Too Far, like NPCs (GD-05 items 2–3); pick priority
+  **NPC > Seat > Prop**, ties by distance to the pointer (GD-05 item 4); range measured horizontally; no line-of-sight check (no large
+  obstacle in the greybox; GD-05). Hover is hidden while input is locked; the click in the first frame after a lock ends is dropped.
+- Stamina: rates by pose (standing up = standing rate, INFERRED); clamp 0 – 100; three speed bands; paused in Dialogue, FocusView, Ending;
+  Cutscene per the TBD switch. No other penalty.
+- Camera: horizontal follow, clamped to the train's inner ends with the real aspect ratio; override stack (newest wins, pop in any order,
+  idempotent, owner cleanup). **How callers use it (P1-17 deliverable):** `GameModeHandle mode = gameState.EnterMode(GameMode.FocusView, this);
+  IDisposable view = cameraRig.Overrides.Push(new CameraView(target, size), this);` … on exit `view.Dispose(); mode.Dispose();` (Ending:
+  same with `GameMode.Ending` and the Ending viewpoint marker). The test scene's F1 / F2 / F3 keys do exactly this with placeholder targets.
+- Markers (P1-10): 15 `GameplayMarker`s coloured by status (green CONFIRMED, blue BASELINE, purple PROPOSED, red TBD): `MK_PLAYER_START`
+  (CONFIRMED), `MK_NPC_PINK_HAIR_GIRL` (BASELINE), `MK_NPC_CHUONG` (PROPOSED, static only, DL-102), `MK_BAO_SPAWN` (TBD, GD-11),
+  `MK_BAO_STOP` (point R, PROPOSED), `MK_PLAYER_AFTER_GIVE_SEAT` (TBD, GD-11 / C-20), `MK_NPC_TAN`, `MK_NPC_KHANH`, `MK_NPC_KHANH_GIRLFRIEND`
+  (PROPOSED seats), `MK_WE_T1` – `MK_WE_T3` (PROPOSED), `MK_ENDING2_VIEW` (T4 door 2, TBD, GD-12), `MK_ENDING1_VIEW` (TBD, P1-37),
+  `MK_FOCUS_TEST` (test only). NPC IDs (`NpcIds.cs`, PROPOSED strings): `NPC_PINK_HAIR_GIRL`, `NPC_CHUONG`, `NPC_BAO`, `NPC_TAN`, `NPC_KHANH`,
+  `NPC_KHANH_GIRLFRIEND`. Interactive placeholders: Khánh and the girlfriend (dialogue data is P1-34; a click logs "no dialogue assigned");
+  the girl's interactivity is TBD (set to false); Tân (cameo) and Chương are not interactive.
+
+**Test scene `TrainSlice_Test.unity`:** four `Carriage` prefab instances under `Train` (`TrainLayout`), `GameSystems` (`GameStateHost`,
+`SeatSystemHost`, `InteractionRouterHost`, `PointerPicker`), `Player`, `Main Camera` (`CameraRig`), `UiRoot` with the existing `DialogueBox`
+and `Toast` prefabs plus a debug status text, the EventSystem copied from `DialogueUI_Test` (UI map, no Enter Submit), NPC placeholders,
+markers and `TrainSliceTestHarness`. The harness (test only, DL-459 pattern) builds the existing dialogue stack (StoryState, MeritLedger,
+logging command registry, `DialogueRunner` with `DialogueBoxView`), maps the test NPC `TEST_NPC_T1` (seated on T1-06) to the sample dialogue
+`TEST_SAMPLE_DIALOGUE` (`Tests/EditMode/TestData/SampleDialogue.json`, placeholder text) through `NpcDialogueHandler`, and offers F1 Focus
+View, F2 Ending view, F3 close, F4 Cutscene. `DialogueUI_Test.unity` was not modified.
+
+**Evidence (2026-11-20):**
+- **EditMode: 247 / 247 passed** (182 existing + 65 new: SeatRegistry 15, PlayerPoseMachine 10, Stamina 15, Interaction 11, Camera 9, assets 5).
+  Compile: 0 errors, 0 warnings.
+- **Play Mode (Unity MCP, real Input System device state injected per input update; the Editor's own keyboard state overwrote single
+  queued events, so keys were re-applied every update):** start seated on T1-04 with 48 registered seats (8 free, 39 NPC, 1 player), no
+  Console errors; hold W ≥ 0.45 s → one stand-up of 0.5 s under one StandingUp lock, T1-04 released; 0.3 s hold → no stand-up; D walks T1 → T4
+  across all three connectors and stops at the T4 end wall (x 135.38), A stops at the T1 end wall (x 0.424); y stays 0; camera clamped at
+  5.2 / 130.6 (= train ends ± half view width); stamina −0.8/s moving, −0.2/s standing (also against a wall), frozen in Focus View; hover shows on
+  the test NPC (NPC wins over the seat collider under it), not on the non-interactive girl; mouse click on T4-11 from 2.08 u → toast "Nhân vật
+  đang ở quá xa."; click on the girlfriend in range → accepted and dispatched (no dialogue assigned); click on the test NPC while seated
+  (2 u, seated range) → sample dialogue started via `NpcDialogueHandler`, mode Dialogue, input locked; W + D held 1.5 s during the dialogue →
+  no hold progress, no movement; Space advanced, the choice ended the dialogue (choice picked through `DialogueBoxView.ClickChoice`, the
+  button's own click path; injected state did not reach the UI module, real UI clicks were verified in §1.8) → Gameplay, unlocked, player still
+  Sitting on T1-04; click on the free T1-04 → sat, `PlayerFirstSit` fired once; stand + S → sat again; F1 → F2 → F3 → F3 restored the follow
+  view each time, input locked and stamina paused in both modes.
+- Scene check: 3,312 object references scanned, none missing or null; no missing scripts in the scene or the carriage prefab.
+- **User manual playtest (2026-11-20, CONFIRMED by the user's report):** the user played `TrainSlice_Test.unity` in the Unity Editor (manual
+  input; real keyboard/mouse *INFERRED* from "manual playtest"). **Reported result: the test was successful and no issues were encountered
+  during the tested gameplay.** A step-by-step guide (sections 0 – 13: start state, hover, dialogue while seated, Too Far, hold-to-stand,
+  sitting again, movement and stamina, four cars and camera, S on other seats, occupied seats and non-interactive NPCs, Too Far while standing,
+  F1 – F4 overrides, Khánh / girlfriend) was given beforehand, but the report does not say which sections were performed, so **no individual
+  case is recorded as passed by the manual test**; the per-case evidence remains the Claude Play Mode session above.
+- **Not verified:** arrow-key alternatives separately (same actions as A/D/W/S); a player build; non-16:9 aspect ratios (GD-15).
+- **Unintended change to review (audited 2026-11-20):** `Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset` is TMP's
+  own essential-resources font (imported with the TMP essentials in `835ed64`), not a project-created asset; only `TMP Settings.asset`
+  references it, no `_Project` asset does. Unity re-wrote it at 15:14 UTC while TMP world text was created by the scene build. The diff is a
+  serialization upgrade only: `serializedVersion` 6 → 8 on the material, legacy fields (`m_fontInfo`, `hashCode`, `m_SourceFontFile_EditorRef`)
+  replaced by `m_FaceInfo` / `m_CreationSettings` / atlas settings; **content unchanged**: 250 characters and 250 glyphs before and after,
+  same atlas texture reference, same 3 serialized objects, same GUIDs. Recommended cleanup: discard it with Unity closed (TA-18 item 6).
+  **Done (DL-467):** re-verified with Unity fully closed and restored to HEAD; `Assets/TextMesh Pro/` has no changes.
+- **Unrelated package change found in the audit (not part of this work package):** `Packages/manifest.json` and `packages-lock.json` were
+  modified at 15:47 UTC, after the work package's last change: `com.unity.ai.assistant` 2.22.0-pre.1 and `com.unity.ai.inference` 2.6.1
+  added (with their dependencies in the lock file), and the `com.unity.pipeline` entry moved within the list. Package changes need explicit
+  approval (CLAUDE.md); not touched (TA-18 item 8). At the Editor quit the packages also changed `ProjectSettings/EditorBuildSettings.asset`
+  (app-ui config object), `ProjectSettings/ProjectSettings.asset` (scripting defines `SENTIS_ANALYTICS_ENABLED;APP_UI_EDITOR_ONLY`) and added
+  `ProjectSettings/Packages/com.unity.ai.assistant/Settings.json`. All excluded from the train-slice commit (DL-467); removal plan pending.
+
+**Review decisions (user, 2026-11-20, DL-462 – DL-467):** the GD-05 rules (range values, seat-click cases, NPC > Seat > Prop priority, no
+line-of-sight check) → **BASELINE FOR TESTING (DL-462)**; the GD-10 rules (S sit reach, click-to-sit snap, stand before changing seat, A/D after
+the stand-up) → **BASELINE FOR TESTING (DL-463)**; the free-seat layout (GD-13) → **BASELINE FOR TESTING (DL-464)**; GD-09 and TA-14 item 2
+kept **TBD** (DL-465); TA-18 items 1 – 5 and 7 → **PROVISIONAL (DL-466)**; TMP font re-serialization discarded and AI package changes kept out of
+the commit (DL-467). TA-07 / TA-08 were not part of these decisions: their implemented recommendations stay awaiting confirmation.
+*Follow-up (not done in the documentation step, which did not touch assets or code):* the `ConfigValueStatus` fields that still say Proposed —
+`InteractionConfig` (3 values), `PlayerConfig` sit reach and the 35 background-passenger entries of `SeatSetup_Day1.asset` — and the
+"PROPOSED (GD-05 / GD-10)" wording in the XML comments of `InteractionConfig.cs`, `PickRules.cs`, `SeatClickHandler.cs`, `PlayerController.cs`
+and `SeatSystemHost.cs` should be updated to BASELINE FOR TESTING (Editor change for the assets; comment-only change for the code).
+**Done (2026-11-20):** status fields updated in the Editor, values unchanged: `InteractionConfig` 3 values and `PlayerConfig` sit reach →
+BaselineForTesting; the 35 background entries of `SeatSetup_Day1.asset` → BaselineForTesting (story seat numbers for Tân, Khánh and the
+girlfriend stay Proposed; the first-sit switch stays TBD). XML comments updated (comment-only) in `InteractionConfig.cs`, `PickRules.cs`,
+`SeatClickHandler.cs`, `PlayerController.cs`, `SeatSystemHost.cs` and, for the same decisions, `InteractionRouter.cs`, `Seat.cs`,
+`SeatSetupConfig.cs`, `PlayerPoseMachine.cs`, `CarriageAnchor.cs` and `NpcIds.cs` (DL-462 – DL-464, DL-466). The frozen v1 contract files
+(`IInteractionRouter.cs`, `InteractableKind.cs`, `InteractionResult.cs`, `IPlayer.cs`, `ISeatSystem.cs`, `SeatState.cs`) still say "TBD (GD-05 /
+GD-10)" or "PROPOSED" and were not changed: that needs a SHARED_INTERFACES change-log entry. AI package cleanup done (DL-467): the four tracked
+files restored to HEAD and `ProjectSettings/Packages/com.unity.ai.assistant/` removed; after reopening Unity no AI package is registered, the
+scripting defines are empty, and EditMode passed **247 / 247**.
+
+**Status by task (evidence above; corrected by the 2026-11-20 audit; updated after DL-462 – DL-467):** P1-02 Complete · **P1-03 Complete**
+(every listed point decided or explicitly kept TBD: GD-09 until P1-39, GD-11 for P1-33) · P1-04 Complete (every listed parameter exists with
+status and source; values stay PROPOSED/BASELINE/TBD) · P1-08, P1-09, P1-10 Complete · P1-12, P1-13 Complete · **P1-14 Complete** (DL-463) ·
+P1-15 Complete (Cutscene behaviour TBD switch, DL-465) · P1-16, P1-17 Complete (placeholder targets) · P1-18 Complete (layout DL-464;
+initial-seat first-sit TBD, DL-465) · **P1-19, P1-20 Complete** (DL-462). Main-scene integration stays with P1-44 / P1-45.
+
+## 2. Intended architecture (P1-05 setup built, §1.4; P1-06/P1-07 code, §1.5; P1-26/P1-27 code, §1.6; P1-24 code, §1.7; dialogue & UI, §1.8; train slice, §1.9)
 
 ### 2.1 Scenes (PROVISIONAL, DL-403, DL-415)
 - `Assets/_Project/Scenes/Main/Main.unity`: the single main gameplay scene. Intended content *(PROPOSED)*: the four-car train,
@@ -373,8 +540,9 @@ Assets/_Project/Data/             ScriptableObject assets (tuning, Merit baselin
   seat setup/initial occupancy (DL-207). Each value keeps its status label (BASELINE / PROPOSED) in the P1-04 catalogue.
 - **Shared configuration structure (DL-443, option (b)):** one root `TuningConfig` asset (`Assets/_Project/Data/TuningConfig.asset`)
   references one configuration asset per system; each value carries a `ConfigValueStatus`. Sections are added only when a task needs
-  them. Existing: `MeritConfig` (P1-27). The other P1-04 parameters (movement, stand-up, range, spot hold, Timer, Stamina, toast,
-  camera) are not implemented yet; P1-04 stays Partial.
+  them. Existing: `MeritConfig` (P1-27), `UiConfig` (P1-21), and since the train-slice work package `PlayerConfig`, `StaminaConfig`,
+  `InteractionConfig`, `CameraConfig`, `InvestigateConfig`, `TimerConfig` (values as `TunedFloat` / `TunedBool` with status + source).
+  Catalogue: §1.9. Seat setup / initial occupancy: `SeatSetup_Day1.asset` (§1.9).
 - **Dialogue data format (DL-447, DL-448):** JSON TextAssets, one dialogue per file, read with `JsonUtility` and validated by
   `DialogueLoader` (§1.7). Text is copied verbatim from the GDD. Shared model frozen in v1.2 (DL-450). Location of the game's dialogue files and loading/discovery: deferred (DL-451).
 - **IDs** (seat, flag, award, event, spot, marker) are stored as strings with constants in one place; loaders/validators catch typos.
@@ -459,8 +627,9 @@ Assets/_Project/Data/             ScriptableObject assets (tuning, Merit baselin
 | [TA-16](../Design/OPEN_QUESTIONS.md#ta-16) | P1-24 review (contract v1.2) | Resolved: v1.2 frozen (DL-450); deferred items (DL-451) |
 | [TA-06](../Design/OPEN_QUESTIONS.md#ta-06) | UI stack and font | Stack PROVISIONAL (DL-304); font resolved: Liberation Sans (DL-454) |
 | [TA-17](../Design/OPEN_QUESTIONS.md#ta-17) | Dialogue & UI review (v1.3, font, thought close, advance click, runner edge case, toast, tooling) | Resolved (DL-453 – DL-459) |
-| [TA-07](../Design/OPEN_QUESTIONS.md#ta-07) | Movement physics | Partly resolved (horizontal only) |
-| [TA-08](../Design/OPEN_QUESTIONS.md#ta-08) | Camera (custom vs Cinemachine) | Open |
+| [TA-07](../Design/OPEN_QUESTIONS.md#ta-07) | Movement physics | Partly resolved (horizontal only); recommendation (kinematic Rigidbody2D, cast against `World`) implemented in §1.9, awaiting confirmation |
+| [TA-08](../Design/OPEN_QUESTIONS.md#ta-08) | Camera (custom vs Cinemachine) | Open; recommendation (small custom script, no package) implemented in §1.9, awaiting confirmation |
+| [TA-18](../Design/OPEN_QUESTIONS.md#ta-18) | Train-slice review items (placement, ID formats, test tooling) | Open (new, 2026-11-20) |
 | [TA-09](../Design/OPEN_QUESTIONS.md#ta-09) | Test execution | Open |
 | [TA-10](../Design/OPEN_QUESTIONS.md#ta-10) | GameState modes vs Player states | PROVISIONAL (DL-301) |
 | [CFG-03](../Design/OPEN_QUESTIONS.md#cfg-03), [CFG-04](../Design/OPEN_QUESTIONS.md#cfg-04), [CFG-05](../Design/OPEN_QUESTIONS.md#cfg-05) | Input actions, layers, build scenes | PROVISIONAL (DL-406 – DL-411, DL-415, DL-417 – DL-419, DL-422) |
