@@ -203,7 +203,8 @@ DL-442 – DL-445.
 ### 1.7 P1-24 implementation record
 
 Record for [P1-24](../Planning/Prototype1/TASK_REFERENCE.md#p1-24) (original owner: Member B), 2026-11-20, branch
-`feature/p1-24-dialogue-data-loader` (from `f29f195` = `main`). **Complete on this branch; not yet committed or merged.** Decisions:
+`feature/p1-24-dialogue-data-loader` (from `f29f195` = `main`). **Complete; committed as `db0c8d7` and merged into `main` via PR #8
+(merge commit `23c878e`).** Decisions:
 DL-447 (JSON format, resolves TA-05), DL-448 (explicit SetFlag value, single-string args), DL-450 (contract v1.2 frozen, resolves
 [TA-16](../Design/OPEN_QUESTIONS.md#ta-16)), DL-451 (deferred items).
 
@@ -230,7 +231,70 @@ Báo/Khánh data (P1-32/P1-34).
 - Not in P1-24: the runner (P1-25), UI (P1-22), real Báo/Khánh data (P1-32/P1-34), the game's dialogue catalog (DL-451).
 - After the test run only documentation changed (TA-16 decisions); the 144 tests were not rerun for that, by decision.
 
-## 2. Intended architecture (gameplay systems not built yet; P1-05 setup built, §1.4; P1-06/P1-07 code, §1.5; P1-26/P1-27 code, §1.6; P1-24 code, §1.7)
+### 1.8 Dialogue & UI work package record (P1-21, P1-22, P1-23, P1-25)
+
+Record for [P1-21](../Planning/Prototype1/TASK_REFERENCE.md#p1-21), [P1-22](../Planning/Prototype1/TASK_REFERENCE.md#p1-22),
+[P1-23](../Planning/Prototype1/TASK_REFERENCE.md#p1-23) (original owner: Member A) and [P1-25](../Planning/Prototype1/TASK_REFERENCE.md#p1-25)
+(original owner: Member B), plus the minimum P1-04 UI configuration (Member B), 2026-11-20, branch `feature/p1-21-22-23-25-dialogue-system`
+(from `23c878e` = `main`). One sequential work package executed by the user across both tracks; formal ownership unchanged (DL-452).
+**Not committed.** Decisions (after the user's manual test of `DialogueUI_Test`): [TA-17](../Design/OPEN_QUESTIONS.md#ta-17) →
+DL-453 (contract v1.3 frozen), DL-454 (Liberation Sans), DL-455 (thought close, resolves GD-08), DL-456 (click-anywhere advance),
+DL-457 (all-hidden choices = terminal node), DL-458 (one toast at a time; duration value still PROPOSED), DL-459 (DevTools / test scene,
+PROVISIONAL).
+
+**Approved architecture (DL-453 – DL-459; the toast duration value stays PROPOSED):** `DialogueRunner` (plain C#, implements the frozen v1 `IDialogueRunner`) is wired to one
+`IDialogueView` (`DialogueBoxView`) and to the owners of state (`IGameState`, `IStoryState`, `IConditionEvaluator`, `IMeritLedger`,
+`ICommandRegistry`). The view only displays and forwards Advance / choice input (DL-112). The Dialogue mode handle locks gameplay input
+and restores the previous mode on every end path. UI lives under one Screen Space – Overlay `UiRoot` canvas (1920×1080 reference, match
+0.5); text uses the Vietnamese TMP font with rich text off. Clicks over UI are kept out of the world by full-screen raycast targets while
+dialogue / thought are open, and world picking must ignore clicks over UI (v1.3 rule; P1-21 provides the helper `UiPointerGuard`, an
+implementation detail). Shared contracts added in v1.3: `INotificationView`, `IThoughtView`.
+
+| Task / deliverable | Result | Status |
+|---|---|---|
+| **P1-21** UI root/layout | `Prefabs/UI/UiRoot.prefab` (Canvas Overlay, CanvasScaler 1920×1080 match 0.5, GraphicRaycaster); EventSystem with `InputSystemUIInputModule` on the project-wide UI actions (in the test scene) | **Complete** (on branch) |
+| **P1-21** Notification / Toast | `Scripts/UI/ToastView.cs`, `ToastState.cs`, `INotificationView.cs` (v1.3 contract, DL-453), `UiMessages.TooFar` = "Nhân vật đang ở quá xa."; `Prefabs/UI/Toast.prefab` (never blocks clicks); duration from `TuningConfig.Ui` (`Data/UiConfig.asset`: 1.2 s, **PROPOSED**); one toast at a time (DL-458) | **Complete** (on branch) |
+| **P1-21** Vietnamese font test | `Assets/TextMesh Pro/` (TMP essential resources imported through the Editor); `UI/Fonts/LiberationSans-Vietnamese SDF.asset` (static atlas, 240 characters); EditMode glyph test; Play Mode screenshot check | **Complete** (on branch); font approved (DL-454) |
+| **P1-21** UI click leakage | `Scripts/UI/UiPointerGuard.cs` (implementation detail; the rule is v1.3, DL-453); full-screen raycast targets under dialogue/thought | **Complete** (on branch); verified in Play Mode and by the user |
+| **P1-22** Dialogue box & choices | `Scripts/UI/DialogueBoxView.cs` (implements v1 `IDialogueView`), `Prefabs/UI/DialogueBox.prefab`: speaker, text, advance indicator, choice list; advance = click anywhere on the overlay (DL-456), Space or Enter; choices = left click | **Complete** (on branch) |
+| **P1-23** Thought UI | `Scripts/UI/ThoughtView.cs`, `IThoughtView.cs` (v1.3 contract, DL-453), `Prefabs/UI/ThoughtPanel.prefab` (italic, light panel, no speaker name); close = click / Space / Enter, no timer (DL-455) | Component complete; **task Partial** (see below) |
+| **P1-25** Dialogue Runner | `Scripts/Dialogue/DialogueRunner.cs`: start/advance/choose/abort; NPC context; Dialogue mode handle; condition filtering; effects via StoryState / MeritLedger / `ICommandRegistry`; one dialogue at a time; `DialogueEnded`; all-hidden choices = terminal node (DL-457) | **Complete** (on branch) |
+| **P1-04** (minimum) | `Scripts/UI/UiConfig.cs`, `Data/UiConfig.asset`, `TuningConfig.Ui` | Toast duration only; **P1-04 stays Partial** |
+| Test scene and tools | `Scenes/Test/DialogueUI_Test.unity` (copy of the approved test-scene setup + EventSystem, `GameSystems`/`GameStateHost`, `UiRoot` with the three views, dev buttons, `WorldClickProbe`); `Scripts/DevTools/` (`DialogueUiTestHarness`, `WorldClickProbe`, `LoggingCommandRegistry` test double for P1-28). Not in the build list | Test-only; placement PROVISIONAL (DL-459) |
+| EditMode tests | `Tests/EditMode/DialogueRunnerTests.cs` (26, stub view), `UiFoundationTests.cs` (12: toast timing, Too Far text, UI config, font coverage, prefab wiring, toast click-through); test asmdef now also references `Unity.TextMeshPro`, `UnityEngine.UI` | **38 / 38 new passed; full suite 182 / 182** (one run, Unity MCP) |
+
+**Play Mode verification (one focused session in `DialogueUI_Test`, Unity MCP, 2026-11-20):**
+- Start → first line shown, mode Dialogue, input locked; a second start → `RejectedAlreadyRunning`.
+- **Real Space key** (Input System event) advanced to the next node; Space while choices were shown did nothing.
+- Choice filtering: only the unconditioned choice was shown. A pointer click at the choice's screen position hit the **choice button
+  first** (not the overlay) and selected it: flag set, Merit +1 **read from `MeritConfig`**, test command logged, next node shown.
+- A click on an empty area (top hit: dialogue overlay) advanced the last node and ended the dialogue: mode Gameplay, no locks, no modes.
+- Leakage: during dialogue, `UiPointerGuard` reported the world probe's screen position as UI and the probe counted the click as
+  blocked by UI; after the dialogue the same click reached the world object.
+- Toast showed exactly "Nhân vật đang ở quá xa." and hid itself; thought showed the caller's text and a **real Enter key** closed it
+  (`Closed` raised). Screenshots confirmed Vietnamese diacritics, `…` and `—` render correctly.
+- **Limitation:** synthetic hardware mouse events were not delivered to the unfocused Game view, so mouse clicks were verified through the
+  uGUI event path (EventSystem raycast + pointer click), not through the physical mouse device. A manual click-through by the user is
+  recommended. No errors or warnings during the session; Play Mode used a temporary run-in-background override, not saved to settings.
+- **Manual test by the user (2026-11-20):** the user ran the manual test of `DialogueUI_Test` (including real mouse clicks) and
+  accepted the tested UI and dialogue flow.
+
+**Status by task:**
+- **P1-21, P1-22, P1-25: complete on this branch** (not committed or merged): EditMode 182/182, the focused Play Mode session and the
+  user's manual test; TA-17 decisions DL-453 – DL-458. Remaining notes: P1-21 "UI hiển thị đúng trong game window/build" was verified in
+  the Game view, **no player build was made**; the toast duration value (1.2 s) stays PROPOSED.
+- **P1-23: Partial.** Done: component, API (`IThoughtView`, v1.3), exact caller text, no speaker name, distinct look, close behaviour
+  (DL-455, GD-08 resolved). **Deferred until the callers exist:** the open/close integration from Dialogue (trigger mechanism, DL-451
+  item 3), Investigate (P1-30) and EventDirector (P1-28), and the acceptance criterion "đóng xong trả người chơi về mode/state trước đó",
+  which is the caller's job and can only be verified with those callers.
+- **Code comment cleanup completed (2026-11-20):** the XML doc comments in `INotificationView.cs`, `IThoughtView.cs`, `ThoughtView.cs`,
+  `DialogueBoxView.cs`, `UiPointerGuard.cs`, `DialogueRunner.cs` and `UiConfig.cs` now reflect DL-453 – DL-458 (`UiPointerGuard` described
+  as an implementation detail, not a shared contract). Comment-only change: no runtime behaviour, API or signature changed. The toast
+  duration (1.2 s) is still marked PROPOSED.
+- P1-25 "không làm mất ghế": the runner never touches seats; full verification needs the Seat System (P1-18) and integration (P1-45).
+- Deferred: Too Far wiring to the router (P1-20), Main-scene integration (P1-44/P1-45), dialogue catalog (DL-451).
+
+## 2. Intended architecture (gameplay systems not built yet; P1-05 setup built, §1.4; P1-06/P1-07 code, §1.5; P1-26/P1-27 code, §1.6; P1-24 code, §1.7; dialogue & UI, §1.8)
 
 ### 2.1 Scenes (PROVISIONAL, DL-403, DL-415)
 - `Assets/_Project/Scenes/Main/Main.unity`: the single main gameplay scene. Intended content *(PROPOSED)*: the four-car train,
@@ -266,7 +330,9 @@ Assets/_Project/Scripts/                       (CongQuaExpress.Game.asmdef here,
 ├── Systems/       timer, merit and day progression                                        (P1-27, P1-39, P1-41)
 │                  StoryState + ConditionEvaluator (P1-26), MeritLedger + MeritConfig (P1-27): DL-445 PROVISIONAL
 │                  [TA-12] EventDirector (P1-28), Ending logic (P1-35/36), camera follow/override (P1-16/17)
-└── UI/            HUD, dialogue UI and UI controllers                                     (P1-21 – P1-23, P1-31, P1-42, P1-43)
+├── UI/            HUD, dialogue UI and UI controllers                                     (P1-21 – P1-23, P1-31, P1-42, P1-43)
+│                  P1-21 – P1-23 views, UiConfig, UiPointerGuard (§1.8; DL-459 PROVISIONAL)
+└── DevTools/      test-scene harnesses and test doubles, not used by gameplay (§1.8; DL-459 PROVISIONAL)
 Assets/_Project/Tests/EditMode/   CongQuaExpress.Tests.EditMode.asmdef + EditMode tests   (DL-421)
 Assets/_Project/Data/             ScriptableObject assets (tuning, Merit baselines, stations, seat setup), dialogue data
 ```
@@ -314,9 +380,12 @@ Assets/_Project/Data/             ScriptableObject assets (tuning, Merit baselin
 - **IDs** (seat, flag, award, event, spot, marker) are stored as strings with constants in one place; loaders/validators catch typos.
 
 ### 2.6 UI
-- **PROVISIONAL (DL-304):** uGUI + TextMeshPro, with a Vietnamese-capable font ([TA-06](../Design/OPEN_QUESTIONS.md#ta-06): font still open).
+- **PROVISIONAL (DL-304):** uGUI + TextMeshPro. **Vietnamese font: Liberation Sans (CONFIRMED, DL-454)**, static TMP atlas.
 - **CONFIRMED (DL-218):** functional prototype/mockup; readability and interaction over polish.
 - One canvas in the main scene. UI raycasts must block gameplay clicks (P1-21, P1-22, P1-42 acceptance). Views subscribe to system events.
+- **Built (§1.8; approved DL-453 – DL-459, toast duration value still PROPOSED):** `UiRoot` prefab (Overlay, 1920×1080 reference, match 0.5); views `DialogueBoxView`,
+  `ToastView`, `ThoughtView`; shared contracts `INotificationView`, `IThoughtView` (v1.3); world picking ignores clicks over UI (helper `UiPointerGuard`). The Main
+  scene does not contain the UI yet (integration P1-44 / P1-45).
 
 ### 2.7 Movement, layout and camera
 - **CONFIRMED:** horizontal movement only (A/D); no depth lanes for the player (DL-202). One gameplay seat row; the opposite row is
@@ -388,7 +457,8 @@ Assets/_Project/Data/             ScriptableObject assets (tuning, Merit baselin
 | [TA-04](../Design/OPEN_QUESTIONS.md#ta-04) | Tuning config format | PROVISIONAL (DL-303) |
 | [TA-05](../Design/OPEN_QUESTIONS.md#ta-05) | Dialogue data format | Resolved: JSON TextAssets (DL-447, DL-448) |
 | [TA-16](../Design/OPEN_QUESTIONS.md#ta-16) | P1-24 review (contract v1.2) | Resolved: v1.2 frozen (DL-450); deferred items (DL-451) |
-| [TA-06](../Design/OPEN_QUESTIONS.md#ta-06) | UI stack and font | Stack PROVISIONAL (DL-304); font open |
+| [TA-06](../Design/OPEN_QUESTIONS.md#ta-06) | UI stack and font | Stack PROVISIONAL (DL-304); font resolved: Liberation Sans (DL-454) |
+| [TA-17](../Design/OPEN_QUESTIONS.md#ta-17) | Dialogue & UI review (v1.3, font, thought close, advance click, runner edge case, toast, tooling) | Resolved (DL-453 – DL-459) |
 | [TA-07](../Design/OPEN_QUESTIONS.md#ta-07) | Movement physics | Partly resolved (horizontal only) |
 | [TA-08](../Design/OPEN_QUESTIONS.md#ta-08) | Camera (custom vs Cinemachine) | Open |
 | [TA-09](../Design/OPEN_QUESTIONS.md#ta-09) | Test execution | Open |

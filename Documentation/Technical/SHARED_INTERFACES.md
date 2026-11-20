@@ -1,10 +1,10 @@
 # Shared Interfaces (P1-06)
 
-> **Document status: v1.2, FROZEN (approved by the user, 2026-11-20, [DL-450](../Design/DECISION_LOG.md)).** v1.2 is an additive
-> extension of **v1.1** (frozen 2026-11-20, [DL-442](../Design/DECISION_LOG.md); P1-26 / P1-27, merged into `main` via PR #7), which
-> stays the previous frozen baseline; v1.1 itself extends **v1** (frozen 2026-11-20, [DL-433](../Design/DECISION_LOG.md); merged via
-> PR #6). Deliverable of [P1-06](../Planning/Prototype1/TASK_REFERENCE.md#p1-06) (original owner: Member B). The v1.2 additions come
-> from P1-24 (branch `feature/p1-24-dialogue-data-loader`, not yet committed or merged).
+> **Document status: v1.3, FROZEN (approved by the user, 2026-11-20, [DL-453](../Design/DECISION_LOG.md)).** v1.3 is an additive
+> extension of **v1.2** (frozen 2026-11-20, [DL-450](../Design/DECISION_LOG.md); P1-24, merged into `main` via PR #8), which stays the
+> previous frozen baseline. Earlier baselines: **v1.1** (DL-442; P1-26 / P1-27, PR #7) and **v1** (DL-433; P1-06 / P1-07, PR #6).
+> Deliverable of [P1-06](../Planning/Prototype1/TASK_REFERENCE.md#p1-06) (original owner: Member B). The v1.3 additions come from the
+> Dialogue & UI work package (branch `feature/p1-21-22-23-25-dialogue-system`, not yet committed or merged).
 > - **CONFIRMED** = a responsibility rule, data item or event name stated in a source, or decided by the user (DECISION_LOG).
 > - **PROVISIONAL** = the user-approved technical direction: GameState owns modes (DL-301); C# events with Inspector wiring (DL-302);
 >   ScriptableObjects for configurable data (DL-303); contract code placement and namespaces (DL-440).
@@ -22,6 +22,11 @@
 >   read-only runtime types `DialogueDefinition`, `DialogueNode`, `DialogueChoice`, reusing the v1 `DialogueEffect` (§5). No v1.1 member
 >   changed. The loader, its result/issue types, `DialogueLibrary` and the JSON mirror types are P1-24 implementation details, not
 >   shared contracts.
+> - **v1.3 (approved, DL-453):** shared UI presentation contracts `INotificationView` and `IThoughtView`, and the behavioural rule that
+>   world picking ignores clicks over UI (§11). No v1.2 member changed; the runner and dialogue box implement the existing v1
+>   `IDialogueRunner` / `IDialogueView` unchanged. `UiPointerGuard`, the views and `ToastState` are implementation details, not shared
+>   contracts. Related approved behaviour: thought close (DL-455, resolves GD-08), click-anywhere advance (DL-456), all-hidden choices =
+>   terminal node (DL-457), one toast at a time (DL-458).
 > - Open decisions that affect these contracts: [GD-05](../Design/OPEN_QUESTIONS.md#gd-05), [GD-06](../Design/OPEN_QUESTIONS.md#gd-06),
 >   [GD-09](../Design/OPEN_QUESTIONS.md#gd-09), [GD-10](../Design/OPEN_QUESTIONS.md#gd-10), [GD-11](../Design/OPEN_QUESTIONS.md#gd-11),
 >   [GD-12](../Design/OPEN_QUESTIONS.md#gd-12), [ST-01](../Design/OPEN_QUESTIONS.md#st-01), [ST-06](../Design/OPEN_QUESTIONS.md#st-06),
@@ -340,7 +345,8 @@ Consumers subscribe to `IGameState.ModeChanged` (C# event, DL-302 PROVISIONAL) o
   }
   ```
   `Advance`/`Choose` are not public runner methods: the runner reacts to the view's events. `IThoughtView` (v0.1) is left for P1-23/P1-30
-  (close rule TBD, GD-08), since no P1-06 pair needs it.
+  (close rule TBD, GD-08), since no P1-06 pair needs it. *(v1.3: `IThoughtView` added as a shared contract in §11; close rule
+  DL-455.)*
 - **Lifecycle rule (PROPOSED):** the runner exits its Dialogue mode in every end path: completion, `Abort`, an exception while running
   effects (`finally`), and its own `OnDisable`.
 - **Concurrency:** one dialogue at a time is guaranteed by the runner (`StartDialogue` → `RejectedAlreadyRunning`), **not** by the mode
@@ -348,6 +354,13 @@ Consumers subscribe to `IGameState.ModeChanged` (C# event, DL-302 PROVISIONAL) o
   EventDirector does when `StartDialogue` returns `RejectedAlreadyRunning` (e.g. Báo's station event while another dialogue runs:
   wait for `DialogueEnded`, retry or skip). Decided in P1-28 / P1-33 with [GD-11](../Design/OPEN_QUESTIONS.md#gd-11); the contract
   already returns the result and raises `DialogueEnded`.
+- **P1-25 implementation (`Scripts/Dialogue/DialogueRunner.cs`; implements the v1 `IDialogueRunner` unchanged, no new contract):**
+  plain C#, constructed with `DialogueLibrary`, `IGameState`, `IDialogueView`, `IStoryState`, `IConditionEvaluator`, `IMeritLedger`,
+  `ICommandRegistry`. Advance/Choose come only from the view's events, as stated above. Effects run in data order; a failing effect is
+  logged and the others still run. A command that aborts or restarts the dialogue stops the old flow cleanly. A second click on the
+  same choice list is ignored. `Dispose()` aborts and detaches (owner's `OnDisable`). **Approved (DL-457):** a node whose choices are
+  all hidden by conditions is a terminal node (its line is shown; Advance ends the dialogue; a warning is logged). An unknown dialogue
+  ID logs a warning (implementation detail).
 
 ## 6. Conditions, effects and commands
 
@@ -506,6 +519,37 @@ Consumers subscribe to `IGameState.ModeChanged` (C# event, DL-302 PROVISIONAL) o
   enum EventRunState { NotRun, Running, Done }
   ```
 
+## 11. UI presentation (v1.3, approved and frozen, DL-453)
+
+- **Responsibility (CONFIRMED, P1-21 – P1-23):** UI shows what logic systems send and forwards player input. It never computes range,
+  flags, Merit or dialogue flow (DL-112, DL-218, P1-21/P1-23 boundaries). Text is shown exactly as received: rich text and escape parsing
+  are off on every text that shows approved or caller-supplied text.
+- **C# shared contracts (v1.3; additive):** `Scripts/UI/`. Each has callers in more than one other system, which is why it is shared.
+  ```csharp
+  interface INotificationView { void Show(string message); }       // one active toast; a new message replaces it and restarts its duration (DL-458)
+  interface IThoughtView {
+      bool IsShowing { get; }
+      event Action Closed;                                          // player closed it (not raised by Hide)
+      void ShowThought(string text);                                // exact text, no speaker name, never a choice
+      void Hide();                                                  // caller ends it early, no Closed
+  }
+  ```
+  - **Consumers / ownership:** presentation is Member A's (P1-21 – P1-23). `INotificationView`: the interaction router's Too Far handling
+    (P1-20) and later result messages (P1-30, P1-33). `IThoughtView`: Dialogue (P1-25 / P1-32, trigger mechanism deferred, DL-451),
+    Investigate (P1-30) and EventDirector (P1-28).
+  - **Thought close (CONFIRMED, DL-455, resolves GD-08):** the player closes a thought with a click anywhere, Space or Enter (the Player
+    `Advance` action); **no automatic timer**. The caller owns any game mode around a thought and restores it after `Closed`; the view
+    never touches GameState.
+- **Shared rule (CONFIRMED by P1-21 acceptance "Click vào UI không xuyên xuống NPC/ghế"; part of v1.3):** world picking (P1-19) must
+  ignore a click whose screen position is over a UI raycast target. Together with the input lock (DL-437) this keeps UI clicks from
+  reaching NPCs/seats. How P1-19 checks it is its own implementation choice; P1-21 provides `UiPointerGuard.IsOverUi(Vector2)` for that.
+- **Implementations (not shared contracts):** `UiPointerGuard` (static helper; raycasts the UI explicitly, safe in Input System
+  callbacks), `DialogueBoxView` (implements the v1 `IDialogueView`; advance = **click anywhere on the dialogue overlay** when no choices
+  are shown [CONFIRMED, DL-456], Space or Enter; choices = left click only; Space/Enter never pick a choice), `ToastView` (duration from
+  `TuningConfig.Ui`, value 1.2 s still PROPOSED; unscaled time; never blocks clicks), `ThoughtView`, `ToastState`, `UiMessages.TooFar`
+  (exact GDD §5.1 text). Prefabs `Assets/_Project/Prefabs/UI/` (`UiRoot`, `DialogueBox`, `Toast`, `ThoughtPanel`). Vietnamese font:
+  Liberation Sans (DL-454).
+
 ## Change log
 
 | Version | Date | Change | Approved by |
@@ -518,3 +562,4 @@ Consumers subscribe to `IGameState.ModeChanged` (C# event, DL-302 PROVISIONAL) o
 | **v1 (frozen)** | 2026-11-20 | **Contracts frozen** (v0.2 content including the comment edit; no signature change). Documentation only: status header; v1 decisions referenced (DL-433 – DL-440); §2 host placement deferred (DL-439) and safety net in all builds (DL-438); §3 StandingUp blocks clicks (DL-437); §5 dialogue concurrency note with the EventDirector `RejectedAlreadyRunning` reaction kept TBD. INFERRED / PROPOSED / TBD labels unchanged | **approved by the user (DL-433)** |
 | **v1.1 (frozen)** | 2026-11-20 | From the P1-26 / P1-27 work package (branch `feature/p1-26-27-story-state-merit`). **Additive only, no v1 member changed.** (1) §6: condition expression syntax filled in (`!`, `&&`, `||`, parentheses; precedence NOT > AND > OR); `IConditionEvaluator` comment updated. (2) §8: `IMeritLedger` gains `TotalEarned`, `TotalLost`, `Breakdown`, `HasAwarded`; new `MeritEntry`. (3) §7: implementation notes (computed composite flags, categories, debug view); no interface change. Award ID strings approved (DL-444). v1 remains the previous frozen baseline | **approved by the user (DL-442; TA-15)** |
 | **v1.2 (frozen)** | 2026-11-20 | From P1-24 (branch `feature/p1-24-dialogue-data-loader`). **Additive; no v1.1 member changed.** §5: storage format JSON TextAssets (DL-447, decided); schema rules (first node = start; `next` xor `choices`; required fields; loops allowed; unreachable = warning); SetFlag `value` required and explicit, read as text (`"true"`/`"false"`), no default (DL-448); Command `args` stays one optional string (DL-448); objects/arrays in text fields rejected. New types `DialogueDefinition`, `DialogueNode`, `DialogueChoice`, `DialogueLoader`, `DialogueLoadResult`, `DialogueIssue`, `DialogueLibrary` (+ JSON mirror types). **At approval the shared contract was limited to the schema, its validation rules and `DialogueDefinition` / `DialogueNode` / `DialogueChoice` (reusing `DialogueEffect`); `DialogueLoader`, `DialogueLoadResult`, `DialogueIssue`, `DialogueLibrary` and the JSON mirror types are P1-24 implementation details.** v1.1 remains the previous frozen baseline | **approved by the user (DL-450; TA-16)** |
+| **v1.3 (frozen)** | 2026-11-20 | From the P1-21 / P1-22 / P1-23 / P1-25 work package (branch `feature/p1-21-22-23-25-dialogue-system`). **Additive; no v1.2 member changed.** New §11: `INotificationView`, `IThoughtView` (close PROPOSED, GD-08 open), `UiPointerGuard.IsOverUi` and the P1-19 rule to ignore world clicks over UI. §5: P1-25 runner implementation notes (implements v1 `IDialogueRunner` and is driven by v1 `IDialogueView` events; no contract change). **At approval the scope was reviewed: `UiPointerGuard` was taken out of the shared contract and kept as a P1-21 implementation detail; v1.3 keeps the rule "world picking ignores clicks over UI". Thought close confirmed (DL-455, GD-08 resolved).** v1.2 remains the previous frozen baseline | **approved by the user (DL-453; TA-17)** |

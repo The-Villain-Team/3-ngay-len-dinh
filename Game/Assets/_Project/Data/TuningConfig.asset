@@ -13,3 +13,4 @@ MonoBehaviour:
   m_Name: TuningConfig
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.Core.TuningConfig
   _merit: {fileID: 11400000, guid: 9c075cb35cf05954c87ccac9b036d59b, type: 2}
+  _ui: {fileID: 11400000, guid: 5bdf41083d10a2a48b893ad7249330ec, type: 2}

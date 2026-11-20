@@ -1,0 +1,265 @@
+using System;
+using System.Collections.Generic;
+using CongQuaExpress.Core;
+using CongQuaExpress.Systems;
+using UnityEngine;
+
+namespace CongQuaExpress.Dialogue
+{
+    /// <summary>
+    /// Runs one dialogue at a time (P1-25), implementing <see cref="IDialogueRunner"/> (SHARED_INTERFACES §5). Plain C#.
+    /// <list type="bullet">
+    /// <item>Start: rejects a second dialogue and unknown IDs; stores the NPC context; enters <see cref="GameMode.Dialogue"/>
+    /// (which locks gameplay input and remembers the previous mode); shows the first node.</item>
+    /// <item>Advance and Choose come only from the view's events (<see cref="IDialogueView.AdvanceRequested"/>,
+    /// <see cref="IDialogueView.ChoiceSelected"/>), as the frozen contract states. Advance is ignored while choices are shown;
+    /// a choice index is ignored unless it names a shown choice.</item>
+    /// <item>Choices are filtered with <see cref="IConditionEvaluator"/> when the node is shown. Effects run only when a choice
+    /// is picked, in order, through their owners: StoryState, MeritLedger, the command registry. A failing effect is logged and the
+    /// remaining effects still run.</item>
+    /// <item>End (last node advanced, a choice without <c>next</c>, or <see cref="Abort"/>): hides the view, exits the Dialogue
+    /// mode (restoring the previous mode and releasing its lock), then raises <see cref="DialogueEnded"/>. The runner never
+    /// touches seats, so a seated player stays seated.</item>
+    /// <item>A node whose choices are all filtered out is a terminal node (DL-457): it shows its line, and Advance ends
+    /// the dialogue. A warning is logged because this usually means a data or condition error.</item>
+    /// </list>
+    /// </summary>
+    public sealed class DialogueRunner : IDialogueRunner, IDisposable
+    {
+        private static readonly string[] NoChoiceTexts = new string[0];
+
+        private readonly DialogueLibrary _library;
+        private readonly IGameState _gameState;
+        private readonly IDialogueView _view;
+        private readonly IStoryState _storyState;
+        private readonly IConditionEvaluator _conditions;
+        private readonly IMeritLedger _merit;
+        private readonly ICommandRegistry _commands;
+
+        private readonly List<DialogueChoice> _visibleChoices = new List<DialogueChoice>();
+        private DialogueDefinition _dialogue;
+        private DialogueContext _context;
+        private DialogueNode _node;
+        private GameModeHandle _modeHandle;
+        private int _session;
+
+        public DialogueRunner(
+            DialogueLibrary library,
+            IGameState gameState,
+            IDialogueView view,
+            IStoryState storyState,
+            IConditionEvaluator conditions,
+            IMeritLedger merit,
+            ICommandRegistry commands)
+        {
+            _library = library ?? throw new ArgumentNullException(nameof(library));
+            _gameState = gameState ?? throw new ArgumentNullException(nameof(gameState));
+            _view = view ?? throw new ArgumentNullException(nameof(view));
+            _storyState = storyState ?? throw new ArgumentNullException(nameof(storyState));
+            _conditions = conditions ?? throw new ArgumentNullException(nameof(conditions));
+            _merit = merit ?? throw new ArgumentNullException(nameof(merit));
+            _commands = commands ?? throw new ArgumentNullException(nameof(commands));
+
+            _view.AdvanceRequested += OnAdvanceRequested;
+            _view.ChoiceSelected += OnChoiceSelected;
+        }
+
+        public event Action<DialogueEndedArgs> DialogueEnded;
+
+        public bool IsRunning => _dialogue != null;
+
+        /// <summary>The running dialogue's ID, or <c>default</c> when idle (debug / tests).</summary>
+        public DialogueId CurrentDialogueId => _dialogue?.Id ?? default;
+
+        /// <summary>The node being shown, or null when idle (debug / tests).</summary>
+        public DialogueNode CurrentNode => _node;
+
+        /// <summary>The choices shown for <see cref="CurrentNode"/> after condition filtering (debug / tests).</summary>
+        public IReadOnlyList<DialogueChoice> VisibleChoices => _visibleChoices;
+
+        public DialogueStartResult StartDialogue(DialogueId dialogue, DialogueContext context)
+        {
+            if (IsRunning)
+            {
+                return DialogueStartResult.RejectedAlreadyRunning;
+            }
+
+            if (!_library.TryGet(dialogue, out DialogueDefinition definition))
+            {
+                Debug.LogWarning($"[DialogueRunner] Unknown dialogue '{dialogue}'. Nothing was started.");
+                return DialogueStartResult.RejectedUnknownDialogue;
+            }
+
+            _session++;
+            _dialogue = definition;
+            _context = context;
+            _modeHandle = _gameState.EnterMode(GameMode.Dialogue, this);
+            ShowNode(definition.StartNode);
+            return DialogueStartResult.Started;
+        }
+
+        public void Abort() => End(DialogueEndReason.Aborted);
+
+        /// <summary>Detaches from the view. Ends a running dialogue first (Aborted). For the owner's OnDisable/OnDestroy.</summary>
+        public void Dispose()
+        {
+            Abort();
+            _view.AdvanceRequested -= OnAdvanceRequested;
+            _view.ChoiceSelected -= OnChoiceSelected;
+        }
+
+        private void ShowNode(DialogueNode node)
+        {
+            _node = node;
+            _visibleChoices.Clear();
+            foreach (DialogueChoice choice in node.Choices)
+            {
+                if (_conditions.Evaluate(choice.Condition))
+                {
+                    _visibleChoices.Add(choice);
+                }
+            }
+
+            if (node.HasChoices && _visibleChoices.Count == 0)
+            {
+                Debug.LogWarning($"[DialogueRunner] '{_dialogue.Id}' node '{node.Id}': every choice is hidden by its condition. " +
+                                 "The node is treated as the last node.");
+            }
+
+            _view.ShowLine(node.Speaker, node.Text);
+            if (_visibleChoices.Count > 0)
+            {
+                var texts = new string[_visibleChoices.Count];
+                for (int i = 0; i < texts.Length; i++)
+                {
+                    texts[i] = _visibleChoices[i].Text;
+                }
+
+                _view.ShowChoices(texts);
+            }
+        }
+
+        private void OnAdvanceRequested()
+        {
+            if (!IsRunning || _visibleChoices.Count > 0)
+            {
+                return;
+            }
+
+            if (_node.Next != null && _dialogue.TryGetNode(_node.Next, out DialogueNode next))
+            {
+                ShowNode(next);
+            }
+            else
+            {
+                End(DialogueEndReason.Completed);
+            }
+        }
+
+        private void OnChoiceSelected(int index)
+        {
+            if (!IsRunning || index < 0 || index >= _visibleChoices.Count)
+            {
+                return;
+            }
+
+            DialogueChoice choice = _visibleChoices[index];
+            _visibleChoices.Clear(); // a second click on the same list must not run the effects twice
+            int session = _session;
+
+            RunEffects(choice.Effects);
+
+            // An effect (e.g. a command) may have ended this dialogue or started another one.
+            if (session != _session || !IsRunning)
+            {
+                return;
+            }
+
+            if (choice.Next != null && _dialogue.TryGetNode(choice.Next, out DialogueNode next))
+            {
+                ShowNode(next);
+            }
+            else
+            {
+                End(DialogueEndReason.Completed);
+            }
+        }
+
+        private void RunEffects(IReadOnlyList<DialogueEffect> effects)
+        {
+            foreach (DialogueEffect effect in effects)
+            {
+                try
+                {
+                    switch (effect.Kind)
+                    {
+                        case DialogueEffectKind.SetFlag:
+                            _storyState.Set(effect.Flag, effect.FlagValue);
+                            break;
+                        case DialogueEffectKind.AwardMerit:
+                            _merit.Award(effect.Award);
+                            break;
+                        case DialogueEffectKind.Command:
+                            CommandResult result = _commands.Execute(effect.Command, effect.CommandArgument);
+                            if (result != CommandResult.Executed)
+                            {
+                                Debug.LogWarning($"[DialogueRunner] Command '{effect.Command}' returned {result}.");
+                            }
+
+                            break;
+                    }
+                }
+                catch (Exception exception)
+                {
+                    Debug.LogException(exception);
+                }
+            }
+        }
+
+        private void End(DialogueEndReason reason)
+        {
+            if (!IsRunning)
+            {
+                return;
+            }
+
+            var args = new DialogueEndedArgs(_dialogue.Id, _context, reason);
+            GameModeHandle handle = _modeHandle;
+
+            _session++;
+            _dialogue = null;
+            _node = null;
+            _modeHandle = null;
+            _visibleChoices.Clear();
+            _context = default;
+
+            try
+            {
+                _view.Hide();
+            }
+            finally
+            {
+                // Always restore the previous mode and release the lock, even if the view throws.
+                handle?.Dispose();
+            }
+
+            Action<DialogueEndedArgs> handlers = DialogueEnded;
+            if (handlers == null)
+            {
+                return;
+            }
+
+            foreach (Delegate subscriber in handlers.GetInvocationList())
+            {
+                try
+                {
+                    ((Action<DialogueEndedArgs>)subscriber).Invoke(args);
+                }
+                catch (Exception exception)
+                {
+                    Debug.LogException(exception);
+                }
+            }
+        }
+    }
+}
