@@ -2,7 +2,8 @@ namespace CongQuaExpress.Systems
 {
     /// <summary>
     /// Evaluates a choice/event condition against StoryState (P1-26). CONFIRMED: AND/OR/NOT over Story Flags.
-    /// The expression syntax is TBD (decided in P1-24/P1-26 together with TA-05).
+    /// Expression syntax (v1.1, PROPOSED, pending approval; implemented by <see cref="ConditionEvaluator"/>): flag IDs with
+    /// <c>!</c>, <c>&amp;&amp;</c>, <c>||</c> and parentheses; precedence NOT &gt; AND &gt; OR.
     /// </summary>
     public interface IConditionEvaluator
     {

@@ -1,0 +1,65 @@
+using System.Collections.Generic;
+using CongQuaExpress.Core;
+
+namespace CongQuaExpress.Systems
+{
+    /// <summary>
+    /// The approved Story Flag IDs of Prototype 1 and the catalogue that <see cref="StoryState"/> uses (P1-26).
+    /// <list type="bullet">
+    /// <item>IDs: CONFIRMED by DL-114 (GDD §10.4) plus <c>D1_KHANH_CONNECTED</c> (DL-215). No other flag exists.</item>
+    /// <item>Composite rules: CONFIRMED by DL-123 (GDD §9.2/§10.4).</item>
+    /// <item>Not included: the GDD §10.4 flags of characters outside Prototype 1 (Quân, the girl, the worker, Chương; DL-102),
+    /// and any flag for "biết bạn gái đang ở toa khác" (TBD; addressed by D1_KHANH_CONNECTED, whose trigger is TBD, ST-01).</item>
+    /// <item>Where each flag is set is decided by the story tasks (P1-32 – P1-36), not here.</item>
+    /// </list>
+    /// </summary>
+    public static class StoryFlags
+    {
+        // Báo event outcomes (GDD §10.4; DL-117).
+        public static readonly StoryFlagId BaoSeatGiven = new StoryFlagId("D1_BAO_SEAT_GIVEN");
+        public static readonly StoryFlagId BaoSeatRefused = new StoryFlagId("D1_BAO_SEAT_REFUSED");
+        public static readonly StoryFlagId BaoWatchFound = new StoryFlagId("D1_BAO_WATCH_FOUND");
+        public static readonly StoryFlagId BaoExposed = new StoryFlagId("D1_BAO_EXPOSED");
+
+        // Khánh side discovery (DL-114: PROPOSAL_INFO after "Thời gian...", MEETING_INFO after "Địa điểm..."; caveat ST-07).
+        public static readonly StoryFlagId KhanhProposalInfo = new StoryFlagId("D1_KHANH_PROPOSAL_INFO");
+        public static readonly StoryFlagId KhanhMeetingInfo = new StoryFlagId("D1_KHANH_MEETING_INFO");
+        public static readonly StoryFlagId KhanhStoryDiscovered = new StoryFlagId("D1_KHANH_STORY_DISCOVERED");
+
+        // Girlfriend side discovery (set points: P1-34 girlfriend dialogue).
+        public static readonly StoryFlagId GfMeetingInfo = new StoryFlagId("D1_GF_MEETING_INFO");
+        public static readonly StoryFlagId GfStudyAbroad = new StoryFlagId("D1_GF_STUDY_ABROAD");
+        public static readonly StoryFlagId GfBreakupIntent = new StoryFlagId("D1_GF_BREAKUP_INTENT");
+        public static readonly StoryFlagId GfStoryDiscovered = new StoryFlagId("D1_GF_STORY_DISCOVERED");
+
+        // Connection (DL-215; what sets it is TBD, ST-01).
+        public static readonly StoryFlagId KhanhConnected = new StoryFlagId("D1_KHANH_CONNECTED");
+
+        // Ending results (set by Ending logic, P1-36).
+        public static readonly StoryFlagId KhanhProposalEnding = new StoryFlagId("D1_KHANH_PROPOSAL_ENDING");
+        public static readonly StoryFlagId KhanhOpenEnding = new StoryFlagId("D1_KHANH_OPEN_ENDING");
+
+        /// <summary>A new list with the 14 Prototype 1 flag definitions.</summary>
+        public static IReadOnlyList<StoryFlagDefinition> CreatePrototype1Catalog() => new[]
+        {
+            StoryFlagDefinition.Stored(BaoSeatGiven, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(BaoSeatRefused, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(BaoWatchFound, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(BaoExposed, StoryFlagCategory.EventOutcome),
+
+            StoryFlagDefinition.Stored(KhanhProposalInfo, StoryFlagCategory.Discovery),
+            StoryFlagDefinition.Stored(KhanhMeetingInfo, StoryFlagCategory.Discovery),
+            StoryFlagDefinition.CompositeAnyOf(KhanhStoryDiscovered, StoryFlagCategory.Discovery, KhanhProposalInfo, KhanhMeetingInfo),
+
+            StoryFlagDefinition.Stored(GfMeetingInfo, StoryFlagCategory.Discovery),
+            StoryFlagDefinition.Stored(GfStudyAbroad, StoryFlagCategory.Discovery),
+            StoryFlagDefinition.Stored(GfBreakupIntent, StoryFlagCategory.Discovery),
+            StoryFlagDefinition.CompositeAnyOf(GfStoryDiscovered, StoryFlagCategory.Discovery, GfMeetingInfo, GfStudyAbroad, GfBreakupIntent),
+
+            StoryFlagDefinition.Stored(KhanhConnected, StoryFlagCategory.Connection),
+
+            StoryFlagDefinition.Stored(KhanhProposalEnding, StoryFlagCategory.EndingResult),
+            StoryFlagDefinition.Stored(KhanhOpenEnding, StoryFlagCategory.EndingResult),
+        };
+    }
+}

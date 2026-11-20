@@ -9,7 +9,8 @@
 > finalized until this is answered. Created 2026-11-18; updated 2026-11-18 after the design clarification round
 > (DL-201 – DL-218, DL-301 – DL-304); updated 2026-11-19 after the P1-01 audit / P1-05 plan review (DL-401 – DL-416) and the P1-05 final review (DL-417 – DL-423);
 > updated 2026-11-19 after the P1-05 implementation (DL-424 – DL-431, new TA-13); updated 2026-11-20 after the P1-06/P1-07
-> implementation (new TA-14) and after the v1 contract freeze (TA-14 partly resolved, DL-433 – DL-441).
+> implementation (new TA-14) and after the v1 contract freeze (TA-14 partly resolved, DL-433 – DL-441); updated 2026-11-20 after the
+> P1-26/P1-27 implementation (new TA-15) and after the TA-15 decisions (DL-442 – DL-446; ST-06 item 4 resolved).
 
 ## Priority overview (open items only)
 
@@ -34,7 +35,7 @@ Ordered by how much downstream work each question blocks.
 
 | Status | IDs |
 |---|---|
-| **Resolved** | SRC-01, SRC-02 (DL-013), GD-02 (DL-206/207, remainder in GD-09/GD-13), GD-03 (DL-209, remainder in GD-11), GD-04 (DL-203, remainder in GD-10), ST-02 (DL-123), TA-03 (DL-302, PROVISIONAL), TA-04 (DL-303, PROVISIONAL), TA-06 (DL-304, PROVISIONAL; font remains), TA-10 (DL-301, PROVISIONAL), **CFG-02 (DL-401)**, **TA-01 (DL-403)**, **TA-02 (DL-404/405/413; details in TA-11)**, **CFG-03 (DL-406 – DL-409; details in TA-11)**, **CFG-04 (DL-410/411, DL-418, DL-422)**, **CFG-05 (DL-415)**, **TA-11 (DL-417 – DL-421; remainder DL-431)** |
+| **Resolved** | SRC-01, SRC-02 (DL-013), GD-02 (DL-206/207, remainder in GD-09/GD-13), GD-03 (DL-209, remainder in GD-11), GD-04 (DL-203, remainder in GD-10), ST-02 (DL-123), TA-03 (DL-302, PROVISIONAL), TA-04 (DL-303, PROVISIONAL), TA-06 (DL-304, PROVISIONAL; font remains), TA-10 (DL-301, PROVISIONAL), **CFG-02 (DL-401)**, **TA-01 (DL-403)**, **TA-02 (DL-404/405/413; details in TA-11)**, **CFG-03 (DL-406 – DL-409; details in TA-11)**, **CFG-04 (DL-410/411, DL-418, DL-422)**, **CFG-05 (DL-415)**, **TA-11 (DL-417 – DL-421; remainder DL-431)**, **TA-15 (DL-442 – DL-445)** |
 | **Partly resolved** | GD-01 (DL-201/202/204/205; remainder GD-14), GD-06 (DL-210/212), GD-07 (DL-204/210/212/213, camera frame DL-412), GD-10 (arrow keys DL-406, Up-arrow hold DL-419), GD-14 (draw order DL-411/DL-422, layer DL-418), ST-01 (DL-215), ST-04, CFG-01 (DL-012 → title; Player Settings deferred to P1-52, DL-414), CFG-06 (branch DL-402, superseded by DL-424; sources committed in `b0fea4f`), TA-05 (DL-303), TA-07 (DL-202, DL-416), **TA-14 (DL-433 – DL-440; Stamina in Cutscene open)** |
 | **Open** | everything else listed in the priority overview |
 
@@ -274,6 +275,7 @@ TBD in all sources (GDD TBD-09 refers to an older GDD, [SRC-04](#src-04)). P1 sh
   2. If the choice is made but An Phú is never reached before Day End (depends on GD-06), the player keeps +1 per DL-214. Confirm this is intended.
   3. After choosing "Thôi, đừng buồn", can Ending 1 still be triggered later (e.g. by talking to Khánh again)? If so, the "never both" rule (DL-118) interacts with an already-awarded +1.
   4. Award ID strings are not defined by any source ([SHARED_INTERFACES §8](../Technical/SHARED_INTERFACES.md#8-merit-award-ids)).
+     → *Resolved, DL-444 (user decision, 2026-11-20). Items 1 – 3 stay open.*
 - **Affects:** P1-27, P1-35, P1-36, P1-41, P1-49. **Blocks:** P1-36 acceptance tests for these cases.
 
 <a id="st-07"></a>
@@ -420,6 +422,36 @@ Raised 2026-11-19, resolved the same day by the final review:
   `RejectedAlreadyRunning` (wait for `DialogueEnded`, retry or skip). Decided in P1-28 / P1-33 with [GD-11](#gd-11); see SHARED_INTERFACES §5.
 - **Affects:** P1-06, P1-07 and every consumer (P1-12 – P1-15, P1-17 – P1-20, P1-22, P1-25 – P1-30, P1-39). **Blocks:** nothing now;
   item 2 must be answered before P1-15 (Stamina) is finalized.
+
+<a id="ta-15"></a>
+### TA-15: P1-26 / P1-27 review items and the P1-04 configuration dependency — **Resolved → DL-442 – DL-445 (2026-11-20)**
+- **Decisions (user, 2026-11-20):** item 1 → **DL-442** (contract v1.1 approved and frozen); item 2 → **DL-443** (option (b); minimal root
+  `TuningConfig` + `MeritConfig` created; P1-04 stays Partial); item 3 → **DL-444** (award IDs approved; values BASELINE FOR TESTING);
+  item 4 → **DL-445** (PROVISIONAL). The questions as asked are kept below.
+- **Known:** StoryState, the condition evaluator and the Merit ledger are implemented as plain C# with EditMode tests on branch
+  `feature/p1-26-27-story-state-merit` ([ARCHITECTURE §1.6](../Technical/ARCHITECTURE.md#16-p1-26--p1-27-implementation-record)).
+- **Needs the user's decision:**
+  1. **Contract v1.1:** approve the additive changes to SHARED_INTERFACES v1: the condition syntax (`!`, `&&`, `||`, parentheses;
+     NOT > AND > OR; §6) and `IMeritLedger.TotalEarned` / `TotalLost` / `Breakdown` / `HasAwarded` + `MeritEntry` (§8)?
+     **Recommendation:** approve. Both were left open by v1 for P1-26/P1-27; no v1 member changes.
+  2. **P1-04 blocks the Merit award table (genuine blocker for one P1-27 deliverable).** P1-27 needs "Bảng award ID/value" from the
+     approved shared configuration (P1-27, P1-04 acceptance "Các module liên quan đọc chung một nguồn cấu hình", DL-122). P1-04 is
+     **Partial**: no `TuningConfig` type or asset exists, and its structure (one asset vs a root with per-system sections) is not decided.
+     The ledger is finished and takes the table as input; the 3 BASELINE values (DL-213) are deliberately **not** written in code.
+     **Options:** (a) one `TuningConfig` ScriptableObject with all sections; (b) a root `TuningConfig` referencing per-system section
+     assets, e.g. `MeritConfig` with a `List<MeritAwardDefinition>` (P1-04 allows sub-files if no two sources conflict); (c) a standalone
+     `MeritConfig` now, folded into P1-04 later (risks two config patterns). **Recommendation:** (b), done as the next small P1-04 step:
+     add the config types, create the assets through the Unity Editor (MCP) with each value's status label, and wire `MeritLedger` to
+     `MeritConfig`. That completes P1-27 without duplicating values.
+  3. **Award ID strings:** `D1_MERIT_BAO_SEAT_GIVEN`, `D1_MERIT_KHANH_ENDING_1`, `D1_MERIT_KHANH_ENDING_2` are PROPOSED (no source
+     defines them; [ST-06](#st-06) item 4). They are now constants in `MeritAwards.cs`. Approve or rename?
+  4. **Implementation placement (TA-12 follow-up):** StoryState, ConditionEvaluator and MeritLedger are in `Scripts/Systems/` with
+     namespace `CongQuaExpress.Systems` (consistent with DL-420 "merit" and DL-440 contract placement). **Recommendation:** accept as PROVISIONAL.
+- **Unchanged and still open:** what sets `D1_KHANH_CONNECTED` ([ST-01](#st-01)); [ST-06](#st-06) items 1 – 3; [ST-07](#st-07). The
+  girlfriend flags `D1_GF_MEETING_INFO`, `D1_GF_STUDY_ABROAD`, `D1_GF_BREAKUP_INTENT` and `D1_GF_STORY_DISCOVERED` are approved IDs
+  (DL-114, DL-123); where they are set is P1-34's work. No flag exists for "biết bạn gái đang ở toa khác" (TBD, ST-01).
+- **Affects:** P1-04, P1-24 – P1-27, P1-33 – P1-36, P1-41. **Blocks:** item 2 blocks P1-27's award table and therefore P1-27 completion;
+  items 1, 3 and 4 block nothing technically but are needed before the work package is accepted.
 
 ---
 

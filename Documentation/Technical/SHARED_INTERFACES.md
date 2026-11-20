@@ -1,7 +1,9 @@
 # Shared Interfaces (P1-06)
 
-> **Document status: v1, FROZEN (approved by the user, 2026-11-20, [DL-433](../Design/DECISION_LOG.md)).** Deliverable of
-> [P1-06](../Planning/Prototype1/TASK_REFERENCE.md#p1-06) (original owner: Member B). Branch `feature/p1-06-07-core-foundation`, not yet merged into `main`.
+> **Document status: v1.1, FROZEN (approved by the user, 2026-11-20, [DL-442](../Design/DECISION_LOG.md)).** v1.1 is an additive
+> extension of **v1** (frozen 2026-11-20, [DL-433](../Design/DECISION_LOG.md); merged into `main` via PR #6), which stays the previous
+> frozen baseline. Deliverable of [P1-06](../Planning/Prototype1/TASK_REFERENCE.md#p1-06) (original owner: Member B). The v1.1 additions
+> come from the P1-26 / P1-27 work package (branch `feature/p1-26-27-story-state-merit`, not yet merged).
 > - **CONFIRMED** = a responsibility rule, data item or event name stated in a source, or decided by the user (DECISION_LOG).
 > - **PROVISIONAL** = the user-approved technical direction: GameState owns modes (DL-301); C# events with Inspector wiring (DL-302);
 >   ScriptableObjects for configurable data (DL-303); contract code placement and namespaces (DL-440).
@@ -13,6 +15,8 @@
 >   Cutscene (**TBD**, [TA-14](../Design/OPEN_QUESTIONS.md#ta-14) item 2), EventDirector's reaction to `RejectedAlreadyRunning` (**TBD**, §5).
 > - Every change after v1 needs the user's approval and is recorded in the [change log](#change-log)
 >   (P1-06 acceptance: "Mọi thay đổi contract sau khi thống nhất đều được trao đổi và ghi nhận"). Filling in a TBD detail is also a change.
+> - **v1.1 (approved, DL-442):** condition syntax (§6) and the additive `IMeritLedger` members `TotalEarned`, `TotalLost`, `Breakdown`,
+>   `HasAwarded` + `MeritEntry` (§8). No v1 member changed. Merit award ID strings approved (DL-444); values stay BASELINE FOR TESTING.
 > - Open decisions that affect these contracts: [GD-05](../Design/OPEN_QUESTIONS.md#gd-05), [GD-06](../Design/OPEN_QUESTIONS.md#gd-06),
 >   [GD-09](../Design/OPEN_QUESTIONS.md#gd-09), [GD-10](../Design/OPEN_QUESTIONS.md#gd-10), [GD-11](../Design/OPEN_QUESTIONS.md#gd-11),
 >   [GD-12](../Design/OPEN_QUESTIONS.md#gd-12), [ST-01](../Design/OPEN_QUESTIONS.md#st-01), [ST-06](../Design/OPEN_QUESTIONS.md#st-06),
@@ -324,7 +328,14 @@ Consumers subscribe to `IGameState.ModeChanged` (C# event, DL-302 PROVISIONAL) o
   }
   ```
   Effect execution: SetFlag → `IStoryState.Set`; AwardMerit → `IMeritLedger.Award`; Command → `ICommandRegistry.Execute`.
-- **Unresolved:** expression syntax (P1-24/P1-26 with TA-05); the list of command IDs and their argument formats (P1-28/P1-33/P1-35).
+- **Expression syntax (v1.1, approved and frozen, DL-442; implemented by P1-26 `ConditionEvaluator`):** operands are approved flag IDs;
+  operators `!` (NOT), `&&` (AND), `||` (OR); precedence NOT > AND > OR; parentheses group; whitespace ignored. Empty = true. A syntax
+  error or unknown flag makes the whole condition false and logs an error. Word operators (`AND`/`OR`/`NOT`) and `= FALSE` are not
+  accepted (one syntax only). Example, GDD §9.2: `!D1_KHANH_PROPOSAL_ENDING && (D1_KHANH_STORY_DISCOVERED || D1_GF_STORY_DISCOVERED)`.
+  `ConditionEvaluator.TryValidate(condition, out error)` (implementation member, not on the interface) lets the dialogue loader (P1-24)
+  reject typos at load time.
+- **Unresolved:** the list of command IDs and their argument formats (P1-28/P1-33/P1-35). Whether the dialogue data format (TA-05) can
+  hold this syntax is checked in P1-24.
 
 ## 7. StoryState and flags
 
@@ -342,34 +353,57 @@ Consumers subscribe to `IGameState.ModeChanged` (C# event, DL-302 PROVISIONAL) o
   }
   ```
   INFERRED: all flags are booleans.
-- **Unresolved:** what sets `D1_KHANH_CONNECTED` ([ST-01](../Design/OPEN_QUESTIONS.md#st-01)); composite flags stored vs computed (implementation detail);
-  [ST-07](../Design/OPEN_QUESTIONS.md#st-07).
+- **P1-26 implementation (no interface change):** `Systems/StoryState.cs`, `StoryFlags.cs` (14 ID constants + catalogue),
+  `StoryFlagDefinition.cs`, `StoryFlagCategory.cs`, `ConditionEvaluator.cs`.
+  - Composite flags are **computed** from their sources and read-only: `Set` on them returns `false` and logs an error. When a source
+    change flips a composite flag, `FlagChanged` is raised for the source first, then for the composite.
+  - Categories (PROPOSED grouping, P1-26 "phân biệt flag khám phá với flag kết quả ending"): `EventOutcome` (Báo), `Discovery` (Khánh /
+    girlfriend info + composites), `Connection` (`D1_KHANH_CONNECTED`), `EndingResult` (`D1_KHANH_PROPOSAL_ENDING`, `D1_KHANH_OPEN_ENDING`).
+    Ending flags are never derived from discovery flags.
+  - Not in the catalogue: GDD §10.4 flags of characters outside P1 (Quân, the girl, the worker, Chương; DL-102); any flag for "biết bạn
+    gái đang ở toa khác" (TBD; see `D1_KHANH_CONNECTED`, ST-01).
+  - Debug view: `StoryState.DescribeFlags()` (one line per flag, grouped by category, composite sources shown).
+- **Unresolved:** what sets `D1_KHANH_CONNECTED` ([ST-01](../Design/OPEN_QUESTIONS.md#st-01)); [ST-07](../Design/OPEN_QUESTIONS.md#st-07).
+  Where each flag is set belongs to the story tasks (P1-32 – P1-36).
 
 ## 8. Merit award IDs
 
 - **CONFIRMED rules:** each award ID applies once; Daily Merit = Earned − Lost; Investigate never awards; the threshold of 7 belongs to Day End.
   **Ending 2's +1 is awarded when "Thôi, đừng buồn" is chosen**, even if the scene never plays (DL-214). It is therefore a dialogue choice
   effect, not an Ending trigger effect *(INFERRED consequence)*.
-- **BASELINE FOR TESTING values (DL-213)** with **PROPOSED award IDs** (no source defines the ID strings):
+- **Award IDs approved by the user (DL-444); values BASELINE FOR TESTING (DL-213).** No source defines the ID strings; they are a user
+  decision, not a source requirement:
 
-  | Proposed award ID | Baseline value | Awarded by |
+  | Award ID (approved, DL-444) | Baseline value | Awarded by |
   |---|---|---|
   | `D1_MERIT_BAO_SEAT_GIVEN` | +1 | Báo branch A choice effect (P1-33) |
   | `D1_MERIT_KHANH_ENDING_1` | +3 | Ending 1 choice "Hãy cầu hôn cô ấy đi" (P1-35/P1-36) |
-  | `D1_MERIT_KHANH_ENDING_2` | +1 | Choice "Thôi, đừng buồn" (P1-35; DL-214) |
+  | `D1_MERIT_KHANH_ENDING_2` | +1 | Choice "Thôi, đừng buồn" (P1-35; DL-214); the call belongs to P1-35 |
 
-  Values live in a ScriptableObject (DL-303), not in code.
-- **C# (PROPOSED):** `Systems/IMeritLedger.cs`, `MeritAwardResult.cs`.
+  The values shown here are documentation only. Their single source is `Assets/_Project/Data/MeritConfig.asset`, referenced by
+  `TuningConfig.asset` (DL-443), each with status `BaselineForTesting`. Values are not in code.
+- **C# (PROPOSED):** `Systems/IMeritLedger.cs`, `MeritAwardResult.cs`; v1.1 adds `MeritEntry.cs`.
   ```csharp
   enum MeritAwardResult { Awarded, AlreadyAwarded, UnknownAward }
+  readonly struct MeritEntry { MeritAwardId Award; int Value; }                 // v1.1
   interface IMeritLedger {
-      int DailyMerit { get; }
-      event Action<int> DailyMeritChanged;
-      MeritAwardResult Award(MeritAwardId award);
+      int TotalEarned { get; }                         // v1.1: sum of positive values
+      int TotalLost { get; }                           // v1.1: sum of |negative values|
+      int DailyMerit { get; }                          // TotalEarned − TotalLost
+      IReadOnlyList<MeritEntry> Breakdown { get; }     // v1.1: in award order, one entry per award ID
+      event Action<int> DailyMeritChanged;             // only when Daily Merit changes
+      bool HasAwarded(MeritAwardId award);             // v1.1
+      MeritAwardResult Award(MeritAwardId award);      // = AwardOnce
   }
   ```
-  Earned/Lost totals and the per-award breakdown needed by Day End (P1-41) are added by P1-27/P1-41 through the change log (no P1-06
-  consumer yet). How Merit is *lost* is not defined by any source yet.
+  **v1.1 (approved and frozen, DL-442):** the members marked v1.1 were added by P1-27 ("API AwardOnce/Total/Breakdown hoặc tương
+  đương"), as v1 anticipated. No v1 member changed. How Merit is *lost* is not defined by any source; the ledger only supports negative
+  table values generically (none exist in P1).
+- **P1-27 implementation (not part of the contract):** `Systems/MeritLedger.cs` (`new MeritLedger(MeritConfig)` for game use; an
+  explicit-table constructor for tests; holds no values), `MeritConfig.cs` (ScriptableObject with the award table),
+  `MeritAwardDefinition.cs` (table row: award ID, value, `ConfigValueStatus`), `MeritAwards.cs` (the three approved ID constants);
+  root `Core/TuningConfig.cs` (field `Merit`). An unknown award ID returns `UnknownAward` and logs an error; a zero-value award is
+  recorded without changing Merit. Debug: `MeritLedger.DescribeLedger()`.
 - **Unresolved:** Ending 2 played without the choice; choice made but An Phú not reached; Ending 1 after the choice ([ST-06](../Design/OPEN_QUESTIONS.md#st-06)).
 
 ## 9. Timer, Journey, Ending and Day End events
@@ -445,3 +479,4 @@ Consumers subscribe to `IGameState.ModeChanged` (C# event, DL-302 PROVISIONAL) o
 | v0.2 (draft) | 2026-11-20 | Contracts written as compiling C# (P1-06 work package with P1-07, branch `feature/p1-06-07-core-foundation`). Handle-stack modes (user-chosen baseline) with mode-owned locks; `Transition` reason kept (GDD §4.5 mandatory transitions; used by Cutscene); `DayEnd` reason removed (no source requires it yet); `LockStateChanged` removed (no consumer). Typed IDs. Seat: `OccupantRef` → `SeatOccupant`; `NotifyStandUpCompleted` replaced by Player's `Release`; `RejectedLocked` removed (lock checks belong to Player/router); added `IsRegistered`, `TryGetPlayerSeat`, `RejectedAlreadySeated`/`RejectedNotOccupant`/`RejectedUnknownSeat`. Player: `IPlayer` (`CurrentSeat`, `InteractionOrigin`, `RequestStandUp`). Interaction: targets describe themselves (no `OnInteract`), `PickPriority` deferred to GD-05, one `InteractionResult` enum, `INotificationService` dropped. Dialogue: `StartDialogue` (not `Start`), `Abort`, `DialogueEndedArgs` with reason, `DialogueStarted` dropped, effects as a serializable struct. Merit: `Award` returns a result; totals/breakdown deferred. Camera: `Push` returns an `IDisposable` handle. Journey/Ending/DayEnd/Investigate/NPC mover stay pseudocode | contracts not approved; review items in [TA-14](../Design/OPEN_QUESTIONS.md#ta-14) |
 | v0.2 (draft, edit) | 2026-11-20 | Comments only, no signature change (read-only audit findings). `GameMode.Cutscene`: "Cutscene = mandatory transition" labeled INFERRED and its mapping to `InputLockReason.Transition` labeled PROPOSED. `ITimer`: Cutscene removed from the CONFIRMED pause list and labeled INFERRED | approved by the user |
 | **v1 (frozen)** | 2026-11-20 | **Contracts frozen** (v0.2 content including the comment edit; no signature change). Documentation only: status header; v1 decisions referenced (DL-433 – DL-440); §2 host placement deferred (DL-439) and safety net in all builds (DL-438); §3 StandingUp blocks clicks (DL-437); §5 dialogue concurrency note with the EventDirector `RejectedAlreadyRunning` reaction kept TBD. INFERRED / PROPOSED / TBD labels unchanged | **approved by the user (DL-433)** |
+| **v1.1 (frozen)** | 2026-11-20 | From the P1-26 / P1-27 work package (branch `feature/p1-26-27-story-state-merit`). **Additive only, no v1 member changed.** (1) §6: condition expression syntax filled in (`!`, `&&`, `||`, parentheses; precedence NOT > AND > OR); `IConditionEvaluator` comment updated. (2) §8: `IMeritLedger` gains `TotalEarned`, `TotalLost`, `Breakdown`, `HasAwarded`; new `MeritEntry`. (3) §7: implementation notes (computed composite flags, categories, debug view); no interface change. Award ID strings approved (DL-444). v1 remains the previous frozen baseline | **approved by the user (DL-442; TA-15)** |
