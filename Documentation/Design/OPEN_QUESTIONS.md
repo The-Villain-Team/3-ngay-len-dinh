@@ -10,7 +10,7 @@
 > (DL-201 – DL-218, DL-301 – DL-304); updated 2026-11-19 after the P1-01 audit / P1-05 plan review (DL-401 – DL-416) and the P1-05 final review (DL-417 – DL-423);
 > updated 2026-11-19 after the P1-05 implementation (DL-424 – DL-431, new TA-13); updated 2026-11-20 after the P1-06/P1-07
 > implementation (new TA-14) and after the v1 contract freeze (TA-14 partly resolved, DL-433 – DL-441); updated 2026-11-20 after the
-> P1-26/P1-27 implementation (new TA-15) and after the TA-15 decisions (DL-442 – DL-446; ST-06 item 4 resolved); updated 2026-11-20 for P1-24 (TA-05 resolved → DL-447, DL-448; new TA-16) and after the TA-16 decisions (DL-450, DL-451).
+> P1-26/P1-27 implementation (new TA-15) and after the TA-15 decisions (DL-442 – DL-446; ST-06 item 4 resolved); updated 2026-11-20 for P1-24 (TA-05 resolved → DL-447, DL-448; new TA-16) and after the TA-16 decisions (DL-450, DL-451); updated 2026-11-20 for the Dialogue & UI work package (new TA-17; proposals noted under GD-08 and TA-06) and after the TA-17 decisions (DL-453 – DL-459; GD-08 and the TA-06 font resolved).
 
 ## Priority overview (open items only)
 
@@ -29,13 +29,13 @@ Ordered by how much downstream work each question blocks.
 | 9 | [GD-05](#gd-05) | Interaction range (GDD 1.5× width vs Rev B r ≈ 3.4u) and seat-click edge cases | P1-19, P1-20 |
 | 10 | [TA-07](#ta-07), [TA-08](#ta-08) | Physics body type, camera implementation (dialogue format TA-05 resolved, DL-447) | P1-12, P1-16 and later |
 | 11 | [TA-14](#ta-14) | Remaining item: does Stamina pause during Cutscene? (other items resolved/deferred, DL-433 – DL-440) | P1-15 |
-| – | [TA-12](#ta-12), [TA-13](#ta-13), [GD-15](#gd-15), [ST-07](#st-07), [ST-08](#st-08), [GD-07](#gd-07), [GD-08](#gd-08), [GD-14](#gd-14), [ST-03](#st-03), [ST-04](#st-04), [ST-05](#st-05), [CFG-01](#cfg-01), [CFG-06](#cfg-06), [TA-09](#ta-09), [SRC-03](#src-03) – [SRC-05](#src-05) | narrower impact | see sections |
+| – | [TA-12](#ta-12), [TA-13](#ta-13), [GD-15](#gd-15), [ST-07](#st-07), [ST-08](#st-08), [GD-07](#gd-07), [GD-14](#gd-14), [ST-03](#st-03), [ST-04](#st-04), [ST-05](#st-05), [CFG-01](#cfg-01), [CFG-06](#cfg-06), [TA-09](#ta-09), [SRC-03](#src-03) – [SRC-05](#src-05) | narrower impact | see sections |
 
 ## Status summary
 
 | Status | IDs |
 |---|---|
-| **Resolved** | SRC-01, SRC-02 (DL-013), GD-02 (DL-206/207, remainder in GD-09/GD-13), GD-03 (DL-209, remainder in GD-11), GD-04 (DL-203, remainder in GD-10), ST-02 (DL-123), TA-03 (DL-302, PROVISIONAL), TA-04 (DL-303, PROVISIONAL), TA-06 (DL-304, PROVISIONAL; font remains), TA-10 (DL-301, PROVISIONAL), **CFG-02 (DL-401)**, **TA-01 (DL-403)**, **TA-02 (DL-404/405/413; details in TA-11)**, **CFG-03 (DL-406 – DL-409; details in TA-11)**, **CFG-04 (DL-410/411, DL-418, DL-422)**, **CFG-05 (DL-415)**, **TA-11 (DL-417 – DL-421; remainder DL-431)**, **TA-15 (DL-442 – DL-445)**, **TA-05 (DL-447, DL-448)**, **TA-16 (DL-450; items 2 – 5 deferred, DL-451)** |
+| **Resolved** | SRC-01, SRC-02 (DL-013), GD-02 (DL-206/207, remainder in GD-09/GD-13), GD-03 (DL-209, remainder in GD-11), GD-04 (DL-203, remainder in GD-10), ST-02 (DL-123), TA-03 (DL-302, PROVISIONAL), TA-04 (DL-303, PROVISIONAL), TA-06 (stack DL-304, PROVISIONAL; font DL-454), TA-10 (DL-301, PROVISIONAL), **CFG-02 (DL-401)**, **TA-01 (DL-403)**, **TA-02 (DL-404/405/413; details in TA-11)**, **CFG-03 (DL-406 – DL-409; details in TA-11)**, **CFG-04 (DL-410/411, DL-418, DL-422)**, **CFG-05 (DL-415)**, **TA-11 (DL-417 – DL-421; remainder DL-431)**, **TA-15 (DL-442 – DL-445)**, **TA-05 (DL-447, DL-448)**, **TA-16 (DL-450; items 2 – 5 deferred, DL-451)**, **TA-17 (DL-453 – DL-459)**, **GD-08 (DL-455)** |
 | **Partly resolved** | GD-01 (DL-201/202/204/205; remainder GD-14), GD-06 (DL-210/212), GD-07 (DL-204/210/212/213, camera frame DL-412), GD-10 (arrow keys DL-406, Up-arrow hold DL-419), GD-14 (draw order DL-411/DL-422, layer DL-418), ST-01 (DL-215), ST-04, CFG-01 (DL-012 → title; Player Settings deferred to P1-52, DL-414), CFG-06 (branch DL-402, superseded by DL-424; sources committed in `b0fea4f`), TA-07 (DL-202, DL-416), **TA-14 (DL-433 – DL-440; Stamina in Cutscene open)** |
 | **Open** | everything else listed in the priority overview |
 
@@ -165,9 +165,12 @@ W, hold for a configurable duration (BASELINE 0.45 s). Details moved to [GD-10](
 - **Blocks:** no. **Recommendation:** treat all of these as BASELINE FOR TESTING once you approve, and pick a placeholder speed at the M1 playtest.
 
 <a id="gd-08"></a>
-### GD-08: Thought UI behaviour — **Open**
+### GD-08: Thought UI behaviour — **Resolved → DL-455 (2026-11-20)**
 - **Unknown:** how a thought closes (click / key / timeout) and its duration. The GDD gives none.
 - **Affects:** P1-23, P1-30, P1-32. **Blocks:** minor. Make it configurable.
+- **Proposal (2026-11-20, P1-23; PROPOSED, not decided):** the player closes a thought with a click anywhere, Space or Enter (the same
+  inputs as dialogue advance); no timed close and no duration value. Implemented that way in `ThoughtView`; review item
+  [TA-17](#ta-17) item 3. → *Resolved: the user approved this behaviour (DL-455): click anywhere, Space or Enter; no automatic timer.*
 
 <a id="gd-09"></a>
 ### GD-09: Timer start and `PlayerFirstSit` with a seated start — **Open (new)**
@@ -323,8 +326,13 @@ ScriptableObjects. Whether there is one asset or several grouped assets is an im
   explicit SetFlag values and single-string command args (DL-448). Follow-up review items: [TA-16](#ta-16).*
 
 <a id="ta-06"></a>
-### TA-06: UI stack and Vietnamese font — **Resolved (stack) → DL-304 (PROVISIONAL)**; font open
+### TA-06: UI stack and Vietnamese font — **Resolved (stack) → DL-304 (PROVISIONAL); font → DL-454 (2026-11-20)**
 A TextMeshPro font asset covering Vietnamese diacritics and "…" still has to be chosen and tested (P1-21).
+- **Proposal (2026-11-20, P1-21; PROPOSED, not decided):** **Liberation Sans** (SIL OFL), the font that ships with TextMesh Pro's essential
+  resources (no new package). Verified: the TTF maps all 154 checked characters (every Vietnamese letter in both cases plus `…`, dashes,
+  curly quotes); the project font asset `Assets/_Project/UI/Fonts/LiberationSans-Vietnamese SDF.asset` is a static atlas with 240
+  characters (ASCII, Vietnamese, GDD punctuation) and an EditMode test checks every Vietnamese letter. Rendering checked in Play Mode.
+  Review item [TA-17](#ta-17) item 2. → *Resolved: the user approved Liberation Sans (DL-454).*
 
 <a id="ta-07"></a>
 ### TA-07: Movement physics — **Partly resolved**
@@ -473,11 +481,43 @@ Raised 2026-11-19, resolved the same day by the final review:
      test data under `Tests/EditMode/TestData/`.
   3. **Protagonist thoughts after a choice** (GDD "Hiển thị suy nghĩ", e.g. §8.1 Option A): not dialogue lines. The schema can express
      them as a `Command` effect with the thought text as `args`, without a schema change; whether that is the mechanism, and how the
-     thought view closes ([GD-08](#gd-08)), is decided in P1-25 / P1-32.
+     thought view closes ([GD-08](#gd-08)), is decided in P1-25 / P1-32. *(Close rule since resolved: DL-455. The trigger mechanism
+     is still deferred.)*
   4. **First-use tutorial text** before Investigate (GDD §8.1 Option C): UI / Investigate (P1-30/P1-31), not dialogue data.
   5. **Actual Báo and Khánh dialogue data:** owned by P1-32 and P1-34.
 - **Affects:** P1-24, P1-25, P1-30 – P1-32, P1-34. **Blocks:** nothing now. Item 2 must be decided before the runner (P1-25) loads
   real data; item 3 together with GD-08.
+
+<a id="ta-17"></a>
+### TA-17: Dialogue & UI work package review items (P1-21, P1-22, P1-23, P1-25) — **Resolved → DL-453 – DL-459 (2026-11-20)**
+- **Decisions (user, 2026-11-20, after a manual test of `DialogueUI_Test`):** item 1 → **DL-453** (v1.3 frozen; scope reviewed: `INotificationView`
+  and `IThoughtView` shared, `UiPointerGuard` kept as an implementation detail, the "ignore world clicks over UI" rule shared); item 2 →
+  **DL-454**; item 3 → **DL-455** (GD-08 resolved); item 4 → **DL-456**; item 5 → **DL-457**; item 6 → **DL-458** (toast duration value
+  stays PROPOSED); item 7 → **DL-459** (PROVISIONAL). The original questions are kept below.
+- **Known:** implemented on `feature/p1-21-22-23-25-dialogue-system` (DL-452); record in
+  [ARCHITECTURE §1.8](../Technical/ARCHITECTURE.md#18-dialogue--ui-work-package-record-p1-21-p1-22-p1-23-p1-25). Every item below is
+  implemented as described and stays **PROPOSED** until the user decides.
+- **Needs the user's decision:**
+  1. **Contract v1.3:** approve `INotificationView`, `IThoughtView` and `UiPointerGuard` with the P1-19 rule (SHARED_INTERFACES §11)?
+     **Recommendation:** approve; they are additive and have named consumers.
+  2. **Vietnamese font ([TA-06](#ta-06)):** Liberation Sans from TMP's essential resources, static atlas. **Recommendation:** approve for
+     Prototype 1 (no new package, OFL licence, coverage verified). Importing TMP's essential resources added `Assets/TextMesh Pro/`
+     (Unity's own content, including `TMP Settings.asset`); the TMP default font settings were not changed.
+  3. **Thought close ([GD-08](#gd-08)):** click anywhere, Space or Enter; no timed close. **Recommendation:** approve as the Prototype 1
+     behaviour.
+  4. **Dialogue advance by click:** a click **anywhere** on the dialogue overlay advances (the source says "click"; the area is not
+     specified). Choices: left click only; Space/Enter never pick a choice. **Recommendation:** approve.
+  5. **Runner edge case:** a node whose choices are all hidden by conditions behaves as a last node (Advance ends the dialogue; a
+     warning is logged). **Recommendation:** approve; it prevents a stuck dialogue without inventing a story rule.
+  6. **Toast policy:** one toast slot; a new message replaces the current one and restarts the duration (1.2 s, PROPOSED in P1-21, in
+     `UiConfig.asset`, unscaled time). **Recommendation:** approve.
+  7. **Test tooling placement:** test-scene scripts in `Scripts/DevTools/` (`DialogueUiTestHarness`, `WorldClickProbe`,
+     `LoggingCommandRegistry` test double) and the scene `Scenes/Test/DialogueUI_Test.unity` (not in the build list). UI scripts in
+     `Scripts/UI/`, namespace `CongQuaExpress.UI` / `CongQuaExpress.DevTools`. **Recommendation:** accept as PROVISIONAL (TA-12 follow-up).
+- **Deferred, not decided here:** how a thought is triggered from dialogue data (DL-451 item 3), the dialogue catalog / loading strategy
+  for the game (DL-451 item 2), wiring the Too Far toast to the router (P1-20), Main-scene integration (P1-44 / P1-45).
+- **Affects:** P1-19 – P1-23, P1-25, P1-30, P1-32, P1-44, P1-45. **Blocks:** nothing now (resolved). *Originally:* item 3 blocked P1-23 completion; item 1 blocked the v1.3 freeze;
+  items 2, 4 – 7 block final acceptance of P1-21 / P1-22 / P1-25 but no implementation.
 
 ---
 
