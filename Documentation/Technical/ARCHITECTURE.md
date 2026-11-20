@@ -157,7 +157,27 @@ No build was run during the fresh-clone check; the Windows build was verified on
   the scene list (`EditorBuildSettings.asset`) and may need Windows selected once in Build Profiles.
 - The URP `ComputeBuffer` garbage-collection warning appears once at player shutdown (`Player.log`). Not investigated.
 
-## 2. Intended architecture (gameplay systems not built yet; P1-05 setup built, §1.4)
+### 1.5 P1-06 / P1-07 implementation record
+
+Record for [P1-06](../Planning/Prototype1/TASK_REFERENCE.md#p1-06) and [P1-07](../Planning/Prototype1/TASK_REFERENCE.md#p1-07)
+(original owner of both: Member B), 2026-11-20, branch `feature/p1-06-07-core-foundation` (from `63dbeee` = `main`). The two tasks were
+executed as one sequential work package and stay separate deliverables (DL-441). **Complete on this branch; not committed and not yet
+merged into `main`.** Approved technical baseline: DL-433 – DL-440.
+
+| Deliverable | Result | Status |
+|---|---|---|
+| P1-06 contract document | [SHARED_INTERFACES.md](SHARED_INTERFACES.md) **v1**: all eight required pairs, IDs, payloads, results, source-of-truth rules | **Frozen v1, approved (DL-433)**. Inner INFERRED / PROPOSED / TBD labels unchanged |
+| P1-06 C# contracts | 44 files in `Scripts/Core` (contracts part), `Core/Ids`, `Train`, `Player`, `Interaction`, `Dialogue`, `Systems`: interfaces, enums, payload structs, typed IDs. No implementations except P1-07's | Compile with 0 errors / 0 warnings (Unity 6000.6.9f1, via Unity MCP) |
+| P1-07 module | `Core/GameState.cs`, `InputLock.cs` (plain C#), `GameStateHost.cs` (MonoBehaviour host, not in any scene), `OwnerUtility.cs` | Implemented; baseline approved (DL-434 – DL-438) |
+| P1-07 EditMode tests | `Tests/EditMode/GameStateTests.cs` (22 tests), `InputLockTests.cs` (16 tests) | **38 / 38 passed** (Unity Test Runner via Unity MCP, 2026-11-20). The run logs 2 warnings and 1 exception on purpose; each is asserted with `LogAssert.Expect` |
+
+- No scenes, prefabs, assets, ProjectSettings or packages were changed. Unity generated the `.meta` files of the new scripts.
+- Not verified: Play Mode behaviour of `GameStateHost` (no scene uses it yet; placement deferred, DL-439).
+- After the test run, two comments were relabeled (`GameMode.Cutscene`, `ITimer`; no code change). Tests were not rerun for this, by
+  decision; Unity recompiles the two files on its next import.
+- Follow-up for the first integration task (DL-439): enforce exactly one `GameStateHost` per scene (audit finding, 2026-11-20).
+
+## 2. Intended architecture (gameplay systems not built yet; P1-05 setup built, §1.4; P1-06/P1-07 code, §1.5)
 
 ### 2.1 Scenes (PROVISIONAL, DL-403, DL-415)
 - `Assets/_Project/Scenes/Main/Main.unity`: the single main gameplay scene. Intended content *(PROPOSED)*: the four-car train,
@@ -182,6 +202,7 @@ No build was run during the fresh-clone check; the Windows build was verified on
 Assets/_Project/Scripts/                       (CongQuaExpress.Game.asmdef here, covering all subfolders)
 ├── Core/          GameState, bootstrap, global game modes                                 (P1-07)
 │                  [TA-12] InputLock (part of the P1-07 module, INFERRED); tuning config types (P1-04); shared contracts (P1-06)
+│   └── Ids/       typed shared IDs (P1-06; DL-440 PROVISIONAL). Other P1-06 contracts sit in the folder of the owning system (§1.5)
 ├── Player/        player control, movement, standing and sitting                          (P1-12 – P1-14)
 │                  [TA-12] stamina (P1-15)
 ├── Train/         carriage, seat system, stations                                         (P1-08 – P1-11, P1-18, P1-40)
@@ -301,7 +322,8 @@ Assets/_Project/Data/             ScriptableObject assets (tuning, Merit baselin
 | [TA-02](../Design/OPEN_QUESTIONS.md#ta-02) | Namespace, asmdefs, folders | PROVISIONAL (DL-404, DL-405, DL-413) |
 | [TA-11](../Design/OPEN_QUESTIONS.md#ta-11) | P1-05 setup details (layer assignment, test folder, folder mapping, binding details) | PROVISIONAL (DL-417 – DL-421); remainder resolved: `Navigate` kept without bindings (DL-431) |
 | [TA-13](../Design/OPEN_QUESTIONS.md#ta-13) | Post-processing shader warnings in the player | Open, deferred (DL-430) |
-| [TA-12](../Design/OPEN_QUESTIONS.md#ta-12) | Folder for systems not named in DL-420 | Open, non-blocking for P1-05 |
+| [TA-12](../Design/OPEN_QUESTIONS.md#ta-12) | Folder for systems not named in DL-420 | Open, non-blocking for P1-05 (P1-06 contract files placed by DL-440) |
+| [TA-14](../Design/OPEN_QUESTIONS.md#ta-14) | P1-06 / P1-07 contract review | Partly resolved (DL-433 – DL-440); Stamina in Cutscene open; host placement deferred (DL-439) |
 | [GD-15](../Design/OPEN_QUESTIONS.md#gd-15) | Follow-camera framing, non-16:9 aspect ratios | Open, non-blocking for P1-05 |
 | [TA-03](../Design/OPEN_QUESTIONS.md#ta-03) | System wiring and events | PROVISIONAL (DL-302) |
 | [TA-04](../Design/OPEN_QUESTIONS.md#ta-04) | Tuning config format | PROVISIONAL (DL-303) |
