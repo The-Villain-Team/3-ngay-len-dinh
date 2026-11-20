@@ -28,7 +28,12 @@ At the end of the day, Daily Merit is compared with a reward threshold of 7.
 
 - Unity **6000.6.9f1**, Universal 2D / URP with 2D Renderer, target Windows PC: formally confirmed by the user (DL-401, P1-01 audit).
   Unity project root is `Game/`. The P1-05 setup baseline (scenes, input, layers, assemblies) is **applied** on branch
-  `feature/p1-05-project-setup`, not committed yet ([ARCHITECTURE §1.4](../Technical/ARCHITECTURE.md#14-p1-05-implementation-record)).
+  `feature/p1-05-project-setup`:
+  - The initial implementation was committed as `6f2689f` and pushed.
+  - Fresh-clone functional acceptance passed (2026-11-20).
+  - Still pending: the DL-432 URP Global Settings normalization commit and the formal Notion status update.
+
+  Record: [ARCHITECTURE §1.4](../Technical/ARCHITECTURE.md#14-p1-05-implementation-record).
 - New Input System only. The project-wide actions asset now holds the P1-05 actions (no E binding; DL-406 – DL-409, DL-417, DL-419).
 - Force Text serialization, visible meta files, Domain Reload + Scene Reload enabled.
 - Packages of note: Input System 1.20.1, URP 17.6.0, uGUI 2.6.0 (includes TextMeshPro), Test Framework 1.8.0, Timeline 6.6.0,

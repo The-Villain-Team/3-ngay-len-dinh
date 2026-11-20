@@ -83,7 +83,8 @@ Written record for [P1-01](../Planning/Prototype1/TASK_REFERENCE.md#p1-01). The 
 ### 1.4 P1-05 implementation record
 
 Record for [P1-05](../Planning/Prototype1/TASK_REFERENCE.md#p1-05), 2026-11-19, branch `feature/p1-05-project-setup` (DL-424).
-Editor work was done through the connected Unity Editor (Unity MCP, DL-425) and saved by Unity. Nothing is committed yet.
+Editor work was done through the connected Unity Editor (Unity MCP, DL-425) and saved by Unity. Committed as `6f2689f` and pushed to
+`origin/feature/p1-05-project-setup`. The DL-432 asset normalization (2026-11-20) is not committed yet.
 
 **Applied**
 
@@ -96,7 +97,7 @@ Editor work was done through the connected Unity Editor (Unity MCP, DL-425) and 
 | Scenes | `Main.unity` and `Prototype1_Test.unity`, both from the **Lit 2D (URP)** scene template (`Assets/Settings/Lit2DSceneTemplate.scenetemplate`). Each contains only `Main Camera` (orthographic, size 2.925) and `Global Light 2D`; no EventSystem, no gameplay objects | DL-403, DL-412, DL-423 |
 | Build list | `Main.unity` only, index 0; SampleScene asset kept | DL-415 |
 | Packages | `com.unity.pipeline` 1.0.0 (+ Newtonsoft JSON 3.2.2 indirect) | DL-425 |
-| Build-generated / Unity-written files | URP prefiltering and runtime settings kept; `ProjectSettings.asset` clean (no preloaded entry); `UnityConnectSettings` `m_Enabled: 0`; `SceneTemplateSettings.json` kept | DL-426 – DL-429 |
+| Build-generated / Unity-written files | URP prefiltering data in `UniversalRP.asset` kept; `UniversalRenderPipelineGlobalSettings.asset` in its Editor-canonical state with an empty `m_RuntimeSettings` list (DL-432 supersedes that part of DL-426); `ProjectSettings.asset` clean (no preloaded entry); `UnityConnectSettings` `m_Enabled: 0`; `SceneTemplateSettings.json` kept | DL-426 – DL-429, DL-432 |
 | Unchanged | Physics 2D gravity and collision matrix, Player Settings (product name, Mono, .NET Standard 2.0), Enter Play Mode settings, SampleScene | DL-414, DL-416 |
 
 **Verified on the user's machine (2026-11-19)**
@@ -111,13 +112,37 @@ Editor work was done through the connected Unity Editor (Unity MCP, DL-425) and 
 | Executable | Launched; window "3 Ngay Len Dinh" responding; closed normally. `Player.log`: no errors or exceptions; post-processing shader warnings ([TA-13](../Design/OPEN_QUESTIONS.md#ta-13)) |
 | No E binding | No `<Keyboard>/e` path and no `Interact` action in the input asset |
 
-**P1-05 status: partially open** until the fresh-clone check below passes. Local Play Mode, Test scene, test assembly configuration
-(no test scripts yet), Windows build and executable launch passed. The branch/commit convention ([CFG-06](../Design/OPEN_QUESTIONS.md#cfg-06)) is still open.
+**Fresh-clone acceptance (2026-11-20)**
+
+A new clone from GitHub, opened in the Unity Editor and checked through Unity MCP. It was a separate clone on the user's machine,
+not a second machine. This is the check that the handoff criterion "Cả hai thành viên có thể pull project và mở/chạy scene khởi động"
+maps to under DL-001 *(INFERRED adaptation)*.
+
+| Check | Result |
+|---|---|
+| Clone, branch, commit | `C:\Users\Admin\Desktop\3ndl`, `feature/p1-05-project-setup`, commit `6f2689f`; the connected Editor's project path was this clone's `Game/` |
+| Unity version | 6000.6.9f1 |
+| Import | No asset import errors and no path-length errors (`Editor.log`) |
+| Packages | Unity Pipeline 1.0.0 resolved |
+| Console | 0 errors, 0 warnings, no compilation failure |
+| Main scene | Opened: `Main Camera` (orthographic, size 2.925) and `Global Light 2D`. Entered and exited Play Mode with no Console errors |
+| Test scene | `Prototype1_Test.unity` opened: `Main Camera` and `Global Light 2D` |
+| Windows scene list | `Main.unity` only, index 0; SampleScene and the Test scene not included |
+| Working tree after import | **Not clean: one expected diff.** Unity rewrote `Assets/Settings/UniversalRenderPipelineGlobalSettings.asset`, changing `m_RuntimeSettings.m_List` from 14 entries to `[]`. All 38 settings entries, all 38 `RefIds` objects and `m_AssetVersion: 11` are unchanged. This is the Editor-canonical state (DL-432). No other file changed; `UniversalRP.asset` unchanged |
+
+No build was run during the fresh-clone check; the Windows build was verified on the user's main working copy (above).
+
+**P1-05 status (2026-11-20)**
+
+| Item | Status |
+|---|---|
+| Functional / project setup acceptance | **PASS** |
+| Fresh-clone functional acceptance | **PASS** |
+| Branch/commit naming convention ([CFG-06](../Design/OPEN_QUESTIONS.md#cfg-06)) | **OPEN** (partly resolved), tracked separately. The source task lists it in its description and under the "quy tắc cộng tác" deliverable, not among its three acceptance criteria. It does not block the completed technical setup |
+| DL-432 normalization follow-up commit (`UniversalRenderPipelineGlobalSettings.asset`) | **Pending** (needs the user's approval) |
+| Notion status update | **Pending** (the user) |
 
 **Not verified**
-- A **fresh clone** (or second machine) opening and running the project. The changes are not committed or pushed yet, so it cannot be done
-  until they are. The handoff criterion "Cả hai thành viên có thể pull project và mở/chạy scene khởi động" maps to this check under
-  DL-001 *(INFERRED adaptation)*.
 - EditMode tests: none exist yet.
 
 **Known issues / technical debt**
@@ -126,6 +151,8 @@ Editor work was done through the connected Unity Editor (Unity MCP, DL-425) and 
   empty game assembly.
 - Unity may set `UnityConnectSettings.m_Enabled` back to 1 (DL-428). A build can also rewrite `UniversalRP.asset`,
   `UniversalRenderPipelineGlobalSettings.asset` and `ProjectSettings.asset` (preloaded assets); review those diffs after each build.
+  In `UniversalRenderPipelineGlobalSettings.asset`, the committed `m_RuntimeSettings.m_List` must stay `[]` (DL-432). A populated list
+  is a build-time snapshot saved by accident. Do not commit it.
 - Machine-local: the Windows platform Build Profile lives in `Game/Library/BuildProfiles/` and is not shared. A fresh clone shares only
   the scene list (`EditorBuildSettings.asset`) and may need Windows selected once in Build Profiles.
 - The URP `ComputeBuffer` garbage-collection warning appears once at player shutdown (`Player.log`). Not investigated.

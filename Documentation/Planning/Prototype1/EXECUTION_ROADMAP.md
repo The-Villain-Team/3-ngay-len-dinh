@@ -128,6 +128,18 @@ This replaces earlier, stricter wording ("close Unity before every external file
   succeeded and the executable ran, no `<Keyboard>/e` binding. **Not verified yet:** a fresh clone opening and running the project
   (needs a commit/push), so P1-05 stays **partially open**; the branch/commit convention (CFG-06) is also still open. Deferred: post-processing shader warnings in the player log ([TA-13](../../Design/OPEN_QUESTIONS.md#ta-13)).
   Record: [ARCHITECTURE §1.4](../../Technical/ARCHITECTURE.md#14-p1-05-implementation-record); decisions DL-424 – DL-430.
+- **P1-05 fresh-clone result (2026-11-20):** committed as `6f2689f` and pushed. A fresh clone from GitHub passed:
+  - Import had no errors, Pipeline 1.0.0 resolved, and the Console showed 0 errors and 0 warnings.
+  - Main opened and passed Play Mode. The Test scene opened.
+  - The Windows scene list contains Main only.
+
+  Status:
+  - Functional / project setup acceptance: **PASS**.
+  - Fresh-clone functional acceptance: **PASS**.
+  - Branch/commit naming convention (CFG-06): **open**, tracked separately; not a blocker for the completed technical setup.
+  - DL-432 normalization follow-up commit: **pending**. The one expected import diff, `UniversalRenderPipelineGlobalSettings.asset`
+    normalized to an empty runtime list, is accepted as canonical.
+  - Notion status update: **pending** (the user).
 - **Tooling added in P1-05 (DL-425):** Claude Code can now drive the running Unity Editor through Unity's official MCP integration
   (scenes, settings, Play Mode, builds, Console). The rules are in CLAUDE.md; Editor changes made this way are still reported for
   review, and manual gameplay testing stays with the user.
