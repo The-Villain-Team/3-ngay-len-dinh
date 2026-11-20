@@ -10,7 +10,7 @@
 > (DL-201 – DL-218, DL-301 – DL-304); updated 2026-11-19 after the P1-01 audit / P1-05 plan review (DL-401 – DL-416) and the P1-05 final review (DL-417 – DL-423);
 > updated 2026-11-19 after the P1-05 implementation (DL-424 – DL-431, new TA-13); updated 2026-11-20 after the P1-06/P1-07
 > implementation (new TA-14) and after the v1 contract freeze (TA-14 partly resolved, DL-433 – DL-441); updated 2026-11-20 after the
-> P1-26/P1-27 implementation (new TA-15) and after the TA-15 decisions (DL-442 – DL-446; ST-06 item 4 resolved); updated 2026-11-20 for P1-24 (TA-05 resolved → DL-447, DL-448; new TA-16) and after the TA-16 decisions (DL-450, DL-451); updated 2026-11-20 for the Dialogue & UI work package (new TA-17; proposals noted under GD-08 and TA-06) and after the TA-17 decisions (DL-453 – DL-459; GD-08 and the TA-06 font resolved).
+> P1-26/P1-27 implementation (new TA-15) and after the TA-15 decisions (DL-442 – DL-446; ST-06 item 4 resolved); updated 2026-11-20 for P1-24 (TA-05 resolved → DL-447, DL-448; new TA-16) and after the TA-16 decisions (DL-450, DL-451); updated 2026-11-20 for the Dialogue & UI work package (new TA-17; proposals noted under GD-08 and TA-06) and after the TA-17 decisions (DL-453 – DL-459; GD-08 and the TA-06 font resolved); updated 2026-11-20 for the first playable train slice (PROPOSED implementations noted under GD-05, GD-09 – GD-11, GD-13 – GD-15, TA-07, TA-08, TA-14; new TA-18) and after its review decisions (GD-05, GD-10, GD-13 resolved → DL-462 – DL-464; GD-09 and TA-14 item 2 kept TBD → DL-465; TA-18 items 1 – 7 except 8 → DL-466, DL-467).
 
 ## Priority overview (open items only)
 
@@ -18,25 +18,23 @@ Ordered by how much downstream work each question blocks.
 
 | Priority | ID | Question (short) | Blocks |
 |---|---|---|---|
-| 1 | [GD-09](#gd-09) | When does the Timer start, and what is `PlayerFirstSit`, now that the player starts seated? | P1-15, P1-18, P1-39, P1-50 |
+| 1 | [GD-09](#gd-09) | When does the Timer start, and what is `PlayerFirstSit`, now that the player starts seated? Kept TBD until P1-39 (DL-465); implemented as a config switch | P1-15, P1-18, P1-39, P1-50 |
 | 2 | [GD-06](#gd-06) | How do the parallel Timer and journey fit the GDD Day End sequence? Station timing? | P1-36, P1-39 – P1-41, P1-46, P1-50 |
-| 3 | [GD-10](#gd-10) | Control details: which seat S selects, click-to-sit, A/D while seated (arrow keys resolved by DL-406) | P1-12 – P1-14, P1-18 – P1-20 |
 | 4 | [GD-11](#gd-11) | Báo edge cases and staging (player not at T1-04, approach start, standing point after giving the seat) | P1-28, P1-29, P1-33 |
 | 5 | [ST-01](#st-01) | What sets `D1_KHANH_CONNECTED`? | P1-34 – P1-36, P1-49 |
-| 6 | [GD-13](#gd-13) | How many seats start free per car? Who occupies the rest? | P1-10, P1-18 |
 | 7 | [GD-12](#gd-12) | Exact fixed window-view location for Ending 2 | P1-17, P1-38, P1-46 |
 | 8 | [ST-06](#st-06) | Edge cases of awarding Ending 2's +1 at "Thôi, đừng buồn" | P1-27, P1-36, P1-41, P1-49 |
-| 9 | [GD-05](#gd-05) | Interaction range (GDD 1.5× width vs Rev B r ≈ 3.4u) and seat-click edge cases | P1-19, P1-20 |
 | 10 | [TA-07](#ta-07), [TA-08](#ta-08) | Physics body type, camera implementation (dialogue format TA-05 resolved, DL-447) | P1-12, P1-16 and later |
-| 11 | [TA-14](#ta-14) | Remaining item: does Stamina pause during Cutscene? (other items resolved/deferred, DL-433 – DL-440) | P1-15 |
+| 11 | [TA-14](#ta-14) | Remaining item: does Stamina pause during Cutscene? (other items resolved/deferred, DL-433 – DL-440). Implemented as a TBD config switch (2026-11-20); kept TBD (DL-465) | P1-15 |
+| 12 | [TA-18](#ta-18) | Remaining item 8: removal plan for the unapproved AI package additions (items 1 – 5, 7 → DL-466; item 6 → DL-467) | `Packages/` cleanup; kept out of the train-slice commit |
 | – | [TA-12](#ta-12), [TA-13](#ta-13), [GD-15](#gd-15), [ST-07](#st-07), [ST-08](#st-08), [GD-07](#gd-07), [GD-14](#gd-14), [ST-03](#st-03), [ST-04](#st-04), [ST-05](#st-05), [CFG-01](#cfg-01), [CFG-06](#cfg-06), [TA-09](#ta-09), [SRC-03](#src-03) – [SRC-05](#src-05) | narrower impact | see sections |
 
 ## Status summary
 
 | Status | IDs |
 |---|---|
-| **Resolved** | SRC-01, SRC-02 (DL-013), GD-02 (DL-206/207, remainder in GD-09/GD-13), GD-03 (DL-209, remainder in GD-11), GD-04 (DL-203, remainder in GD-10), ST-02 (DL-123), TA-03 (DL-302, PROVISIONAL), TA-04 (DL-303, PROVISIONAL), TA-06 (stack DL-304, PROVISIONAL; font DL-454), TA-10 (DL-301, PROVISIONAL), **CFG-02 (DL-401)**, **TA-01 (DL-403)**, **TA-02 (DL-404/405/413; details in TA-11)**, **CFG-03 (DL-406 – DL-409; details in TA-11)**, **CFG-04 (DL-410/411, DL-418, DL-422)**, **CFG-05 (DL-415)**, **TA-11 (DL-417 – DL-421; remainder DL-431)**, **TA-15 (DL-442 – DL-445)**, **TA-05 (DL-447, DL-448)**, **TA-16 (DL-450; items 2 – 5 deferred, DL-451)**, **TA-17 (DL-453 – DL-459)**, **GD-08 (DL-455)** |
-| **Partly resolved** | GD-01 (DL-201/202/204/205; remainder GD-14), GD-06 (DL-210/212), GD-07 (DL-204/210/212/213, camera frame DL-412), GD-10 (arrow keys DL-406, Up-arrow hold DL-419), GD-14 (draw order DL-411/DL-422, layer DL-418), ST-01 (DL-215), ST-04, CFG-01 (DL-012 → title; Player Settings deferred to P1-52, DL-414), CFG-06 (branch DL-402, superseded by DL-424; sources committed in `b0fea4f`), TA-07 (DL-202, DL-416), **TA-14 (DL-433 – DL-440; Stamina in Cutscene open)** |
+| **Resolved** | SRC-01, SRC-02 (DL-013), GD-02 (DL-206/207, remainder in GD-09/GD-13), GD-03 (DL-209, remainder in GD-11), GD-04 (DL-203, remainder in GD-10), ST-02 (DL-123), TA-03 (DL-302, PROVISIONAL), TA-04 (DL-303, PROVISIONAL), TA-06 (stack DL-304, PROVISIONAL; font DL-454), TA-10 (DL-301, PROVISIONAL), **CFG-02 (DL-401)**, **TA-01 (DL-403)**, **TA-02 (DL-404/405/413; details in TA-11)**, **CFG-03 (DL-406 – DL-409; details in TA-11)**, **CFG-04 (DL-410/411, DL-418, DL-422)**, **CFG-05 (DL-415)**, **TA-11 (DL-417 – DL-421; remainder DL-431)**, **TA-15 (DL-442 – DL-445)**, **TA-05 (DL-447, DL-448)**, **TA-16 (DL-450; items 2 – 5 deferred, DL-451)**, **TA-17 (DL-453 – DL-459)**, **GD-08 (DL-455)**, **GD-05 (DL-462, BASELINE)**, **GD-10 (DL-406, DL-419, DL-463)**, **GD-13 (DL-464, BASELINE)** |
+| **Partly resolved** | GD-01 (DL-201/202/204/205; remainder GD-14), GD-06 (DL-210/212), GD-07 (DL-204/210/212/213, camera frame DL-412), GD-14 (draw order DL-411/DL-422, layer DL-418), ST-01 (DL-215), ST-04, CFG-01 (DL-012 → title; Player Settings deferred to P1-52, DL-414), CFG-06 (branch DL-402, superseded by DL-424; sources committed in `b0fea4f`), TA-07 (DL-202, DL-416), **TA-14 (DL-433 – DL-440; Stamina in Cutscene kept TBD, DL-465)**, **TA-18 (DL-466, DL-467; item 8 open)** |
 | **Open** | everything else listed in the priority overview |
 
 ---
@@ -60,7 +58,7 @@ Source files are never edited. For Prototype 1, explicit user decisions take pre
 | C-09 | Connection condition: "biết bạn gái ở toa khác" (no flag) vs "Tìm thấy bạn gái" vs flag `D1_KHANH_CONNECTED` | Handoff P1-35; GDD §8.8, §9.1, §10.4 | Flag chosen (DL-215) | Trigger open → ST-01 |
 | C-10 | Ending 2 window view: unspecified ("góc nhìn từ trong toa") vs a WE point at door 2 of every car, Toa 4 primary (PROPOSED) | GDD §9.2, §12.3; handoff P1-38; Rev B Sheets 2–4 | Fixed scripted location; exact place TBD (DL-216) | Open → GD-12 |
 | C-11 | Rev B marks T1-04 both "ĐÃ XÁC NHẬN" (Sheet 3.1) and "SỐ GHẾ ĐỀ XUẤT" (notes table) | Rev B | User confirmed T1-04 (DL-206) | Resolved |
-| C-12 | Interaction range 1.5× character width vs seated range r ≈ 3.4u | GDD §5.3, handoff P1-20 vs Rev B Sheets 3.1, 4 | Both PROPOSED | Open → GD-05 |
+| C-12 | Interaction range 1.5× character width vs seated range r ≈ 3.4u | GDD §5.3, handoff P1-20 vs Rev B Sheets 3.1, 4 | BASELINE FOR TESTING: standing 1.5 × width, seated 3.4 u (DL-462) | Resolved for testing (DL-462) |
 | C-13 | Proposal plan revealed in Khánh's Option B line, but `D1_KHANH_PROPOSAL_INFO` only set after "Thời gian..." | GDD §8.8, §10.4 | – | Open → ST-07 |
 | C-14 | Tân has ambient phone dialogue and animation vs static marker without dialogue/ambient animation | GDD §6.5, §8.6 vs handoff P1-11 | Handoff scope applies to P1 (DL-102) | Resolved for P1 |
 | C-15 | GDD MVP 1.0 features absent from the P1 task list: Dialogue camera view (§12.3), audio (§13.2), saving day results (§13.4), Quân/girl/worker/Chương/cameo content | GDD vs handoff | Dialogue camera and audio deferred (DL-217); characters out of P1 (DL-102); saving day results not in any P1 task *(INFERRED out of scope)* | Resolved for P1 except saving → see GD-06 note |
@@ -128,7 +126,7 @@ Báo boards at the station after Bến Thành and starts the event automatically
 W, hold for a configurable duration (BASELINE 0.45 s). Details moved to [GD-10](#gd-10).
 
 <a id="gd-05"></a>
-### GD-05: Interaction range and edge cases — **Open**
+### GD-05: Interaction range and edge cases — **Resolved → DL-462 (BASELINE FOR TESTING, 2026-11-20)**
 - **Known:** range is measured from the protagonist, or from the Seat Anchor when seated (GDD §5.3, CONFIRMED in handoff P1-20).
   No interaction through large obstacles (GDD §5.3). Seated actions: talk, choose, Investigate, receive seat request (GDD §5.4).
   No new NPC click while an interaction is running (GDD §4.5). Clicking a non-interactable NPC opens nothing. Interaction areas must not overlap (GDD §3.5).
@@ -139,6 +137,12 @@ W, hold for a configurable duration (BASELINE 0.45 s). Details moved to [GD-10](
   4. Priority rule when an NPC and a seat overlap (only the example "seated girl ≠ seat click" exists).
 - **Affects:** P1-18, P1-19, P1-20, P1-45, P1-47. **Blocks:** partially.
 - **Recommendation:** keep both range values in config, start with the Rev B value for seated interaction, and decide after the M2 playtest.
+- **Implemented as a proposal (2026-11-20, train slice, [ARCHITECTURE §1.9](../Technical/ARCHITECTURE.md#19-first-playable-train-slice-record-p1-02--p1-04-p1-08--p1-10-p1-12--p1-20); PROPOSED, not decided):** *→ Approved by the user as BASELINE FOR TESTING (DL-462, 2026-11-20).*
+  1. Both values in `InteractionConfig`: standing 1.5 × 1.0 u width = 1.5 u; seated 3.4 u from the Seat Anchor; measured horizontally.
+  2. Out-of-range seat click → the same Too Far toast as NPCs.
+  3. Occupied/reserved seats are not interactable: no hover, a click does nothing, no feedback.
+  4. Pick priority NPC > Seat > Prop; same kind → closest to the pointer (only targets under the pointer).
+  5. No line-of-sight check (no large obstacle in the greybox).
 
 <a id="gd-06"></a>
 ### GD-06: Timer, journey and Day End — **Partly resolved**
@@ -173,7 +177,7 @@ W, hold for a configurable duration (BASELINE 0.45 s). Details moved to [GD-10](
   [TA-17](#ta-17) item 3. → *Resolved: the user approved this behaviour (DL-455): click anywhere, Space or Enter; no automatic timer.*
 
 <a id="gd-09"></a>
-### GD-09: Timer start and `PlayerFirstSit` with a seated start — **Open (new)**
+### GD-09: Timer start and `PlayerFirstSit` with a seated start — **Open; kept TBD until P1-39 (DL-465, 2026-11-20)**
 - **Known:** the protagonist starts seated at T1-04 (DL-206). The GDD (§12.2) and handoff (P1-39) say the Timer starts "ngay khi nhân vật chính ngồi
   xuống ghế lần đầu tiên" and "không đợi đến sau sự kiện xin ghế của Báo". Handoff P1-18 requires `PlayerFirstSit` to fire once.
   Báo no longer depends on it (DL-209).
@@ -181,9 +185,12 @@ W, hold for a configurable duration (BASELINE 0.45 s). Details moved to [GD-10](
   Bến Thành), or at the player's first *manual* sit after standing? Does `PlayerFirstSit` still fire for the initial seat?
 - **Why it matters:** it decides the Timer start, and possibly stamina regen at start.
 - **Affects:** P1-15, P1-18, P1-39, P1-47, P1-50. **Blocks:** yes for P1-39.
+- **Implemented as a switch (2026-11-20, P1-18; value TBD):** `SeatSetup_Day1.asset` → "initial seat counts as PlayerFirstSit" = **false**
+  (status TBD). With false, `PlayerFirstSit` fires at the first manual sit; with true, at scene start. Either way it fires once per run.
+  The Timer itself is not built (P1-39).
 
 <a id="gd-10"></a>
-### GD-10: Control details after DL-202/DL-203 — **Partly resolved**
+### GD-10: Control details after DL-202/DL-203 — **Resolved → DL-406, DL-419, DL-463 (items 2 – 4 BASELINE FOR TESTING, 2026-11-20)**
 - **Known:** A left, D right, W hold-to-stand, S sit, stand before moving, no E (DL-202, DL-203, DL-105). GDD §4.1 also allows
   "Chuột trái vào ghế trống → ngồi" (click a free seat to sit).
 - **Resolved → DL-406:** arrow keys. Left/Right = alternative horizontal movement, Up = alternative Stand, Down = alternative Sit.
@@ -195,6 +202,13 @@ W, hold for a configurable duration (BASELINE 0.45 s). Details moved to [GD-10](
   3. Does **clicking a free seat** still sit the player (GDD §4.1), in addition to S? If so, does the player walk there or must already be in range?
   4. While seated, are A/D ignored *(INFERRED from "must stand before moving")*? After standing with W, does the player stay standing until A/D is pressed?
 - **Affects:** P1-12, P1-13, P1-14, P1-18, P1-19, P1-20. **Blocks:** yes for P1-14 (no longer blocks the P1-05 input asset).
+- **Implemented as a proposal (2026-11-20, train slice; PROPOSED, not decided):** *→ Approved by the user as BASELINE FOR TESTING (DL-463, 2026-11-20).*
+  - Item 2: S sits on the nearest Free seat whose anchor is within 0.6 u horizontally (config `PlayerConfig` sit reach); nothing happens
+    otherwise.
+  - Item 3: yes, a left click on a Free seat in range sits a standing player. The player snaps to the Seat Anchor and does not walk there.
+    Out of range → Too Far.
+  - Item 4: A/D are ignored while seated and during the stand-up. After the stand-up the player stays standing; A/D held at that moment
+    starts movement at once. A seated player must stand before taking another seat.
 
 <a id="gd-11"></a>
 ### GD-11: Báo event edge cases and staging — **Open (new)**
@@ -205,6 +219,8 @@ W, hold for a configurable duration (BASELINE 0.45 s). Details moved to [GD-10](
   2. Which door or connector does Báo enter from?
   3. Where does the protagonist stand after giving up the seat, now that there is no front lane (C-20)? For example a fixed aisle position beside door 1.
 - **Affects:** P1-10, P1-28, P1-29, P1-33, P1-48. **Blocks:** yes for P1-33 robustness.
+- **Placeholders (2026-11-20, P1-10):** `MK_BAO_SPAWN` at door 1 (TBD), `MK_BAO_STOP` (point R beside the bench, PROPOSED from Rev B),
+  `MK_PLAYER_AFTER_GIVE_SEAT` in the aisle at x ≈ 8.6 (TBD). Movable markers only; nothing decided.
 
 <a id="gd-12"></a>
 ### GD-12: Fixed Ending 2 window-view location — **Open (new)**
@@ -213,14 +229,19 @@ W, hold for a configurable duration (BASELINE 0.45 s). Details moved to [GD-10](
 - **Unknown:** which car and point. Does the scene show the protagonist at all (Rev B draws P with their back to the camera at WE)?
   How does control return afterwards (the player stays where they were)?
 - **Affects:** P1-10, P1-17, P1-38, P1-46. **Blocks:** final staging of P1-38 (a placeholder can use a configurable point).
+- **Placeholder (2026-11-20, P1-10 / P1-17):** marker `MK_ENDING2_VIEW` at T4 door 2 (status TBD), used by the test scene's camera
+  override check. Not a decision.
 
 <a id="gd-13"></a>
-### GD-13: Initial seat occupancy — **Open (new)**
+### GD-13: Initial seat occupancy — **Resolved → DL-464 (BASELINE FOR TESTING, 2026-11-20)**
 - **Known:** most seats NPC-occupied, a few free in each car, the count follows the GDD initially (DL-207). **The GDD gives no count.**
   Rev B: non-story seats are "trống cho hành khách nền (thiết kế quyết định)". Rev B keeps T2-04/T2-06 free around Tân, T3-04/T3-06 around Khánh, T4-11 next to the girlfriend.
 - **Unknown:** the number of free seats per car and which seats. Are background passengers seated-only (no hover, non-interactive, GDD §5.2)? Do they ever leave their seats?
 - **Affects:** P1-10, P1-18, P1-44. **Blocks:** seat data for P1-18 (a configurable placeholder layout is possible).
 - **Recommendation:** start with 2 free seats per car in the seat data as a BASELINE FOR TESTING, chosen away from story seats. **Your call.**
+- **Implemented as a proposal (2026-11-20, `SeatSetup_Day1.asset`; PROPOSED, not decided):** *→ Approved by the user as BASELINE FOR TESTING (DL-464, 2026-11-20).* free seats T1-02, T1-09, T2-04, T2-06,
+  T3-04, T3-06, T4-03, T4-11 (Rev B's kept-free seats where it names them); every other seat holds a background passenger (seated only,
+  no hover, no interaction, never leaves). Story seats: girl T1-05, Tân T2-05, Khánh T3-05, girlfriend T4-12 (Rev B).
 
 <a id="gd-14"></a>
 ### GD-14: Decorative opposite seat row — **Partly resolved**
@@ -228,6 +249,8 @@ W, hold for a configurable duration (BASELINE 0.45 s). Details moved to [GD-10](
   A `Decorative` physics layer (DL-410) and a `DecorativeSeats` sorting layer drawn behind `Characters` (DL-411) now exist in the approved baseline.
 - **Unknown:** the row's on-screen position and look, given that it sorts behind characters but must not hide the gameplay row.
   Non-interactivity is settled: the row is on `Decorative` and interaction raycasts include only `NPC` and `Interactable` (DL-418).
+- **Greybox presentation (2026-11-20, P1-08; PROPOSED):** 12 low dark shapes below the floor line at the gameplay seats' x positions,
+  sorting layer `DecorativeSeats`, no collider. Partly visible at the bottom of the frame; never covers the gameplay row.
 
 <a id="gd-15"></a>
 ### GD-15: Follow-camera framing and non-16:9 aspect ratios — **Open (new, 2026-11-19), non-blocking for P1-05**
@@ -236,6 +259,8 @@ W, hold for a configurable duration (BASELINE 0.45 s). Details moved to [GD-10](
 - **Unknown:** the follow-camera (F2) size or framing; behaviour at other aspect ratios (e.g. 16:10, ultrawide) under the
   fullscreen-window setting. Should width or height be kept?
 - **Affects:** P1-16, P1-17, P1-38, P1-44. **Blocks:** not P1-05 (Main.unity can start with 2.925). To decide during the P1-16 / M1 testing.
+- **Implemented (2026-11-20, P1-16; PROPOSED):** the follow camera uses the same 2.925 size (`CameraConfig`), centre y 2.2 u, and computes
+  its bounds from the real aspect ratio (keeps height). Testing at other aspect ratios is still open.
 - **Affects:** P1-08, P1-19 (must not be pickable). **Blocks:** no (art/staging).
 
 ---
@@ -340,11 +365,14 @@ A TextMeshPro font asset covering Vietnamese diacritics and "…" still has to b
   is not changed during P1-05 (DL-416).
 - **Open:** Rigidbody2D (gravityScale 0 / kinematic) vs transform-based movement with colliders. Decided at P1-12, not P1-05.
 - **Recommendation:** kinematic Rigidbody2D with a horizontal clamp; don't change global gravity. **Affects:** P1-12, P1-29, P1-44.
+- **Implemented as recommended (2026-11-20, P1-12; awaiting confirmation):** kinematic `Rigidbody2D`, the player's box collider is cast
+  horizontally against layer `World` (train end walls); the floor height is fixed. Global gravity and the layer collision matrix unchanged.
 
 <a id="ta-08"></a>
 ### TA-08: Camera implementation — **Open**
 - **Known:** Cinemachine is not installed. With DL-202 the camera only follows horizontally (Rev B F2). The Dialogue camera view is deferred (DL-217).
 - **Recommendation:** small custom follow/clamp/override script, no package change. **Affects:** P1-16, P1-17, P1-31, P1-37, P1-38.
+- **Implemented as recommended (2026-11-20, P1-16 / P1-17; awaiting confirmation):** `CameraRig` + `CameraOverrideStack`, no package added.
 
 <a id="ta-09"></a>
 ### TA-09: Test execution — **Open**
@@ -403,7 +431,7 @@ Raised 2026-11-19, resolved the same day by the final review:
 - **Blocks:** no. Revisit when camera/visual work starts (P1-16) or before the final build (P1-52).
 
 <a id="ta-14"></a>
-### TA-14: P1-06 / P1-07 contract review items — **Partly resolved → DL-433 – DL-440 (2026-11-20); item 2 open**
+### TA-14: P1-06 / P1-07 contract review items — **Partly resolved → DL-433 – DL-440 (2026-11-20); item 2 kept TBD (DL-465)**
 - **Known:** the contracts exist as compiling C# ([SHARED_INTERFACES](../Technical/SHARED_INTERFACES.md), v0.2 at the time of the
   question, frozen as v1 by DL-433); GameState/InputLock are implemented with EditMode tests.
 - **Decisions (user, 2026-11-20):** item 1 → **DL-433** (v1 frozen; baseline DL-434 – DL-436); item 2 → **still open**; item 3 →
@@ -431,6 +459,8 @@ Raised 2026-11-19, resolved the same day by the final review:
   `RejectedAlreadyRunning` (wait for `DialogueEnded`, retry or skip). Decided in P1-28 / P1-33 with [GD-11](#gd-11); see SHARED_INTERFACES §5.
 - **Affects:** P1-06, P1-07 and every consumer (P1-12 – P1-15, P1-17 – P1-20, P1-22, P1-25 – P1-30, P1-39). **Blocks:** nothing now;
   item 2 must be answered before P1-15 (Stamina) is finalized.
+- **Item 2 as a switch (2026-11-20, P1-15):** `StaminaConfig` → "pause during Cutscene" = **false, status TBD** (the source list has only
+  Dialogue, Focus View and Ending). Changing the answer is a config edit; no code change.
 
 <a id="ta-15"></a>
 ### TA-15: P1-26 / P1-27 review items and the P1-04 configuration dependency — **Resolved → DL-442 – DL-445 (2026-11-20)**
@@ -518,6 +548,45 @@ Raised 2026-11-19, resolved the same day by the final review:
   for the game (DL-451 item 2), wiring the Too Far toast to the router (P1-20), Main-scene integration (P1-44 / P1-45).
 - **Affects:** P1-19 – P1-23, P1-25, P1-30, P1-32, P1-44, P1-45. **Blocks:** nothing now (resolved). *Originally:* item 3 blocked P1-23 completion; item 1 blocked the v1.3 freeze;
   items 2, 4 – 7 block final acceptance of P1-21 / P1-22 / P1-25 but no implementation.
+
+<a id="ta-18"></a>
+### TA-18: First playable train slice review items — **Partly resolved → DL-466 (items 1 – 5, 7), DL-467 (item 6) (2026-11-20); item 8 open**
+- **Known:** the train-slice work package ([ARCHITECTURE §1.9](../Technical/ARCHITECTURE.md#19-first-playable-train-slice-record-p1-02--p1-04-p1-08--p1-10-p1-12--p1-20))
+  implements existing contracts only; SHARED_INTERFACES v1.3 is unchanged. The gameplay proposals are listed under GD-05, GD-09, GD-10,
+  GD-11, GD-13, GD-14, GD-15 and TA-14 item 2. The items below are technical choices Claude made for the implementation (all PROPOSED).
+- **Review items:**
+  1. **Code placement** (TA-12 follow-up): stamina in `Player/`; camera follow/override and `CameraConfig`, `TimerConfig` in `Systems/`;
+     `InteractionConfig`, `InvestigateConfig`, picking/router in `Interaction/`; `NpcDialogueHandler` in `Dialogue/`; train, seats, seat setup
+     and markers in `Train/`; NPC placeholders in `NPC/`; values as `TunedFloat` / `TunedBool` (value + status + source) in `Core/`.
+  2. **ID formats:** door/window/connector anchors `T1-D2`, `T1-W3`, `T1-C1`; markers `MK_…`; NPC IDs `NPC_PINK_HAIR_GIRL`, `NPC_CHUONG`,
+     `NPC_BAO`, `NPC_TAN`, `NPC_KHANH`, `NPC_KHANH_GIRLFRIEND`; background passengers `BG_T<car>_<seat>`.
+  3. **Seat setup as data:** `Data/SeatSetup_Day1.asset` (ScriptableObject, DL-303); `SeatRegistry.Reserve` and `PlaceInitial` stay
+     implementation members, not contract members.
+  4. **Carriage geometry lives in the prefab** (anchors editable in the Editor), not in a ScriptableObject; connector stub 1.3 u taken from the
+     Rev B drawing (*INFERRED*).
+  5. **Test tooling:** `TrainSlice_Test.unity` (not in the build list), `TrainSliceTestHarness` (DevTools), the test NPC `TEST_NPC_T1` on
+     T1-06 mapped to the sample dialogue, F1 – F4 debug keys, placeholder sprite `Art/Placeholder/WhiteSquare.png`.
+  6. **Unity's re-serialization of `Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset`** (third-party TMP asset, format
+     upgrade written while TMP world text was created). **Recommendation:** discard it (with Unity closed, per CLAUDE.md) and do not commit it.
+     *Audit 2026-11-20 (CONFIRMED by inspection):* TMP's own essential-resources font, not project-created; only `TMP Settings.asset`
+     references it; serialization-only change (250 characters/glyphs, atlas texture, objects and GUIDs identical before and after). Unity may
+     write the same upgrade again whenever TMP world text is created; if it keeps coming back, the alternative is to commit it once as a
+     separate "TMP asset format upgrade" change.
+  7. The "exactly one GameStateHost per scene" check (DL-439) logs an error in `Awake`; it does not destroy the extra host.
+  8. **Package changes outside the work package (found 2026-11-20):** `Packages/manifest.json` / `packages-lock.json` now add
+     `com.unity.ai.assistant` 2.22.0-pre.1 (a pre-release) and `com.unity.ai.inference` 2.6.1 with dependencies, and move the
+     `com.unity.pipeline` entry. Made after the work package's last change, not by it; no approval is recorded (CLAUDE.md requires one).
+     **Recommendation:** keep them out of the train-slice commit. If you want the AI Assistant, approve and commit it separately (and note it
+     in DECISION_LOG like DL-425); otherwise remove it through the Package Manager, not by editing the files.
+     *Update 2026-11-20 (inspection, Unity closed):* the packages also wrote, at the Editor quit, `ProjectSettings/EditorBuildSettings.asset`
+     (new `com.unity.dt.app-ui` config object, asset inside the package cache), `ProjectSettings/ProjectSettings.asset` (Standalone scripting
+     defines `SENTIS_ANALYTICS_ENABLED;APP_UI_EDITOR_ONLY`; HEAD has none) and the untracked
+     `ProjectSettings/Packages/com.unity.ai.assistant/Settings.json` (default values only); plus git-ignored `UserSettings/AI.*` files. Nothing
+     in `Assets/` or project code references these packages. All of these stay out of the train-slice commit; the removal plan (restore the four
+     tracked files to HEAD with Unity closed, delete the untracked settings folder, reopen Unity and verify) awaits the user's approval.
+     *Item 6 done:* the TMP font asset was re-verified (format-only) with Unity closed and restored to HEAD (`git restore` of that one file).
+- **Recommendation:** accept items 1 – 5 and 7 as PROVISIONAL; discard item 6; decide item 8 separately. → *Decided 2026-11-20: items 1 – 5 and 7 accepted as PROVISIONAL (DL-466); item 6 discarded (DL-467); item 8 kept out of the train-slice commit, removal plan pending (DL-467).* **Blocks:** nothing; affects the
+  commit of this work package.
 
 ---
 

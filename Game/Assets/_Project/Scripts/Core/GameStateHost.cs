@@ -6,7 +6,8 @@ namespace CongQuaExpress.Core
     /// Scene entry point for the P1-07 module: creates one <see cref="Core.InputLock"/> and one <see cref="Core.GameState"/>
     /// and exposes them to components that reference this host in the Inspector (DL-302). No singleton, no static state.
     /// Once per frame it runs the leak safety net (requests whose owner was destroyed are released with a warning).
-    /// Not placed in any scene yet; scene composition is decided at integration (ARCHITECTURE §2.3).
+    /// Rule (DL-439, added with the first scene that composes gameplay systems): exactly one GameStateHost per scene; a second
+    /// one logs an error in <c>Awake</c>.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class GameStateHost : MonoBehaviour
@@ -34,6 +35,20 @@ namespace CongQuaExpress.Core
 
         private void Awake()
         {
+            int count = 0;
+            foreach (GameStateHost host in FindObjectsByType<GameStateHost>(FindObjectsInactive.Include))
+            {
+                if (host.gameObject.scene == gameObject.scene)
+                {
+                    count++;
+                }
+            }
+
+            if (count > 1)
+            {
+                Debug.LogError($"[GameStateHost] {count} GameStateHost components in scene '{gameObject.scene.name}'. Exactly one is allowed (DL-439).", this);
+            }
+
             EnsureCreated();
         }
 

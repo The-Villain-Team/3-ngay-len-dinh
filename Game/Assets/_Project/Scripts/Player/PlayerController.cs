@@ -1,0 +1,340 @@
+using CongQuaExpress.Core;
+using CongQuaExpress.Train;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace CongQuaExpress.Player
+{
+    /// <summary>
+    /// The protagonist (P1-12 movement and collision, P1-13 state and hold-to-stand, P1-14 sit/stand on seats), implementing
+    /// <see cref="IPlayer"/>.
+    /// <list type="bullet">
+    /// <item>A/D (Left/Right) move horizontally only, while standing (DL-202, DL-203). No depth movement, so no diagonal.
+    /// Speed = config speed × stamina band (P1-15). A kinematic body casts against layer <c>World</c> (end walls), so the
+    /// player cannot pass through the train ends; the floor height is fixed (TA-07 recommendation).</item>
+    /// <item>W (Up) held for the configured threshold while seated starts the stand-up (DL-203, DL-407); the StandingUp lock is
+    /// held for the stand-up duration; on completion the player calls <c>ISeatSystem.Release</c>, which is the
+    /// "stand-up completed" signal (SHARED_INTERFACES §1). Player never writes occupancy itself (DL-110).</item>
+    /// <item>S (Down) asks the Seat System for the free seat in front (rule BASELINE FOR TESTING, DL-463); a click on a free seat comes
+    /// through <see cref="TrySit"/>. On acceptance the player snaps to the Seat Anchor and becomes Sitting.</item>
+    /// <item>All gameplay input is ignored while <c>IInputLock.IsLocked</c>. Dialogue / Focus View do not touch the pose, so a
+    /// seated player is still on the same seat afterwards (P1-14).</item>
+    /// </list>
+    /// </summary>
+    [DisallowMultipleComponent]
+    [RequireComponent(typeof(Rigidbody2D), typeof(BoxCollider2D))]
+    public sealed class PlayerController : MonoBehaviour, IPlayer
+    {
+        private const float CollisionSkin = 0.02f;
+
+        [SerializeField] private GameStateHost _gameStateHost;
+        [SerializeField] private SeatSystemHost _seatSystem;
+        [SerializeField] private TuningConfig _tuning;
+        [SerializeField] private PlayerStamina _stamina;
+
+        [Header("Input (DL-409)")]
+        [SerializeField] private InputActionReference _move;
+        [SerializeField] private InputActionReference _stand;
+        [SerializeField] private InputActionReference _sit;
+
+        [Header("Greybox pose (presentation only)")]
+        [SerializeField] private Transform _body;
+        [SerializeField] private SpriteRenderer _bodySprite;
+        [SerializeField] private float _standingHeight = 3.3f;
+        [SerializeField] private float _seatedHeight = 2.45f;
+
+        private readonly RaycastHit2D[] _hits = new RaycastHit2D[4];
+        private Rigidbody2D _rigidbody;
+        private BoxCollider2D _collider;
+        private PlayerPoseMachine _machine;
+        private InputLockHandle _standingUpLock;
+        private ISeatSystem _seats;
+
+        public SeatId? CurrentSeat { get; private set; }
+
+        public PlayerPose Pose => _machine != null ? _machine.Pose : PlayerPose.Standing;
+
+        public PlayerState State => PlayerStates.From(Pose, _gameStateHost != null ? _gameStateHost.GameState.CurrentMode : GameMode.Gameplay);
+
+        public float HoldProgress => _machine == null || PlayerTuning == null ? 0f
+            : Mathf.Clamp01(_machine.HoldSeconds / Mathf.Max(0.0001f, PlayerTuning.HoldToStandSeconds.Value));
+
+        public Vector2 InteractionOrigin
+        {
+            get
+            {
+                if (CurrentSeat.HasValue && _seats != null && _seats.TryGetAnchorPosition(CurrentSeat.Value, out Vector2 anchor))
+                {
+                    return anchor;
+                }
+
+                return transform.position;
+            }
+        }
+
+        private PlayerConfig PlayerTuning => _tuning != null ? _tuning.Player : null;
+
+        public void RequestStandUp()
+        {
+            if (_machine != null && _machine.RequestStandUp(PlayerTuning.StandUpSeconds.Value))
+            {
+                AcquireStandingUpLock();
+            }
+        }
+
+        /// <summary>
+        /// Sit on <paramref name="seat"/> through the Seat System (S key or seat click). Only while standing and not locked.
+        /// The Seat System decides; the player only follows its result.
+        /// </summary>
+        public SeatRequestResult TrySit(SeatId seat)
+        {
+            if (_seats == null || _machine == null)
+            {
+                return SeatRequestResult.RejectedUnknownSeat;
+            }
+
+            if (Pose == PlayerPose.Sitting || Pose == PlayerPose.StandingUp || CurrentSeat.HasValue)
+            {
+                return SeatRequestResult.RejectedAlreadySeated;
+            }
+
+            if (_gameStateHost.InputLock.IsLocked)
+            {
+                return SeatRequestResult.RejectedOccupied;
+            }
+
+            SeatRequestResult result = _seats.TryOccupy(seat, SeatOccupant.Player);
+            if (result == SeatRequestResult.Accepted)
+            {
+                SitOn(seat);
+            }
+
+            return result;
+        }
+
+        private void Awake()
+        {
+            _rigidbody = GetComponent<Rigidbody2D>();
+            _rigidbody.bodyType = RigidbodyType2D.Kinematic;
+            _collider = GetComponent<BoxCollider2D>();
+            if (_tuning == null || PlayerTuning == null)
+            {
+                Debug.LogError("[PlayerController] TuningConfig with a Player section is not assigned.", this);
+            }
+        }
+
+        private void Start()
+        {
+            _seats = _seatSystem != null ? _seatSystem.Seats : null;
+            if (_seats == null)
+            {
+                Debug.LogError("[PlayerController] SeatSystemHost is not assigned.", this);
+                _machine = new PlayerPoseMachine(PlayerPose.Standing);
+                return;
+            }
+
+            _seats.SeatChanged += OnSeatChanged;
+            if (_seats.TryGetPlayerSeat(out SeatId start))
+            {
+                _machine = new PlayerPoseMachine(PlayerPose.Sitting);
+                SitOn(start);
+            }
+            else
+            {
+                _machine = new PlayerPoseMachine(PlayerPose.Standing);
+                ApplyPoseVisual();
+            }
+        }
+
+        private void OnEnable()
+        {
+            Enable(_move);
+            Enable(_stand);
+            Enable(_sit);
+        }
+
+        private void OnDisable()
+        {
+            if (_gameStateHost != null)
+            {
+                _gameStateHost.InputLock.ReleaseAllOwnedBy(this);
+            }
+
+            _standingUpLock = null;
+        }
+
+        private void OnDestroy()
+        {
+            if (_seats != null)
+            {
+                _seats.SeatChanged -= OnSeatChanged;
+            }
+        }
+
+        private void Update()
+        {
+            if (_machine == null || PlayerTuning == null || _gameStateHost == null)
+            {
+                return;
+            }
+
+            bool lockedByOthers = IsLockedByOthers();
+            float axis = _move != null ? _move.action.ReadValue<float>() : 0f;
+            bool standHeld = _stand != null && _stand.action.IsPressed();
+            bool sitPressed = _sit != null && _sit.action.WasPressedThisFrame();
+
+            PlayerPoseStep step = _machine.Tick(Time.deltaTime, axis, standHeld, sitPressed, lockedByOthers,
+                PlayerTuning.HoldToStandSeconds.Value, PlayerTuning.StandUpSeconds.Value);
+
+            if (step.StandUpStarted)
+            {
+                AcquireStandingUpLock();
+            }
+
+            if (step.StandUpCompleted)
+            {
+                CompleteStandUp();
+            }
+
+            if (step.SitRequested && _seatSystem.TryFindFreeSeatNear(transform.position.x, PlayerTuning.SitReach.Value, out SeatId seat))
+            {
+                TrySit(seat);
+            }
+
+            if (step.MoveAxis != 0)
+            {
+                float speed = PlayerTuning.MoveSpeed.Value * (_stamina != null ? _stamina.SpeedMultiplier : 1f);
+                if (!MoveHorizontally(step.MoveAxis * speed * Time.deltaTime))
+                {
+                    _machine.NotifyBlocked();
+                }
+            }
+
+            ApplyPoseVisual();
+        }
+
+        private bool IsLockedByOthers()
+        {
+            IInputLock inputLock = _gameStateHost.InputLock;
+            if (!inputLock.IsLocked)
+            {
+                return false;
+            }
+
+            // Our own StandingUp lock does not count as "locked by others".
+            return !(_standingUpLock != null && _standingUpLock.IsActive && inputLock.ActiveLockCount == 1);
+        }
+
+        /// <returns>False when a wall blocked the whole move.</returns>
+        private bool MoveHorizontally(float delta)
+        {
+            if (Mathf.Approximately(delta, 0f))
+            {
+                return false;
+            }
+
+            var filter = new ContactFilter2D { useTriggers = false };
+            filter.SetLayerMask(LayerMask.GetMask("World"));
+            Vector2 direction = delta > 0f ? Vector2.right : Vector2.left;
+            float distance = Mathf.Abs(delta);
+            int count = _collider.Cast(direction, filter, _hits, distance + CollisionSkin);
+            for (int i = 0; i < count; i++)
+            {
+                distance = Mathf.Min(distance, Mathf.Max(0f, _hits[i].distance - CollisionSkin));
+            }
+
+            Vector2 position = _rigidbody.position + direction * distance;
+            _rigidbody.position = position;
+            transform.position = position;
+            return distance > 0.0001f;
+        }
+
+        private void SitOn(SeatId seat)
+        {
+            CurrentSeat = seat;
+            if (_seats.TryGetAnchorPosition(seat, out Vector2 anchor))
+            {
+                _rigidbody.position = anchor;
+                transform.position = anchor;
+            }
+
+            _machine.NotifySeated();
+            ApplyPoseVisual();
+        }
+
+        private void CompleteStandUp()
+        {
+            ReleaseStandingUpLock();
+            if (CurrentSeat.HasValue)
+            {
+                SeatRequestResult result = _seats.Release(CurrentSeat.Value, SeatOccupant.Player);
+                if (result != SeatRequestResult.Accepted)
+                {
+                    Debug.LogError($"[PlayerController] Seat System rejected the release of {CurrentSeat.Value}: {result}.", this);
+                }
+            }
+
+            CurrentSeat = null;
+        }
+
+        private void OnSeatChanged(SeatChangedArgs args)
+        {
+            // Keep the reference in line with the source of truth if the seat was taken away by the Seat System itself.
+            if (CurrentSeat.HasValue && args.Seat == CurrentSeat.Value
+                && args.OldOccupant == SeatOccupant.Player && args.NewOccupant != SeatOccupant.Player
+                && Pose == PlayerPose.Sitting)
+            {
+                CurrentSeat = null;
+                _machine.ForceStanding();
+            }
+        }
+
+        private void AcquireStandingUpLock()
+        {
+            ReleaseStandingUpLock();
+            _standingUpLock = _gameStateHost.InputLock.Acquire(InputLockReason.StandingUp, this);
+        }
+
+        private void ReleaseStandingUpLock()
+        {
+            if (_standingUpLock != null)
+            {
+                _gameStateHost.InputLock.Release(_standingUpLock);
+                _standingUpLock = null;
+            }
+        }
+
+        private void ApplyPoseVisual()
+        {
+            if (_body == null)
+            {
+                return;
+            }
+
+            float height = Pose == PlayerPose.Sitting ? _seatedHeight
+                : Pose == PlayerPose.StandingUp ? Mathf.Lerp(_standingHeight, _seatedHeight, StandUpFraction())
+                : _standingHeight;
+            Vector3 scale = _body.localScale;
+            _body.localScale = new Vector3(scale.x, height, scale.z);
+            _body.localPosition = new Vector3(0f, height * 0.5f, 0f);
+            if (_bodySprite != null)
+            {
+                _bodySprite.color = Pose == PlayerPose.StandingUp ? new Color(0.95f, 0.75f, 0.35f) : new Color(0.25f, 0.65f, 0.95f);
+            }
+        }
+
+        private float StandUpFraction()
+        {
+            float duration = PlayerTuning != null ? PlayerTuning.StandUpSeconds.Value : 0f;
+            return duration <= 0f ? 0f : Mathf.Clamp01(_machine.StandUpRemaining / duration);
+        }
+
+        private static void Enable(InputActionReference reference)
+        {
+            if (reference != null && reference.action != null)
+            {
+                reference.action.Enable();
+            }
+        }
+    }
+}

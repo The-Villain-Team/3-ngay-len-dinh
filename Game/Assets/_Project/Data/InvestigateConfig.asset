@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 177a53505dc799f43bbcefb4971dcf22, type: 3}
+  m_Name: InvestigateConfig
+  m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.Interaction.InvestigateConfig
+  _spotHoldSeconds:
+    _value: 0.4
+    _status: 1
+    _source: "GDD \xA710.1 / INT-08; handoff P1-04 / P1-30 'ph\u1EA3i \u0111\u1EC3 c\u1EA5u h\xECnh' (C-21, GD-07)"

@@ -1,0 +1,295 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d8cf2cc8f89e2f748baf3236bef0a7b1, type: 3}
+  m_Name: SeatSetup_Day1
+  m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.Train.SeatSetupConfig
+  _playerStartSeat:
+    _value: T1-04
+  _playerStartStatus: 4
+  _initialSeatCountsAsPlayerFirstSit:
+    _value: 0
+    _status: 0
+    _source: 'GD-09: whether the seated start (DL-206) counts as the first sit.'
+  _entries:
+  - _seat:
+      _value: T1-01
+    _kind: 0
+    _npc:
+      _value: BG_T1_01
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T1-03
+    _kind: 0
+    _npc:
+      _value: BG_T1_03
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T1-05
+    _kind: 1
+    _npc:
+      _value: NPC_PINK_HAIR_GIRL
+    _status: 2
+    _source: Rev B Sheet 3.1 (sits next to the protagonist); DL-205 seat positions
+  - _seat:
+      _value: T1-06
+    _kind: 0
+    _npc:
+      _value: BG_T1_06
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T1-07
+    _kind: 0
+    _npc:
+      _value: BG_T1_07
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T1-08
+    _kind: 0
+    _npc:
+      _value: BG_T1_08
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T1-10
+    _kind: 0
+    _npc:
+      _value: BG_T1_10
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T1-11
+    _kind: 0
+    _npc:
+      _value: BG_T1_11
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T1-12
+    _kind: 0
+    _npc:
+      _value: BG_T1_12
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T2-01
+    _kind: 0
+    _npc:
+      _value: BG_T2_01
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T2-02
+    _kind: 0
+    _npc:
+      _value: BG_T2_02
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T2-03
+    _kind: 0
+    _npc:
+      _value: BG_T2_03
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T2-05
+    _kind: 1
+    _npc:
+      _value: NPC_TAN
+    _status: 1
+    _source: 'Rev B Sheet 3.2: Toa 2 confirmed there, seat number PROPOSED'
+  - _seat:
+      _value: T2-07
+    _kind: 0
+    _npc:
+      _value: BG_T2_07
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T2-08
+    _kind: 0
+    _npc:
+      _value: BG_T2_08
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T2-09
+    _kind: 0
+    _npc:
+      _value: BG_T2_09
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T2-10
+    _kind: 0
+    _npc:
+      _value: BG_T2_10
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T2-11
+    _kind: 0
+    _npc:
+      _value: BG_T2_11
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T2-12
+    _kind: 0
+    _npc:
+      _value: BG_T2_12
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T3-01
+    _kind: 0
+    _npc:
+      _value: BG_T3_01
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T3-02
+    _kind: 0
+    _npc:
+      _value: BG_T3_02
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T3-03
+    _kind: 0
+    _npc:
+      _value: BG_T3_03
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T3-05
+    _kind: 1
+    _npc:
+      _value: NPC_KHANH
+    _status: 1
+    _source: 'Rev B Sheet 3.3: near window confirmed there, seat number PROPOSED'
+  - _seat:
+      _value: T3-07
+    _kind: 0
+    _npc:
+      _value: BG_T3_07
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T3-08
+    _kind: 0
+    _npc:
+      _value: BG_T3_08
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T3-09
+    _kind: 0
+    _npc:
+      _value: BG_T3_09
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T3-10
+    _kind: 0
+    _npc:
+      _value: BG_T3_10
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T3-11
+    _kind: 0
+    _npc:
+      _value: BG_T3_11
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T3-12
+    _kind: 0
+    _npc:
+      _value: BG_T3_12
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T4-01
+    _kind: 0
+    _npc:
+      _value: BG_T4_01
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T4-02
+    _kind: 0
+    _npc:
+      _value: BG_T4_02
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T4-04
+    _kind: 0
+    _npc:
+      _value: BG_T4_04
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T4-05
+    _kind: 0
+    _npc:
+      _value: BG_T4_05
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T4-06
+    _kind: 0
+    _npc:
+      _value: BG_T4_06
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T4-07
+    _kind: 0
+    _npc:
+      _value: BG_T4_07
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T4-08
+    _kind: 0
+    _npc:
+      _value: BG_T4_08
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T4-09
+    _kind: 0
+    _npc:
+      _value: BG_T4_09
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T4-10
+    _kind: 0
+    _npc:
+      _value: BG_T4_10
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T4-12
+    _kind: 1
+    _npc:
+      _value: NPC_KHANH_GIRLFRIEND
+    _status: 1
+    _source: 'Rev B Sheet 3.4: near window confirmed there, seat number PROPOSED'
