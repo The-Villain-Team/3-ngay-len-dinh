@@ -340,6 +340,28 @@ _Project & scene setup_
 >   | Branch/commit naming convention ([CFG-06](../../Design/OPEN_QUESTIONS.md#cfg-06)) | **Open** |
 >
 >   Not all original acceptance criteria are complete.
+>
+> **[Added note – CONFIRMED, 2026-11-20, P1-05 fresh-clone acceptance]** Not part of the source text. Full record:
+> [ARCHITECTURE.md §1.4](../../Technical/ARCHITECTURE.md#14-p1-05-implementation-record). Supersedes the "Pending" fresh-clone row above.
+>
+> - P1-05 was committed as `6f2689f` and pushed to `origin/feature/p1-05-project-setup`.
+> - Fresh clone `C:\Users\Admin\Desktop\3ndl` (from GitHub, on the user's machine), commit `6f2689f`, Unity 6000.6.9f1, checked through Unity MCP:
+>   - Import had no import or path-length errors, Unity Pipeline 1.0.0 resolved, and the Console showed 0 errors and 0 warnings.
+>   - Main opened (camera orthographic 2.925 + Global Light 2D) and passed Play Mode. The Test scene opened.
+>   - The Windows scene list contains Main only.
+> - "Cả hai thành viên có thể pull project và mở/chạy scene khởi động": **met (verified)** under the DL-001 adaptation.
+> - One expected diff after import: Unity normalized `Assets/Settings/UniversalRenderPipelineGlobalSettings.asset` to its
+>   Editor-canonical state (`m_RuntimeSettings.m_List: []`; all settings and references intact). Accepted as canonical by DL-432,
+>   which supersedes that part of DL-426. Not committed yet.
+> - **P1-05 status (2026-11-20):**
+>
+>   | Item | Status |
+>   |---|---|
+>   | Functional / project setup acceptance | **PASS** |
+>   | Fresh-clone functional acceptance | **PASS** |
+>   | Branch/commit naming convention ([CFG-06](../../Design/OPEN_QUESTIONS.md#cfg-06)) | **OPEN** (partly resolved), tracked separately. Named in the task description ("cách đặt branch/commit") and the "quy tắc cộng tác" deliverable; not one of the three acceptance criteria. Does not block the completed technical setup |
+>   | DL-432 normalization follow-up commit | **Pending** |
+>   | Notion status update | **Pending** (the user) |
 
 | NGƯỜI PHỤ TRÁCH | TÌNH TRẠNG | NHÃN | HẠN CHÓT | TASK ID | LOẠI NỘI DUNG |
 |---|---|---|---|---|---|
