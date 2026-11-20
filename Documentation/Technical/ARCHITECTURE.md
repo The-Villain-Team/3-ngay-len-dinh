@@ -161,8 +161,8 @@ No build was run during the fresh-clone check; the Windows build was verified on
 
 Record for [P1-06](../Planning/Prototype1/TASK_REFERENCE.md#p1-06) and [P1-07](../Planning/Prototype1/TASK_REFERENCE.md#p1-07)
 (original owner of both: Member B), 2026-11-20, branch `feature/p1-06-07-core-foundation` (from `63dbeee` = `main`). The two tasks were
-executed as one sequential work package and stay separate deliverables (DL-441). **Complete on this branch; not committed and not yet
-merged into `main`.** Approved technical baseline: DL-433 – DL-440.
+executed as one sequential work package and stay separate deliverables (DL-441). **Complete; committed as `8680e0f` and merged into
+`main` via PR #6 (merge commit `439e504`).** Approved technical baseline: DL-433 – DL-440.
 
 | Deliverable | Result | Status |
 |---|---|---|
@@ -177,7 +177,29 @@ merged into `main`.** Approved technical baseline: DL-433 – DL-440.
   decision; Unity recompiles the two files on its next import.
 - Follow-up for the first integration task (DL-439): enforce exactly one `GameStateHost` per scene (audit finding, 2026-11-20).
 
-## 2. Intended architecture (gameplay systems not built yet; P1-05 setup built, §1.4; P1-06/P1-07 code, §1.5)
+### 1.6 P1-26 / P1-27 implementation record
+
+Record for [P1-26](../Planning/Prototype1/TASK_REFERENCE.md#p1-26) and [P1-27](../Planning/Prototype1/TASK_REFERENCE.md#p1-27)
+(original owner of both: Member B), 2026-11-20, branch `feature/p1-26-27-story-state-merit` (from `439e504` = `main`). Executed as one
+sequential work package; separate deliverables. **Not committed.** Decisions: [TA-15](../Design/OPEN_QUESTIONS.md#ta-15) →
+DL-442 – DL-445.
+
+| Deliverable | Result | Status |
+|---|---|---|
+| P1-26 StoryState + Flag ID catalogue | `Scripts/Systems/StoryState.cs`, `StoryFlags.cs` (14 approved IDs: DL-114 + DL-215), `StoryFlagDefinition.cs`, `StoryFlagCategory.cs`. Session-only; composite flags computed (DL-123); categories separate discovery from ending results; `DescribeFlags()` debug view | Complete (on branch) |
+| P1-26 condition evaluator + change event | `Scripts/Systems/ConditionEvaluator.cs` (`!`, `&&`, `||`, parentheses; cached parse; `TryValidate`). `FlagChanged` from `StoryState` | Complete (on branch). Syntax = contract v1.1 (DL-442) |
+| P1-27 Merit Ledger + API | `Scripts/Systems/MeritLedger.cs` (award-once, Earned/Lost/Daily Merit, Breakdown, `DescribeLedger()`; `new MeritLedger(MeritConfig)`), `MeritEntry.cs`, `MeritAwardDefinition.cs` (with `ConfigValueStatus`), `MeritAwards.cs` (3 approved IDs, DL-444); `IMeritLedger` v1.1 (DL-442) | Complete (on branch) |
+| P1-27 award ID / value table | `Assets/_Project/Data/MeritConfig.asset` (`Scripts/Systems/MeritConfig.cs`): `D1_MERIT_BAO_SEAT_GIVEN` 1, `D1_MERIT_KHANH_ENDING_1` 3, `D1_MERIT_KHANH_ENDING_2` 1, each `BaselineForTesting` (DL-213). Created and assigned through Unity MCP with Editor APIs (`ScriptableObject.CreateInstance`, `SerializedObject`, `AssetDatabase.CreateAsset/SaveAssets`) and read back | Complete (on branch) |
+| P1-04 minimal prerequisite (P1-04 stays **Partial**) | `Assets/_Project/Data/TuningConfig.asset` (`Scripts/Core/TuningConfig.cs`, field `Merit` → `MeritConfig.asset`); `Scripts/Core/ConfigValueStatus.cs` (status per value, DL-122). Option (b), DL-443. No other sections created | Merit section only |
+| EditMode tests | `Tests/EditMode/StoryStateTests.cs` (16), `ConditionEvaluatorTests.cs` (24), `MeritLedgerTests.cs` (10), `MeritConfigTests.cs` (4: loads `TuningConfig.asset` with `AssetDatabase`, checks the 3 awards and their BASELINE status, awards each once through a ledger built from the shared config, rejects duplicates, compares totals with the configured values) | **54 / 54 passed**; full suite **92 / 92** (one run, Unity Test Runner via Unity MCP, 2026-11-20). Expected error/exception logs are asserted with `LogAssert.Expect` |
+
+- Compiled with 0 errors / 0 warnings (Unity 6000.6.9f1). No scenes, prefabs, ProjectSettings or packages changed; no MonoBehaviour,
+  no singleton. The only new assets are the two config assets above. Unity generated all `.meta` files.
+- Single source of truth: the award values exist only in `MeritConfig.asset`. `MeritLedger` and the tests read them from there;
+  `MeritLedgerTests` uses test-only IDs and values. The values in documentation are for reference only.
+- Dependency note: `Core.TuningConfig` references `Systems.MeritConfig` (same assembly). The root config knows each section type by design.
+
+## 2. Intended architecture (gameplay systems not built yet; P1-05 setup built, §1.4; P1-06/P1-07 code, §1.5; P1-26/P1-27 code, §1.6)
 
 ### 2.1 Scenes (PROVISIONAL, DL-403, DL-415)
 - `Assets/_Project/Scenes/Main/Main.unity`: the single main gameplay scene. Intended content *(PROPOSED)*: the four-car train,
@@ -201,7 +223,7 @@ merged into `main`.** Approved technical baseline: DL-433 – DL-440.
 ```
 Assets/_Project/Scripts/                       (CongQuaExpress.Game.asmdef here, covering all subfolders)
 ├── Core/          GameState, bootstrap, global game modes                                 (P1-07)
-│                  [TA-12] InputLock (part of the P1-07 module, INFERRED); tuning config types (P1-04); shared contracts (P1-06)
+│                  [TA-12] InputLock (part of the P1-07 module, INFERRED); root `TuningConfig` + `ConfigValueStatus` (P1-04, DL-443); shared contracts (P1-06)
 │   └── Ids/       typed shared IDs (P1-06; DL-440 PROVISIONAL). Other P1-06 contracts sit in the folder of the owning system (§1.5)
 ├── Player/        player control, movement, standing and sitting                          (P1-12 – P1-14)
 │                  [TA-12] stamina (P1-15)
@@ -211,7 +233,8 @@ Assets/_Project/Scripts/                       (CongQuaExpress.Game.asmdef here,
 │                  [TA-12] Investigate logic (P1-30)
 ├── Dialogue/      dialogue flow and choices                                               (P1-24, P1-25)
 ├── Systems/       timer, merit and day progression                                        (P1-27, P1-39, P1-41)
-│                  [TA-12] StoryState (P1-26), EventDirector (P1-28), Ending logic (P1-35/36), camera follow/override (P1-16/17)
+│                  StoryState + ConditionEvaluator (P1-26), MeritLedger + MeritConfig (P1-27): DL-445 PROVISIONAL
+│                  [TA-12] EventDirector (P1-28), Ending logic (P1-35/36), camera follow/override (P1-16/17)
 └── UI/            HUD, dialogue UI and UI controllers                                     (P1-21 – P1-23, P1-31, P1-42, P1-43)
 Assets/_Project/Tests/EditMode/   CongQuaExpress.Tests.EditMode.asmdef + EditMode tests   (DL-421)
 Assets/_Project/Data/             ScriptableObject assets (tuning, Merit baselines, stations, seat setup), dialogue data
@@ -251,6 +274,10 @@ Assets/_Project/Data/             ScriptableObject assets (tuning, Merit baselin
 ### 2.5 Data and configuration
 - **PROVISIONAL (DL-303):** configurable gameplay data as **ScriptableObjects**: tuning (DL-122), Merit baselines (DL-213), station list,
   seat setup/initial occupancy (DL-207). Each value keeps its status label (BASELINE / PROPOSED) in the P1-04 catalogue.
+- **Shared configuration structure (DL-443, option (b)):** one root `TuningConfig` asset (`Assets/_Project/Data/TuningConfig.asset`)
+  references one configuration asset per system; each value carries a `ConfigValueStatus`. Sections are added only when a task needs
+  them. Existing: `MeritConfig` (P1-27). The other P1-04 parameters (movement, stand-up, range, spot hold, Timer, Stamina, toast,
+  camera) are not implemented yet; P1-04 stays Partial.
 - **Dialogue data format:** TBD ([TA-05](../Design/OPEN_QUESTIONS.md#ta-05)). Options: ScriptableObjects or JSON TextAssets. Text is copied verbatim from the GDD.
 - **IDs** (seat, flag, award, event, spot, marker) are stored as strings with constants in one place; loaders/validators catch typos.
 

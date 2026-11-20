@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4ab877291b15f7a4097cfa57801a8863, type: 3}
+  m_Name: MeritConfig
+  m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.Systems.MeritConfig
+  _awards:
+  - _award:
+      _value: D1_MERIT_BAO_SEAT_GIVEN
+    _value: 1
+    _status: 2
+  - _award:
+      _value: D1_MERIT_KHANH_ENDING_1
+    _value: 3
+    _status: 2
+  - _award:
+      _value: D1_MERIT_KHANH_ENDING_2
+    _value: 1
+    _status: 2

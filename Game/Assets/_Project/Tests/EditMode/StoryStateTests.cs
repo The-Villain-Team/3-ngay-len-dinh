@@ -1,0 +1,214 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.RegularExpressions;
+using CongQuaExpress.Core;
+using CongQuaExpress.Systems;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+namespace CongQuaExpress.Tests.EditMode
+{
+    /// <summary>P1-26 StoryState: approved catalogue, Get/Set, Changed events, composite flags (DL-123) and debug output.</summary>
+    public sealed class StoryStateTests
+    {
+        private StoryState _state;
+        private List<StoryFlagChangedArgs> _changes;
+
+        [SetUp]
+        public void SetUp()
+        {
+            _state = new StoryState();
+            _changes = new List<StoryFlagChangedArgs>();
+            _state.FlagChanged += _changes.Add;
+        }
+
+        [Test]
+        public void Catalog_ContainsExactlyTheApprovedFlags()
+        {
+            var expected = new[]
+            {
+                "D1_BAO_SEAT_GIVEN", "D1_BAO_SEAT_REFUSED", "D1_BAO_WATCH_FOUND", "D1_BAO_EXPOSED",
+                "D1_KHANH_PROPOSAL_INFO", "D1_KHANH_MEETING_INFO", "D1_KHANH_STORY_DISCOVERED",
+                "D1_GF_MEETING_INFO", "D1_GF_STUDY_ABROAD", "D1_GF_BREAKUP_INTENT", "D1_GF_STORY_DISCOVERED",
+                "D1_KHANH_CONNECTED", "D1_KHANH_PROPOSAL_ENDING", "D1_KHANH_OPEN_ENDING",
+            };
+
+            Assert.That(_state.Definitions.Select(d => d.Id.Value), Is.EquivalentTo(expected));
+        }
+
+        [Test]
+        public void Catalog_SeparatesDiscoveryFromEndingResults()
+        {
+            Dictionary<StoryFlagId, StoryFlagCategory> categories = _state.Definitions.ToDictionary(d => d.Id, d => d.Category);
+
+            Assert.That(categories[StoryFlags.KhanhProposalEnding], Is.EqualTo(StoryFlagCategory.EndingResult));
+            Assert.That(categories[StoryFlags.KhanhOpenEnding], Is.EqualTo(StoryFlagCategory.EndingResult));
+            Assert.That(categories[StoryFlags.KhanhStoryDiscovered], Is.EqualTo(StoryFlagCategory.Discovery));
+            Assert.That(categories[StoryFlags.GfStoryDiscovered], Is.EqualTo(StoryFlagCategory.Discovery));
+            Assert.That(categories[StoryFlags.KhanhConnected], Is.EqualTo(StoryFlagCategory.Connection));
+            Assert.That(categories[StoryFlags.BaoWatchFound], Is.EqualTo(StoryFlagCategory.EventOutcome));
+
+            // No ending flag is derived from discovery: ending flags are stored flags set only by Ending logic.
+            Assert.That(_state.Definitions.Where(d => d.Category == StoryFlagCategory.EndingResult).All(d => !d.IsComposite), Is.True);
+        }
+
+        [Test]
+        public void AllFlags_StartFalse()
+        {
+            foreach (StoryFlagDefinition definition in _state.Definitions)
+            {
+                Assert.That(_state.Get(definition.Id), Is.False, definition.Id.ToString());
+            }
+        }
+
+        [Test]
+        public void Set_ThenGet_ReturnsTheValue_AndRaisesOneChange()
+        {
+            Assert.That(_state.Set(StoryFlags.BaoWatchFound, true), Is.True);
+
+            Assert.That(_state.Get(StoryFlags.BaoWatchFound), Is.True);
+            Assert.That(_changes.Count, Is.EqualTo(1));
+            Assert.That(_changes[0].Flag, Is.EqualTo(StoryFlags.BaoWatchFound));
+            Assert.That(_changes[0].OldValue, Is.False);
+            Assert.That(_changes[0].NewValue, Is.True);
+
+            Assert.That(_state.Set(StoryFlags.BaoWatchFound, false), Is.True);
+            Assert.That(_state.Get(StoryFlags.BaoWatchFound), Is.False);
+            Assert.That(_changes.Count, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void SettingTheSameValue_RaisesNothing()
+        {
+            _state.Set(StoryFlags.BaoSeatGiven, true);
+            _changes.Clear();
+
+            Assert.That(_state.Set(StoryFlags.BaoSeatGiven, true), Is.True);
+            Assert.That(_state.Set(StoryFlags.BaoSeatRefused, false), Is.True);
+
+            Assert.That(_changes, Is.Empty);
+        }
+
+        [Test]
+        public void UnknownFlag_IsRejected_AndLogged()
+        {
+            var unknown = new StoryFlagId("D1_GF_IN_OTHER_CAR");
+
+            Assert.That(_state.IsKnown(unknown), Is.False);
+            Assert.That(_state.Get(unknown), Is.False);
+
+            LogAssert.Expect(LogType.Error, new Regex(@"\[StoryState\] Unknown Story Flag 'D1_GF_IN_OTHER_CAR'"));
+            Assert.That(_state.Set(unknown, true), Is.False);
+            Assert.That(_changes, Is.Empty);
+        }
+
+        [Test]
+        public void OutOfScopeGddFlag_IsNotAvailable()
+        {
+            // GDD §10.4 lists Quân's flags, but Quân is outside Prototype 1 (DL-102).
+            Assert.That(_state.IsKnown(new StoryFlagId("D1_QUAN_SEAT_GIVEN")), Is.False);
+        }
+
+        [Test]
+        public void KhanhStoryDiscovered_IsProposalInfoOrMeetingInfo()
+        {
+            Assert.That(_state.Get(StoryFlags.KhanhStoryDiscovered), Is.False);
+
+            _state.Set(StoryFlags.KhanhMeetingInfo, true);
+            Assert.That(_state.Get(StoryFlags.KhanhStoryDiscovered), Is.True);
+
+            _state.Set(StoryFlags.KhanhMeetingInfo, false);
+            _state.Set(StoryFlags.KhanhProposalInfo, true);
+            Assert.That(_state.Get(StoryFlags.KhanhStoryDiscovered), Is.True);
+        }
+
+        [TestCase("D1_GF_MEETING_INFO")]
+        [TestCase("D1_GF_STUDY_ABROAD")]
+        [TestCase("D1_GF_BREAKUP_INTENT")]
+        public void GfStoryDiscovered_IsTrueForAnyGirlfriendSource(string source)
+        {
+            _state.Set(new StoryFlagId(source), true);
+
+            Assert.That(_state.Get(StoryFlags.GfStoryDiscovered), Is.True);
+            Assert.That(_state.Get(StoryFlags.KhanhStoryDiscovered), Is.False);
+        }
+
+        [Test]
+        public void CompositeChange_IsReportedAfterItsSource_OnlyWhenItsValueChanges()
+        {
+            _state.Set(StoryFlags.GfMeetingInfo, true);
+
+            Assert.That(_changes.Select(c => c.Flag), Is.EqualTo(new[] { StoryFlags.GfMeetingInfo, StoryFlags.GfStoryDiscovered }));
+            Assert.That(_changes[1].OldValue, Is.False);
+            Assert.That(_changes[1].NewValue, Is.True);
+
+            _changes.Clear();
+            _state.Set(StoryFlags.GfStudyAbroad, true);
+            Assert.That(_changes.Select(c => c.Flag), Is.EqualTo(new[] { StoryFlags.GfStudyAbroad }));
+
+            _changes.Clear();
+            _state.Set(StoryFlags.GfMeetingInfo, false);
+            _state.Set(StoryFlags.GfStudyAbroad, false);
+            Assert.That(_changes.Select(c => c.Flag),
+                Is.EqualTo(new[] { StoryFlags.GfMeetingInfo, StoryFlags.GfStudyAbroad, StoryFlags.GfStoryDiscovered }));
+            Assert.That(_state.Get(StoryFlags.GfStoryDiscovered), Is.False);
+        }
+
+        [Test]
+        public void CompositeFlag_CannotBeSetDirectly()
+        {
+            LogAssert.Expect(LogType.Error, new Regex(@"'D1_KHANH_STORY_DISCOVERED' is a composite flag"));
+
+            Assert.That(_state.Set(StoryFlags.KhanhStoryDiscovered, true), Is.False);
+            Assert.That(_state.Get(StoryFlags.KhanhStoryDiscovered), Is.False);
+            Assert.That(_changes, Is.Empty);
+        }
+
+        [Test]
+        public void ThrowingSubscriber_IsLogged_AndTheFlagIsStillSet()
+        {
+            var late = new List<StoryFlagChangedArgs>();
+            _state.FlagChanged += _ => throw new InvalidOperationException("flag subscriber failure");
+            _state.FlagChanged += late.Add;
+
+            LogAssert.Expect(LogType.Exception, new Regex("flag subscriber failure"));
+            Assert.That(_state.Set(StoryFlags.BaoExposed, true), Is.True);
+
+            Assert.That(_state.Get(StoryFlags.BaoExposed), Is.True);
+            Assert.That(late.Count, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void DescribeFlags_ListsEveryFlagWithItsValue()
+        {
+            _state.Set(StoryFlags.KhanhMeetingInfo, true);
+
+            string description = _state.DescribeFlags();
+
+            Assert.That(description, Does.Contain("D1_KHANH_MEETING_INFO = true"));
+            Assert.That(description, Does.Contain("D1_KHANH_STORY_DISCOVERED = true (composite"));
+            Assert.That(description, Does.Contain("D1_KHANH_OPEN_ENDING = false"));
+            Assert.That(description.Split('\n').Length, Is.EqualTo(_state.Definitions.Count));
+        }
+
+        [Test]
+        public void InvalidCatalog_IsRejected()
+        {
+            var a = new StoryFlagId("TEST_A");
+            var b = new StoryFlagId("TEST_B");
+
+            Assert.Throws<ArgumentException>(() => new StoryState(new[]
+            {
+                StoryFlagDefinition.Stored(a, StoryFlagCategory.Discovery),
+                StoryFlagDefinition.Stored(a, StoryFlagCategory.Discovery),
+            }));
+            Assert.Throws<ArgumentException>(() => new StoryState(new[]
+            {
+                StoryFlagDefinition.CompositeAnyOf(b, StoryFlagCategory.Discovery, a),
+            }));
+            Assert.Throws<ArgumentException>(() => StoryFlagDefinition.CompositeAnyOf(b, StoryFlagCategory.Discovery));
+        }
+    }
+}
