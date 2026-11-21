@@ -18,5 +18,19 @@ namespace CongQuaExpress.Systems
 
         /// <summary>Show a protagonist thought after a choice. Argument: the verbatim thought text from the dialogue data.</summary>
         public const string ShowThought = "SHOW_THOUGHT";
+
+        // ---- Integrated slice (DL-488 – DL-492; PROPOSED IDs, no source defines them) ----
+
+        /// <summary>Charge station time for a completed dialogue choice. Argument: <c>"&lt;count&gt;"</c> or <c>"&lt;count&gt;:&lt;onceKey&gt;"</c> (DL-488).</summary>
+        public const string SpendStations = "SPEND_STATIONS";
+
+        /// <summary>Quân branch A: start the seat transfer to Quân (DL-490). Argument: none.</summary>
+        public const string QuanGiveSeat = "QUAN_GIVE_SEAT";
+
+        /// <summary>Quân branch B: Quân steps aside to his standing point in the car (DL-490). Argument: none.</summary>
+        public const string QuanStepAside = "QUAN_STEP_ASIDE";
+
+        /// <summary>The warned girl changes her seat to sit by Quân, then the confrontation plays (DL-491). Argument: the protagonist's closing thought.</summary>
+        public const string GirlConfrontQuan = "GIRL_CONFRONT_QUAN";
     }
 }

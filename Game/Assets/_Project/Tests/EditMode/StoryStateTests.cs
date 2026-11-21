@@ -30,6 +30,7 @@ namespace CongQuaExpress.Tests.EditMode
             var expected = new[]
             {
                 "D1_BAO_SEAT_GIVEN", "D1_BAO_SEAT_REFUSED", "D1_BAO_WATCH_FOUND", "D1_BAO_EXPOSED",
+                "D1_QUAN_GALLERY_FOUND", "D1_QUAN_IDENTITY_CONFIRMED", "D1_QUAN_SEAT_GIVEN", "D1_QUAN_INTERVENTION_BLOCKED", "D1_GIRL_WARNED", // DL-489
                 "D1_KHANH_PROPOSAL_INFO", "D1_KHANH_MEETING_INFO", "D1_KHANH_STORY_DISCOVERED",
                 "D1_GF_MEETING_INFO", "D1_GF_STUDY_ABROAD", "D1_GF_BREAKUP_INTENT", "D1_GF_STORY_DISCOVERED",
                 "D1_KHANH_CONNECTED", "D1_KHANH_PROPOSAL_ENDING", "D1_KHANH_OPEN_ENDING",
@@ -107,8 +108,10 @@ namespace CongQuaExpress.Tests.EditMode
         [Test]
         public void OutOfScopeGddFlag_IsNotAvailable()
         {
-            // GDD §10.4 lists Quân's flags, but Quân is outside Prototype 1 (DL-102).
-            Assert.That(_state.IsKnown(new StoryFlagId("D1_QUAN_SEAT_GIVEN")), Is.False);
+            // GDD §10.4 lists the worker's flags, but the worker is outside Prototype 1 (DL-102). Quân and the girl are in (DL-489).
+            Assert.That(_state.IsKnown(new StoryFlagId("D1_WORKER_HELPED")), Is.False);
+            Assert.That(_state.IsKnown(new StoryFlagId("D1_QUAN_SEAT_GIVEN")), Is.True);
+            Assert.That(_state.IsKnown(new StoryFlagId("D1_GIRL_WARNED")), Is.True);
         }
 
         [Test]

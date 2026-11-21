@@ -16,3 +16,44 @@ MonoBehaviour:
     _value: 8
     _status: 1
     _source: Temporary station-arrival stub only (DL-474); not a station timing (GD-06 open); configurable (DL-484). P1-28
+  _baoStopOffsetX:
+    _value: 2.85
+    _status: 2
+    _source: "DL-482 (2): initial value from marker MK_BAO_STOP relative to the T1-04 seat anchor (13.6 \u2212 10.75). P1-33"
+  _standUpTimeoutSeconds:
+    _value: 5
+    _status: 1
+    _source: 'DL-484: safety timeout for the player''s stand-up (stand-up itself is 0.5 s); no source value. P1-33'
+  _arrivalTimeoutSeconds:
+    _value: 10
+    _status: 1
+    _source: 'DL-484: safety timeout for an NPC walk (a car is about 26 u at 2 u/s); no source value. P1-33'
+  _baoRefuseStationCost:
+    _value: 1
+    _status: 4
+    _source: "User rule (integrated slice): refusing B\xE1o advances exactly 1 station after the outcome completed. DL-488"
+  _baoExposeStationCost:
+    _value: 1
+    _status: 1
+    _source: "PROPOSED: Expose is a completed outcome like the refusal and Qu\xE2n follows it (GDD \xA76.3). DL-488"
+  _seatChangeStationCost:
+    _value: 1
+    _status: 4
+    _source: 'User rule: confirming a seat change after giving one''s seat away costs 1 station. DL-492'
+  _quanRefuseStationCost:
+    _value: 1
+    _status: 1
+    _source: "PROPOSED: same rule as B\xE1o's refusal. DL-490"
+  _girlSeatChangeStationCost:
+    _value: 1
+    _status: 1
+    _source: 'PROPOSED: the warning and the girl''s seat change are one completed action. DL-491'
+  _quanStopOffsetX:
+    _value: 1.85
+    _status: 1
+    _source: "PROPOSED: Qu\xE2n stops right of the player's seat anchor (the girl sits on the left, T1-03); T1-04 10.75 \u2192 12.6. DL-490, DL-498"
+  _quanStandSeat: T1-09
+  _quanStandOffsetX:
+    _value: -0.9
+    _status: 1
+    _source: "PROPOSED: Qu\xE2n stands just left of his stand seat. DL-490"

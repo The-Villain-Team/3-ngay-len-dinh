@@ -25,3 +25,11 @@ MonoBehaviour:
       _value: D1_MERIT_KHANH_ENDING_2
     _value: 1
     _status: 2
+  - _award:
+      _value: D1_MERIT_QUAN_SEAT_GIVEN
+    _value: -2
+    _status: 2
+  - _award:
+      _value: D1_MERIT_GIRL_WARNED
+    _value: 3
+    _status: 2

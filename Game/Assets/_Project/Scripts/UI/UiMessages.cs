@@ -1,9 +1,36 @@
 namespace CongQuaExpress.UI
 {
-    /// <summary>Fixed UI texts from the sources. Text is copied exactly.</summary>
+    /// <summary>Fixed UI texts. Source texts are copied exactly; labels without a source are marked PROPOSED.</summary>
     public static class UiMessages
     {
         /// <summary>Too Far toast (CONFIRMED: GDD §5.1, DL-107).</summary>
         public const string TooFar = "Nhân vật đang ở quá xa.";
+
+        /// <summary>First-use Investigate tutorial (CONFIRMED text: GDD §8.1 Option C; shown as a Focus View banner, DL-477).</summary>
+        public const string InvestigateTutorial = "Bạn có thể chọn Investigate để quan sát kĩ hơn về nhân vật này.";
+
+        /// <summary>
+        /// Focus View daily budget counter, {0} = completed investigations left today (PROPOSED label: no source text; the budget is a
+        /// user rule, DL-495).
+        /// </summary>
+        public const string InvestigateAttemptsFormat = "Lượt điều tra còn lại hôm nay: {0}";
+
+        /// <summary>Focus View counter when the day's budget is used up (PROPOSED label, DL-495).</summary>
+        public const string InvestigateAttemptsExhausted = "Đã hết lượt điều tra hôm nay";
+
+        /// <summary>Focus View controls hint (PROPOSED label: no source text; controls from DL-477).</summary>
+        public const string InvestigateHint = "Giữ chuột trái vào một điểm để điều tra · Esc: thoát";
+
+        /// <summary>Seat-change confirmation title (CONFIRMED: copy given by the user, DL-492).</summary>
+        public const string SeatChangeTitle = "Bạn có muốn ngồi ghế này không?";
+
+        /// <summary>Seat-change confirmation body, {0} = stations (CONFIRMED copy, DL-492; the number comes from the config).</summary>
+        public const string SeatChangeBodyFormat = "Việc này sẽ khiến chuyến tàu tiến thêm {0} ga.";
+
+        /// <summary>Seat-change confirm button, {0} = stations (CONFIRMED copy "Ngồi xuống (-1 ga)", DL-492).</summary>
+        public const string SeatChangeConfirmFormat = "Ngồi xuống (-{0} ga)";
+
+        /// <summary>Seat-change cancel button (CONFIRMED copy, DL-492).</summary>
+        public const string SeatChangeCancel = "Không";
     }
 }

@@ -1,0 +1,70 @@
+{
+  "dialogueId": "D1_BAO_REQUEST",
+  "nodes": [
+    {
+      "id": "request",
+      "speaker": "Báo",
+      "text": "Nên là giờ tay chân tôi bủn rủn hết rồi.",
+      "choices": [
+        {
+          "text": "Được thôi...",
+          "effects": [
+            { "type": "Command", "command": "BAO_GIVE_SEAT" },
+            { "type": "Command", "command": "SHOW_THOUGHT", "args": "Chắc mình nên đi coi mấy toa khác còn ghế không." }
+          ],
+          "next": "give_seat"
+        },
+        {
+          "text": "Không, tôi cũng mệt mà.",
+          "effects": [
+            { "type": "SetFlag", "flag": "D1_BAO_SEAT_REFUSED", "value": "true" },
+            { "type": "Command", "command": "BAO_LEAVE" }
+          ],
+          "next": "refuse"
+        },
+        {
+          "text": "Investigate",
+          "effects": [
+            { "type": "Command", "command": "OPEN_INVESTIGATE", "args": "NPC_BAO" }
+          ]
+        },
+        {
+          "text": "Anh chỉ mới chạy 300m thôi mà...",
+          "condition": "D1_BAO_WATCH_FOUND",
+          "effects": [
+            { "type": "SetFlag", "flag": "D1_BAO_EXPOSED", "value": "true" },
+            { "type": "Command", "command": "BAO_LEAVE" }
+          ],
+          "next": "expose"
+        }
+      ]
+    },
+    {
+      "id": "give_seat",
+      "speaker": "NVC",
+      "text": "Được thôi, anh cứ ngồi đi ạ."
+    },
+    {
+      "id": "refuse",
+      "speaker": "Báo",
+      "text": "À, không sao đâu. Tôi hỏi thử thôi."
+    },
+    {
+      "id": "expose",
+      "speaker": "NVC",
+      "text": "Này, cái đồng hồ của anh bảo anh mới chạy có 300m thôi mà.",
+      "next": "expose_reply1"
+    },
+    {
+      "id": "expose_reply1",
+      "speaker": "Báo",
+      "text": "Ơ... ơ... chắc là nó bị hỏng ở đâu đó rồi.",
+      "next": "expose_reply2"
+    },
+    {
+      "id": "expose_reply2",
+      "speaker": "Báo",
+      "text": "À mà thôi, tôi cũng hồi phục rồi, chắc không cần ngồi ghế nữa. Cảm ơn cậu nhiều nhé."
+    }
+  ]
+}

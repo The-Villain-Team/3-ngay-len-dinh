@@ -1,0 +1,1042 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using CongQuaExpress.Core;
+using CongQuaExpress.Dialogue;
+using CongQuaExpress.Interaction;
+using CongQuaExpress.NPC;
+using CongQuaExpress.Player;
+using CongQuaExpress.Systems;
+using CongQuaExpress.Train;
+using CongQuaExpress.UI;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+namespace CongQuaExpress.Tests.EditMode
+{
+    /// <summary>
+    /// The integrated slice (DL-488 – DL-492) end to end with the real systems and the real data: TrainJourney, EventDirector + command
+    /// queue, DialogueRunner, StoryState, MeritLedger (shared config), SeatRegistry, NpcMover, InvestigateSession, Báo / Quân / girl flows
+    /// and the seat-change confirmation. Test doubles: the player (stand-up, sit), the thought view and the yes/no prompt.
+    /// </summary>
+    public sealed class JourneySliceTests
+    {
+        private static readonly SeatId FarSeat = new SeatId("T1-02");
+        private static readonly SeatId PlayerSeat = new SeatId("T1-04");
+        private static readonly SeatId GirlSeat = new SeatId("T1-03");
+        private static readonly SeatId StandSeat = new SeatId("T1-09");
+        private static readonly NpcId Bao = new NpcId(NpcIds.Bao);
+        private static readonly NpcId Quan = new NpcId(NpcIds.Quan);
+        private static readonly NpcId Girl = new NpcId(NpcIds.PinkHairGirl);
+        private const float StandX = 21.25f - 0.9f;
+
+        private readonly List<Object> _created = new List<Object>();
+        private TuningConfig _tuning;
+        private EventConfig _events;
+        private InputLock _inputLock;
+        private GameState _gameState;
+        private StoryState _story;
+        private MeritLedger _merit;
+        private EventDirector _director;
+        private TrainJourney _journey;
+        private DialogueRunner _runner;
+        private RecordingView _view;
+        private SeatRegistry _seats;
+        private FakePlayer _player;
+        private NpcMover _mover;
+        private InvestigateSession _investigate;
+        private FakeThought _thought;
+        private FakePrompt _prompt;
+        private BaoEventFlow _bao;
+        private QuanEventFlow _quan;
+        private GirlSeatChangeFlow _girl;
+        private SeatChangeConfirmation _seatChange;
+
+        [SetUp]
+        public void SetUp()
+        {
+            _tuning = AssetDatabase.LoadAssetAtPath<TuningConfig>("Assets/_Project/Data/TuningConfig.asset");
+            _events = ScriptableObject.CreateInstance<EventConfig>();
+            _created.Add(_events);
+            var serialized = new SerializedObject(_events);
+            Set(serialized, "_baoStopOffsetX", 2.85f);
+            Set(serialized, "_standUpTimeoutSeconds", 5f);
+            Set(serialized, "_arrivalTimeoutSeconds", 10f);
+            Set(serialized, "_baoRefuseStationCost", 1f);
+            Set(serialized, "_baoExposeStationCost", 1f);
+            Set(serialized, "_seatChangeStationCost", 1f);
+            Set(serialized, "_quanRefuseStationCost", 1f);
+            Set(serialized, "_girlSeatChangeStationCost", 1f);
+            Set(serialized, "_quanStopOffsetX", 1.85f);
+            Set(serialized, "_quanStandOffsetX", -0.9f);
+            serialized.FindProperty("_quanStandSeat").stringValue = StandSeat.Value;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+
+            _inputLock = new InputLock();
+            _gameState = new GameState(_inputLock);
+            _story = new StoryState();
+            _merit = new MeritLedger(_tuning.Merit);
+            _director = new EventDirector(new ConditionEvaluator(_story));
+            _journey = new TrainJourney();
+            _journey.StationArrived += _director.NotifyStationArrived;
+            _director.RegisterDeferredCommand(new CommandId(CommandIds.SpendStations), argument => _journey.SpendCommand(argument), false);
+
+            string[] dialogues = { "D1_BAO_INTRO", "D1_BAO_REQUEST", "D1_QUAN_INTRO", "D1_QUAN_REQUEST", "D1_PINK_HAIR_GIRL", "D1_GIRL_CONFRONT", "D1_KHANH", "D1_KHANH_GIRLFRIEND" };
+            DialogueLibrary library = DialogueLibrary.Build(DialogueLoader.CreateDefault(_tuning.Merit),
+                dialogues.Select(name => AssetDatabase.LoadAssetAtPath<TextAsset>($"Assets/_Project/Data/Dialogue/{name}.json")).ToArray(),
+                out IReadOnlyList<DialogueIssue> issues);
+            Assert.That(issues.Where(i => i.IsError), Is.Empty, string.Join("\n", issues));
+            _view = new RecordingView();
+            _runner = new DialogueRunner(library, _gameState, _view, _story, new ConditionEvaluator(_story), _merit, _director.Commands);
+            _director.BindDialogueRunner(_runner);
+
+            _seats = new SeatRegistry(new[]
+            {
+                new KeyValuePair<SeatId, Vector2>(FarSeat, new Vector2(2.5f, 0f)),
+                new KeyValuePair<SeatId, Vector2>(PlayerSeat, new Vector2(10.75f, 0f)),
+                new KeyValuePair<SeatId, Vector2>(GirlSeat, new Vector2(9.75f, 0f)),
+                new KeyValuePair<SeatId, Vector2>(StandSeat, new Vector2(21.25f, 0f)),
+            });
+            _seats.PlaceInitial(GirlSeat, SeatOccupant.ForNpc(Girl), false);
+            _seats.PlaceInitial(PlayerSeat, SeatOccupant.Player, false);
+            _player = new FakePlayer(_seats) { CurrentSeat = PlayerSeat };
+
+            _mover = new NpcMover(() => 2f);
+            _mover.Register(Bao, Vector2.zero, false);
+            _mover.Register(Quan, Vector2.zero, false);
+            _mover.Register(Girl, new Vector2(9.75f, 0f), true);
+
+            SpotSetLoader loader = SpotSetLoader.CreateDefault();
+            InvestigateSet[] sets = new[] { "BAO", "QUAN", "PINK_HAIR_GIRL" }
+                .Select(name => loader.Load(AssetDatabase.LoadAssetAtPath<TextAsset>($"Assets/_Project/Data/Investigate/{name}.json").text, name, out _))
+                .ToArray();
+            Assert.That(sets, Has.All.Not.Null);
+            _investigate = new InvestigateSession(sets, _gameState, _story, new CameraOverrideStack(), _mover, _tuning.Investigate);
+            _thought = new FakeThought();
+            _prompt = new FakePrompt();
+
+            _bao = new BaoEventFlow(_director, _runner, _story, _merit, _seats, _player, _mover, _investigate, _thought, _gameState, _events,
+                _ => 6.5f, _ => 32f, 0f, _journey);
+            _quan = new QuanEventFlow(_director, _runner, _story, _merit, _seats, _player, _mover, _investigate, _gameState, _events, _journey,
+                PlayerSeat, _ => 6.5f, 0f);
+            _girl = new GirlSeatChangeFlow(_director, _runner, _seats, _mover, _investigate, _thought, _gameState, _events, _journey, 0f);
+            _seatChange = new SeatChangeConfirmation(_story, _gameState, _seats, _journey, _player.Sit, _prompt, _events);
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            _seatChange.Dispose();
+            _girl.Dispose();
+            _quan.Dispose();
+            _bao.Dispose();
+            _investigate.Dispose();
+            _runner.Dispose();
+            _director.Dispose();
+            foreach (Object created in _created)
+            {
+                Object.DestroyImmediate(created);
+            }
+
+            _created.Clear();
+        }
+
+        // ---------- Báo × station time ----------
+
+        [Test]
+        public void BaoRefusal_ExactlyOneStation_OnlyAfterBaoHasLeft_ThenQuanAsksForTheSeat()
+        {
+            ReachBaoChoices();
+            Choose("Không, tôi cũng mệt mà.");
+            Advance();
+            Tick();
+            Assert.That(_bao.Step, Is.EqualTo(BaoEventStep.Leaving));
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(1), "no time while the outcome is still running");
+
+            Walk();
+            Assert.That(_bao.State, Is.EqualTo(EventRunState.Done));
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(2), "exactly one station after the refusal completed");
+            Assert.That(_journey.StationsSpent, Is.EqualTo(1));
+
+            _director.NotifyStationArrived(1); // a late duplicate report changes nothing
+            Tick();
+            Tick();
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(2));
+
+            // Quân (station 2) started at the arrival: the player refused Báo and still sits on the original seat next to the girl. The
+            // walk helper also walked him to his stop point, so his intro is due.
+            Assert.That(_quan.State, Is.EqualTo(EventRunState.Running));
+            Assert.That(_quan.IsCameo, Is.False);
+            Assert.That(_quan.Step, Is.EqualTo(QuanEventStep.Intro));
+            Assert.That(_mover.TryGetPosition(Quan, out Vector2 stop) && Mathf.Abs(stop.x - 12.6f) < 0.01f, Is.True, "right of the player; the girl sits on the left (DL-498)");
+            Tick();
+            Assert.That(_runner.CurrentDialogueId, Is.EqualTo(QuanEventFlow.IntroDialogue));
+            Assert.That(_view.Lines.Last(), Is.EqualTo(("Quân", "Này đồng bạn học ơi, tôi có thể nhờ cậu một chuyện không?")));
+        }
+
+        [Test]
+        public void BaoGiveSeat_NoStationAdvance_PlayerKeepsPlaying()
+        {
+            GiveBaoTheSeat();
+
+            Assert.That(_story.Get(StoryFlags.BaoSeatGiven), Is.True);
+            Assert.That(_merit.DailyMerit, Is.EqualTo(1));
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(1), "giving the seat costs no time");
+            Assert.That(_journey.StationsSpent, Is.Zero);
+            Assert.That(_gameState.CurrentMode, Is.EqualTo(GameMode.Gameplay));
+            Assert.That(_quan.State, Is.EqualTo(EventRunState.NotRun), "Quân waits for the next station");
+        }
+
+        [Test]
+        public void BaoExpose_ChargesItsConfiguredCostOnce_InvestigateItselfIsFree()
+        {
+            ReachBaoChoices();
+            Choose("Investigate");
+            Tick();
+            Assert.That(_investigate.BeginHold("BAO_OUTFIT"), Is.True);
+            _investigate.Tick(1f);
+            Assert.That(_investigate.BeginHold("BAO_WATCH"), Is.True);
+            _investigate.Tick(1f);
+            _investigate.Exit();
+            Tick();
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(1), "Investigate and its spots cost no time");
+
+            Choose("Anh chỉ mới chạy 300m thôi mà...");
+            Advance();
+            Advance();
+            Advance();
+            Tick();
+            Walk();
+
+            Assert.That(_story.Get(StoryFlags.BaoExposed), Is.True);
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(2));
+            Assert.That(_journey.StationsSpent, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void BaoAbortedRequest_AfterTheRefusalChoice_CostsNoTime()
+        {
+            ReachBaoChoices();
+            Choose("Không, tôi cũng mệt mà.");
+            _runner.Abort();
+            Tick();
+            Walk();
+
+            Assert.That(_bao.Outcome, Does.StartWith("aborted"));
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(1));
+            Assert.That(_journey.StationsSpent, Is.Zero);
+        }
+
+        [Test]
+        public void BaoStandUpTimeout_CostsNoTime()
+        {
+            ReachBaoChoices();
+            Choose("Được thôi...");
+            Advance();
+            Tick();
+            Tick(6f);
+
+            Assert.That(_bao.Outcome, Does.StartWith("aborted"));
+            Assert.That(_seats.GetState(PlayerSeat), Is.EqualTo(SeatState.OccupiedByPlayer));
+            Assert.That(_journey.StationsSpent, Is.Zero);
+        }
+
+        // ---------- Seat-change confirmation ----------
+
+        [Test]
+        public void BeforeGivingASeat_SittingNeedsNoConfirmation()
+        {
+            Assert.That(_seatChange.Intercept(StandSeat), Is.False);
+            Assert.That(_prompt.IsShowing, Is.False);
+        }
+
+        [Test]
+        public void AfterGivingBaoTheSeat_SittingElsewhere_AsksFirst_CancelChangesNothing()
+        {
+            GiveBaoTheSeat();
+
+            Assert.That(_seatChange.Intercept(StandSeat), Is.True);
+            Assert.That(_prompt.IsShowing, Is.True);
+            Assert.That(_prompt.Title, Is.EqualTo("Bạn có muốn ngồi ghế này không?"));
+            Assert.That(_prompt.Body, Is.EqualTo("Việc này sẽ khiến chuyến tàu tiến thêm 1 ga."));
+            Assert.That(_prompt.ConfirmLabel, Is.EqualTo("Ngồi xuống (-1 ga)"));
+            Assert.That(_prompt.CancelLabel, Is.EqualTo("Không"));
+            Assert.That(_gameState.CurrentMode, Is.EqualTo(GameMode.Dialogue), "gameplay input is locked while asking");
+            Assert.That(_seats.GetState(StandSeat), Is.EqualTo(SeatState.Free), "nothing happens before the answer");
+            Assert.That(_seatChange.Intercept(FarSeat), Is.True, "a second request while open is swallowed");
+
+            _prompt.Cancel();
+
+            Assert.That(_prompt.IsShowing, Is.False);
+            Assert.That(_gameState.CurrentMode, Is.EqualTo(GameMode.Gameplay));
+            Assert.That(_seats.GetState(StandSeat), Is.EqualTo(SeatState.Free));
+            Assert.That(_player.CurrentSeat.HasValue, Is.False);
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void SeatConfirmation_SitsAndChargesExactlyOneStation_ThenQuanIsACameo()
+        {
+            GiveBaoTheSeat();
+            _seatChange.Intercept(FarSeat);
+
+            _prompt.Confirm();
+            _seatChange.Confirm(); // a second answer does nothing
+
+            Assert.That(_seats.GetState(FarSeat), Is.EqualTo(SeatState.OccupiedByPlayer));
+            Assert.That(_player.CurrentSeat, Is.EqualTo(FarSeat));
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(2));
+            Assert.That(_journey.StationsSpent, Is.EqualTo(1));
+            Assert.That(_gameState.CurrentMode, Is.EqualTo(GameMode.Gameplay));
+
+            Tick();
+            Tick();
+            Assert.That(_quan.IsCameo, Is.True, "GDD §6.4: Báo got the seat → Quân becomes a cameo");
+            Assert.That(_quan.Outcome, Is.EqualTo("cameo"));
+            Assert.That(_mover.TryGetPosition(Quan, out Vector2 at), Is.True);
+            Assert.That(at.x, Is.EqualTo(StandX).Within(0.01f));
+            Assert.That(_runner.IsRunning, Is.False);
+            Assert.That(_journey.StationsSpent, Is.EqualTo(1), "a cameo costs no time");
+        }
+
+        [Test]
+        public void SeatConfirmation_SeatTakenMeanwhile_NoTime()
+        {
+            GiveBaoTheSeat();
+            _seatChange.Intercept(FarSeat);
+            _seats.PlaceInitial(FarSeat, SeatOccupant.ForNpc(new NpcId("NPC_OTHER")), false);
+
+            _prompt.Confirm();
+
+            Assert.That(_seatChange.LastResult, Is.EqualTo(SeatRequestResult.RejectedOccupied));
+            Assert.That(_player.CurrentSeat.HasValue, Is.False);
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(1));
+            Assert.That(_gameState.CurrentMode, Is.EqualTo(GameMode.Gameplay));
+        }
+
+        [Test]
+        public void SeatConfirmation_OccupiedSeat_IsNotAsked()
+        {
+            GiveBaoTheSeat();
+            Assert.That(_seatChange.Intercept(GirlSeat), Is.False, "the Seat System rejects it as usual; no prompt for a seat that is not free");
+        }
+
+        // ---------- Quân ----------
+
+        [Test]
+        public void QuanCameo_WhenThePlayerStoodUpBeforeHisCheck()
+        {
+            ReachBaoChoices();
+            Choose("Không, tôi cũng mệt mà.");
+            Advance();
+            Tick();
+            _player.FinishStandUp(); // the player gets up while Báo walks away
+            Walk();
+            Tick();
+            Tick();
+
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(2));
+            Assert.That(_quan.IsCameo, Is.True);
+            Assert.That(_gameState.CurrentMode, Is.EqualTo(GameMode.Gameplay));
+        }
+
+        [Test]
+        public void QuanWhy_ReturnsToTheTwoChoices()
+        {
+            ReachQuanChoices();
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Được, nhường cậu.", "Không", "Tại sao?", "Investigate" }));
+
+            Choose("Tại sao?");
+            Advance();
+
+            Assert.That(_view.Lines.Last().Speaker, Is.EqualTo("Quân"));
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Được, nhường cậu.", "Không", "Investigate" }), "Investigate stays after the reason (DL-499)");
+        }
+
+        [Test]
+        public void QuanWhy_ThenInvestigate_OpensHisSpots_AndReturnsToTheRequest()
+        {
+            ReachQuanChoices();
+            Choose("Tại sao?");
+            Advance();
+            Choose("Investigate");
+            Tick();
+            Assert.That(_quan.Step, Is.EqualTo(QuanEventStep.Investigating));
+            Assert.That(_investigate.IsActive, Is.True);
+            _investigate.Exit();
+            Tick();
+
+            Assert.That(_runner.CurrentDialogueId, Is.EqualTo(QuanEventFlow.RequestDialogue));
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(2), "no time");
+        }
+
+        [Test]
+        public void Girl_NeverMind_EndsTheDialogue_NothingChanges()
+        {
+            int station = _journey.CurrentStationIndex;
+            StartGirlDialogue();
+            Choose("Mà thôi.");
+            Tick();
+
+            Assert.That(_runner.IsRunning, Is.False);
+            Assert.That(_investigate.IsActive, Is.False);
+            Assert.That(_gameState.ActiveModeCount, Is.Zero, "back to gameplay");
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(station), "no time");
+            Assert.That(_story.Get(StoryFlags.GirlWarned), Is.False);
+            Assert.That(_merit.DailyMerit, Is.Zero);
+        }
+
+        [Test]
+        public void QuanInvestigate_FindsTheGallery_NoTime_BackToTheChoices()
+        {
+            ReachQuanChoices();
+            Choose("Investigate");
+            Tick();
+            Assert.That(_quan.Step, Is.EqualTo(QuanEventStep.Investigating));
+            Assert.That(_investigate.BeginHold("QUAN_SHIRT_POCKET"), Is.True);
+            _investigate.Tick(1f);
+            _investigate.Exit();
+            Tick();
+
+            Assert.That(_story.Get(StoryFlags.QuanGalleryFound), Is.True);
+            Assert.That(_story.Get(StoryFlags.QuanIdentityConfirmed), Is.False, "seeing the photos is not the identity (GDD §10.3)");
+            Assert.That(_runner.CurrentDialogueId, Is.EqualTo(QuanEventFlow.RequestDialogue));
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(2));
+            Assert.That(_bao.Step, Is.EqualTo(BaoEventStep.Done), "Báo's event is untouched by another NPC's Investigate");
+        }
+
+        [Test]
+        public void QuanRefusal_HeStepsAside_OneStationAfterHeArrived()
+        {
+            ReachQuanChoices();
+            Choose("Không");
+            Assert.That(_view.Lines.Last().Text, Is.EqualTo("Đồng bạn học à, xin lỗi nhé, nhưng chân tôi cũng mỏi lắm."));
+            Advance();
+            Advance();
+            Tick();
+            Assert.That(_quan.Step, Is.EqualTo(QuanEventStep.SteppingAside));
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(2));
+
+            Walk();
+
+            Assert.That(_quan.Outcome, Is.EqualTo("refused"));
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(3));
+            Assert.That(_seats.GetState(PlayerSeat), Is.EqualTo(SeatState.OccupiedByPlayer));
+            Assert.That(_mover.TryGetPosition(Quan, out Vector2 at) && Mathf.Abs(at.x - StandX) < 0.01f, Is.True, "he stays in the car");
+            Assert.That(_merit.DailyMerit, Is.Zero);
+        }
+
+        [Test]
+        public void QuanGiveSeat_FlagsAndMinusTwoOnlyAfterTheTransfer_NoTime_WarningLocked()
+        {
+            ReachQuanChoices();
+            Choose("Được, nhường cậu.");
+            Tick();
+            Assert.That(_quan.Step, Is.EqualTo(QuanEventStep.Transfer));
+            Assert.That(_story.Get(StoryFlags.QuanSeatGiven), Is.False);
+            Assert.That(_merit.DailyMerit, Is.Zero);
+
+            _player.FinishStandUp();
+            Walk();
+
+            Assert.That(_seats.GetOccupant(PlayerSeat), Is.EqualTo(SeatOccupant.ForNpc(Quan)), "Quân sits next to the girl");
+            Assert.That(_story.Get(StoryFlags.QuanSeatGiven), Is.True);
+            Assert.That(_story.Get(StoryFlags.QuanInterventionBlocked), Is.True);
+            Assert.That(_merit.DailyMerit, Is.EqualTo(-2));
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(2), "giving the seat costs no time");
+            Assert.That(_gameState.CurrentMode, Is.EqualTo(GameMode.Gameplay));
+
+            _story.Set(StoryFlags.QuanGalleryFound, true);
+            _story.Set(StoryFlags.QuanIdentityConfirmed, true);
+            StartGirlDialogue();
+            Assert.That(_view.Choices.Last().Contains("Bạn có bạn trai chưa?"), Is.False, "D1_QUAN_INTERVENTION: no warning after giving him the seat");
+            Assert.That(_seatChange.RequiresConfirmation, Is.True, "a seat was given away");
+        }
+
+        [Test]
+        public void QuanAbortedIntro_Recovers_NoTime()
+        {
+            RefuseBao();
+            Tick();
+            Walk();
+            Tick();
+            _runner.Abort();
+
+            Assert.That(_quan.Outcome, Does.StartWith("aborted"));
+            Assert.That(_mover.IsPresent(Quan), Is.False);
+            Assert.That(_gameState.ActiveModeCount, Is.Zero);
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(2));
+        }
+
+        // ---------- The girl: identity, warning, seat change ----------
+
+        [Test]
+        public void Girl_FullChain_WarningMovesHerNextToQuan_ConfrontationThenOneStation()
+        {
+            RefuseQuanAfterFindingTheGallery();
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(3));
+
+            StartGirlDialogue();
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Chào bạn...", "Investigate", "Mà thôi." }));
+            Choose("Investigate");
+            Tick();
+            Assert.That(_investigate.IsActive, Is.True);
+            Assert.That(_investigate.BeginHold("GIRL_HAIR_CLIP"), Is.True);
+            _investigate.Tick(1f);
+            _investigate.Exit();
+            Tick();
+            Assert.That(_story.Get(StoryFlags.QuanIdentityConfirmed), Is.True);
+
+            StartGirlDialogue();
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Chào bạn...", "Investigate", "Bạn có bạn trai chưa?", "Mà thôi." }));
+            Choose("Bạn có bạn trai chưa?");
+            for (int i = 0; i < 7; i++)
+            {
+                Advance();
+            }
+
+            Assert.That(_runner.IsRunning, Is.False);
+            Assert.That(_story.Get(StoryFlags.GirlWarned), Is.True);
+            Assert.That(_merit.DailyMerit, Is.EqualTo(3));
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(3), "no time until the seat change has completed");
+
+            Tick();
+            Tick();
+            Assert.That(_girl.Step, Is.EqualTo(GirlSeatChangeStep.Walking));
+            Assert.That(_seats.GetState(GirlSeat), Is.EqualTo(SeatState.Free), "her old seat is released");
+            Assert.That(_seats.GetState(StandSeat), Is.EqualTo(SeatState.Reserved), "the new one is held for her");
+            Walk();
+
+            Assert.That(_seats.GetState(StandSeat), Is.EqualTo(SeatState.OccupiedByNpc));
+            Assert.That(_seats.GetOccupant(StandSeat), Is.EqualTo(SeatOccupant.ForNpc(Girl)));
+            Assert.That(_mover.TryGetPosition(Girl, out Vector2 girlAt) && Mathf.Abs(girlAt.x - 21.25f) < 0.01f, Is.True);
+            Tick();
+            Assert.That(_runner.CurrentDialogueId, Is.EqualTo(GirlSeatChangeFlow.ConfrontDialogue));
+            for (int i = 0; i < 8; i++)
+            {
+                Advance();
+            }
+
+            Assert.That(_thought.Shown.Last(), Is.EqualTo("Vãi nho, như vậy mà cũng được nữa sao."));
+            Assert.That(_girl.Outcome, Is.EqualTo("seat changed"));
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(4), "exactly one station once the event completed");
+            Assert.That(_merit.DailyMerit, Is.EqualTo(3), "watching the scene adds no Merit (GDD §11.2)");
+            Assert.That(_gameState.ActiveModeCount, Is.Zero);
+
+            StartGirlDialogue();
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Chào bạn...", "Investigate", "Mà thôi." }), "the warning is given once; Investigate always stays (DL-498)");
+        }
+
+        [Test]
+        public void Girl_AbortedConfrontation_NoTime_SeatStateStaysConsistent()
+        {
+            RefuseQuanAfterFindingTheGallery();
+            _story.Set(StoryFlags.QuanIdentityConfirmed, true);
+            StartGirlDialogue();
+            Choose("Bạn có bạn trai chưa?");
+            for (int i = 0; i < 7; i++)
+            {
+                Advance();
+            }
+
+            Tick();
+            Tick();
+            Walk();
+            Tick();
+            Assert.That(_runner.CurrentDialogueId, Is.EqualTo(GirlSeatChangeFlow.ConfrontDialogue));
+            _runner.Abort();
+
+            Assert.That(_girl.Outcome, Is.EqualTo("failed: confrontation aborted"));
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(3));
+            Assert.That(_seats.GetState(GirlSeat), Is.EqualTo(SeatState.Free));
+            Assert.That(_seats.GetOccupant(StandSeat), Is.EqualTo(SeatOccupant.ForNpc(Girl)));
+            Assert.That(_gameState.ActiveModeCount, Is.Zero);
+        }
+
+        [Test]
+        public void Girl_AbortedWarningDialogue_NothingMoves()
+        {
+            RefuseQuanAfterFindingTheGallery();
+            _story.Set(StoryFlags.QuanIdentityConfirmed, true);
+            StartGirlDialogue();
+            Choose("Bạn có bạn trai chưa?");
+            _runner.Abort();
+            Tick();
+            Tick();
+
+            Assert.That(_girl.State, Is.EqualTo(EventRunState.NotRun));
+            Assert.That(_seats.GetOccupant(GirlSeat), Is.EqualTo(SeatOccupant.ForNpc(Girl)));
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(3));
+        }
+
+        // ---------- Feedback round (DL-494 – DL-497) ----------
+
+        [Test]
+        public void Girl_DestinationTaken_FailsBeforeAnythingChanges_NoConfrontation_NoTime()
+        {
+            RefuseQuanAfterFindingTheGallery();
+            _story.Set(StoryFlags.QuanIdentityConfirmed, true);
+            _seats.PlaceInitial(StandSeat, SeatOccupant.ForNpc(new NpcId("NPC_OTHER")), false);
+            WarnTheGirl();
+            Tick();
+            Tick();
+
+            Assert.That(_girl.Outcome, Does.StartWith("failed: T1-09 is not free"), "no other seat, no standing substitute (DL-494)");
+            Assert.That(_seats.GetOccupant(GirlSeat), Is.EqualTo(SeatOccupant.ForNpc(Girl)), "she keeps her seat");
+            Assert.That(_mover.TryGetPosition(Girl, out Vector2 at) && Mathf.Abs(at.x - 9.75f) < 0.01f, Is.True);
+            Assert.That(_runner.IsRunning, Is.False, "no confrontation");
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(3), "a failed event costs no time");
+            Assert.That(_gameState.ActiveModeCount, Is.Zero);
+        }
+
+        [Test]
+        public void Girl_SeatChange_EndsOnT109_HerOldSeatIsFree_AndSheHoldsOnlyOneSeat()
+        {
+            RefuseQuanAfterFindingTheGallery();
+            _story.Set(StoryFlags.QuanIdentityConfirmed, true);
+            WarnTheGirl();
+            Tick();
+            Tick();
+            Walk();
+
+            Assert.That(_girl.TargetSeat, Is.EqualTo(StandSeat));
+            Assert.That(_seats.GetState(StandSeat), Is.EqualTo(SeatState.OccupiedByNpc));
+            Assert.That(_seats.GetOccupant(StandSeat), Is.EqualTo(SeatOccupant.ForNpc(Girl)));
+            Assert.That(_seats.GetState(GirlSeat), Is.EqualTo(SeatState.Free));
+            Assert.That(_seats.TryGetSeatOf(SeatOccupant.ForNpc(Girl), out SeatId held) && held == StandSeat, Is.True);
+        }
+
+        [Test]
+        public void Girl_Confrontation_SuspiciousBeat_ThenAPause_ThenTheReveal()
+        {
+            RefuseQuanAfterFindingTheGallery();
+            _story.Set(StoryFlags.QuanIdentityConfirmed, true);
+            WarnTheGirl();
+            Tick();
+            Tick();
+            Walk();
+            Tick();
+            Advance();
+            Advance();
+            Advance(); // "Đừng nói nhiều, mau đưa cho mình xem thử." → the shock line
+
+            Assert.That(_view.Lines.Last(), Is.EqualTo(("Cô gái", "Trời, cậu chụp mình nhiều như vậy à...")));
+            Assert.That(_view.Lines.Last().Text, Does.Not.Contain("đẹp"), "the positive reaction is not given away in the shock line");
+            Advance();
+            Assert.That(_view.Lines.Last(), Is.EqualTo(("Quân", "...")), "a separate beat: the pause before the reveal");
+            Advance();
+            Assert.That(_view.Lines.Last(), Is.EqualTo(("Cô gái", "Thật ra... cũng đẹp đấy.")));
+            Advance();
+            Assert.That(_view.Lines.Last().Text, Is.EqualTo("Sau này cứ đường đường chính chính mà chụp hình cho mình nhé."));
+        }
+
+        [Test]
+        public void Quan_ThreeSpots_StudentIdAndWatchAreNeutral_ThePocketHoldsThePhotos()
+        {
+            ReachQuanChoices();
+            Choose("Investigate");
+            Tick();
+            Assert.That(_investigate.SpotIds, Is.EqualTo(new[] { "QUAN_STUDENT_ID", "QUAN_PINK_WATCH", "QUAN_SHIRT_POCKET" }));
+
+            SpotResult card = Investigate("QUAN_STUDENT_ID");
+            Assert.That(card.IsClue, Is.False);
+            Assert.That(card.ThoughtText, Is.EqualTo("Ảnh trên thẻ trông chẳng giống anh ta lắm... chắc là chụp từ hồi năm nhất thôi."));
+            SpotResult watch = Investigate("QUAN_PINK_WATCH");
+            Assert.That(watch.IsClue, Is.False);
+            Assert.That(watch.ThoughtText, Is.EqualTo("Một cái đồng hồ màu hồng."));
+            Assert.That(_story.Get(StoryFlags.QuanGalleryFound), Is.False, "neither is a clue");
+
+            SpotResult pocket = Investigate("QUAN_SHIRT_POCKET");
+            Assert.That(pocket.IsClue, Is.True);
+            Assert.That(pocket.InfoText, Does.Contain("kẹp tóc màu hồng"));
+            Assert.That(_story.Get(StoryFlags.QuanGalleryFound), Is.True);
+            Assert.That(_investigate.RemainingAttempts, Is.Zero, "three completed investigations: the day's budget is used up");
+        }
+
+        [Test]
+        public void Girl_InvestigateIsAvailableFromTheStart_BeforeQuansPhotos()
+        {
+            Assert.That(_story.Get(StoryFlags.QuanGalleryFound), Is.False);
+            StartGirlDialogue();
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Chào bạn...", "Investigate", "Mà thôi." }), "every character always offers Investigate (DL-498)");
+            Choose("Investigate");
+            Tick();
+            Assert.That(_investigate.IsActive, Is.True);
+            Assert.That(_investigate.SpotIds, Is.EqualTo(new[] { "GIRL_NECKLACE", "GIRL_PINK_WATCH", "GIRL_HAIR_CLIP" }));
+            _investigate.Exit();
+            Tick();
+        }
+
+        [Test]
+        public void Girl_ThreeSpots_NecklaceAndWatchAreNeutral_TheClipConfirmsHerIdentity()
+        {
+            RefuseQuanAfterFindingTheGallery(); // 1 used: Quân's pocket
+            StartGirlDialogue();
+            Choose("Investigate");
+            Tick();
+            Assert.That(_investigate.SpotIds, Is.EqualTo(new[] { "GIRL_NECKLACE", "GIRL_PINK_WATCH", "GIRL_HAIR_CLIP" }));
+
+            Assert.That(Investigate("GIRL_NECKLACE").ThoughtText, Is.EqualTo("Chiếc vòng cổ này tinh xảo thật đấy."));
+            Assert.That(_investigate.RemainingAttempts, Is.EqualTo(1));
+            SpotResult clip = Investigate("GIRL_HAIR_CLIP");
+            Assert.That(clip.IsClue, Is.True);
+            Assert.That(_story.Get(StoryFlags.QuanIdentityConfirmed), Is.True);
+            Assert.That(_investigate.RemainingAttempts, Is.Zero);
+            Assert.That(_investigate.CanInvestigate("GIRL_PINK_WATCH"), Is.False, "a fourth investigation today is blocked");
+            _investigate.Exit();
+            Tick();
+
+            StartGirlDialogue();
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Chào bạn...", "Investigate", "Bạn có bạn trai chưa?", "Mà thôi." }), "the warning unlocks as before");
+        }
+
+        [Test]
+        public void DailyBudget_SharedByQuanAndTheGirl_StationsDoNotResetIt_ANewDayDoes()
+        {
+            RefuseQuanAfterFindingTheGallery(); // 1 used
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(3));
+            StartGirlDialogue();
+            Choose("Investigate");
+            Tick();
+            Investigate("GIRL_NECKLACE");
+            Assert.That(Investigate("GIRL_PINK_WATCH").ThoughtText, Is.EqualTo("Một cái đồng hồ màu hồng."));
+            Assert.That(_investigate.CanInvestigate("GIRL_HAIR_CLIP"), Is.False, "the clue is blocked too once the day's 3 are used");
+            _investigate.Exit();
+            Tick();
+
+            _journey.Spend(2, "test: two more stations");
+            Assert.That(_investigate.RemainingAttempts, Is.Zero, "advancing stations does not reset the budget");
+
+            _investigate.Budget.StartNewDay();
+            Assert.That(_investigate.RemainingAttempts, Is.EqualTo(3));
+            StartGirlDialogue();
+            Choose("Investigate");
+            Tick();
+            Assert.That(Investigate("GIRL_HAIR_CLIP").IsClue, Is.True);
+            Assert.That(_story.Get(StoryFlags.QuanIdentityConfirmed), Is.True);
+        }
+
+        // ---------- Khánh ----------
+
+        [Test]
+        public void Khanh_AskingAboutTheOccasion_CostsOneStation_AfterTheDialogue_Once()
+        {
+            _player.FinishStandUp(); // standing: Báo (station 1) waits, so the mode check below is about Khánh's dialogue only
+            StartKhanh();
+            Choose("Không được đem hoa lên tàu.");
+            Advance();
+            Choose("Có dịp gì quan trọng sao?");
+            Tick();
+            Assert.That(_journey.CurrentStationIndex, Is.Zero, "never inside the dialogue");
+            Assert.That(_view.Lines.Last().Text, Is.EqualTo("Tôi đang chuẩn bị cầu hôn bạn gái, chúng tôi đã quen nhau 2 năm rồi."));
+
+            Choose("Chúc may mắn");
+            Advance();
+            Advance();
+            Assert.That(_runner.IsRunning, Is.False);
+            Tick();
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(1));
+            Assert.That(_gameState.CurrentMode, Is.EqualTo(GameMode.Gameplay), "the player is not left in a dialogue or locked state");
+            Assert.That(_inputLock.IsLocked, Is.False);
+
+            StartKhanh();
+            Choose("Không được đem hoa lên tàu.");
+            Advance();
+            Choose("Có dịp gì quan trọng sao?");
+            Choose("Chúc may mắn");
+            Advance();
+            Advance();
+            Tick();
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(1), "the same question is charged once");
+        }
+
+        [Test]
+        public void Khanh_OtherChoices_CostNoTime_AndAnAbortedDialogueCostsNothing()
+        {
+            StartKhanh();
+            Choose("Sao anh lại đem hoa lên tàu vậy");
+            Choose("Thời gian...");
+            Advance();
+            Advance();
+            Advance();
+            Choose("Chúc may mắn");
+            Advance();
+            Advance();
+            Tick();
+            Assert.That(_journey.CurrentStationIndex, Is.Zero);
+            Assert.That(_story.Get(StoryFlags.KhanhProposalInfo), Is.True, "existing flags unchanged");
+
+            StartKhanh();
+            Choose("Không được đem hoa lên tàu.");
+            Advance();
+            Choose("Có dịp gì quan trọng sao?");
+            _runner.Abort();
+            Tick();
+            Assert.That(_journey.CurrentStationIndex, Is.Zero);
+        }
+
+        // ---------- Helpers ----------
+
+        private void ReachBaoChoices()
+        {
+            _journey.AdvanceTo(1, "test departure");
+            Tick();
+            Walk();
+            Tick();
+            Advance();
+            Advance();
+            Tick();
+            Assert.That(_runner.CurrentDialogueId, Is.EqualTo(BaoEventFlow.RequestDialogue));
+        }
+
+        private void GiveBaoTheSeat()
+        {
+            ReachBaoChoices();
+            Choose("Được thôi...");
+            Advance();
+            Tick();
+            _player.FinishStandUp();
+            Walk();
+            Assert.That(_bao.Outcome, Is.EqualTo("seat given"));
+        }
+
+        private void RefuseBao()
+        {
+            ReachBaoChoices();
+            Choose("Không, tôi cũng mệt mà.");
+            Advance();
+            Tick();
+            Walk();
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(2));
+        }
+
+        private void ReachQuanChoices()
+        {
+            RefuseBao();
+            Tick();
+            Walk();
+            Tick();
+            for (int i = 0; i < 4; i++)
+            {
+                Advance();
+            }
+
+            Tick();
+            Assert.That(_runner.CurrentDialogueId, Is.EqualTo(QuanEventFlow.RequestDialogue));
+            Assert.That(_view.Lines.Last(), Is.EqualTo(("NVC", "Ờm được rồi để tôi suy nghĩ đã.")));
+        }
+
+        private void RefuseQuanAfterFindingTheGallery()
+        {
+            ReachQuanChoices();
+            Choose("Investigate");
+            Tick();
+            _investigate.BeginHold("QUAN_SHIRT_POCKET");
+            _investigate.Tick(1f);
+            _investigate.Exit();
+            Tick();
+            Choose("Không");
+            Advance();
+            Advance();
+            Tick();
+            Walk();
+            Assert.That(_quan.Outcome, Is.EqualTo("refused"));
+        }
+
+        private void WarnTheGirl()
+        {
+            StartGirlDialogue();
+            Choose("Bạn có bạn trai chưa?");
+            for (int i = 0; i < 7; i++)
+            {
+                Advance();
+            }
+        }
+
+        /// <summary>Holds a spot of the open Investigate session until it completes; returns its result.</summary>
+        private SpotResult Investigate(string spotId)
+        {
+            var results = new List<SpotResult>();
+            _investigate.SpotCompleted += results.Add;
+            Assert.That(_investigate.BeginHold(spotId), Is.True, spotId);
+            _investigate.Tick(1f);
+            _investigate.SpotCompleted -= results.Add;
+            Assert.That(results.Count, Is.EqualTo(1), spotId);
+            return results[0];
+        }
+
+        private void StartGirlDialogue()
+        {
+            Assert.That(_runner.StartDialogue(new DialogueId("D1_PINK_HAIR_GIRL"), new DialogueContext(Girl, DialogueStartSource.PlayerInteraction)),
+                Is.EqualTo(DialogueStartResult.Started));
+        }
+
+        private void StartKhanh()
+        {
+            Assert.That(_runner.StartDialogue(new DialogueId("D1_KHANH"), new DialogueContext(new NpcId(NpcIds.Khanh), DialogueStartSource.PlayerInteraction)),
+                Is.EqualTo(DialogueStartResult.Started));
+        }
+
+        private void Tick(float deltaTime = 0.016f)
+        {
+            _director.Tick();
+            _bao.Tick(deltaTime);
+            _quan.Tick(deltaTime);
+            _girl.Tick(deltaTime);
+        }
+
+        private void Walk()
+        {
+            for (int i = 0; i < 600 && (_mover.IsMoving(Bao) || _mover.IsMoving(Quan) || _mover.IsMoving(Girl)); i++)
+            {
+                _mover.Tick(0.1f);
+            }
+
+            _mover.Tick(0.1f);
+        }
+
+        private void Advance() => _view.RaiseAdvance();
+
+        private void Choose(string text)
+        {
+            string[] choices = _view.Choices.Last();
+            int index = Array.IndexOf(choices, text);
+            Assert.That(index, Is.GreaterThanOrEqualTo(0), $"'{text}' in [{string.Join(" | ", choices)}]");
+            _view.RaiseChoice(index);
+        }
+
+        private static void Set(SerializedObject serialized, string field, float value) =>
+            serialized.FindProperty(field + "._value").floatValue = value;
+
+        private sealed class FakePlayer : IPlayer
+        {
+            private readonly SeatRegistry _seats;
+
+            public FakePlayer(SeatRegistry seats)
+            {
+                _seats = seats;
+            }
+
+            public SeatId? CurrentSeat { get; set; }
+
+            public Vector2 InteractionOrigin => Vector2.zero;
+
+            public int StandUpRequests { get; private set; }
+
+            public void RequestStandUp() => StandUpRequests++;
+
+            public void FinishStandUp()
+            {
+                _seats.Release(CurrentSeat.Value, SeatOccupant.Player);
+                CurrentSeat = null;
+            }
+
+            /// <summary>What PlayerController.TrySit does for a standing player.</summary>
+            public SeatRequestResult Sit(SeatId seat)
+            {
+                SeatRequestResult result = _seats.TryOccupy(seat, SeatOccupant.Player);
+                if (result == SeatRequestResult.Accepted)
+                {
+                    CurrentSeat = seat;
+                }
+
+                return result;
+            }
+        }
+
+        private sealed class FakeThought : IThoughtView
+        {
+            public event Action Closed;
+
+            public List<string> Shown { get; } = new List<string>();
+
+            public bool IsShowing { get; private set; }
+
+            public void ShowThought(string text)
+            {
+                Shown.Add(text);
+                IsShowing = true;
+            }
+
+            public void Hide()
+            {
+                IsShowing = false;
+                Closed?.Invoke();
+            }
+        }
+
+        private sealed class FakePrompt : IConfirmPromptView
+        {
+            private Action _onConfirm;
+            private Action _onCancel;
+
+            public bool IsShowing { get; private set; }
+
+            public string Title { get; private set; }
+
+            public string Body { get; private set; }
+
+            public string ConfirmLabel { get; private set; }
+
+            public string CancelLabel { get; private set; }
+
+            public void Show(string title, string body, string confirmLabel, string cancelLabel, Action onConfirm, Action onCancel)
+            {
+                Title = title;
+                Body = body;
+                ConfirmLabel = confirmLabel;
+                CancelLabel = cancelLabel;
+                _onConfirm = onConfirm;
+                _onCancel = onCancel;
+                IsShowing = true;
+            }
+
+            public void Hide()
+            {
+                IsShowing = false;
+                _onConfirm = null;
+                _onCancel = null;
+            }
+
+            public void Confirm() => Answer(_onConfirm);
+
+            public void Cancel() => Answer(_onCancel);
+
+            private void Answer(Action callback)
+            {
+                if (!IsShowing)
+                {
+                    return;
+                }
+
+                Hide();
+                callback?.Invoke();
+            }
+        }
+
+        private sealed class RecordingView : IDialogueView
+        {
+            public event Action AdvanceRequested;
+
+            public event Action<int> ChoiceSelected;
+
+            public List<(string Speaker, string Text)> Lines { get; } = new List<(string, string)>();
+
+            public List<string[]> Choices { get; } = new List<string[]>();
+
+            public void ShowLine(string speaker, string text) => Lines.Add((speaker, text));
+
+            public void ShowChoices(IReadOnlyList<string> choiceTexts) => Choices.Add(choiceTexts.ToArray());
+
+            public void Hide()
+            {
+            }
+
+            public void RaiseAdvance() => AdvanceRequested?.Invoke();
+
+            public void RaiseChoice(int index) => ChoiceSelected?.Invoke(index);
+        }
+    }
+}

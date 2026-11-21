@@ -1,0 +1,39 @@
+{
+  "dialogueId": "D1_PINK_HAIR_GIRL",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "Cô gái",
+      "text": "…",
+      "choices": [
+        { "text": "Chào bạn...", "next": "hello_nvc" },
+        {
+          "text": "Investigate",
+          "effects": [ { "type": "Command", "command": "OPEN_INVESTIGATE", "args": "NPC_PINK_HAIR_GIRL" } ]
+        },
+        {
+          "text": "Bạn có bạn trai chưa?",
+          "condition": "D1_QUAN_GALLERY_FOUND && D1_QUAN_IDENTITY_CONFIRMED && !D1_QUAN_SEAT_GIVEN && !D1_GIRL_WARNED",
+          "effects": [
+            { "type": "SetFlag", "flag": "D1_GIRL_WARNED", "value": "true" },
+            { "type": "AwardMerit", "awardId": "D1_MERIT_GIRL_WARNED" },
+            { "type": "Command", "command": "GIRL_CONFRONT_QUAN", "args": "Vãi nho, như vậy mà cũng được nữa sao." }
+          ],
+          "next": "warn_1"
+        },
+        { "text": "Mà thôi." }
+      ]
+    },
+    { "id": "hello_nvc", "speaker": "NVC", "text": "Chào bạn.", "next": "hello_girl" },
+    { "id": "hello_girl", "speaker": "Cô gái", "text": "Chào cậu.", "next": "metro_nvc" },
+    { "id": "metro_nvc", "speaker": "NVC", "text": "Bạn hay đi metro tuyến này à?", "next": "metro_girl" },
+    { "id": "metro_girl", "speaker": "Cô gái", "text": "Ừ, mình đi tuyến này khá thường xuyên. Đi tàu cũng tiện, không phải lo kẹt xe." },
+    { "id": "warn_1", "speaker": "NVC", "text": "Ờm, mình có thể hỏi bạn có bạn trai chưa được không?", "next": "warn_2" },
+    { "id": "warn_2", "speaker": "Cô gái", "text": "Trời, cậu hỏi thẳng như vậy luôn hả?", "next": "warn_3" },
+    { "id": "warn_3", "speaker": "NVC", "text": "Không phải không phải, thật ra là do mình có chuyện quan trọng.", "next": "warn_4" },
+    { "id": "warn_4", "speaker": "Cô gái", "text": "Chuyện gì mà cậu phải hỏi tớ như vậy chứ?", "next": "warn_5" },
+    { "id": "warn_5", "speaker": "NVC", "text": "Ờm bạn nam mặc áo xanh kia tớ thấy có rất nhiều tấm ảnh của cậu trên metro, tớ thấy cũng hơi lạ nên mới hỏi cậu.", "next": "warn_6" },
+    { "id": "warn_6", "speaker": "Cô gái", "text": "Gì cơ, mình không hề quen cậu ấy, lát nữa mình sẽ hỏi chuyện này cho rõ ràng, cảm ơn cậu nhiều nhé.", "next": "warn_7" },
+    { "id": "warn_7", "speaker": "NVC", "text": "Ờm được vậy cậu tự cẩn thận nhé." }
+  ]
+}

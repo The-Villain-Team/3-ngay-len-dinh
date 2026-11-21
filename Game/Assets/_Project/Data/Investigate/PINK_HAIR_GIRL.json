@@ -1,0 +1,26 @@
+{
+  "npcId": "NPC_PINK_HAIR_GIRL",
+  "spots": [
+    {
+      "id": "GIRL_NECKLACE",
+      "region": { "x": -0.22, "y": 1.8, "width": 0.44, "height": 0.28 },
+      "clue": "false",
+      "thought": "Chiếc vòng cổ này tinh xảo thật đấy."
+    },
+    {
+      "id": "GIRL_PINK_WATCH",
+      "region": { "x": -0.64, "y": 0.84, "width": 0.38, "height": 0.32 },
+      "clue": "false",
+      "thought": "Một cái đồng hồ màu hồng."
+    },
+    {
+      "id": "GIRL_HAIR_CLIP",
+      "region": { "x": 0.05, "y": 2.15, "width": 0.4, "height": 0.35 },
+      "clue": "true",
+      "thought": "Khoan... chiếc kẹp tóc màu hồng này giống hệt chi tiết trong mấy tấm ảnh mình vừa xem.",
+      "effects": [
+        { "type": "SetFlag", "flag": "D1_QUAN_IDENTITY_CONFIRMED", "value": "true" }
+      ]
+    }
+  ]
+}

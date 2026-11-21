@@ -59,7 +59,9 @@ namespace CongQuaExpress.Tests.EditMode
                 }
             }
 
-            Assert.That(count, Is.EqualTo(23));
+            // 23 train-slice values + 3 Investigate values added by P1-30 (attempt budget, Focus View size and offset)
+            // + 2 Investigate screen values added by P1-31 (NPC height share, NPC screen position).
+            Assert.That(count, Is.EqualTo(28));
         }
 
         [Test]

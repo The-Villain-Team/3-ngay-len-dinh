@@ -1,0 +1,676 @@
+using System.Collections;
+using System.Collections.Generic;
+using CongQuaExpress.Core;
+using CongQuaExpress.Interaction;
+using TMPro;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+
+namespace CongQuaExpress.UI
+{
+    /// <summary>
+    /// Focus View, the Investigate screen (P1-31; rules DL-477; presentation DL-486): a centred inspection window over the gameplay scene,
+    /// which stays visible behind it, blurred and darkened (a blurred snapshot taken when the window opens). Inside the window: the
+    /// investigated NPC alone and enlarged (rendered by the <see cref="InvestigateStage"/> into a picture), the spots on it, the attempt
+    /// counter, the result line, the thought and the instructions. Generic and data-driven: one highlight per spot of the active set, placed
+    /// from the spot's NPC-local region (<see cref="SpotDefinition.Region"/>, the only spot field the view reads, so it never learns which
+    /// spot is the clue) through the stage camera into the picture. The session (P1-30) still owns the FocusView mode, the input lock and its
+    /// camera override.
+    /// <list type="bullet">
+    /// <item>Shows spot state: Available, held (fill = hold progress), Investigated, or blocked (<see cref="IInvestigateSession.CanInvestigate"/>
+    /// false: the attempt rule). Unseen spots are hidden.</item>
+    /// <item>Hold with the left mouse button on a spot; release or leaving the spot cancels (INT-09). The session allows one hold at a time.</item>
+    /// <item>On completion: the info line (<see cref="SpotResult.InfoText"/>) appears on the screen, then the thought opens in the existing
+    /// Thought UI (<see cref="ThoughtView"/>, P1-23). While a thought is open, holds are ignored.</item>
+    /// <item>ESC (UI/Cancel): closes an open thought first; otherwise leaves Investigate (<see cref="IInvestigateSession.Exit"/>, which restores
+    /// mode, camera, seat and pose).</item>
+    /// <item>First-use tutorial banner on the first session of the run (GDD §8.1 text, DL-477).</item>
+    /// </list>
+    /// The owner calls <see cref="Bind"/> once; the session is ticked by its owner, not by the view.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class FocusView : MonoBehaviour
+    {
+        [SerializeField] private GameObject _root;
+        [SerializeField] private RectTransform _spotContainer;
+        [SerializeField] private RectTransform _spotTemplate;
+        [SerializeField] private GameObject _tutorialBanner;
+        [SerializeField] private TMP_Text _tutorialText;
+        [SerializeField] private GameObject _infoPanel;
+        [SerializeField] private TMP_Text _infoText;
+        [SerializeField] private TMP_Text _attemptsText;
+        [SerializeField] private TMP_Text _hintText;
+        [SerializeField] private InvestigateStage _stage;
+        [SerializeField] private ThoughtView _thoughtView;
+        [SerializeField] private RawImage _npcView;
+        [SerializeField] private RawImage _backdrop;
+        [SerializeField] private CanvasGroup _screenGroup;
+        [SerializeField] private InputActionReference _point;
+        [SerializeField] private InputActionReference _click;
+        [SerializeField] private InputActionReference _cancel;
+        [SerializeField] private Color _availableColor = new Color(0.35f, 0.9f, 1f, 0.08f);
+        [SerializeField] private Color _blockedColor = new Color(0.55f, 0.55f, 0.55f, 0.05f);
+        [SerializeField] private Color _investigatedColor = new Color(0.4f, 0.85f, 0.5f, 0.08f);
+        [SerializeField] private Color _heldColor = new Color(1f, 0.9f, 0.3f, 0.15f);
+        [SerializeField] private Color _hoverColor = new Color(0.6f, 0.95f, 1f, 0.22f);
+
+        private readonly Dictionary<string, SpotWidget> _widgets = new Dictionary<string, SpotWidget>();
+        private readonly Dictionary<NpcId, InvestigateSet> _sets = new Dictionary<NpcId, InvestigateSet>();
+        private IInvestigateSession _session;
+        private ThoughtView _thought;
+        private bool _tutorialUsed;
+        private bool _thoughtOpenedByView;
+        private bool _initialized;
+        private int _openCount;
+        private RenderTexture _backdropTexture;
+        private string _hoveredSpotId;
+
+        public bool IsShowing => _root != null && _root.activeSelf;
+
+        public bool IsTutorialShowing => _tutorialBanner != null && _tutorialBanner.activeSelf;
+
+        public string InfoText => _infoPanel != null && _infoPanel.activeSelf ? _infoText.text : string.Empty;
+
+        public string AttemptsText => _attemptsText != null && _attemptsText.gameObject.activeSelf ? _attemptsText.text : string.Empty;
+
+        public int SpotWidgetCount => _widgets.Count;
+
+        /// <param name="sets">Spot layout data; the view reads only <see cref="SpotDefinition.Region"/>.</param>
+        /// <param name="stage">The isolated NPC presentation; null = the view's own serialized stage.</param>
+        /// <param name="thought">The game's normal Thought UI (P1-23) for result thoughts (the Investigate window has no thought panel of its own).</param>
+        public void Bind(IInvestigateSession session, IEnumerable<InvestigateSet> sets, InvestigateStage stage = null, ThoughtView thought = null)
+        {
+            Initialize();
+            Unbind();
+            _session = session;
+            if (stage != null)
+            {
+                _stage = stage;
+            }
+
+            _thought = thought != null ? thought : _thoughtView;
+            _sets.Clear();
+            if (sets != null)
+            {
+                foreach (InvestigateSet set in sets)
+                {
+                    if (set != null)
+                    {
+                        _sets[set.Npc] = set;
+                    }
+                }
+            }
+
+            if (_session == null)
+            {
+                return;
+            }
+
+            _session.Started += OnStarted;
+            _session.SpotStateChanged += OnSpotChanged;
+            _session.HoldProgressChanged += OnHoldChanged;
+            _session.RemainingAttemptsChanged += OnAttemptsChanged;
+            _session.SpotCompleted += OnSpotCompleted;
+            _session.Exited += OnExited;
+            if (_session.IsActive)
+            {
+                OnStarted(_session.Npc);
+            }
+        }
+
+        /// <summary>Screen-space rectangle of a spot (null when the spot or the NPC position is unknown). Also used by tests.</summary>
+        public Rect? GetSpotScreenRect(string spotId)
+        {
+            if (_session == null || !_session.IsActive || !_sets.TryGetValue(_session.Npc, out InvestigateSet set)
+                || !set.TryGetSpot(spotId, out SpotDefinition spot) || _stage == null || !_stage.TryGetAnchor(out Vector2 npc))
+            {
+                return null;
+            }
+
+            Camera camera = ViewCamera();
+            if (camera == null)
+            {
+                return null;
+            }
+
+            // Stage camera viewport (0..1 inside the NPC picture) → the picture's rectangle on the screen.
+            Rect region = spot.Region;
+            Rect picture = NpcViewScreenRect;
+            Vector3 a = camera.WorldToViewportPoint(new Vector3(npc.x + region.xMin, npc.y + region.yMin, 0f));
+            Vector3 b = camera.WorldToViewportPoint(new Vector3(npc.x + region.xMax, npc.y + region.yMax, 0f));
+            Vector2 min = picture.min + Vector2.Scale(new Vector2(Mathf.Min(a.x, b.x), Mathf.Min(a.y, b.y)), picture.size);
+            Vector2 max = picture.min + Vector2.Scale(new Vector2(Mathf.Max(a.x, b.x), Mathf.Max(a.y, b.y)), picture.size);
+            return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+        }
+
+        /// <summary>Screen rectangle of the enlarged NPC picture inside the window.</summary>
+        public Rect NpcViewScreenRect
+        {
+            get
+            {
+                if (_npcView == null)
+                {
+                    return new Rect(0f, 0f, Screen.width, Screen.height);
+                }
+
+                var corners = new Vector3[4];
+                _npcView.rectTransform.GetWorldCorners(corners);
+                Canvas canvas = _npcView.canvas;
+                Camera uiCamera = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
+                Vector2 min = RectTransformUtility.WorldToScreenPoint(uiCamera, corners[0]);
+                Vector2 max = RectTransformUtility.WorldToScreenPoint(uiCamera, corners[2]);
+                return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+            }
+        }
+
+        /// <summary>True once the blurred snapshot of the gameplay screen is behind the window (Play Mode only).</summary>
+        public bool HasBlurredBackdrop => _backdrop != null && _backdrop.enabled && _backdrop.texture != null;
+
+        /// <summary>
+        /// One frame of pointer input (called from <see cref="Update"/> with the Input System values; public for tests). A press on a spot
+        /// starts a hold; releasing, or leaving the held spot, cancels it. Ignored while a thought is open or over other UI.
+        /// </summary>
+        public void HandlePointer(Vector2 screenPosition, bool pressedThisFrame, bool isPressed)
+        {
+            if (_session == null || !_session.IsActive)
+            {
+                return;
+            }
+
+            if (IsThoughtShowing)
+            {
+                SetHovered(null);
+                _session.CancelHold();
+                return;
+            }
+
+            SetHovered(SpotAt(screenPosition));
+            string held = _session.HeldSpotId;
+            if (held != null)
+            {
+                Rect? rect = GetSpotScreenRect(held);
+                if (!isPressed || rect == null || !rect.Value.Contains(screenPosition))
+                {
+                    _session.CancelHold();
+                }
+
+                return;
+            }
+
+            if (pressedThisFrame && !UiPointerGuard.IsOverUi(screenPosition))
+            {
+                string spot = SpotAt(screenPosition);
+                if (spot != null)
+                {
+                    _session.BeginHold(spot);
+                }
+            }
+        }
+
+        /// <summary>ESC: closes an open thought first, otherwise leaves Investigate (called from <see cref="Update"/>; public for tests).</summary>
+        public void HandleCancel()
+        {
+            if (_session == null || !_session.IsActive)
+            {
+                return;
+            }
+
+            if (IsThoughtShowing)
+            {
+                _thought.RequestClose();
+                return;
+            }
+
+            _session.Exit();
+        }
+
+        /// <summary>The spot under the pointer (highlighted, P1-31 "highlight Spot đang được trỏ tới"); null when none.</summary>
+        public string HoveredSpotId => _hoveredSpotId;
+
+        private bool IsThoughtShowing => _thought != null && _thought.IsShowing;
+
+        private void SetHovered(string spotId)
+        {
+            if (_hoveredSpotId == spotId)
+            {
+                return;
+            }
+
+            _hoveredSpotId = spotId;
+            RefreshAll();
+        }
+
+        private void Awake()
+        {
+            Initialize();
+        }
+
+        /// <summary>One-time set-up; also run by <see cref="Bind"/> so the view works before <c>Awake</c> (EditMode tests).</summary>
+        private void Initialize()
+        {
+            if (_initialized)
+            {
+                return;
+            }
+
+            _initialized = true;
+            UiText.ShowLiterally(_tutorialText);
+            UiText.ShowLiterally(_infoText);
+            UiText.ShowLiterally(_attemptsText);
+            UiText.ShowLiterally(_hintText);
+            if (_tutorialText != null)
+            {
+                _tutorialText.text = UiMessages.InvestigateTutorial;
+            }
+
+            if (_hintText != null)
+            {
+                _hintText.text = UiMessages.InvestigateHint;
+            }
+
+            if (_spotTemplate != null)
+            {
+                _spotTemplate.gameObject.SetActive(false);
+            }
+
+            Hide();
+        }
+
+        private void OnEnable()
+        {
+            Enable(_point);
+            Enable(_click);
+            Enable(_cancel);
+        }
+
+        private void OnDestroy()
+        {
+            Unbind();
+        }
+
+        private void Update()
+        {
+            if (_session == null || !_session.IsActive)
+            {
+                return;
+            }
+
+            if (_cancel != null && _cancel.action != null && _cancel.action.WasPressedThisFrame())
+            {
+                HandleCancel();
+                if (!_session.IsActive)
+                {
+                    return;
+                }
+            }
+
+            if (_point != null && _point.action != null && _click != null && _click.action != null)
+            {
+                HandlePointer(_point.action.ReadValue<Vector2>(), _click.action.WasPressedThisFrame(), _click.action.IsPressed());
+            }
+        }
+
+        private void LateUpdate()
+        {
+            if (_session == null || !_session.IsActive)
+            {
+                return;
+            }
+
+            // The camera override moves smoothly, so the highlights follow the spots every frame.
+            foreach (KeyValuePair<string, SpotWidget> pair in _widgets)
+            {
+                Place(pair.Key, pair.Value);
+            }
+        }
+
+        private void OnStarted(NpcId npc)
+        {
+            ClearWidgets();
+            _root.SetActive(true);
+            Canvas.ForceUpdateCanvases();
+            if (_stage != null)
+            {
+                Rect picture = NpcViewScreenRect;
+                _stage.Show(npc, new Vector2Int(Mathf.RoundToInt(picture.width), Mathf.RoundToInt(picture.height)));
+                if (_npcView != null)
+                {
+                    _npcView.texture = _stage.Texture;
+                }
+            }
+
+            if (Application.isPlaying)
+            {
+                StartCoroutine(CaptureBackdrop(++_openCount));
+            }
+
+            _infoPanel.SetActive(false);
+            _tutorialBanner.SetActive(!_tutorialUsed);
+            _tutorialUsed = true;
+            foreach (string spotId in _session.SpotIds)
+            {
+                RectTransform rect = Instantiate(_spotTemplate, _spotContainer);
+                rect.name = "Spot " + spotId;
+                rect.gameObject.SetActive(true);
+                var widget = new SpotWidget(rect, rect.GetComponent<Image>(), FindFill(rect));
+                _widgets.Add(spotId, widget);
+                Place(spotId, widget);
+            }
+
+            RefreshAll();
+        }
+
+        private void OnSpotChanged(string spotId, SpotState state) => RefreshAll();
+
+        private void OnHoldChanged(string spotId, float progress) => RefreshAll();
+
+        private void OnAttemptsChanged(int remaining) => RefreshAll();
+
+        private void OnSpotCompleted(SpotResult result)
+        {
+            _infoPanel.SetActive(result.InfoText.Length > 0);
+            _infoText.text = result.InfoText;
+            if (result.ThoughtText.Length > 0 && _thought != null)
+            {
+                _thought.ShowThought(result.ThoughtText);
+                _thoughtOpenedByView = true;
+            }
+
+            RefreshAll();
+        }
+
+        private void OnExited(NpcId npc)
+        {
+            if (_thoughtOpenedByView && IsThoughtShowing)
+            {
+                _thought.Hide();
+            }
+
+            _thoughtOpenedByView = false;
+            if (_stage != null)
+            {
+                _stage.Hide();
+            }
+
+            if (_npcView != null)
+            {
+                _npcView.texture = null;
+            }
+
+            Hide();
+        }
+
+        /// <summary>
+        /// Background of the window (DL-486): one snapshot of the gameplay screen taken at the end of the opening frame, while the window is
+        /// still transparent, then blurred cheaply (downsampled by 16 in halving steps and upsampled twice with bilinear filtering) and shown
+        /// darkened behind the window. A still image, not a live blur: gameplay input is locked during Investigate.
+        /// </summary>
+        private IEnumerator CaptureBackdrop(int openCount)
+        {
+            if (_backdrop == null || _screenGroup == null)
+            {
+                yield break;
+            }
+
+            _screenGroup.alpha = 0f;
+            yield return new WaitForEndOfFrame();
+            if (openCount != _openCount || _session == null || !_session.IsActive)
+            {
+                _screenGroup.alpha = 1f;
+                yield break;
+            }
+
+            RenderTexture screen = RenderTexture.GetTemporary(Screen.width, Screen.height, 0);
+            ScreenCapture.CaptureScreenshotIntoRenderTexture(screen);
+            ReleaseBackdrop();
+            _backdropTexture = Blur(screen);
+            RenderTexture.ReleaseTemporary(screen);
+            _backdrop.texture = _backdropTexture;
+            // The captured image is upside down on graphics APIs whose texture origin is at the top (Direct3D, Metal).
+            _backdrop.uvRect = SystemInfo.graphicsUVStartsAtTop ? new Rect(0f, 1f, 1f, -1f) : new Rect(0f, 0f, 1f, 1f);
+            _backdrop.enabled = true;
+            _screenGroup.alpha = 1f;
+        }
+
+        private static RenderTexture Blur(RenderTexture source)
+        {
+            var temporaries = new List<RenderTexture>();
+            RenderTexture current = source;
+            int width = source.width;
+            int height = source.height;
+            for (int i = 0; i < 4; i++)
+            {
+                width = Mathf.Max(1, width / 2);
+                height = Mathf.Max(1, height / 2);
+                current = Step(current, width, height, temporaries);
+            }
+
+            for (int i = 0; i < 2; i++)
+            {
+                width *= 2;
+                height *= 2;
+                current = Step(current, width, height, temporaries);
+            }
+
+            var result = new RenderTexture(width, height, 0) { name = "InvestigateBackdrop", filterMode = FilterMode.Bilinear };
+            Graphics.Blit(current, result);
+            foreach (RenderTexture temporary in temporaries)
+            {
+                RenderTexture.ReleaseTemporary(temporary);
+            }
+
+            return result;
+        }
+
+        private static RenderTexture Step(RenderTexture from, int width, int height, List<RenderTexture> temporaries)
+        {
+            RenderTexture to = RenderTexture.GetTemporary(width, height, 0);
+            to.filterMode = FilterMode.Bilinear;
+            Graphics.Blit(from, to);
+            temporaries.Add(to);
+            return to;
+        }
+
+        private void ReleaseBackdrop()
+        {
+            if (_backdropTexture == null)
+            {
+                return;
+            }
+
+            _backdropTexture.Release();
+            Destroy(_backdropTexture);
+            _backdropTexture = null;
+        }
+
+        private void RefreshAll()
+        {
+            if (_session == null || !_session.IsActive)
+            {
+                return;
+            }
+
+            foreach (KeyValuePair<string, SpotWidget> pair in _widgets)
+            {
+                string spotId = pair.Key;
+                SpotWidget widget = pair.Value;
+                SpotState state = _session.GetSpotState(spotId);
+                widget.Rect.gameObject.SetActive(state != SpotState.Unseen);
+                bool held = _session.HeldSpotId == spotId;
+                bool canInvestigate = _session.CanInvestigate(spotId);
+                Color color = state == SpotState.Investigated ? _investigatedColor
+                    : held ? _heldColor
+                    : canInvestigate && _hoveredSpotId == spotId ? _hoverColor
+                    : canInvestigate || _session.HeldSpotId != null ? _availableColor
+                    : _blockedColor;
+
+                // A light tint keeps the character visible; the solid outline in the same colour marks the spot.
+                widget.Frame.color = color;
+                Outline outline = widget.Rect.GetComponent<Outline>();
+                if (outline != null)
+                {
+                    outline.effectColor = new Color(color.r, color.g, color.b, 1f);
+                }
+                if (widget.Fill != null)
+                {
+                    // Progress bar: the fill stretches from the left edge to the hold progress.
+                    RectTransform fill = widget.Fill.rectTransform;
+                    fill.anchorMin = Vector2.zero;
+                    fill.anchorMax = new Vector2(held ? _session.HoldProgress : 0f, 1f);
+                    fill.offsetMin = fill.offsetMax = Vector2.zero;
+                }
+            }
+
+            int remaining = _session.RemainingAttempts;
+            _attemptsText.gameObject.SetActive(remaining >= 0);
+            // DL-495: the shared daily budget; at zero every spot is greyed out and the counter says so.
+            _attemptsText.text = remaining == 0 ? UiMessages.InvestigateAttemptsExhausted : string.Format(UiMessages.InvestigateAttemptsFormat, remaining);
+        }
+
+        private void Place(string spotId, SpotWidget widget)
+        {
+            Rect? screen = GetSpotScreenRect(spotId);
+            if (screen == null)
+            {
+                widget.Rect.gameObject.SetActive(false);
+                return;
+            }
+
+            Canvas canvas = _spotContainer.GetComponentInParent<Canvas>();
+            Camera uiCamera = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(_spotContainer, screen.Value.min, uiCamera, out Vector2 min);
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(_spotContainer, screen.Value.max, uiCamera, out Vector2 max);
+            widget.Rect.anchorMin = widget.Rect.anchorMax = _spotContainer.pivot;
+            widget.Rect.pivot = Vector2.zero;
+            widget.Rect.anchoredPosition = min;
+            widget.Rect.sizeDelta = max - min;
+        }
+
+        /// <summary>The smallest spot under the point, so a small spot inside a larger one can still be held.</summary>
+        private string SpotAt(Vector2 screenPosition)
+        {
+            string best = null;
+            float bestArea = float.MaxValue;
+            foreach (string spotId in _session.SpotIds)
+            {
+                if (_session.GetSpotState(spotId) == SpotState.Unseen)
+                {
+                    continue;
+                }
+
+                Rect? rect = GetSpotScreenRect(spotId);
+                if (rect == null || !rect.Value.Contains(screenPosition))
+                {
+                    continue;
+                }
+
+                float area = rect.Value.width * rect.Value.height;
+                if (area < bestArea)
+                {
+                    bestArea = area;
+                    best = spotId;
+                }
+            }
+
+            return best;
+        }
+
+        private Camera ViewCamera() => _stage != null ? _stage.Camera : null;
+
+        private void Hide()
+        {
+            _hoveredSpotId = null;
+            _openCount++;
+            if (_backdrop != null)
+            {
+                _backdrop.enabled = false;
+                _backdrop.texture = null;
+            }
+
+            if (Application.isPlaying)
+            {
+                ReleaseBackdrop();
+            }
+
+            if (_screenGroup != null)
+            {
+                _screenGroup.alpha = 1f;
+            }
+
+            ClearWidgets();
+            if (_root != null)
+            {
+                _root.SetActive(false);
+            }
+        }
+
+        private void ClearWidgets()
+        {
+            foreach (SpotWidget widget in _widgets.Values)
+            {
+                if (widget.Rect == null)
+                {
+                    continue;
+                }
+
+                if (Application.isPlaying)
+                {
+                    Destroy(widget.Rect.gameObject);
+                }
+                else
+                {
+                    DestroyImmediate(widget.Rect.gameObject); // EditMode tests
+                }
+            }
+
+            _widgets.Clear();
+        }
+
+        private void Unbind()
+        {
+            if (_session == null)
+            {
+                return;
+            }
+
+            _session.Started -= OnStarted;
+            _session.SpotStateChanged -= OnSpotChanged;
+            _session.HoldProgressChanged -= OnHoldChanged;
+            _session.RemainingAttemptsChanged -= OnAttemptsChanged;
+            _session.SpotCompleted -= OnSpotCompleted;
+            _session.Exited -= OnExited;
+            _session = null;
+        }
+
+        private static Image FindFill(RectTransform spot)
+        {
+            Transform fill = spot.Find("Fill");
+            return fill != null ? fill.GetComponent<Image>() : null;
+        }
+
+        private static void Enable(InputActionReference reference)
+        {
+            if (reference != null && reference.action != null && !reference.action.enabled)
+            {
+                reference.action.Enable();
+            }
+        }
+
+        private readonly struct SpotWidget
+        {
+            public SpotWidget(RectTransform rect, Image frame, Image fill)
+            {
+                Rect = rect;
+                Frame = frame;
+                Fill = fill;
+            }
+
+            public RectTransform Rect { get; }
+
+            public Image Frame { get; }
+
+            public Image Fill { get; }
+        }
+    }
+}

@@ -35,32 +35,52 @@ namespace CongQuaExpress.Tests.EditMode
             MeritConfig merit = _tuning.Merit;
 
             Assert.That(merit.Awards.Select(a => a.Award),
-                Is.EquivalentTo(new[] { MeritAwards.BaoSeatGiven, MeritAwards.KhanhEnding1, MeritAwards.KhanhEnding2 }));
+                Is.EquivalentTo(new[]
+                {
+                    MeritAwards.BaoSeatGiven, MeritAwards.KhanhEnding1, MeritAwards.KhanhEnding2, MeritAwards.QuanSeatGiven, MeritAwards.GirlWarned,
+                }));
 
-            // DL-213: the values are BASELINE FOR TESTING, not final balance; all Prototype 1 awards earn Merit.
+            // DL-213: the values are BASELINE FOR TESTING, not final balance. GDD §11.2: giving Quân the seat loses 2, warning the girl earns 3.
             foreach (MeritAwardDefinition definition in merit.Awards)
             {
                 Assert.That(definition.Status, Is.EqualTo(ConfigValueStatus.BaselineForTesting), definition.ToString());
-                Assert.That(definition.Value, Is.GreaterThan(0), definition.ToString());
+                if (definition.Award == MeritAwards.QuanSeatGiven)
+                {
+                    Assert.That(definition.Value, Is.EqualTo(-2), definition.ToString());
+                }
+                else
+                {
+                    Assert.That(definition.Value, Is.GreaterThan(0), definition.ToString());
+                }
             }
+
+            Assert.That(merit.Awards.Single(a => a.Award == MeritAwards.GirlWarned).Value, Is.EqualTo(3));
         }
 
         [Test]
         public void Ledger_FromSharedConfig_RecognizesEachAward_AndRejectsDuplicates()
         {
             var ledger = new MeritLedger(_tuning.Merit);
-            int expectedTotal = 0;
+            int earned = 0;
+            int lost = 0;
 
             foreach (MeritAwardDefinition definition in _tuning.Merit.Awards)
             {
                 Assert.That(ledger.Award(definition.Award), Is.EqualTo(MeritAwardResult.Awarded), definition.ToString());
                 Assert.That(ledger.Award(definition.Award), Is.EqualTo(MeritAwardResult.AlreadyAwarded), definition.ToString());
-                expectedTotal += definition.Value;
+                if (definition.Value >= 0)
+                {
+                    earned += definition.Value;
+                }
+                else
+                {
+                    lost -= definition.Value; // Quân's −2 (GDD §11.2, DL-489)
+                }
             }
 
-            Assert.That(ledger.TotalEarned, Is.EqualTo(expectedTotal));
-            Assert.That(ledger.TotalLost, Is.Zero);
-            Assert.That(ledger.DailyMerit, Is.EqualTo(expectedTotal));
+            Assert.That(ledger.TotalEarned, Is.EqualTo(earned));
+            Assert.That(ledger.TotalLost, Is.EqualTo(lost));
+            Assert.That(ledger.DailyMerit, Is.EqualTo(earned - lost));
             Assert.That(ledger.Breakdown.Count, Is.EqualTo(_tuning.Merit.Awards.Count));
         }
 

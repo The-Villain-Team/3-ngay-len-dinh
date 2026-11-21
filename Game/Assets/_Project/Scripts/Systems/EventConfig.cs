@@ -4,9 +4,9 @@ using UnityEngine;
 namespace CongQuaExpress.Systems
 {
     /// <summary>
-    /// Event section of the shared tuning configuration (P1-04 / P1-28, DL-443, DL-484). Holds the delay of the temporary
-    /// station-arrival stub (DL-474) until the train journey (P1-40) provides real station timing (GD-06 stays open). The Báo safety
-    /// timeouts are added here by P1-33.
+    /// Event section of the shared tuning configuration (P1-04 / P1-28 / P1-33, DL-443, DL-484): the delay of the temporary station-arrival
+    /// stub (DL-474) until the train journey (P1-40) provides real station timing (GD-06 stays open), and the Báo staging values and safety
+    /// timeouts (DL-482, DL-484). All values carry their status and source.
     /// </summary>
     [CreateAssetMenu(fileName = "EventConfig", menuName = "Cong Qua Express/Config/Event Config")]
     public sealed class EventConfig : ScriptableObject
@@ -15,6 +15,67 @@ namespace CongQuaExpress.Systems
                  "Not a station timing: GD-06 is open.")]
         [SerializeField] private TunedFloat _stationStubDelaySeconds;
 
+        [Tooltip("Báo's stop point = the player's seat anchor x + this offset, units (DL-482 (2)).")]
+        [SerializeField] private TunedFloat _baoStopOffsetX;
+
+        [Tooltip("Seconds to wait for the player's stand-up to free the seat for Báo before the transfer is cancelled (DL-484).")]
+        [SerializeField] private TunedFloat _standUpTimeoutSeconds;
+
+        [Tooltip("Seconds to wait for an NPC walk to arrive before the fallback (snap or remove) is used (DL-484).")]
+        [SerializeField] private TunedFloat _arrivalTimeoutSeconds;
+
+        [Header("Station time (integrated slice, DL-488)")]
+        [Tooltip("Stations charged once Báo's refusal outcome has completed (Báo has left). User rule, DL-488.")]
+        [SerializeField] private TunedFloat _baoRefuseStationCost;
+
+        [Tooltip("Stations charged once Báo's Expose outcome has completed (Báo has left). 0 = no charge. PROPOSED, DL-488.")]
+        [SerializeField] private TunedFloat _baoExposeStationCost;
+
+        [Tooltip("Stations charged when the player confirms sitting down on another seat after giving a seat away. User rule, DL-492.")]
+        [SerializeField] private TunedFloat _seatChangeStationCost;
+
+        [Tooltip("Stations charged once Quân's refusal outcome has completed (he has stepped aside). PROPOSED, DL-490.")]
+        [SerializeField] private TunedFloat _quanRefuseStationCost;
+
+        [Tooltip("Stations charged once the girl's seat change and the confrontation have completed. PROPOSED, DL-491.")]
+        [SerializeField] private TunedFloat _girlSeatChangeStationCost;
+
+        [Header("Quân and the girl staging (integrated slice, DL-490, DL-491)")]
+        [Tooltip("Quân's stop point = the player's seat anchor x + this offset (positive = right of the player; the girl sits on the left, T1-03, DL-498).")]
+        [SerializeField] private TunedFloat _quanStopOffsetX;
+
+        [Tooltip("The free seat in car 1 that Quân stands beside after the refusal or as a cameo; the warned girl moves to it.")]
+        [SerializeField] private string _quanStandSeat = "T1-09";
+
+        [Tooltip("Quân's standing point = the stand seat's anchor x + this offset.")]
+        [SerializeField] private TunedFloat _quanStandOffsetX;
+
         public TunedFloat StationStubDelaySeconds => _stationStubDelaySeconds;
+
+        public TunedFloat BaoStopOffsetX => _baoStopOffsetX;
+
+        public TunedFloat StandUpTimeoutSeconds => _standUpTimeoutSeconds;
+
+        public TunedFloat ArrivalTimeoutSeconds => _arrivalTimeoutSeconds;
+
+        public TunedFloat BaoRefuseStationCost => _baoRefuseStationCost;
+
+        public TunedFloat BaoExposeStationCost => _baoExposeStationCost;
+
+        public TunedFloat SeatChangeStationCost => _seatChangeStationCost;
+
+        public TunedFloat QuanRefuseStationCost => _quanRefuseStationCost;
+
+        public TunedFloat GirlSeatChangeStationCost => _girlSeatChangeStationCost;
+
+        public TunedFloat QuanStopOffsetX => _quanStopOffsetX;
+
+        public string QuanStandSeat => _quanStandSeat ?? string.Empty;
+
+        public TunedFloat QuanStandOffsetX => _quanStandOffsetX;
+
+        /// <summary>A station cost from a tuned value, rounded; at least 0. Null config = <paramref name="fallback"/>.</summary>
+        public static int Stations(EventConfig config, System.Func<EventConfig, TunedFloat> select, int fallback) =>
+            config != null ? Mathf.Max(0, Mathf.RoundToInt(select(config).Value)) : fallback;
     }
 }

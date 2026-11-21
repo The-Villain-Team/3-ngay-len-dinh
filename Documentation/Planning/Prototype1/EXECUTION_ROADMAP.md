@@ -70,7 +70,7 @@ This replaces earlier, stricter wording ("close Unity before every external file
 | Input | Template actions asset, including `Interact` on **E** (forbidden). |
 | Sources | Handoff, GDD Draft v0.95 and Rev B layouts are all in `Documentation/Source/` (DL-013). The Q1 list is missing. |
 | Design | Clarification round done: layout, controls, start state, Báo trigger, Merit status, Ending 2 Merit timing (DL-201 – DL-218). Technical direction PROVISIONAL (DL-301 – DL-304). P1-05 working baseline approved and finalized 2026-11-19 (DL-401 – DL-423), not yet applied. |
-| Tasks | None implemented. P1-01 audit done and engine formally confirmed (DL-401; record in [ARCHITECTURE §1.3](../../Technical/ARCHITECTURE.md#13-p1-01-audit-record)); its status is updated in Notion by the user. P1-05 has repository groundwork only. |
+| Tasks | None implemented. P1-01 audit done and engine formally confirmed (DL-401; record in [ARCHITECTURE_HISTORY §1.3](../../Archive/ARCHITECTURE_HISTORY.md#13-p1-01-audit-record)); its status is updated in Notion by the user. P1-05 has repository groundwork only. |
 | Branch | P1-05 work happens on `feature/prototype1-foundation` (DL-402). *Superseded: P1-05 was implemented on `feature/p1-05-project-setup` (DL-424).* |
 
 ---
@@ -83,7 +83,7 @@ This replaces earlier, stricter wording ("close Unity before every external file
   behaviour (DL-202, DL-203), start state (DL-206, DL-207), transfer order (DL-208), Báo trigger (DL-209), Timer/journey (DL-210 – DL-212),
   Merit status (DL-213, DL-214).
 - **Still to answer:** ~~CFG-02~~ (resolved 2026-11-19, DL-401: P1-01 can be closed); [GD-09](../../Design/OPEN_QUESTIONS.md#gd-09),
-  [GD-10](../../Design/OPEN_QUESTIONS.md#gd-10), [GD-11](../../Design/OPEN_QUESTIONS.md#gd-11), [GD-05](../../Design/OPEN_QUESTIONS.md#gd-05) (P1-03);
+  [GD-10](../../Archive/OPEN_QUESTIONS_RESOLVED.md#gd-10), [GD-11](../../Archive/OPEN_QUESTIONS_RESOLVED.md#gd-11), [GD-05](../../Archive/OPEN_QUESTIONS_RESOLVED.md#gd-05) (P1-03);
   [GD-07](../../Design/OPEN_QUESTIONS.md#gd-07) (P1-04 values, especially movement speed); [GD-14](../../Design/OPEN_QUESTIONS.md#gd-14) (non-blocking for P1-02).
 - **Deliverables:** P1-01 confirmation record; P1-02 layout record (DECISION_LOG already holds it); P1-03 rule list (Confirmed/Proposed/TBD);
   P1-04 catalogue with units, status (BASELINE / PROPOSED / TBD) and source.
@@ -98,7 +98,7 @@ This replaces earlier, stricter wording ("close Unity before every external file
 - **Tasks:** P1-05 (remainder), P1-04 (config implementation as ScriptableObjects, DL-303).
 - **Prerequisites:** the P1-05 working baseline is approved and finalized (DL-403 – DL-423): scenes, namespace/assemblies, script folders
   and responsibilities, test folder, input, layers and assignment, sorting order, unit scale/camera size, editor settings, build list.
-  The one minor remainder (keep the empty UI `Navigate` action?) is in [TA-11](../../Design/OPEN_QUESTIONS.md#ta-11) and is decided during P1-05.
+  The one minor remainder (keep the empty UI `Navigate` action?) is in [TA-11](../../Archive/OPEN_QUESTIONS_RESOLVED.md#ta-11) and is decided during P1-05.
   *Decided 2026-11-19: keep it without bindings (DL-431).*
   Project-settings changes still need explicit approval at the time they are made (CLAUDE.md).
 - **Deliverables:**
@@ -127,7 +127,7 @@ This replaces earlier, stricter wording ("close Unity before every external file
   ScriptableObjects belong to P1-04 and are still to do). Verified on the user's machine: Main in Play Mode with no Console errors, Windows test build
   succeeded and the executable ran, no `<Keyboard>/e` binding. **Not verified yet:** a fresh clone opening and running the project
   (needs a commit/push), so P1-05 stays **partially open**; the branch/commit convention (CFG-06) is also still open. Deferred: post-processing shader warnings in the player log ([TA-13](../../Design/OPEN_QUESTIONS.md#ta-13)).
-  Record: [ARCHITECTURE §1.4](../../Technical/ARCHITECTURE.md#14-p1-05-implementation-record); decisions DL-424 – DL-430.
+  Record: [ARCHITECTURE_HISTORY §1.4](../../Archive/ARCHITECTURE_HISTORY.md#14-p1-05-implementation-record); decisions DL-424 – DL-430.
 - **P1-05 fresh-clone result (2026-11-20):** committed as `6f2689f` and pushed. A fresh clone from GitHub passed:
   - Import had no errors, Pipeline 1.0.0 resolved, and the Console showed 0 errors and 0 warnings.
   - Main opened and passed Play Mode. The Test scene opened.
@@ -168,8 +168,8 @@ This replaces earlier, stricter wording ("close Unity before every external file
   4. P1-16 camera horizontal follow & bounds.
   5. P1-15 stamina.
   6. **M1 → P1-44** (see Phase 6).
-- **Prerequisites:** Phase 3 contracts. [GD-10](../../Design/OPEN_QUESTIONS.md#gd-10) (seat selection for S, click-to-sit; arrows resolved by DL-406) before P1-14;
-  [GD-13](../../Design/OPEN_QUESTIONS.md#gd-13) (free seats) for P1-18 data, otherwise a configurable placeholder layout;
+- **Prerequisites:** Phase 3 contracts. [GD-10](../../Archive/OPEN_QUESTIONS_RESOLVED.md#gd-10) (seat selection for S, click-to-sit; arrows resolved by DL-406) before P1-14;
+  [GD-13](../../Archive/OPEN_QUESTIONS_RESOLVED.md#gd-13) (free seats) for P1-18 data, otherwise a configurable placeholder layout;
   [TA-07](../../Design/OPEN_QUESTIONS.md#ta-07) (physics); [TA-08](../../Design/OPEN_QUESTIONS.md#ta-08) (camera).
 - **Deliverables:** as listed in each task.
 - **Verification:** task acceptance criteria. EditMode tests for SeatRegistry (one occupant per seat; transfer completes only after
@@ -194,8 +194,8 @@ This replaces earlier, stricter wording ("close Unity before every external file
   - **5f Timer & day end:** P1-39 timer (parallel with the journey, DL-210) → P1-40 completion (An Phú / final station, GD-06) → P1-41 day end (sequence DL-212; stub result screen)
     → P1-42 HUD → P1-43 result screen.
   - **5g Khánh & endings:** P1-34 → P1-35 → P1-36 → P1-37 → P1-38 (fixed window view, DL-216) → **M3 → P1-46**.
-- **Prerequisites:** [TA-05](../../Design/OPEN_QUESTIONS.md#ta-05) (dialogue format), [TA-06](../../Design/OPEN_QUESTIONS.md#ta-06) font, [GD-05](../../Design/OPEN_QUESTIONS.md#gd-05),
-  [GD-06](../../Design/OPEN_QUESTIONS.md#gd-06), [GD-08](../../Design/OPEN_QUESTIONS.md#gd-08), [GD-09](../../Design/OPEN_QUESTIONS.md#gd-09), [GD-11](../../Design/OPEN_QUESTIONS.md#gd-11),
+- **Prerequisites:** [TA-05](../../Archive/OPEN_QUESTIONS_RESOLVED.md#ta-05) (dialogue format), [TA-06](../../Archive/OPEN_QUESTIONS_RESOLVED.md#ta-06) font, [GD-05](../../Archive/OPEN_QUESTIONS_RESOLVED.md#gd-05),
+  [GD-06](../../Design/OPEN_QUESTIONS.md#gd-06), [GD-08](../../Archive/OPEN_QUESTIONS_RESOLVED.md#gd-08), [GD-09](../../Design/OPEN_QUESTIONS.md#gd-09), [GD-11](../../Archive/OPEN_QUESTIONS_RESOLVED.md#gd-11),
   [GD-12](../../Design/OPEN_QUESTIONS.md#gd-12), [ST-01](../../Design/OPEN_QUESTIONS.md#st-01), [ST-06](../../Design/OPEN_QUESTIONS.md#st-06).
 - **Verification:** EditMode tests for pure logic: condition evaluator, AwardOnce, Daily Merit, the Ending 2 Merit award at the choice (DL-214),
   the Ending 2 eligibility matrix (DL-123), timer pause/resume and single expiry, 14-station order, the Day End sequence (DL-212),

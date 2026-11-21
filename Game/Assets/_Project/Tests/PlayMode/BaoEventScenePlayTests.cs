@@ -1,0 +1,203 @@
+using System.Collections;
+using CongQuaExpress.Core;
+using CongQuaExpress.DevTools;
+using CongQuaExpress.NPC;
+using CongQuaExpress.Systems;
+using CongQuaExpress.Train;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+namespace CongQuaExpress.Tests.PlayMode
+{
+    /// <summary>
+    /// Play Mode scenarios in <c>BaoEvent_Test.unity</c>, driven by real keyboard and mouse input. They replace the earlier hand-scripted
+    /// Unity MCP runs; story logic details stay in the EditMode <c>JourneySliceTests</c>. Visual checks remain the user's playthrough.
+    /// </summary>
+    public sealed class BaoEventScenePlayTests : StorySceneFixture
+    {
+        private const string RefuseBao = "Không, tôi cũng mệt mà.";
+        private const string GiveBaoSeat = "Được thôi...";
+        private static readonly NpcId Quan = new NpcId(NpcIds.Quan);
+        private static readonly NpcId Girl = new NpcId(NpcIds.PinkHairGirl);
+
+        [UnityTest]
+        public IEnumerator Smoke_SceneBuildsEverySystem_AndF5Departs()
+        {
+            yield return StartScene();
+
+            Assert.That(Story.BaoEvent, Is.Not.Null, "Báo event");
+            Assert.That(Story.QuanEvent, Is.Not.Null, "Quân event");
+            Assert.That(Story.GirlSeatChange, Is.Not.Null, "the girl's seat change");
+            Assert.That(Story.SeatChange, Is.Not.Null, "seat-change confirmation");
+            Assert.That(Player.CurrentSeat.HasValue, Is.True, "the player starts seated");
+            Assert.That(Station, Is.Zero, "Bến Thành");
+            Assert.That(GameState.GameState.CurrentMode, Is.EqualTo(GameMode.Gameplay));
+
+            yield return Tap(Keyboard.f5Key);
+            yield return WaitUntil(() => Station == 1, "departure to station 1 after F5", 5f);
+            yield return WaitUntil(() => Story.BaoEvent.Step != BaoEventStep.Waiting, "Báo's event to start");
+        }
+
+        [UnityTest]
+        public IEnumerator RefuseBao_QuanStopsRightOfThePlayer_ThenTheGirlOffersInvestigate_AndNeverMindEndsIt()
+        {
+            yield return StartScene();
+            yield return ReachQuanChoices();
+
+            // DL-498: the girl sits on the player's left, so Quân stops on the right.
+            Assert.That(TryGetNpcPosition(Quan, out Vector2 quan), Is.True);
+            Assert.That(quan.x, Is.EqualTo(12.6f).Within(0.05f), "Quân's stop point");
+            Assert.That(quan.x, Is.GreaterThan(Player.transform.position.x), "right of the player");
+
+            yield return Choose("Không");
+            yield return AdvanceUntilClosed();
+            yield return WaitUntil(() => Story.QuanEvent.Outcome == "refused", "Quân's refusal outcome");
+            int station = Station;
+
+            yield return ClickNpc(Girl);
+            yield return WaitUntil(() => Dialogue.IsShowing && Dialogue.ChoiceCount > 0, "the girl's choices");
+            Assert.That(Choices, Is.EqualTo(new[] { "Chào bạn...", "Investigate", "Mà thôi." }),
+                "Investigate is always offered; no warning before the photos (DL-498)");
+
+            yield return Choose("Mà thôi.");
+            yield return WaitUntil(() => !Dialogue.IsShowing, "the dialogue to close after 'Mà thôi.' (DL-499)", 5f);
+            Assert.That(GameState.GameState.CurrentMode, Is.EqualTo(GameMode.Gameplay));
+            Assert.That(Station, Is.EqualTo(station), "no time");
+            Assert.That(Story.StoryState.Get(StoryFlags.GirlWarned), Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator GiveBaoTheSeat_SittingElsewhereAsksFirst_CancelThenConfirm()
+        {
+            yield return StartScene();
+            SeatId original = Player.CurrentSeat.Value;
+            yield return Tap(Keyboard.f5Key);
+            yield return AdvanceUntilChoice(GiveBaoSeat);
+            yield return Choose(GiveBaoSeat);
+            yield return AdvanceUntilClosed();
+
+            // Hold W to stand up; Báo then walks to the freed seat.
+            Press(Keyboard.wKey, queueEventOnly: true);
+            yield return WaitUntil(() => !Player.CurrentSeat.HasValue, "the player to stand up", 10f);
+            Release(Keyboard.wKey, queueEventOnly: true);
+            yield return WaitUntil(() => Story.BaoEvent.Outcome == "seat given", "Báo to take the seat");
+            Assert.That(Story.StoryState.Get(StoryFlags.BaoSeatGiven), Is.True);
+            Assert.That(Station, Is.EqualTo(1), "giving the seat costs no time");
+
+            // The request dialogue's SHOW_THOUGHT: the player closes it (Space) before doing anything else.
+            yield return WaitUntil(() => Thought.IsShowing, "the thought after giving the seat", 5f);
+            Assert.That(Thought.CurrentText, Is.EqualTo("Chắc mình nên đi coi mấy toa khác còn ghế không."));
+            yield return Tap(Keyboard.spaceKey);
+            yield return WaitUntil(() => !Thought.IsShowing, "the thought to close", 5f);
+
+            // Walk next to the free seat T1-02 (past the girl on T1-03) and click it.
+            Seat target = FindSeat("T1-02");
+            yield return WalkTo(target.AnchorPosition.x);
+            yield return ClickSeat("T1-02");
+            yield return WaitUntil(() => Prompt.IsShowing, "the seat-change prompt", 5f);
+            Assert.That(Prompt.Title, Is.EqualTo("Bạn có muốn ngồi ghế này không?"));
+            Assert.That(Prompt.ConfirmLabel, Is.EqualTo("Ngồi xuống (-1 ga)"));
+
+            yield return ClickPromptButton("Không");
+            yield return WaitUntil(() => !Prompt.IsShowing, "the prompt to close after 'Không'", 5f);
+            Assert.That(Player.CurrentSeat.HasValue, Is.False, "cancel: still standing");
+            Assert.That(Station, Is.EqualTo(1), "cancel: no time");
+
+            yield return ClickSeat("T1-02");
+            yield return WaitUntil(() => Prompt.IsShowing, "the prompt again", 5f);
+            yield return ClickPromptButton("Ngồi xuống (-1 ga)");
+            yield return WaitUntil(() => Player.CurrentSeat.HasValue && Player.CurrentSeat.Value.ToString() == "T1-02", "the player to sit on T1-02");
+            Assert.That(Player.CurrentSeat.Value, Is.Not.EqualTo(original));
+            Assert.That(Station, Is.EqualTo(2), "confirm: exactly one station");
+            yield return WaitUntil(() => Story.QuanEvent.IsCameo, "Quân to become a cameo (Báo got the seat)");
+        }
+
+        [UnityTest]
+        public IEnumerator QuanWhy_KeepsInvestigate_EscReturnsToHisRequest()
+        {
+            yield return StartScene();
+            yield return ReachQuanChoices();
+            Assert.That(Choices, Is.EqualTo(new[] { "Được, nhường cậu.", "Không", "Tại sao?", "Investigate" }));
+
+            yield return Choose("Tại sao?");
+            yield return AdvanceUntilChoice("Không");
+            Assert.That(Choices, Is.EqualTo(new[] { "Được, nhường cậu.", "Không", "Investigate" }), "Investigate stays after the reason (DL-499)");
+
+            yield return Choose("Investigate");
+            yield return WaitUntil(() => Focus.IsShowing, "the Focus View on Quân", 5f);
+            Assert.That(Story.QuanEvent.Step, Is.EqualTo(QuanEventStep.Investigating));
+
+            yield return Tap(Keyboard.escapeKey);
+            yield return WaitUntil(() => !Focus.IsShowing && Dialogue.IsShowing && Dialogue.ChoiceCount > 0, "Quân's request again after Esc", 5f);
+            Assert.That(Story.Runner.CurrentDialogueId, Is.EqualTo(QuanEventFlow.RequestDialogue));
+            Assert.That(Station, Is.EqualTo(2), "Investigate costs no time");
+        }
+
+        [UnityTest]
+        public IEnumerator DailyBudget_ThreeSpotsUseItUp_F9StartsANewDay()
+        {
+            yield return StartScene();
+            // Keep Báo away: this test is about the girl's Investigate only.
+            Object.FindAnyObjectByType<StationArrivalStub>().enabled = false;
+            int limit = Story.InvestigateBudget.Limit;
+            Assert.That(limit, Is.GreaterThan(0), "a limited daily budget (DL-495)");
+
+            yield return ClickNpc(Girl);
+            yield return WaitUntil(() => Dialogue.IsShowing && Dialogue.ChoiceCount > 0, "the girl's choices");
+            yield return Choose("Investigate");
+            yield return WaitUntil(() => Focus.IsShowing, "the Focus View on the girl", 5f);
+
+            foreach (string spot in Story.Investigate.SpotIds)
+            {
+                if (Story.InvestigateBudget.IsExhausted)
+                {
+                    break;
+                }
+
+                yield return HoldSpot(spot);
+                yield return Tap(Keyboard.escapeKey); // closes the thought, stays in Investigate
+                yield return WaitUntil(() => !Thought.IsShowing, "the thought to close", 5f);
+                Assert.That(Focus.IsShowing, Is.True, "Esc on a thought keeps Investigate open");
+            }
+
+            Assert.That(Story.InvestigateBudget.Remaining, Is.Zero, $"{limit} investigations use up the day's budget");
+            foreach (string spot in Story.Investigate.SpotIds)
+            {
+                Assert.That(Story.Investigate.CanInvestigate(spot), Is.False, $"{spot} blocked once the budget is used up");
+            }
+
+            yield return Tap(Keyboard.escapeKey);
+            yield return WaitUntil(() => !Focus.IsShowing, "Investigate to close", 5f);
+
+            yield return Tap(Keyboard.f9Key);
+            yield return WaitUntil(() => Story.InvestigateBudget.Remaining == limit, "F9: a new day restores the budget", 5f);
+        }
+
+        /// <summary>F5 → refuse Báo → he leaves (one station) → Quân arrives and asks: his choice list is shown.</summary>
+        private IEnumerator ReachQuanChoices()
+        {
+            yield return Tap(Keyboard.f5Key);
+            yield return AdvanceUntilChoice(RefuseBao);
+            yield return Choose(RefuseBao);
+            yield return AdvanceUntilClosed();
+            yield return WaitUntil(() => Story.BaoEvent.State == EventRunState.Done && Station == 2, "Báo to leave (station 2)");
+            yield return AdvanceUntilChoice("Không");
+            Assert.That(Story.Runner.CurrentDialogueId, Is.EqualTo(QuanEventFlow.RequestDialogue));
+        }
+
+        private static Seat FindSeat(string seatId)
+        {
+            foreach (Seat seat in Object.FindObjectsByType<Seat>(FindObjectsInactive.Exclude))
+            {
+                if (seat.Id.ToString() == seatId)
+                {
+                    return seat;
+                }
+            }
+
+            Assert.Fail($"seat {seatId} in the scene");
+            return null;
+        }
+    }
+}

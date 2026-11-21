@@ -80,7 +80,7 @@ _Confirm engine & perform project audit_
 >
 > - CONFIRMED: the user formally confirmed **Unity 6000.6.9f1** and **Windows PC** (DL-401). The working branch is `feature/prototype1-foundation` (DL-402).
 >   *[Update 2026-11-19: P1-05 was implemented on `feature/p1-05-project-setup` instead (DL-424).]*
-> - The audit report deliverable is recorded in [ARCHITECTURE.md §1.3](../../Technical/ARCHITECTURE.md#13-p1-01-audit-record). "Project mở được" is supported by
+> - The audit report deliverable is recorded in [ARCHITECTURE_HISTORY §1.3](../../Archive/ARCHITECTURE_HISTORY.md#13-p1-01-audit-record). "Project mở được" is supported by
 >   Editor log evidence only (last session 2026-11-18). The "Q1" decision list is not available ([SRC-03](../../Design/OPEN_QUESTIONS.md#src-03)).
 
 | NGƯỜI PHỤ TRÁCH | TÌNH TRẠNG | NHÃN | HẠN CHÓT | TASK ID | LOẠI NỘI DUNG |
@@ -185,7 +185,7 @@ _Confirm gameplay rules_
 > - CONFIRMED: start at Bến Thành, already seated at T1-04 (DL-206). Báo boards at the next station and starts the event automatically (DL-209).
 > - CONFIRMED: A/D move left/right, W hold-to-stand, S sit, stand before moving, no depth movement (DL-202, DL-203). This replaces the "W/S trong không gian side-view" question.
 > - CONFIRMED: when giving up a seat the protagonist stands first, then the NPC sits (DL-208).
-> - TBD: Timer start with a seated start ([GD-09](../../Design/OPEN_QUESTIONS.md#gd-09)), control details ([GD-10](../../Design/OPEN_QUESTIONS.md#gd-10)), Báo edge cases ([GD-11](../../Design/OPEN_QUESTIONS.md#gd-11)), seat-click and range edge cases ([GD-05](../../Design/OPEN_QUESTIONS.md#gd-05)).
+> - TBD: Timer start with a seated start ([GD-09](../../Design/OPEN_QUESTIONS.md#gd-09)), control details ([GD-10](../../Archive/OPEN_QUESTIONS_RESOLVED.md#gd-10)), Báo edge cases ([GD-11](../../Archive/OPEN_QUESTIONS_RESOLVED.md#gd-11)), seat-click and range edge cases ([GD-05](../../Archive/OPEN_QUESTIONS_RESOLVED.md#gd-05)).
 
 | NGƯỜI PHỤ TRÁCH | TÌNH TRẠNG | NHÃN | HẠN CHÓT | TASK ID | LOẠI NỘI DUNG |
 |---|---|---|---|---|---|
@@ -285,7 +285,7 @@ _Project & scene setup_
 > **[Added note – 2026-11-18, design clarification round]** Not part of the source text. Status labels per CLAUDE.md.
 >
 > - CONFIRMED input meaning: A/D horizontal movement, W hold-to-stand, S sit, left mouse, Space/Enter, ESC, no E (DL-202, DL-203, DL-105). The text "WASD/mũi tên" below predates this decision.
-> - TBD: arrow keys and seat selection for S ([GD-10](../../Design/OPEN_QUESTIONS.md#gd-10)); input-action layout ([CFG-03](../../Design/OPEN_QUESTIONS.md#cfg-03)).
+> - TBD: arrow keys and seat selection for S ([GD-10](../../Archive/OPEN_QUESTIONS_RESOLVED.md#gd-10)); input-action layout ([CFG-03](../../Archive/OPEN_QUESTIONS_RESOLVED.md#cfg-03)).
 >
 > **[Added note – 2026-11-19, P1-05 working baseline, finalized]** Supersedes the input bullets above where they differ. Approved for implementation, revisable (DECISION_LOG §5–6).
 >
@@ -307,11 +307,11 @@ _Project & scene setup_
 >   Not a follow-camera spec (DL-412, DL-423).
 > - CONFIRMED: engine Unity 6000.6.9f1 / Windows PC (DL-401); work on `feature/prototype1-foundation` (DL-402); global gravity unchanged (DL-416);
 >   product name unchanged until P1-52 (DL-414).
-> - Minor remainder: keep the UI `Navigate` action empty or delete it ([TA-11](../../Design/OPEN_QUESTIONS.md#ta-11)). Seat selection for S remains [GD-10](../../Design/OPEN_QUESTIONS.md#gd-10) (needed by P1-14, not P1-05).
+> - Minor remainder: keep the UI `Navigate` action empty or delete it ([TA-11](../../Archive/OPEN_QUESTIONS_RESOLVED.md#ta-11)). Seat selection for S remains [GD-10](../../Archive/OPEN_QUESTIONS_RESOLVED.md#gd-10) (needed by P1-14, not P1-05).
 > - Solo arrangement (DL-001): the source's "hai thành viên" checks become "the user's machine plus a fresh clone" *(INFERRED adaptation; the source text is unchanged)*.
 >
 > **[Added note – 2026-11-19, P1-05 implementation and verification]** Not part of the source text. Full record:
-> [ARCHITECTURE.md §1.4](../../Technical/ARCHITECTURE.md#14-p1-05-implementation-record). Decisions made during implementation: DL-424 – DL-430.
+> [ARCHITECTURE_HISTORY §1.4](../../Archive/ARCHITECTURE_HISTORY.md#14-p1-05-implementation-record). Decisions made during implementation: DL-424 – DL-430.
 >
 > - Branch: implemented on `feature/p1-05-project-setup` (DL-424). The branch named in the note above (DL-402) was not used. Not committed yet.
 > - Applied: folders and assemblies, input actions, layers and sorting layers, Editor settings, `Main.unity` and `Prototype1_Test.unity`
@@ -326,7 +326,7 @@ _Project & scene setup_
 > - Deliverables: the folder/scene structure, input mapping and project configuration exist. "Quy tắc cộng tác" is covered by CLAUDE.md
 >   (Git and Unity rules, scene ownership); the branch/commit convention is still open ([CFG-06](../../Design/OPEN_QUESTIONS.md#cfg-06)).
 > - Deferred: post-processing shader warnings in the player log ([TA-13](../../Design/OPEN_QUESTIONS.md#ta-13), DL-430). Test assembly
->   configured, no test scripts yet. UI `Navigate` kept without bindings, confirmed by the user (DL-431, [TA-11](../../Design/OPEN_QUESTIONS.md#ta-11)).
+>   configured, no test scripts yet. UI `Navigate` kept without bindings, confirmed by the user (DL-431, [TA-11](../../Archive/OPEN_QUESTIONS_RESOLVED.md#ta-11)).
 > - **P1-05 status: partially open** until the fresh-clone check passes. Local results (user's machine, 2026-11-19):
 >
 >   | Check | Result |
@@ -342,7 +342,7 @@ _Project & scene setup_
 >   Not all original acceptance criteria are complete.
 >
 > **[Added note – CONFIRMED, 2026-11-20, P1-05 fresh-clone acceptance]** Not part of the source text. Full record:
-> [ARCHITECTURE.md §1.4](../../Technical/ARCHITECTURE.md#14-p1-05-implementation-record). Supersedes the "Pending" fresh-clone row above.
+> [ARCHITECTURE_HISTORY §1.4](../../Archive/ARCHITECTURE_HISTORY.md#14-p1-05-implementation-record). Supersedes the "Pending" fresh-clone row above.
 >
 > - P1-05 was committed as `6f2689f` and pushed to `origin/feature/p1-05-project-setup`.
 > - Fresh clone `C:\Users\Admin\Desktop\3ndl` (from GitHub, on the user's machine), commit `6f2689f`, Unity 6000.6.9f1, checked through Unity MCP:
@@ -604,8 +604,8 @@ _Place NPC markers & gameplay points_
 
 > **[Added note – 2026-11-18, design clarification round]** Not part of the source text. Status labels per CLAUDE.md.
 >
-> - CONFIRMED: protagonist start marker = seat T1-04 (DL-206). Seat occupancy rule: DL-207 (counts TBD, [GD-13](../../Design/OPEN_QUESTIONS.md#gd-13)).
-> - TBD: "điểm người chơi đứng sau khi nhường ghế": Rev B's front-lane point no longer applies ([GD-11](../../Design/OPEN_QUESTIONS.md#gd-11)).
+> - CONFIRMED: protagonist start marker = seat T1-04 (DL-206). Seat occupancy rule: DL-207 (counts TBD, [GD-13](../../Archive/OPEN_QUESTIONS_RESOLVED.md#gd-13)).
+> - TBD: "điểm người chơi đứng sau khi nhường ghế": Rev B's front-lane point no longer applies ([GD-11](../../Archive/OPEN_QUESTIONS_RESOLVED.md#gd-11)).
 > - CONFIRMED approach / TBD location: the Ending 2 window viewpoint is one fixed scripted location (DL-216, [GD-12](../../Design/OPEN_QUESTIONS.md#gd-12)).
 > - Chương's marker appears in this task although Chương is outside Prototype 1 scope (DL-102). A static marker only *(INFERRED)*.
 
@@ -705,7 +705,7 @@ _Player movement & collision_
 > **[Added note – 2026-11-18, design clarification round]** Not part of the source text. Status labels per CLAUDE.md.
 >
 > - CONFIRMED: movement is horizontal only. A = left, D = right, no depth movement; the player must be standing to move (DL-202, DL-203). This supersedes "WASD và phím mũi tên để di chuyển theo bốn hướng" and the W/S depth handling described below.
-> - TBD: arrow-key mapping ([GD-10](../../Design/OPEN_QUESTIONS.md#gd-10)).
+> - TBD: arrow-key mapping ([GD-10](../../Archive/OPEN_QUESTIONS_RESOLVED.md#gd-10)).
 >
 > **[Added note – 2026-11-19, P1-05 working baseline]** PROVISIONAL: Left/Right arrows are alternative horizontal movement keys (DL-406). This resolves the arrow-key TBD above.
 
@@ -759,7 +759,7 @@ _Player state machine & hold-to-stand_
 > **[Added note – 2026-11-18, design clarification round]** Not part of the source text. Status labels per CLAUDE.md.
 >
 > - CONFIRMED: hold-to-stand uses **W** (configurable duration; BASELINE 0.45 s). **S** sits. The player must stand before moving (DL-203).
-> - TBD: whether movement continues automatically after standing (the source sentence "Nếu vẫn giữ hướng sau khi đứng xong…" assumed direction keys) ([GD-10](../../Design/OPEN_QUESTIONS.md#gd-10)).
+> - TBD: whether movement continues automatically after standing (the source sentence "Nếu vẫn giữ hướng sau khi đứng xong…" assumed direction keys) ([GD-10](../../Archive/OPEN_QUESTIONS_RESOLVED.md#gd-10)).
 > - PROVISIONAL: GameState owns global modes; the Player states Dialogue/FocusView/Ending follow GameState (DL-301).
 >
 > **[Added note – 2026-11-19, P1-05 working baseline]**
@@ -817,7 +817,7 @@ _Player sitting / standing on seats_
 > **[Added note – 2026-11-18, design clarification round]** Not part of the source text. Status labels per CLAUDE.md.
 >
 > - CONFIRMED: the protagonist starts seated at T1-04 (DL-206). When giving up a seat the protagonist stands first, then the NPC sits (DL-208).
-> - TBD: which seat S selects and whether click-to-sit remains ([GD-10](../../Design/OPEN_QUESTIONS.md#gd-10)).
+> - TBD: which seat S selects and whether click-to-sit remains ([GD-10](../../Archive/OPEN_QUESTIONS_RESOLVED.md#gd-10)).
 
 | NGƯỜI PHỤ TRÁCH | TÌNH TRẠNG | NHÃN | HẠN CHÓT | TASK ID | LOẠI NỘI DUNG |
 |---|---|---|---|---|---|
@@ -1016,7 +1016,7 @@ _Core seat system_
 > **[Added note – 2026-11-18, design clarification round]** Not part of the source text. Status labels per CLAUDE.md.
 >
 > - CONFIRMED: only the gameplay row (12 seats per car) is in the SeatRegistry; the decorative row is not (DL-201).
-> - CONFIRMED: initial state: protagonist on T1-04; most seats NPC-occupied, a few free per car (DL-206, DL-207; counts TBD, [GD-13](../../Design/OPEN_QUESTIONS.md#gd-13)).
+> - CONFIRMED: initial state: protagonist on T1-04; most seats NPC-occupied, a few free per car (DL-206, DL-207; counts TBD, [GD-13](../../Archive/OPEN_QUESTIONS_RESOLVED.md#gd-13)).
 > - CONFIRMED: transfer order: protagonist stands first, then the NPC sits (DL-208).
 > - TBD: whether `PlayerFirstSit` fires for the initial seat ([GD-09](../../Design/OPEN_QUESTIONS.md#gd-09)).
 
@@ -1121,7 +1121,7 @@ _Interaction range, too-far feedback & click dispatch_
 
 > **[Added note – 2026-11-18, design clarification round]** Not part of the source text. Status labels per CLAUDE.md.
 >
-> - TBD: interaction range conflict, 1.5× character width (GDD/handoff) vs r ≈ 3.4u (Rev B), and seat-click edge cases ([GD-05](../../Design/OPEN_QUESTIONS.md#gd-05)).
+> - TBD: interaction range conflict, 1.5× character width (GDD/handoff) vs r ≈ 3.4u (Rev B), and seat-click edge cases ([GD-05](../../Archive/OPEN_QUESTIONS_RESOLVED.md#gd-05)).
 
 | NGƯỜI PHỤ TRÁCH | TÌNH TRẠNG | NHÃN | HẠN CHÓT | TASK ID | LOẠI NỘI DUNG |
 |---|---|---|---|---|---|
@@ -1173,7 +1173,7 @@ _UI foundation & notifications_
 > **[Added note – 2026-11-18, design clarification round]** Not part of the source text. Status labels per CLAUDE.md.
 >
 > - CONFIRMED: Prototype 1 UI is a functional prototype/mockup; readability and interaction come before polish (DL-218). Applies to P1-21 – P1-23, P1-31, P1-42, P1-43.
-> - PROVISIONAL: uGUI + TextMeshPro (DL-304). Vietnamese font still to be chosen ([TA-06](../../Design/OPEN_QUESTIONS.md#ta-06)).
+> - PROVISIONAL: uGUI + TextMeshPro (DL-304). Vietnamese font still to be chosen ([TA-06](../../Archive/OPEN_QUESTIONS_RESOLVED.md#ta-06)).
 
 | NGƯỜI PHỤ TRÁCH | TÌNH TRẠNG | NHÃN | HẠN CHÓT | TASK ID | LOẠI NỘI DUNG |
 |---|---|---|---|---|---|
@@ -1323,7 +1323,7 @@ _Dialogue data & loader_
 > **[Added note – 2026-11-18, design clarification round]** Not part of the source text. Status labels per CLAUDE.md.
 >
 > - The approved dialogue text is now available in `Documentation/Source/GDD - Ngày 1.docx` (§8.1 Báo, §8.8 Khánh, §8.9 girlfriend, §9.1 Ending 1).
-> - PROVISIONAL: ScriptableObjects for configurable gameplay data (DL-303). Dialogue file format TBD ([TA-05](../../Design/OPEN_QUESTIONS.md#ta-05)).
+> - PROVISIONAL: ScriptableObjects for configurable gameplay data (DL-303). Dialogue file format TBD ([TA-05](../../Archive/OPEN_QUESTIONS_RESOLVED.md#ta-05)).
 
 | NGƯỜI PHỤ TRÁCH | TÌNH TRẠNG | NHÃN | HẠN CHÓT | TASK ID | LOẠI NỘI DUNG |
 |---|---|---|---|---|---|
@@ -1523,13 +1523,13 @@ _EventDirector_
 > **[Added note – 2026-11-18, design clarification round]** Not part of the source text. Status labels per CLAUDE.md.
 >
 > - CONFIRMED: the Báo event is triggered when Báo boards at the station after Bến Thành; he then approaches T1-04 and starts the event automatically (DL-209). This replaces "Lắng nghe các sự kiện hệ thống như PlayerFirstSit để kích hoạt sự kiện Báo".
-> - TBD: edge cases and Báo's entry point ([GD-11](../../Design/OPEN_QUESTIONS.md#gd-11)).
+> - TBD: edge cases and Báo's entry point ([GD-11](../../Archive/OPEN_QUESTIONS_RESOLVED.md#gd-11)).
 >
 > **[Added note – CONFIRMED / PROVISIONAL, 2026-11-21]** Not part of the source text.
 >
 > - CONFIRMED (DL-473): choice effects that start a transition (seat transfer, NPC leaving, opening Investigate, showing a thought) run after `DialogueEnded`; the command handler only records the request.
 > - PROVISIONAL (DL-474): until P1-40 exists, a temporary station-arrival stub reports station index 1; P1-40 later replaces it with its `StationArrived(int)` event, without changing the Báo condition.
-> - ~~PROPOSED: `EventRunState` (NotRun / Running / Done) in the v1.4 draft (SHARED_INTERFACES §12); command IDs in [TA-19](../../Design/OPEN_QUESTIONS.md#ta-19) item 4.~~ *Superseded 2026-11-21:* CONFIRMED: `EventRunState` in v1.4, frozen (DL-480); command IDs `BAO_GIVE_SEAT`, `BAO_LEAVE`, `OPEN_INVESTIGATE`, `SHOW_THOUGHT` (DL-481); safety steps and configurable timeouts (DL-484).
+> - ~~PROPOSED: `EventRunState` (NotRun / Running / Done) in the v1.4 draft (SHARED_INTERFACES §12); command IDs in [TA-19](../../Archive/OPEN_QUESTIONS_RESOLVED.md#ta-19) item 4.~~ *Superseded 2026-11-21:* CONFIRMED: `EventRunState` in v1.4, frozen (DL-480); command IDs `BAO_GIVE_SEAT`, `BAO_LEAVE`, `OPEN_INVESTIGATE`, `SHOW_THOUGHT` (DL-481); safety steps and configurable timeouts (DL-484).
 
 | NGƯỜI PHỤ TRÁCH | TÌNH TRẠNG | NHÃN | HẠN CHÓT | TASK ID | LOẠI NỘI DUNG |
 |---|---|---|---|---|---|
@@ -1628,7 +1628,7 @@ _Investigate logic_
 > **[Added note – CONFIRMED, 2026-11-21]** Not part of the source text.
 >
 > - CONFIRMED (DL-471, user rule; no source defines attempts): an incorrect investigation consumes one investigation attempt, gives no clue, does not change Merit, and its result is neutral and factual; a correct investigation reveals its intended clue. No large turn system.
-> - ~~PROPOSED / TBD: what counts as incorrect for Báo, the attempt budget, the counter's scope and the behaviour at zero ([GD-16](../../Design/OPEN_QUESTIONS.md#gd-16)).~~ *Superseded by DL-478 (2026-11-21):* CONFIRMED: incorrect = 1 attempt, correct = 0; an investigated spot cannot be investigated again; at zero only non-clue spots are blocked (the clue stays investigable). Báo, verified against GDD §8.1: Trang phục and Băng keo trên mặt are not clues, Đồng hồ is the clue. Budget 2: BASELINE FOR TESTING, configurable. The early-release rule below is unchanged (cancel, no effect, no attempt used).
+> - ~~PROPOSED / TBD: what counts as incorrect for Báo, the attempt budget, the counter's scope and the behaviour at zero ([GD-16](../../Archive/OPEN_QUESTIONS_RESOLVED.md#gd-16)).~~ *Superseded by DL-478 (2026-11-21):* CONFIRMED: incorrect = 1 attempt, correct = 0; an investigated spot cannot be investigated again; at zero only non-clue spots are blocked (the clue stays investigable). Báo, verified against GDD §8.1: Trang phục and Băng keo trên mặt are not clues, Đồng hồ is the clue. Budget 2: BASELINE FOR TESTING, configurable. The early-release rule below is unchanged (cancel, no effect, no attempt used).
 > - ~~PROPOSED: API `IInvestigateSession` / `SpotState` / `SpotResult` in the v1.4 draft (SHARED_INTERFACES §12).~~ *Superseded 2026-11-21:* CONFIRMED: the API is in v1.4, frozen (DL-480); `SpotState` has `Unseen`, `Available`, `Investigated` only (Connected out of scope).
 
 | NGƯỜI PHỤ TRÁCH | TÌNH TRẠNG | NHÃN | HẠN CHÓT | TASK ID | LOẠI NỘI DUNG |
@@ -1788,7 +1788,7 @@ _Bao: event flow_
 >
 > - CONFIRMED: start condition: Báo boards at the station after Bến Thành and starts the event automatically at T1-04 (DL-209); this answers "điều kiện ngồi đầu tiên đã được GD/PM chốt".
 > - CONFIRMED: Branch A order: protagonist stands first, then Báo sits (DL-208). Merit +1 is BASELINE FOR TESTING (DL-213).
-> - TBD: edge cases and staging ([GD-11](../../Design/OPEN_QUESTIONS.md#gd-11)). *→ Resolved 2026-11-21 by DL-482 (see the note below).*
+> - TBD: edge cases and staging ([GD-11](../../Archive/OPEN_QUESTIONS_RESOLVED.md#gd-11)). *→ Resolved 2026-11-21 by DL-482 (see the note below).*
 >
 > **[Added note – CONFIRMED / PROVISIONAL, 2026-11-21]** Not part of the source text.
 >

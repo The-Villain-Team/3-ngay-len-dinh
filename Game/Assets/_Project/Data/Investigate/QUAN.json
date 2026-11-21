@@ -1,0 +1,28 @@
+{
+  "npcId": "NPC_QUAN",
+  "spots": [
+    {
+      "id": "QUAN_STUDENT_ID",
+      "region": { "x": -0.38, "y": 1.72, "width": 0.38, "height": 0.44 },
+      "clue": "false",
+      "info": "Thẻ sinh viên. Ảnh thẻ chụp từ khá lâu rồi.",
+      "thought": "Ảnh trên thẻ trông chẳng giống anh ta lắm... chắc là chụp từ hồi năm nhất thôi."
+    },
+    {
+      "id": "QUAN_PINK_WATCH",
+      "region": { "x": -0.66, "y": 1.18, "width": 0.38, "height": 0.34 },
+      "clue": "false",
+      "thought": "Một cái đồng hồ màu hồng."
+    },
+    {
+      "id": "QUAN_SHIRT_POCKET",
+      "region": { "x": 0.02, "y": 2.16, "width": 0.38, "height": 0.38 },
+      "clue": "true",
+      "info": "Nhiều bức ảnh của cùng một cô gái, đều được chụp trên metro. Cô gái có kẹp tóc màu hồng.",
+      "thought": "Hmmm, đây là bạn gái của anh ta sao, có lẽ mình không nên hỏi thì hơn.",
+      "effects": [
+        { "type": "SetFlag", "flag": "D1_QUAN_GALLERY_FOUND", "value": "true" }
+      ]
+    }
+  ]
+}

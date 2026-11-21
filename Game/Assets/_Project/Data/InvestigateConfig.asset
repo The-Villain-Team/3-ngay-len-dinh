@@ -16,3 +16,23 @@ MonoBehaviour:
     _value: 0.4
     _status: 1
     _source: "GDD \xA710.1 / INT-08; handoff P1-04 / P1-30 'ph\u1EA3i \u0111\u1EC3 c\u1EA5u h\xECnh' (C-21, GD-07)"
+  _dailyInvestigateBudget:
+    _value: 3
+    _status: 4
+    _source: 'User rule DL-495 (2026-11-21): 3 completed spot investigations per in-game day, clue or not, shared by every NPC and session; reset only by a new day. Replaces the DL-478 per-NPC budget of 2.'
+  _focusViewSize:
+    _value: 1.9
+    _status: 1
+    _source: No source value; frames a standing greybox NPC (3.3 u tall) head to feet (the follow view is 2.925). Configurable (DL-484). P1-30 / P1-31
+  _focusViewOffsetY:
+    _value: 1.65
+    _status: 1
+    _source: No source value; camera centre at half the height of a standing greybox NPC (3.3 u). Configurable (DL-484). P1-30 / P1-31
+  _stageNpcHeightFraction:
+    _value: 0.85
+    _status: 1
+    _source: No source value; the investigated NPC fills most of the NPC picture in the Investigate window (DL-486). Configurable (DL-484). P1-31
+  _stageNpcScreenX:
+    _value: 0.5
+    _status: 1
+    _source: No source value; the NPC is centred in the NPC picture of the Investigate window (DL-486). Configurable (DL-484). P1-31

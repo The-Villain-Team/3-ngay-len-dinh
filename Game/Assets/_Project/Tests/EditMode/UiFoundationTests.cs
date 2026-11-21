@@ -112,6 +112,7 @@ namespace CongQuaExpress.Tests.EditMode
         [TestCase("DialogueBox")]
         [TestCase("Toast")]
         [TestCase("ThoughtPanel")]
+        [TestCase("FocusView")]
         public void ViewPrefabs_UseTheVietnameseFont_AndShowTextLiterally(string prefab)
         {
             var go = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabDir + prefab + ".prefab");
