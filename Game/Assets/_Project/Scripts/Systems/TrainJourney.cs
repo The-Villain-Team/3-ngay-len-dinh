@@ -1,0 +1,227 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using UnityEngine;
+
+namespace CongQuaExpress.Systems
+{
+    /// <summary>
+    /// Day 1 journey and station time (integrated slice, DL-488). Plain C#; owned by the <see cref="StorySystemsHost"/>.
+    /// <list type="bullet">
+    /// <item><b>One station = one time unit.</b> Time passes only when a deliberate gameplay action is completed and charges its cost
+    /// through <see cref="Spend"/> (refusing a seat request, sitting down after giving one's seat away, chosen dialogue options). Reading
+    /// dialogue, walking, UI and waiting never advance the train.</item>
+    /// <item><b>Single mechanism:</b> every advance goes through this class and raises <see cref="StationArrived"/> once for every station
+    /// reached, in order (an advance by 2 reports both stations), so station-triggered events never miss their station.</item>
+    /// <item><b>No double charge:</b> a charge may carry a once-key (for example an event ID); a second charge with the same key changes
+    /// nothing. Callers charge only after their action completed successfully, so cancelled, failed and aborted actions cost nothing.</item>
+    /// <item>A charge made while arrivals are being reported (from a <see cref="StationArrived"/> handler) is queued and applied after
+    /// the current advance, never recursively.</item>
+    /// <item>The train never passes the final station (Bến xe Suối Tiên). What happens there (Day End, P1-41) is not part of this slice.</item>
+    /// </list>
+    /// Station list: GDD §3.1 (CONFIRMED, DL-119), index 0 = Bến Thành.
+    /// </summary>
+    public sealed class TrainJourney
+    {
+        /// <summary>The 14 Day 1 stations in order (GDD §3.1; DL-119).</summary>
+        public static readonly IReadOnlyList<string> Day1Stations = new[]
+        {
+            "Bến Thành", "Nhà hát Thành phố", "Ba Son", "Công viên Văn Thánh", "Tân Cảng", "Thảo Điền", "An Phú", "Rạch Chiếc",
+            "Phước Long", "Bình Thái", "Thủ Đức", "Khu Công nghệ cao", "Đại học Quốc gia", "Bến xe Suối Tiên",
+        };
+
+        private readonly IReadOnlyList<string> _stations;
+        private readonly HashSet<string> _spentKeys = new HashSet<string>(StringComparer.Ordinal);
+        private bool _advancing;
+        private int _queued;
+
+        public TrainJourney() : this(Day1Stations)
+        {
+        }
+
+        public TrainJourney(IReadOnlyList<string> stations, int startIndex = 0)
+        {
+            if (stations == null || stations.Count < 2)
+            {
+                throw new ArgumentException("A journey needs at least two stations.", nameof(stations));
+            }
+
+            _stations = stations;
+            CurrentStationIndex = Mathf.Clamp(startIndex, 0, stations.Count - 1);
+        }
+
+        /// <summary>Raised once for every station reached, in order, with its index.</summary>
+        public event Action<int> StationArrived;
+
+        public int CurrentStationIndex { get; private set; }
+
+        public string CurrentStationName => _stations[CurrentStationIndex];
+
+        public int FinalStationIndex => _stations.Count - 1;
+
+        public bool IsAtFinalStation => CurrentStationIndex >= FinalStationIndex;
+
+        /// <summary>Stations charged by gameplay actions so far (not counting scripted moves such as the opening departure).</summary>
+        public int StationsSpent { get; private set; }
+
+        /// <summary>The last charge's reason (debug view).</summary>
+        public string LastReason { get; private set; } = string.Empty;
+
+        public string GetStationName(int index) => index >= 0 && index < _stations.Count ? _stations[index] : string.Empty;
+
+        /// <summary>True when a charge with that once-key has been made.</summary>
+        public bool HasSpent(string onceKey) => !string.IsNullOrEmpty(onceKey) && _spentKeys.Contains(onceKey);
+
+        /// <summary>
+        /// Charges <paramref name="stations"/> time units for a completed action and advances the train. Call it only after the action has
+        /// completed successfully.
+        /// </summary>
+        /// <param name="reason">What the time was spent on (log, debug view).</param>
+        /// <param name="onceKey">Optional: the action's key; a second charge with the same key is ignored.</param>
+        public JourneySpendResult Spend(int stations, string reason, string onceKey = null)
+        {
+            if (stations < 1)
+            {
+                Debug.LogWarning($"[TrainJourney] Charge of {stations} station(s) for '{reason}' ignored: invalid cost.");
+                return JourneySpendResult.InvalidCost;
+            }
+
+            if (HasSpent(onceKey))
+            {
+                Debug.Log($"[TrainJourney] Charge for '{reason}' ignored: '{onceKey}' was already charged.");
+                return JourneySpendResult.AlreadySpent;
+            }
+
+            if (IsAtFinalStation && !_advancing)
+            {
+                Debug.Log($"[TrainJourney] Charge for '{reason}' ignored: the train is at the final station.");
+                return JourneySpendResult.AtFinalStation;
+            }
+
+            if (!string.IsNullOrEmpty(onceKey))
+            {
+                _spentKeys.Add(onceKey);
+            }
+
+            StationsSpent += stations;
+            LastReason = reason ?? string.Empty;
+            Debug.Log($"[TrainJourney] {stations} station(s) spent: {reason}.");
+            Advance(stations);
+            return JourneySpendResult.Advanced;
+        }
+
+        /// <summary>
+        /// Scripted move to <paramref name="stationIndex"/> that is not a player action (the opening departure from Bến Thành; until P1-40
+        /// the temporary stub reports it, DL-474). Never moves backwards; not counted in <see cref="StationsSpent"/>.
+        /// </summary>
+        /// <returns>True when the train moved.</returns>
+        public bool AdvanceTo(int stationIndex, string reason)
+        {
+            int target = Mathf.Min(stationIndex, FinalStationIndex);
+            int pending = CurrentStationIndex + (_advancing ? _queued : 0);
+            if (target <= pending)
+            {
+                Debug.Log($"[TrainJourney] Move to station {stationIndex} ({reason}) ignored: the train is already at or past it.");
+                return false;
+            }
+
+            Debug.Log($"[TrainJourney] Scripted move to station {target} ({reason}).");
+            Advance(target - pending);
+            return true;
+        }
+
+        /// <summary>One line for the debug view.</summary>
+        public string Describe() =>
+            $"Ga {CurrentStationIndex + 1}/{_stations.Count}: {CurrentStationName} · đã dùng {StationsSpent} ga" +
+            (LastReason.Length > 0 ? $" (lần cuối: {LastReason})" : string.Empty);
+
+        /// <summary>
+        /// Handler of the <c>SPEND_STATIONS</c> deferred command (DL-488): the EventDirector runs it after the dialogue completed, so an
+        /// aborted dialogue never charges. Argument: <c>"&lt;count&gt;"</c> or <c>"&lt;count&gt;:&lt;onceKey&gt;"</c>.
+        /// </summary>
+        public JourneySpendResult SpendCommand(string argument)
+        {
+            if (!TryParseCost(argument, out int stations, out string onceKey))
+            {
+                Debug.LogError($"[TrainJourney] SPEND_STATIONS '{argument}': invalid argument (\"<count>\" or \"<count>:<onceKey>\").");
+                return JourneySpendResult.InvalidCost;
+            }
+
+            return Spend(stations, "lựa chọn hội thoại" + (onceKey != null ? " " + onceKey : string.Empty), onceKey);
+        }
+
+        /// <summary>
+        /// Parses a <c>SPEND_STATIONS</c> command argument: <c>"&lt;count&gt;"</c> or <c>"&lt;count&gt;:&lt;onceKey&gt;"</c>.
+        /// </summary>
+        public static bool TryParseCost(string argument, out int stations, out string onceKey)
+        {
+            stations = 0;
+            onceKey = null;
+            if (string.IsNullOrWhiteSpace(argument))
+            {
+                return false;
+            }
+
+            string text = argument.Trim();
+            int colon = text.IndexOf(':');
+            if (colon >= 0)
+            {
+                onceKey = text.Substring(colon + 1).Trim();
+                text = text.Substring(0, colon).Trim();
+                if (onceKey.Length == 0)
+                {
+                    onceKey = null;
+                }
+            }
+
+            return int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out stations) && stations >= 1;
+        }
+
+        private void Advance(int stations)
+        {
+            if (_advancing)
+            {
+                _queued += stations; // charged from a StationArrived handler: applied after the current advance
+                return;
+            }
+
+            _advancing = true;
+            try
+            {
+                _queued = stations;
+                while (_queued > 0 && CurrentStationIndex < FinalStationIndex)
+                {
+                    _queued--;
+                    CurrentStationIndex++;
+                    Debug.Log($"[TrainJourney] Arrived at station {CurrentStationIndex}: {CurrentStationName}.");
+                    Raise(CurrentStationIndex);
+                }
+            }
+            finally
+            {
+                _queued = 0;
+                _advancing = false;
+            }
+        }
+
+        private void Raise(int index)
+        {
+            if (StationArrived == null)
+            {
+                return;
+            }
+
+            foreach (Delegate subscriber in StationArrived.GetInvocationList())
+            {
+                try
+                {
+                    ((Action<int>)subscriber).Invoke(index);
+                }
+                catch (Exception exception)
+                {
+                    Debug.LogException(exception);
+                }
+            }
+        }
+    }
+}

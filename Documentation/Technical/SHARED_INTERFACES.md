@@ -1,5 +1,7 @@
 # Shared Interfaces (P1-06)
 
+> **Contents** (find the § for a system, then read only that section): [P1-06 scope](#p1-06-scope-confirmed-from-the-handoff) · [Identifier conventions](#identifier-conventions-proposed--approved-in-v1-dl-433) · [Source-of-truth table](#source-of-truth-table-confirmed-rules) · [§1 Seat ownership, occupancy and Player stand/sit](#1-seat-ownership-occupancy-and-player-standsit) · [§2 Game state and InputLock](#2-game-state-and-inputlock) · [§3 Mode-change reactions](#3-mode-change-reactions) · [§4 Interaction](#4-interaction-player--interaction--handlers) · [§5 Dialogue data and runner communication](#5-dialogue-data-and-runner-communication) · [§6 Conditions, effects and commands](#6-conditions-effects-and-commands) · [§7 StoryState and flags](#7-storystate-and-flags) · [§8 Merit award IDs](#8-merit-award-ids) · [§9 Timer, Journey, Ending and Day End events](#9-timer-journey-ending-and-day-end-events) · [§10 Investigate ↔ Camera and other dependent contracts](#10-investigate--camera-and-other-dependent-contracts) · [§11 UI presentation](#11-ui-presentation-v13-approved-and-frozen-dl-453) · [§12 Báo package contracts](#12-báo-package-contracts-v14) · [Change log](#change-log)
+
 > **Document status: v1.4, FROZEN (approved by the user, 2026-11-21, [DL-480](../Design/DECISION_LOG.md)).** v1.4 (§12) is an additive
 > extension of **v1.3**, which stays the previous frozen baseline. The v1.3 status as written on 2026-11-20 follows unchanged:
 > **v1.3, FROZEN (approved by the user, 2026-11-20, [DL-453](../Design/DECISION_LOG.md)).** v1.3 is an additive
@@ -15,7 +17,11 @@
 >   files are written in Phase 2 (none exists yet). *(Was a draft proposal earlier the same day: r1, then r2.)*
 >   *(Status note 2026-11-21, documentation only: Phase 2 wrote `NPC/INpcMover.cs` (P1-29) and `Systems/EventRunState.cs` (P1-28) with
 >   the frozen text, on the branch, not committed; `SpotState`, `SpotResult`, `IInvestigateSession` are written by P1-30 in Phase 3.
->   Implementation record: [ARCHITECTURE §1.11](ARCHITECTURE.md#111-báo-package-phase-2-implementation-record-p1-29-p1-28).)*
+>   Implementation record: [ARCHITECTURE_HISTORY §1.11](../Archive/ARCHITECTURE_HISTORY.md#111-báo-package-phase-2-implementation-record-p1-29-p1-28).)*
+>   *(Status note 2026-11-21, later, documentation only: Phase 2 was merged via PR #11. Phase 3 (P1-30) wrote `Interaction/SpotState.cs`,
+>   `SpotResult.cs` and `IInvestigateSession.cs` with the frozen text (implemented by `InvestigateSession`), on branch
+>   `feature/p1-30-investigate-logic`, not committed. All five v1.4 types now exist as C# files. Record:
+>   [ARCHITECTURE_HISTORY §1.12](../Archive/ARCHITECTURE_HISTORY.md#112-báo-package-phase-3-implementation-record-p1-30).)*
 > - **CONFIRMED** = a responsibility rule, data item or event name stated in a source, or decided by the user (DECISION_LOG).
 > - **PROVISIONAL** = the user-approved technical direction: GameState owns modes (DL-301); C# events with Inspector wiring (DL-302);
 >   ScriptableObjects for configurable data (DL-303); contract code placement and namespaces (DL-440).
@@ -38,8 +44,8 @@
 >   `IDialogueRunner` / `IDialogueView` unchanged. `UiPointerGuard`, the views and `ToastState` are implementation details, not shared
 >   contracts. Related approved behaviour: thought close (DL-455, resolves GD-08), click-anywhere advance (DL-456), all-hidden choices =
 >   terminal node (DL-457), one toast at a time (DL-458).
-> - Open decisions that affect these contracts: [GD-05](../Design/OPEN_QUESTIONS.md#gd-05), [GD-06](../Design/OPEN_QUESTIONS.md#gd-06),
->   [GD-09](../Design/OPEN_QUESTIONS.md#gd-09), [GD-10](../Design/OPEN_QUESTIONS.md#gd-10), [GD-11](../Design/OPEN_QUESTIONS.md#gd-11),
+> - Open decisions that affect these contracts: [GD-05](../Archive/OPEN_QUESTIONS_RESOLVED.md#gd-05), [GD-06](../Design/OPEN_QUESTIONS.md#gd-06),
+>   [GD-09](../Design/OPEN_QUESTIONS.md#gd-09), [GD-10](../Archive/OPEN_QUESTIONS_RESOLVED.md#gd-10), [GD-11](../Archive/OPEN_QUESTIONS_RESOLVED.md#gd-11),
 >   [GD-12](../Design/OPEN_QUESTIONS.md#gd-12), [ST-01](../Design/OPEN_QUESTIONS.md#st-01), [ST-06](../Design/OPEN_QUESTIONS.md#st-06),
 >   the deferred dialogue items of DL-451 (file location / catalog, thoughts after choices, tutorial text), and the remaining item of
 >   [TA-14](../Design/OPEN_QUESTIONS.md#ta-14) (Stamina in Cutscene).
@@ -113,7 +119,7 @@ The decorative opposite seat row (DL-201) and background passenger silhouettes a
   Only the 12 gameplay seats per car are registered (DL-201). Initial state: protagonist on T1-04 (DL-206); most seats
   NPC-occupied, a few free per car (DL-207; layout TBD, GD-13).
 - **Player controls (CONFIRMED, DL-202/DL-203):** W held for a configurable duration → stand up; S → sit; A/D → move, only while standing.
-  **Which seat S sits on, and whether clicking a seat also sits, are TBD ([GD-10](../Design/OPEN_QUESTIONS.md#gd-10)).**
+  **Which seat S sits on, and whether clicking a seat also sits, are TBD ([GD-10](../Archive/OPEN_QUESTIONS_RESOLVED.md#gd-10)).**
 - **C# (PROPOSED):** `Train/ISeatSystem.cs`, `SeatState.cs`, `SeatOccupant.cs`, `SeatOccupantKind.cs`, `SeatRequestResult.cs`,
   `SeatChangedArgs.cs`; `Player/IPlayer.cs`.
   ```csharp
@@ -278,7 +284,7 @@ Consumers subscribe to `IGameState.ModeChanged` (C# event, DL-302 PROVISIONAL) o
 - **Interaction → Dialogue (PROPOSED):** a handler subscribed to `InteractionRequested` starts the NPC's dialogue with
   `IDialogueRunner.StartDialogue(dialogueId, new DialogueContext(npc, PlayerInteraction))`. The NPC → `DialogueId` mapping is data (P1-24).
   The v0.1 `INotificationService` is not included: the toast is a UI reaction to `InteractionRejected` (P1-21).
-- **Unresolved:** range value (1.5× width vs r ≈ 3.4u), obstacle check, overlap priority ([GD-05](../Design/OPEN_QUESTIONS.md#gd-05));
+- **Unresolved:** range value (1.5× width vs r ≈ 3.4u), obstacle check, overlap priority ([GD-05](../Archive/OPEN_QUESTIONS_RESOLVED.md#gd-05));
   what a seat click does (GD-10). Pick priority is left out of the interface until GD-05 defines a rule.
 
 ## 5. Dialogue data and runner communication
@@ -363,7 +369,7 @@ Consumers subscribe to `IGameState.ModeChanged` (C# event, DL-302 PROVISIONAL) o
 - **Concurrency:** one dialogue at a time is guaranteed by the runner (`StartDialogue` → `RejectedAlreadyRunning`), **not** by the mode
   stack, which allows the same mode twice. Clicks during a dialogue are already rejected by the router (input lock). **TBD:** what
   EventDirector does when `StartDialogue` returns `RejectedAlreadyRunning` (e.g. Báo's station event while another dialogue runs:
-  wait for `DialogueEnded`, retry or skip). Decided in P1-28 / P1-33 with [GD-11](../Design/OPEN_QUESTIONS.md#gd-11); the contract
+  wait for `DialogueEnded`, retry or skip). Decided in P1-28 / P1-33 with [GD-11](../Archive/OPEN_QUESTIONS_RESOLVED.md#gd-11); the contract
   already returns the result and raises `DialogueEnded`.
 - **P1-25 implementation (`Scripts/Dialogue/DialogueRunner.cs`; implements the v1 `IDialogueRunner` unchanged, no new contract):**
   plain C#, constructed with `DialogueLibrary`, `IGameState`, `IDialogueView`, `IStoryState`, `IConditionEvaluator`, `IMeritLedger`,
@@ -577,7 +583,15 @@ Consumers subscribe to `IGameState.ModeChanged` (C# event, DL-302 PROVISIONAL) o
 > C# files on the branch, not committed; the real `ICommandRegistry` (`CommandRegistry`) and the command queue mechanism below (DL-473 / DL-476:
 > record, run after `Completed`, discard on `Aborted`; once-per-run) are implemented by the EventDirector; the Báo command handlers, safety
 > steps and recovery belong to P1-33. `SpotState`, `SpotResult` and `IInvestigateSession` follow in Phase 3 (P1-30). Record:
-> [ARCHITECTURE §1.11](ARCHITECTURE.md#111-báo-package-phase-2-implementation-record-p1-29-p1-28).)*
+> [ARCHITECTURE_HISTORY §1.11](../Archive/ARCHITECTURE_HISTORY.md#111-báo-package-phase-2-implementation-record-p1-29-p1-28).)*
+> *(Status note 2026-11-21, later, documentation only; contract text unchanged: `SpotState`, `SpotResult` (a constructor added, no member
+> changed) and `IInvestigateSession` exist as C# files (P1-30, on its branch, not committed), implemented by `InvestigateSession` with the
+> spot loader `SpotSetLoader`. Focus View (P1-31), Báo's spot data (P1-32) and the Báo flow (P1-33) are not built. Record:
+> [ARCHITECTURE_HISTORY §1.12](../Archive/ARCHITECTURE_HISTORY.md#112-báo-package-phase-3-implementation-record-p1-30).)*
+> *(Status note 2026-11-21, later, documentation only; contract text unchanged: Focus View (P1-31) renders `IInvestigateSession` without
+> learning which spot is the clue, and Báo's dialogue and spot data (P1-32) use the DL-481 command IDs as written above; same branch, not
+> committed. The Báo flow (P1-33) is not built. Record:
+> [ARCHITECTURE_HISTORY §1.13](../Archive/ARCHITECTURE_HISTORY.md#113-báo-package-phases-4--5-implementation-record-p1-31-p1-32).)*
 
 **Why these five and nothing else.** Each type is used by more than one system (the v1.3 rule for "shared"):
 - `INpcMover`: implemented by P1-29, called by the Báo flow (P1-33) and read by the Investigate host for the camera target (P1-30).
@@ -699,7 +713,7 @@ uncompleted spots, flags, the spot data, thought handling (done by the Investiga
 | Existing piece | Relation | Duplication avoided |
 |---|---|---|
 | `IGameState` / `IInputLock` (v1) | Session enters `FocusView` through the existing handle API; the mode carries the lock (DL-435) | No second lock or mode store |
-| `ICameraOverride` / `CameraRig.Overrides` (v1, P1-17) | Session pushes its view and disposes it on Exit, exactly as ARCHITECTURE §1.9 documents | No camera code in Investigate or Focus View |
+| `ICameraOverride` / `CameraRig.Overrides` (v1, P1-17) | Session pushes its view and disposes it on Exit, exactly as ARCHITECTURE_HISTORY §1.9 documents | No camera code in Investigate or Focus View |
 | `IThoughtView` (v1.3, P1-23) | Investigate host shows `SpotResult.ThoughtText`; holds are ignored while `IsShowing`; the session's mode stays FocusView meanwhile (DL-455: the caller owns the mode) | Thought presentation stays in P1-23 |
 | `IStoryState` (v1) | Spot effects call `Set`; `D1_BAO_WATCH_FOUND` opens Expose through the dialogue condition (P1-32) | Session holds no flag copy |
 | `IMeritLedger` (v1.1) | Not referenced by the session, the spot loader or Focus View. Báo's only Merit change is `D1_MERIT_BAO_SEAT_GIVEN`, awarded **by the Báo flow after `CompleteTransfer` returns `Accepted`** (DL-483), not by a dialogue choice effect | Investigate never changes Merit (DL-115, DL-478); no premature Merit write |
@@ -779,4 +793,9 @@ uncompleted spots, flags, the spot data, thought handling (done by the Investiga
 | v1.4 (draft) | 2026-11-21 | From Phase 1 of the Báo package (branch `feature/p1-28-33-bao-first-event-investigation`, DL-468). **Additive proposal only; no v1 – v1.3 member, rule or label changed.** New §12: `INpcMover`, `SpotState`, `SpotResult`, `IInvestigateSession`, `EventRunState` (refined from the §10 pseudocode, differences listed in §12); usage rules for the command queue after `DialogueEnded` (DL-473), the station-arrival stub (DL-474) and the implementation-only `SeatRegistry.CancelTransfer` (DL-472). Header: v1.4 status line and a status note that PR #9 / PR #10 are merged (documentation only). No C# file yet | **not approved** (direction approved, DL-470; freeze pending, TA-19 item 1) |
 | v1.4 (draft r2) | 2026-11-21 | After the user's Phase 1 review (DL-475 – DL-479). **Still additive; v1 – v1.3 unchanged.** §12 r1 superseded: `SpotState.Connected` removed (out of scope; may be appended later); `SpotResult.ConsumedAttempt` = true only for an incorrect investigation that used an attempt of a limited budget; `INpcMover.Arrived` only for the current move, never stale, never raised inside `MoveTo`; `IInvestigateSession.CanInvestigate` added; `BeginHold` blocks only non-clue spots at zero attempts (DL-478; r1 blocked every spot); no Merit dependency stated; Focus View minimum-surface review; command queue: `Aborted` discards pending transitions (DL-476); command and event safety steps and recovery (DL-479, PROPOSED steps) | **not approved** (freeze pending, TA-19 item 1) |
 | **v1.4 (frozen)** | 2026-11-21 | Final Phase 1 approval. **Additive; no v1 – v1.3 member, rule or label changed.** Frozen text = draft r2 plus the required correction: Branch A's `D1_BAO_SEAT_GIVEN` and `D1_MERIT_BAO_SEAT_GIVEN` are written only after `CompleteTransfer` returns `Accepted` (DL-483; overrides the §8 "Awarded by" entry for that award, §8 text unchanged); command IDs filled in (DL-481, §6 TBD for Báo); `RejectedAlreadyRunning` reaction decided for Báo (DL-482, §5 TBD); safety steps approved, timeouts configurable (DL-484). Header: document status v1.4. §12 heading shortened (link anchor `#12-báo-package-contracts-v14`). v1.3 remains the previous frozen baseline | **approved by the user (DL-480; TA-19)** |
-| v1.4 (status note) | 2026-11-21 | **Documentation only; no contract change.** Phase 2 of the Báo package (P1-29, P1-28) wrote the v1.4 C# files `INpcMover.cs` and `EventRunState.cs` with the frozen text (on the branch, not committed). Status notes added to the header and to §12 (the "nothing is implemented yet" wording is kept and annotated). Record: ARCHITECTURE §1.11 | not needed (no contract change) |
+| v1.4 (status note) | 2026-11-21 | **Documentation only; no contract change.** Phase 2 of the Báo package (P1-29, P1-28) wrote the v1.4 C# files `INpcMover.cs` and `EventRunState.cs` with the frozen text (on the branch, not committed). Status notes added to the header and to §12 (the "nothing is implemented yet" wording is kept and annotated). Record: ARCHITECTURE_HISTORY §1.11 | not needed (no contract change) |
+| v1.4 (status note) | 2026-11-21 | **Documentation only; no contract change.** Phase 3 of the Báo package (P1-30) wrote the v1.4 C# files `SpotState.cs`, `SpotResult.cs` (with a constructor; members as frozen) and `IInvestigateSession.cs` (branch `feature/p1-30-investigate-logic`, not committed). Status notes added to the header and to §12. Record: ARCHITECTURE_HISTORY §1.12 | not needed (no contract change) |
+| v1.4 (status note) | 2026-11-21 | **Documentation only; no contract change.** P1-31 (Focus View) and P1-32 (Báo dialogue and spot data) built on branch `feature/p1-30-investigate-logic`, not committed; they use `IInvestigateSession` and the DL-481 command IDs unchanged. Status note added to §12. Record: ARCHITECTURE_HISTORY §1.13 | not needed (no contract change) |
+| v1.4 (status note) | 2026-11-21 | **Documentation only; no contract change.** P1-33 implemented the §12 usage rules (command queue, step table, recovery, Branch A outcome timing) in `BaoEventFlow` and `StorySystemsHost`, with the implementation-only `SeatRegistry.CancelTransfer` (DL-472). Record: ARCHITECTURE_HISTORY §1.14 | not needed (no contract change) |
+| v1.4 (status note) | 2026-11-21 | **Documentation only; no contract change.** The integrated slice (DL-488 – DL-493) uses the frozen interfaces unchanged (`IStoryState`, `IMeritLedger`, `ISeatSystem`, `INpcMover`, `IInvestigateSession`, `IDialogueRunner`, `IPlayer`, `GameMode`, `SeatRequestResult`) and adds only implementation classes. **Not updated, pending approval ([ST-10](../Design/OPEN_QUESTIONS.md#st-10) item 7):** the §7 sentence on approved flag IDs and the §8 award table, which do not yet list the five Quân / girl flags (DL-489) or `D1_MERIT_QUAN_SEAT_GIVEN` / `D1_MERIT_GIRL_WARNED`. §9 `ITrainJourney` stays PROPOSED pseudocode; `TrainJourney` is an implementation class, not that contract. Record: ARCHITECTURE_HISTORY §1.15 | not needed (no contract change); the §7 / §8 text update needs approval |
+| v1.4 (status note) | 2026-11-21 | **Documentation only; no member change.** DL-495 (user) replaces the §12 attempt rule (DL-471 / DL-478) with one daily budget of 3 completed investigations shared by every NPC; clues use it and are blocked at 0; `RemainingAttempts` is the day's remaining budget, also while inactive; `ConsumedAttempt` is true for every limited completion. The §12 text and the comments in `IInvestigateSession.cs` / `SpotResult.cs` still describe the old rule and are **not edited** (frozen); their update waits for approval ([ST-11](../Design/OPEN_QUESTIONS.md#st-11) item 1). Record: ARCHITECTURE_HISTORY §1.15 (feedback round) | the §12 text update needs approval |

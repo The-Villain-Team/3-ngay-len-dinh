@@ -11,5 +11,14 @@ namespace CongQuaExpress.Systems
 
         /// <summary>Station index of Nhà hát Thành phố, the station after Bến Thành (index 0), which triggers Báo (DL-209, DL-119).</summary>
         public const int BaoTriggerStation = 1;
+
+        /// <summary>Quân's conditional seat request (GDD §6.1 / §8.2 "Event ID: D1-E02"; DL-490).</summary>
+        public const string QuanSeatRequest = "D1-E02";
+
+        /// <summary>Station index of Ba Son, the station after Báo's station: Quân "xuất hiện tiếp theo" (GDD §6.3; PROPOSED, DL-490).</summary>
+        public const int QuanTriggerStation = 2;
+
+        /// <summary>The girl with the pink hair clip changes her seat after the warning (GDD §8.3 "Event ID: D1-I04"; DL-491).</summary>
+        public const string GirlSeatChange = "D1-I04";
     }
 }

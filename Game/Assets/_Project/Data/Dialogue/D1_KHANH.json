@@ -1,0 +1,100 @@
+{
+  "dialogueId": "D1_KHANH",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "Khánh",
+      "text": "…",
+      "choices": [
+        { "text": "Không được đem hoa lên tàu.", "next": "a_nvc" },
+        { "text": "Sao anh lại đem hoa lên tàu vậy", "next": "plan" },
+        {
+          "text": "Tôi nghĩ anh nên biết một chuyện...",
+          "condition": "D1_KHANH_PROPOSAL_INFO && D1_KHANH_CONNECTED && D1_GF_STUDY_ABROAD && D1_GF_BREAKUP_INTENT && !D1_KHANH_PROPOSAL_ENDING && !D1_KHANH_OPEN_ENDING",
+          "next": "tell_1"
+        },
+        { "text": "Mà thôi." }
+      ]
+    },
+    { "id": "a_nvc", "speaker": "NVC", "text": "Này anh đem bó hoa lớn như thế lên tàu thật là chiếm chỗ đấy.", "next": "a_khanh" },
+    {
+      "id": "a_khanh",
+      "speaker": "Khánh",
+      "text": "Xin lỗi nhé anh bạn, tui chỉ cần nó cho 1 dịp thật sự rất quan trọng.",
+      "choices": [
+        { "text": "Tôi không quan tâm", "next": "a1_nvc" },
+        {
+          "text": "Có dịp gì quan trọng sao?",
+          "effects": [ { "type": "Command", "command": "SPEND_STATIONS", "args": "1:D1_KHANH_ASK_OCCASION" } ],
+          "next": "plan"
+        }
+      ]
+    },
+    { "id": "a1_nvc", "speaker": "NVC", "text": "Đừng viện cớ nữa anh bạn, lần sau đừng có đem mấy thứ này lên tàu nữa." },
+    {
+      "id": "plan",
+      "speaker": "Khánh",
+      "text": "Tôi đang chuẩn bị cầu hôn bạn gái, chúng tôi đã quen nhau 2 năm rồi.",
+      "choices": [
+        { "text": "Chúc may mắn", "next": "luck_nvc" },
+        {
+          "text": "Thời gian...",
+          "effects": [ { "type": "SetFlag", "flag": "D1_KHANH_PROPOSAL_INFO", "value": "true" } ],
+          "next": "time_nvc"
+        },
+        {
+          "text": "Địa điểm...",
+          "effects": [ { "type": "SetFlag", "flag": "D1_KHANH_MEETING_INFO", "value": "true" } ],
+          "next": "place_nvc"
+        },
+        {
+          "text": "Tôi nghĩ anh nên biết một chuyện...",
+          "condition": "D1_KHANH_PROPOSAL_INFO && D1_KHANH_CONNECTED && D1_GF_STUDY_ABROAD && D1_GF_BREAKUP_INTENT && !D1_KHANH_PROPOSAL_ENDING && !D1_KHANH_OPEN_ENDING",
+          "next": "tell_1"
+        }
+      ]
+    },
+    { "id": "luck_nvc", "speaker": "NVC", "text": "Ồ tuyệt thật, vậy chúc anh may mắn nhé.", "next": "luck_khanh" },
+    { "id": "luck_khanh", "speaker": "Khánh", "text": "Cảm ơn cậu." },
+    { "id": "time_nvc", "speaker": "NVC", "text": "Ồ vì sao anh lại chọn ngày hôm nay vậy?", "next": "time_khanh_1" },
+    { "id": "time_khanh_1", "speaker": "Khánh", "text": "Thật ra gần đây cô ấy khá lạnh nhạt dù chẳng có xích mích gì giữa chúng tôi cả.", "next": "time_khanh_2" },
+    { "id": "time_khanh_2", "speaker": "Khánh", "text": "Nên tôi nghĩ rằng chắc hẳn cô ấy đang muốn 1 bước tiến mới.", "next": "plan" },
+    { "id": "place_nvc", "speaker": "NVC", "text": "Anh định cầu hôn ở đâu vậy?", "next": "place_khanh" },
+    { "id": "place_khanh", "speaker": "Khánh", "text": "Tôi đã hẹn cô ấy ở ga An Phú vào 3 giờ, nhưng do căng thẳng quá nên tui muốn tới sớm nửa tiếng để đợi sẵn cô ấy ở đó.", "next": "plan" },
+    { "id": "tell_1", "speaker": "NVC", "text": "Bạn gái anh đang ở một toa khác trên chuyến tàu này.", "next": "tell_2" },
+    { "id": "tell_2", "speaker": "Khánh", "text": "Thật sao? Cậu gặp cô ấy ở đâu vậy?", "next": "tell_3" },
+    { "id": "tell_3", "speaker": "NVC", "text": "Thật ra còn có chuyện quan trọng.", "next": "tell_4" },
+    { "id": "tell_4", "speaker": "Khánh", "text": "Chuyện gì cơ?", "next": "tell_5" },
+    { "id": "tell_5", "speaker": "NVC", "text": "Thật ra cô ấy lạnh nhạt với anh là do cô ấy sắp đi du học. Hình như cô ấy... đang định nói lời chia tay với anh đấy.", "next": "tell_6" },
+    {
+      "id": "tell_6",
+      "speaker": "Khánh",
+      "text": "Trời ơi, thật sự lại có chuyện như thế này sao. Vậy tôi còn cầu hôn cô ấy để làm gì nữa chứ...",
+      "choices": [
+        {
+          "text": "Thôi, đừng buồn",
+          "effects": [
+            { "type": "SetFlag", "flag": "D1_KHANH_OPEN_ENDING", "value": "true" },
+            { "type": "AwardMerit", "awardId": "D1_MERIT_KHANH_ENDING_2" }
+          ],
+          "next": "e2_nvc"
+        },
+        {
+          "text": "Hãy cầu hôn cô ấy đi",
+          "effects": [
+            { "type": "SetFlag", "flag": "D1_KHANH_PROPOSAL_ENDING", "value": "true" },
+            { "type": "AwardMerit", "awardId": "D1_MERIT_KHANH_ENDING_1" }
+          ],
+          "next": "e1_nvc_1"
+        }
+      ]
+    },
+    { "id": "e2_nvc", "speaker": "NVC", "text": "Anh bạn, ít ra thì cô ấy đã hạnh phúc và sẽ được theo đuổi ước mơ của mình mà.", "next": "e2_khanh" },
+    { "id": "e2_khanh", "speaker": "Khánh", "text": "Ừm... Cảm ơn cậu, tôi sẽ nói chuyện với cô ấy." },
+    { "id": "e1_nvc_1", "speaker": "NVC", "text": "Hãy cầu hôn cô ấy đi, anh bạn.", "next": "e1_khanh_1" },
+    { "id": "e1_khanh_1", "speaker": "Khánh", "text": "Gì cơ, cầu hôn ư? Nhưng, nhưng cô ấy...", "next": "e1_nvc_2" },
+    { "id": "e1_nvc_2", "speaker": "NVC", "text": "Điều đấy không quan trọng đâu anh bạn. Nếu hai người yêu nhau thật lòng thì đó cũng chỉ là một thử thách mà thôi.", "next": "e1_khanh_2" },
+    { "id": "e1_khanh_2", "speaker": "Khánh", "text": "Tôi, tôi hiểu rồi. Cảm ơn anh bạn, tôi không thể đợi được nữa. Tôi sẽ cầu hôn cô ấy ngay bây giờ!", "next": "e1_nvc_3" },
+    { "id": "e1_nvc_3", "speaker": "NVC", "text": "H-hả, gì cơ? Ngay bây giờ ư?" }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "dialogueId": "D1_QUAN_REQUEST",
+  "nodes": [
+    {
+      "id": "request",
+      "speaker": "NVC",
+      "text": "Ờm được rồi để tôi suy nghĩ đã.",
+      "choices": [
+        {
+          "text": "Được, nhường cậu.",
+          "effects": [ { "type": "Command", "command": "QUAN_GIVE_SEAT" } ]
+        },
+        {
+          "text": "Không",
+          "effects": [ { "type": "Command", "command": "QUAN_STEP_ASIDE" } ],
+          "next": "refuse_nvc"
+        },
+        { "text": "Tại sao?", "next": "why_nvc" },
+        {
+          "text": "Investigate",
+          "effects": [ { "type": "Command", "command": "OPEN_INVESTIGATE", "args": "NPC_QUAN" } ]
+        }
+      ]
+    },
+    { "id": "refuse_nvc", "speaker": "NVC", "text": "Đồng bạn học à, xin lỗi nhé, nhưng chân tôi cũng mỏi lắm.", "next": "refuse_quan" },
+    { "id": "refuse_quan", "speaker": "Quân", "text": "Được, nhưng cậu không biết mình đang đắc tội với cao nhân nào đâu..." },
+    { "id": "why_nvc", "speaker": "NVC", "text": "Cho tôi một lý do hợp lý đi.", "next": "why_quan" },
+    {
+      "id": "why_quan",
+      "speaker": "Quân",
+      "text": "Nói thật với cậu nhé đồng bạn học, thật ra là do chân tui đang mỏi lắm, nếu đứng thêm nữa tôi nghĩ mình sẽ xỉu mất.",
+      "choices": [
+        {
+          "text": "Được, nhường cậu.",
+          "effects": [ { "type": "Command", "command": "QUAN_GIVE_SEAT" } ]
+        },
+        {
+          "text": "Không",
+          "effects": [ { "type": "Command", "command": "QUAN_STEP_ASIDE" } ],
+          "next": "refuse_nvc"
+        },
+        {
+          "text": "Investigate",
+          "effects": [ { "type": "Command", "command": "OPEN_INVESTIGATE", "args": "NPC_QUAN" } ]
+        }
+      ]
+    }
+  ]
+}

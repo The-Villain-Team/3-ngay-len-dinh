@@ -198,6 +198,33 @@ namespace CongQuaExpress.Train
             return SeatRequestResult.Accepted;
         }
 
+        /// <summary>
+        /// Cancels a pending transfer (DL-472; implementation member, not on <see cref="ISeatSystem"/>). Accepted only while the transfer is
+        /// pending: the player still sits on the seat and <paramref name="to"/> is the pending holder. Clears the holder and frees the NPC to
+        /// take another seat. No <see cref="SeatChanged"/> (state and occupant do not change). After the player's Release the seat is
+        /// <see cref="SeatState.Reserved"/> instead, and the NPC gives it up with <see cref="Release"/>.
+        /// </summary>
+        public SeatRequestResult CancelTransfer(SeatId seat, SeatOccupant to)
+        {
+            if (!_seats.TryGetValue(seat, out SeatRecord record))
+            {
+                return SeatRequestResult.RejectedUnknownSeat;
+            }
+
+            if (to.IsNone || record.Pending != to || record.State != SeatState.OccupiedByPlayer)
+            {
+                return SeatRequestResult.RejectedNotOccupant;
+            }
+
+            record.Pending = SeatOccupant.None;
+            if (_seatOf.TryGetValue(to, out SeatId held) && held == seat)
+            {
+                _seatOf.Remove(to);
+            }
+
+            return SeatRequestResult.Accepted;
+        }
+
         public SeatRequestResult CompleteTransfer(SeatId seat, SeatOccupant to)
         {
             if (!_seats.TryGetValue(seat, out SeatRecord record))

@@ -29,18 +29,18 @@ MonoBehaviour:
     _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
   - _seat:
       _value: T1-03
-    _kind: 0
-    _npc:
-      _value: BG_T1_03
-    _status: 2
-    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
-  - _seat:
-      _value: T1-05
     _kind: 1
     _npc:
       _value: NPC_PINK_HAIR_GIRL
+    _status: 4
+    _source: 'User decision DL-498: the girl sits on the protagonist''s left (T1-03, end of the bench), so only the protagonist sits next to her'
+  - _seat:
+      _value: T1-05
+    _kind: 0
+    _npc:
+      _value: BG_T1_05
     _status: 2
-    _source: Rev B Sheet 3.1 (sits next to the protagonist); DL-205 seat positions
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13. Took the former T1-03 background NPC (DL-498)'
   - _seat:
       _value: T1-06
     _kind: 0

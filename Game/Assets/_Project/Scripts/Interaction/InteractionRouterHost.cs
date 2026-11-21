@@ -76,7 +76,7 @@ namespace CongQuaExpress.Interaction
                 Debug.LogError("[InteractionRouterHost] ToastView is not assigned; Too Far cannot be shown.", this);
             }
 
-            _seatClicks = new SeatClickHandler(_router, _player.TrySit);
+            _seatClicks = new SeatClickHandler(_router, _player.RequestSit);
         }
     }
 }

@@ -8,7 +8,8 @@ namespace CongQuaExpress.Systems
     /// <list type="bullet">
     /// <item>IDs: CONFIRMED by DL-114 (GDD §10.4) plus <c>D1_KHANH_CONNECTED</c> (DL-215). No other flag exists.</item>
     /// <item>Composite rules: CONFIRMED by DL-123 (GDD §9.2/§10.4).</item>
-    /// <item>Not included: the GDD §10.4 flags of characters outside Prototype 1 (Quân, the girl, the worker, Chương; DL-102),
+    /// <item>Quân / girl flags (GDD §10.4): added by the integrated slice at the user's request (DL-489), overriding DL-102 for them.</item>
+    /// <item>Not included: the GDD §10.4 flags of the worker and Chương (DL-102),
     /// and any flag for "biết bạn gái đang ở toa khác" (TBD; addressed by D1_KHANH_CONNECTED, whose trigger is TBD, ST-01).</item>
     /// <item>Where each flag is set is decided by the story tasks (P1-32 – P1-36), not here.</item>
     /// </list>
@@ -20,6 +21,13 @@ namespace CongQuaExpress.Systems
         public static readonly StoryFlagId BaoSeatRefused = new StoryFlagId("D1_BAO_SEAT_REFUSED");
         public static readonly StoryFlagId BaoWatchFound = new StoryFlagId("D1_BAO_WATCH_FOUND");
         public static readonly StoryFlagId BaoExposed = new StoryFlagId("D1_BAO_EXPOSED");
+
+        // Quân and the girl with the pink hair clip (GDD §10.4 IDs verbatim; added to the catalogue by the integrated slice, DL-489).
+        public static readonly StoryFlagId QuanGalleryFound = new StoryFlagId("D1_QUAN_GALLERY_FOUND");
+        public static readonly StoryFlagId QuanIdentityConfirmed = new StoryFlagId("D1_QUAN_IDENTITY_CONFIRMED");
+        public static readonly StoryFlagId QuanSeatGiven = new StoryFlagId("D1_QUAN_SEAT_GIVEN");
+        public static readonly StoryFlagId QuanInterventionBlocked = new StoryFlagId("D1_QUAN_INTERVENTION_BLOCKED");
+        public static readonly StoryFlagId GirlWarned = new StoryFlagId("D1_GIRL_WARNED");
 
         // Khánh side discovery (DL-114: PROPOSAL_INFO after "Thời gian...", MEETING_INFO after "Địa điểm..."; caveat ST-07).
         public static readonly StoryFlagId KhanhProposalInfo = new StoryFlagId("D1_KHANH_PROPOSAL_INFO");
@@ -39,13 +47,19 @@ namespace CongQuaExpress.Systems
         public static readonly StoryFlagId KhanhProposalEnding = new StoryFlagId("D1_KHANH_PROPOSAL_ENDING");
         public static readonly StoryFlagId KhanhOpenEnding = new StoryFlagId("D1_KHANH_OPEN_ENDING");
 
-        /// <summary>A new list with the 14 Prototype 1 flag definitions.</summary>
+        /// <summary>A new list with the 19 flag definitions (14 of Prototype 1 plus the 5 Quân / girl flags, DL-489).</summary>
         public static IReadOnlyList<StoryFlagDefinition> CreatePrototype1Catalog() => new[]
         {
             StoryFlagDefinition.Stored(BaoSeatGiven, StoryFlagCategory.EventOutcome),
             StoryFlagDefinition.Stored(BaoSeatRefused, StoryFlagCategory.EventOutcome),
             StoryFlagDefinition.Stored(BaoWatchFound, StoryFlagCategory.EventOutcome),
             StoryFlagDefinition.Stored(BaoExposed, StoryFlagCategory.EventOutcome),
+
+            StoryFlagDefinition.Stored(QuanGalleryFound, StoryFlagCategory.Discovery),
+            StoryFlagDefinition.Stored(QuanIdentityConfirmed, StoryFlagCategory.Discovery),
+            StoryFlagDefinition.Stored(QuanSeatGiven, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(QuanInterventionBlocked, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(GirlWarned, StoryFlagCategory.EventOutcome),
 
             StoryFlagDefinition.Stored(KhanhProposalInfo, StoryFlagCategory.Discovery),
             StoryFlagDefinition.Stored(KhanhMeetingInfo, StoryFlagCategory.Discovery),

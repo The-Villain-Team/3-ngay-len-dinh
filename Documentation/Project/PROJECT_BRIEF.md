@@ -33,7 +33,7 @@ At the end of the day, Daily Merit is compared with a reward threshold of 7.
   - Fresh-clone functional acceptance passed (2026-11-20).
   - Still pending: the DL-432 URP Global Settings normalization commit and the formal Notion status update.
 
-  Record: [ARCHITECTURE §1.4](../Technical/ARCHITECTURE.md#14-p1-05-implementation-record).
+  Record: [ARCHITECTURE_HISTORY §1.4](../Archive/ARCHITECTURE_HISTORY.md#14-p1-05-implementation-record).
 - New Input System only. The project-wide actions asset now holds the P1-05 actions (no E binding; DL-406 – DL-409, DL-417, DL-419).
 - Force Text serialization, visible meta files, Domain Reload + Scene Reload enabled.
 - Packages of note: Input System 1.20.1, URP 17.6.0, uGUI 2.6.0 (includes TextMeshPro), Test Framework 1.8.0, Timeline 6.6.0,
@@ -58,7 +58,7 @@ Greybox and functional UI only: readability and interaction come before visual p
 | 1 | The day starts at **Bến Thành**. The protagonist is already **seated at T1-04** in Toa 1 | CONFIRMED (DL-206) |
 | 2 | The train journey and the Timer run in parallel. Timer duration is configurable | CONFIRMED (DL-210). When the Timer starts: TBD ([GD-09](../Design/OPEN_QUESTIONS.md#gd-09)) |
 | 3 | At the next station Báo boards, walks to the protagonist and automatically starts the seat request: give the seat, refuse, or Investigate and expose | CONFIRMED (DL-209, DL-117) |
-| 4 | The player explores four connected cars: **A/D** (or ←/→) move left/right, **W** (or ↑, hold) stands up, **S** (or ↓) sits down. The player must stand before moving. No depth movement, no E key. Left-click interacts with NPCs; click, Space or Enter advance dialogue | CONFIRMED (DL-202, DL-203, DL-105, DL-106, DL-112); arrow keys PROVISIONAL (DL-406, DL-419). Which seat S takes, and click-to-sit: TBD ([GD-10](../Design/OPEN_QUESTIONS.md#gd-10)) |
+| 4 | The player explores four connected cars: **A/D** (or ←/→) move left/right, **W** (or ↑, hold) stands up, **S** (or ↓) sits down. The player must stand before moving. No depth movement, no E key. Left-click interacts with NPCs; click, Space or Enter advance dialogue | CONFIRMED (DL-202, DL-203, DL-105, DL-106, DL-112); arrow keys PROVISIONAL (DL-406, DL-419). Which seat S takes, and click-to-sit: TBD ([GD-10](../Archive/OPEN_QUESTIONS_RESOLVED.md#gd-10)) |
 | 5 | Talking, choosing and investigating set Story Flags. Merit is awarded once per award (values are baselines for testing) | CONFIRMED rules (DL-115); values BASELINE FOR TESTING (DL-213) |
 | 6 | Khánh (Toa 3) and his girlfriend (Toa 4): connecting both sides allows Ending 1 (proposal). Otherwise Ending 2 (open ending) plays at An Phú if at least one side was discovered | CONFIRMED (DL-118, DL-123, DL-214, DL-215) |
 | 7 | The journey continues after any story ending | CONFIRMED (DL-211) |

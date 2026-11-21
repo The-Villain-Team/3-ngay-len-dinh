@@ -15,6 +15,7 @@ namespace CongQuaExpress.NPC
         public const string Tan = "NPC_TAN";
         public const string Khanh = "NPC_KHANH";
         public const string KhanhGirlfriend = "NPC_KHANH_GIRLFRIEND";
+        public const string Quan = "NPC_QUAN"; // PROPOSED (integrated slice, DL-489)
 
         public static NpcId Of(string value) => new NpcId(value);
     }

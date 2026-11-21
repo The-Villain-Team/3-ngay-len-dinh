@@ -1,3 +1,4 @@
+using System;
 using CongQuaExpress.Core;
 using CongQuaExpress.Train;
 using UnityEngine;
@@ -72,6 +73,12 @@ namespace CongQuaExpress.Player
             }
         }
 
+        /// <summary>
+        /// Optional hook for player-initiated sit requests (S key, seat click): returns true when it takes the request over, for example
+        /// to ask for confirmation first (seat change, DL-492). Direct <see cref="TrySit"/> calls are not affected.
+        /// </summary>
+        public Func<SeatId, bool> SitConfirmation { get; set; }
+
         private PlayerConfig PlayerTuning => _tuning != null ? _tuning.Player : null;
 
         public void RequestStandUp()
@@ -110,6 +117,22 @@ namespace CongQuaExpress.Player
             }
 
             return result;
+        }
+
+        /// <summary>
+        /// A player-initiated sit (S key or seat click). If the player could sit on that Free seat now and <see cref="SitConfirmation"/>
+        /// takes the request over, returns null (the player is still standing; the hook decides later). Otherwise the same as
+        /// <see cref="TrySit"/>.
+        /// </summary>
+        public SeatRequestResult? RequestSit(SeatId seat)
+        {
+            if (SitConfirmation != null && _seats != null && _machine != null && Pose == PlayerPose.Standing && !CurrentSeat.HasValue
+                && !_gameStateHost.InputLock.IsLocked && _seats.GetState(seat) == SeatState.Free && SitConfirmation(seat))
+            {
+                return null;
+            }
+
+            return TrySit(seat);
         }
 
         private void Awake()
@@ -198,7 +221,7 @@ namespace CongQuaExpress.Player
 
             if (step.SitRequested && _seatSystem.TryFindFreeSeatNear(transform.position.x, PlayerTuning.SitReach.Value, out SeatId seat))
             {
-                TrySit(seat);
+                RequestSit(seat);
             }
 
             if (step.MoveAxis != 0)

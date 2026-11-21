@@ -3069,7 +3069,7 @@ Transform:
   m_GameObject: {fileID: 553761223}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 11.75, y: 0, z: 0}
+  m_LocalPosition: {x: 9.75, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -5391,7 +5391,7 @@ Transform:
   m_GameObject: {fileID: 1076579235}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 11.75, y: 0, z: 0}
+  m_LocalPosition: {x: 9.75, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -5415,7 +5415,7 @@ MonoBehaviour:
   _kind: 1
   _status: 2
   _carIndex: 1
-  _note: T1-05 next to the protagonist (Rev B; DL-205). Interactivity TBD.
+  _note: T1-03, on the protagonist's left; only the protagonist sits next to her (DL-498; was T1-05, Rev B / DL-205).
   _sprite: {fileID: 409947624}
   _label: {fileID: 9101983}
 --- !u!1 &1104233903

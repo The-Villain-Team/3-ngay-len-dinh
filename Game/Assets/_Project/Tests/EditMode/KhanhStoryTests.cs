@@ -1,0 +1,260 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using CongQuaExpress.Core;
+using CongQuaExpress.Dialogue;
+using CongQuaExpress.Systems;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+
+namespace CongQuaExpress.Tests.EditMode
+{
+    /// <summary>
+    /// P1-34 / P1-35 Khánh and his girlfriend through the real loader and the real runner (GDD §8.8, §8.9, text verbatim): information
+    /// flags, the confirmation branch, the connection option (four facts; <c>D1_KHANH_CONNECTED</c> set by the girlfriend's confirmation,
+    /// PROPOSED reading of ST-01), and the two ending choices with their flags and Merit (DL-214; values from the shared config).
+    /// </summary>
+    public sealed class KhanhStoryTests
+    {
+        private static readonly DialogueId Khanh = new DialogueId("D1_KHANH");
+        private static readonly DialogueId Girlfriend = new DialogueId("D1_KHANH_GIRLFRIEND");
+        private const string Tell = "Tôi nghĩ anh nên biết một chuyện...";
+
+        private TuningConfig _tuning;
+        private StoryState _story;
+        private MeritLedger _merit;
+        private EventDirector _director;
+        private DialogueRunner _runner;
+        private RecordingView _view;
+        private List<string> _thoughts;
+
+        [SetUp]
+        public void SetUp()
+        {
+            _tuning = AssetDatabase.LoadAssetAtPath<TuningConfig>("Assets/_Project/Data/TuningConfig.asset");
+            _story = new StoryState();
+            _merit = new MeritLedger(_tuning.Merit);
+            _director = new EventDirector(new ConditionEvaluator(_story));
+            _thoughts = new List<string>();
+            _director.RegisterDeferredCommand(new CommandId(CommandIds.ShowThought), _thoughts.Add, false);
+            DialogueLibrary library = DialogueLibrary.Build(DialogueLoader.CreateDefault(_tuning.Merit), new[]
+            {
+                AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/_Project/Data/Dialogue/D1_KHANH.json"),
+                AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/_Project/Data/Dialogue/D1_KHANH_GIRLFRIEND.json"),
+            }, out IReadOnlyList<DialogueIssue> issues);
+            Assert.That(issues, Is.Empty, string.Join("\n", issues));
+            _view = new RecordingView();
+            _runner = new DialogueRunner(library, new GameState(new InputLock()), _view, _story, new ConditionEvaluator(_story), _merit,
+                _director.Commands);
+            _director.BindDialogueRunner(_runner);
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            _runner.Dispose();
+            _director.Dispose();
+        }
+
+        [Test]
+        public void Khanh_FirstChoices_AndTheDismissiveBranch_EndWithoutInformation()
+        {
+            Start(Khanh);
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Không được đem hoa lên tàu.", "Sao anh lại đem hoa lên tàu vậy", "Mà thôi." }));
+
+            Choose("Không được đem hoa lên tàu.");
+            Assert.That(_view.Lines.Last(), Is.EqualTo(("NVC", "Này anh đem bó hoa lớn như thế lên tàu thật là chiếm chỗ đấy.")));
+            Advance();
+            Choose("Tôi không quan tâm");
+            Advance();
+
+            Assert.That(_runner.IsRunning, Is.False);
+            Assert.That(StoryFlags.CreatePrototype1Catalog().Where(f => !f.IsComposite).Any(f => _story.Get(f.Id)), Is.False);
+        }
+
+        [Test]
+        public void Khanh_TimeAndPlace_SetTheirFlags_AndReturnToTheMenu()
+        {
+            Start(Khanh);
+            Choose("Sao anh lại đem hoa lên tàu vậy");
+            Choose("Thời gian...");
+            Assert.That(_story.Get(StoryFlags.KhanhProposalInfo), Is.True);
+            Advance();
+            Advance();
+            Advance();
+            Assert.That(_view.Lines.Last().Text, Is.EqualTo("Tôi đang chuẩn bị cầu hôn bạn gái, chúng tôi đã quen nhau 2 năm rồi."), "back to the menu");
+
+            Choose("Địa điểm...");
+            Assert.That(_story.Get(StoryFlags.KhanhMeetingInfo), Is.True);
+            Assert.That(_story.Get(StoryFlags.KhanhStoryDiscovered), Is.True, "composite flag (DL-123)");
+            Advance();
+            Advance();
+            Choose("Chúc may mắn");
+            Advance();
+            Advance();
+            Assert.That(_runner.IsRunning, Is.False);
+            Assert.That(_view.Choices.Last().Contains(Tell), Is.False, "the connection needs both sides");
+        }
+
+        [Test]
+        public void Girlfriend_StudyAbroadBranch_SetsBothFlags_WithFollowUps()
+        {
+            Start(Girlfriend);
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Chào bạn...", "Bạn đang đợi ai à?", "Bạn có vẻ đang suy nghĩ điều gì đó.", "Mà thôi." }));
+            Choose("Bạn có vẻ đang suy nghĩ điều gì đó.");
+            for (int i = 0; i < 9; i++)
+            {
+                Advance();
+            }
+
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Bạn đã nói chuyện này với anh ấy chưa?", "Bạn có thật sự muốn chia tay không?" }));
+            Assert.That(_story.Get(StoryFlags.GfStudyAbroad), Is.True);
+            Assert.That(_story.Get(StoryFlags.GfBreakupIntent), Is.True);
+            Assert.That(_story.Get(StoryFlags.GfStoryDiscovered), Is.True);
+        }
+
+        [Test]
+        public void Girlfriend_Confirmation_OnlyAfterKhanhsAppointment_AndItConnectsTheStory()
+        {
+            Start(Girlfriend);
+            Choose("Bạn đang đợi ai à?");
+            Advance();
+            Advance();
+            Advance();
+            Advance();
+            Assert.That(_runner.IsRunning, Is.False, "without Khánh's appointment the exchange ends after the meeting info");
+            Assert.That(_story.Get(StoryFlags.GfMeetingInfo), Is.True);
+            Assert.That(_story.Get(StoryFlags.KhanhConnected), Is.False);
+
+            _story.Set(StoryFlags.KhanhMeetingInfo, true);
+            Start(Girlfriend);
+            Choose("Bạn đang đợi ai à?");
+            for (int i = 0; i < 4; i++)
+            {
+                Advance();
+            }
+
+            Assert.That(_view.Lines.Last(), Is.EqualTo(("NVC", "T... Tớ chỉ muốn hỏi liệu bạn trai của cậu có phải tên là Khánh không?")));
+            Assert.That(_story.Get(StoryFlags.KhanhConnected), Is.True, "PROPOSED (ST-01): the confirmation connects both sides");
+            Advance();
+            Advance();
+            Advance();
+            _director.Tick();
+            Assert.That(_thoughts, Is.EqualTo(new[] { "Khoan đã, lại là ga An Phú lúc 3 giờ ư?" }), "the protagonist's thought, after the dialogue (DL-473)");
+        }
+
+        [TestCase("Hãy cầu hôn cô ấy đi", 3, true, false, "H-hả, gì cơ? Ngay bây giờ ư?")]
+        [TestCase("Thôi, đừng buồn", 1, false, true, "Ừm... Cảm ơn cậu, tôi sẽ nói chuyện với cô ấy.")]
+        public void FullStory_ConnectionUnlocksTheEndingChoice_WithItsFlagAndMerit(string choice, int merit, bool proposal, bool open, string lastLine)
+        {
+            // Khánh's side.
+            Start(Khanh);
+            Choose("Sao anh lại đem hoa lên tàu vậy");
+            Choose("Thời gian...");
+            Advance();
+            Advance();
+            Advance();
+            Choose("Địa điểm...");
+            Advance();
+            Advance();
+            Choose("Chúc may mắn");
+            Advance();
+            Advance();
+            // The girlfriend's side: her worries, then the confirmation.
+            Start(Girlfriend);
+            Choose("Bạn có vẻ đang suy nghĩ điều gì đó.");
+            for (int i = 0; i < 9; i++)
+            {
+                Advance();
+            }
+
+            Choose("Bạn có thật sự muốn chia tay không?");
+            Advance();
+            Start(Girlfriend);
+            Choose("Bạn đang đợi ai à?");
+            for (int i = 0; i < 7; i++)
+            {
+                Advance();
+            }
+
+            // Back to Khánh: the connection option is there.
+            Start(Khanh);
+            Assert.That(_view.Choices.Last().Contains(Tell), Is.True);
+            Choose(Tell);
+            for (int i = 0; i < 5; i++)
+            {
+                Advance();
+            }
+
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Thôi, đừng buồn", "Hãy cầu hôn cô ấy đi" }));
+            Choose(choice);
+            while (_runner.IsRunning)
+            {
+                Advance();
+            }
+
+            Assert.That(_view.Lines.Last().Text, Is.EqualTo(lastLine));
+            Assert.That(_merit.DailyMerit, Is.EqualTo(merit));
+            Assert.That(_story.Get(StoryFlags.KhanhProposalEnding), Is.EqualTo(proposal));
+            Assert.That(_story.Get(StoryFlags.KhanhOpenEnding), Is.EqualTo(open));
+
+            Start(Khanh);
+            Assert.That(_view.Choices.Last().Contains(Tell), Is.False, "the ending choice is made once (DL-118)");
+        }
+
+        [Test]
+        public void TellOption_NeedsAllFourFacts()
+        {
+            _story.Set(StoryFlags.KhanhProposalInfo, true);
+            _story.Set(StoryFlags.GfStudyAbroad, true);
+            _story.Set(StoryFlags.GfBreakupIntent, true);
+            Start(Khanh);
+            Assert.That(_view.Choices.Last().Contains(Tell), Is.False, "not yet connected");
+            _runner.Abort();
+
+            _story.Set(StoryFlags.KhanhConnected, true);
+            Start(Khanh);
+            Assert.That(_view.Choices.Last().Contains(Tell), Is.True);
+        }
+
+        private void Start(DialogueId dialogue)
+        {
+            Assert.That(_runner.StartDialogue(dialogue, new DialogueContext(new NpcId("NPC_TEST"), DialogueStartSource.PlayerInteraction)),
+                Is.EqualTo(DialogueStartResult.Started));
+        }
+
+        private void Choose(string text)
+        {
+            string[] choices = _view.Choices.Last();
+            int index = Array.IndexOf(choices, text);
+            Assert.That(index, Is.GreaterThanOrEqualTo(0), $"'{text}' in [{string.Join(" | ", choices)}]");
+            _view.RaiseChoice(index);
+        }
+
+        private void Advance() => _view.RaiseAdvance();
+
+        private sealed class RecordingView : IDialogueView
+        {
+            public event Action AdvanceRequested;
+
+            public event Action<int> ChoiceSelected;
+
+            public List<(string Speaker, string Text)> Lines { get; } = new List<(string, string)>();
+
+            public List<string[]> Choices { get; } = new List<string[]>();
+
+            public void ShowLine(string speaker, string text) => Lines.Add((speaker, text));
+
+            public void ShowChoices(IReadOnlyList<string> choiceTexts) => Choices.Add(choiceTexts.ToArray());
+
+            public void Hide()
+            {
+            }
+
+            public void RaiseAdvance() => AdvanceRequested?.Invoke();
+
+            public void RaiseChoice(int index) => ChoiceSelected?.Invoke(index);
+        }
+    }
+}
