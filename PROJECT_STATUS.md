@@ -8,7 +8,7 @@
 ## Repository state
 
 - **Branch:** `feature/p1-30-investigate-workflow` (pushed to `origin`; based on `main` `4d4e338`, PR #11). No PR yet.
-- **All work below is committed** on this branch (one commit: slice + documentation/workflow restructure).
+- The story slice and the documentation restructure are committed. **Uncommitted:** PlayMode test infrastructure (DL-500, see below).
 - Unity `6000.6.9f1`, controlled through Unity MCP. Test scene: `Game/Assets/_Project/Scenes/Test/BaoEvent_Test.unity`.
 
 ## Current work: Day 1 playable story slice (Báo → Quân → the girl, Khánh, station time)
@@ -35,7 +35,11 @@
 
 ## Latest test results (2026-11-21)
 
-- **EditMode:** 457 / 457 passed (full suite, after DL-499).
+- **EditMode:** 457 / 457 passed (full suite, after DL-500).
+- **PlayMode tests (new, DL-500):** 5 / 5 passed in `BaoEvent_Test` with real keyboard/mouse events, about 45 s: smoke + F5;
+  refuse Báo → Quân stops right (x 12.6) → the girl offers Investigate → "Mà thôi."; give Báo the seat → thought → seat prompt
+  cancel/confirm (+1 station, Quân cameo); Quân "Tại sao?" keeps Investigate → Esc back to his request; three spots use the daily budget → F9.
+  DL-499 now runs in Play Mode too.
 - **Play Mode (DL-498):** `BaoEvent_Test` scripted run through the real dialogue UI buttons: the girl on T1-03 at x 9.75, T1-02 free;
   refuse Báo, then Quân stops at x 12.6 (right of the player); refuse Quân, then the girl offers "Chào bạn..." / "Investigate" without
   the photos. Screenshots checked; no warnings or errors.
@@ -46,7 +50,7 @@
   - The girl: spots, warning, move to T1-09 on camera, confrontation beats.
   - Budget: exhausted UI, F9 new day.
   - Khánh: station cost.
-- **Not tested:** the user's own manual playthrough; PlayMode test assemblies (none exist).
+- **Not tested:** the user's own manual playthrough; Khánh in Play Mode (not in the first PlayMode batch).
 
 ## Needs the user's decision (see OPEN_QUESTIONS)
 
@@ -64,6 +68,12 @@
 - **Known limitations:**
   - NPCs have no seated pose.
   - Unity's trailing spaces in `.unity` / `.prefab` files.
+
+## PlayMode test infrastructure (DL-500, uncommitted)
+
+- New: `Game/Assets/_Project/Tests/PlayMode/` (`CongQuaExpress.Tests.PlayMode.asmdef`, `StorySceneFixture.cs`, `BaoEventScenePlayTests.cs`);
+  `Game/Packages/manifest.json` gets `"testables": ["com.unity.inputsystem"]` (user-approved). Docs: DECISION_LOG DL-500, ARCHITECTURE §1 Tests / §2.8,
+  CLAUDE.md testing and MCP-economy rules. Replaces hand-scripted MCP Play Mode runs; how to run: ARCHITECTURE §1 "Tests".
 
 ## Workflow and documentation (2026-11-21)
 

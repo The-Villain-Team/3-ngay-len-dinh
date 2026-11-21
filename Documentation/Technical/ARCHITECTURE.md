@@ -46,6 +46,7 @@
     │   │   ├── UI/               views (dialogue, toast, thought, Focus View, confirm prompt), UiMessages
     │   │   └── DevTools/         test-scene harnesses and stubs (not used by gameplay)
     │   ├── Tests/EditMode/       CongQuaExpress.Tests.EditMode.asmdef + EditMode tests
+    │   ├── Tests/PlayMode/       CongQuaExpress.Tests.PlayMode.asmdef + PlayMode scene tests (DL-500)
     │   ├── Data/                 config assets (*.asset), Dialogue/*.json, Investigate/*.json
     │   ├── Prefabs/              Train/Carriage.prefab; UI/ UiRoot, DialogueBox, Toast, ThoughtPanel, FocusView, ConfirmPrompt
     │   └── Scenes/               Main/Main.unity (build scene); Test/ (see "Composition")
@@ -67,7 +68,7 @@
 | Camera | orthographic size **2.925** baseline (DL-412, DL-423) | scenes |
 | Layers | 6 `Player`, 7 `NPC`, 8 `World`, 9 `Interactable`, 10 `Decorative`. Sorting: `Default`, `Background`, `Environment`, `DecorativeSeats`, `Characters`, `Foreground` (DL-410, DL-411, DL-418, DL-422) | `TagManager.asset` |
 | Build | Windows only; build list = `Main.unity` (DL-415); productName `3 Ngay Len Dinh` ([CFG-01](../Design/OPEN_QUESTIONS.md#cfg-01)) | `EditorBuildSettings.asset`, `ProjectSettings.asset` |
-| Packages | uGUI/TextMeshPro, Test Framework 1.8.0, 2D packages, **Unity Pipeline 1.0.0** (Unity MCP, DL-425). No Cinemachine | `manifest.json` |
+| Packages | uGUI/TextMeshPro, Test Framework 1.8.0, 2D packages, **Unity Pipeline 1.0.0** (Unity MCP, DL-425). `testables`: `com.unity.inputsystem` (InputTestFixture, DL-500). No Cinemachine | `manifest.json` |
 | Unity Connect | off (DL-428); Unity may re-enable it during a build or sign-in | `UnityConnectSettings.asset` |
 
 ### Systems map
@@ -126,7 +127,11 @@ Contract column = section of [SHARED_INTERFACES.md](SHARED_INTERFACES.md). Histo
 
 - EditMode tests in `Assets/_Project/Tests/EditMode/` (one fixture per system, plus `JourneySliceTests` with real systems and data).
   Latest count and result: see [PROJECT_STATUS.md](../../PROJECT_STATUS.md).
-- No PlayMode test assembly. Play Mode checks are scripted runs through Unity MCP in the test scenes above.
+- PlayMode tests in `Assets/_Project/Tests/PlayMode/` (DL-500): `StorySceneFixture` (loads `BaoEvent_Test`, virtual keyboard/mouse via
+  `InputTestFixture`, fails on any warning/error, prints a scene snapshot on timeout) and `BaoEventScenePlayTests`. Run them filtered by the
+  assembly `CongQuaExpress.Tests.PlayMode` (the Test Runner also lists 4 Input System integration tests). Over Unity MCP they must run
+  asynchronously: `unity command test run --mode playmode --filter CongQuaExpress.Tests.PlayMode --filter-type assembly --async-tests true`,
+  then poll `unity command test status`.
 
 ## 2. Intended architecture and rules
 
@@ -172,6 +177,7 @@ Assets/_Project/Scripts/                       (CongQuaExpress.Game.asmdef here,
                    Báo package (§1.10; placement PROVISIONAL, DL-477): Systems/ EventDirector, CommandRegistry, Báo flow, story host;
                    NPC/ mover; Interaction/ Investigate logic + spot loader; UI/ Focus View; DevTools/ station-arrival stub (DL-474)
 Assets/_Project/Tests/EditMode/   CongQuaExpress.Tests.EditMode.asmdef + EditMode tests   (DL-421)
+Assets/_Project/Tests/PlayMode/   CongQuaExpress.Tests.PlayMode.asmdef + PlayMode scene tests   (DL-500)
 Assets/_Project/Data/             ScriptableObject assets (tuning, Merit baselines, stations, seat setup), dialogue data
 ```
 
@@ -250,6 +256,8 @@ Assets/_Project/Data/             ScriptableObject assets (tuning, Merit baselin
   test IDs where they apply to Prototype 1.
 - **Debug tools** required by the handoff: seat state/occupant view (P1-18, optional), flag view (P1-26), event state log (P1-28),
   Merit debug data for eligibility ≥ 7 and < 7 (P1-41).
+- **PlayMode tests** (DL-500) for integrated scene behaviour driven by real input; new Play Mode checks are added as tests, not as one-off
+  scripted MCP runs.
 - **Manual checklists** for Play Mode checks, including validation of BASELINE values.
 - How tests are executed: [TA-09](../Design/OPEN_QUESTIONS.md#ta-09).
 

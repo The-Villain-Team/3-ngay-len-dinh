@@ -94,10 +94,12 @@ Every model call re-sends the whole conversation, so a long session makes every 
 5. **One cohesive task or milestone at a time**; do not start the next task in the same session.
 6. **Tests:** targeted tests while implementing, the full relevant suite once at the end ([Efficient testing](#efficient-testing)).
 7. **Unity MCP economy:** verify the connection once per session, not before every call
-   ([rule](#unity-editor-control-through-unity-mcp)). Prefer EditMode tests and reusable
-   test code over long chains of ad-hoc `script_eval` calls. Take a screenshot only when the question is visual, and don't
-   poll Editor status in loops. For a long scripted Play Mode verification, consider a subagent so screenshots and logs stay
-   out of the main context.
+   ([rule](#unity-editor-control-through-unity-mcp)). Prefer EditMode and PlayMode tests (reusable test code) over long
+   chains of ad-hoc `script_eval` calls. Read only test summaries and failure messages, never the full result list (the full
+   EditMode result is ~100 KB): run tests through the `unity command test …` CLI and filter its JSON. Read the Console with
+   `since`/`tail` and a level filter. Take a screenshot only when the question is visual, and don't poll Editor status in loops.
+   For a long scripted Play Mode verification that a test cannot cover, consider a subagent so screenshots and logs stay out of
+   the main context.
 8. **Concise output:** short progress notes; no file dumps, full diffs or test logs in replies (counts and relevant failures only).
 9. **Docs:** update only what the [update rules](#progress-tracking) require.
 10. **Handoff at completion** (default under ~200 words): Done (≤ 5 bullets) · Tests (name + passed/failed) · Needs the user ·
@@ -107,8 +109,9 @@ Every model call re-sends the whole conversation, so a long session makes every 
 
 1. While implementing, run only the targeted tests of the changed system (Test Runner filter by fixture or name).
 2. After the integrated task is complete, run the full relevant regression suite **once** (normally the whole EditMode suite).
-3. Run Play Mode checks (scripted runs or PlayMode tests) when real Unity gameplay behaviour must be verified: scenes, input, UI,
-   camera, movement.
+3. Verify real Unity gameplay behaviour (scenes, input, UI, camera, movement) with the **PlayMode tests** (DL-500,
+   `Assets/_Project/Tests/PlayMode/`; how to run: ARCHITECTURE §1 "Tests"). New checks become new tests there, not one-off scripted
+   MCP runs; use ad-hoc `script_eval` or screenshots only for what a test cannot check. Visual and feel checks are the user's playthrough.
 4. Do not rerun unchanged tests without a specific reason.
 5. If a test fails, investigate and fix the cause before rerunning the relevant tests. Never weaken a test to make it pass
    unless the rule it checks has changed by a decision, and say so.
