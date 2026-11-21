@@ -4,7 +4,8 @@
 > **§1 Verified current state** (facts from the repo; re-verified for the P1-01 audit and updated after the P1-05 implementation, 2026-11-19) ·
 > **§2 Intended architecture**: items marked **PROVISIONAL** / **BASELINE FOR TESTING** are user-approved
 > (DL-301 – DL-304; P1-05 working baseline DL-403 – DL-423), everything else is **PROPOSED**. The P1-05 project setup
-> (scenes, input, layers, folders, assemblies, editor settings, build list) now exists, see §1.4; the gameplay systems built so far are recorded in §1.5 – §1.9 ·
+> (scenes, input, layers, folders, assemblies, editor settings, build list) now exists, see §1.4; the gameplay systems built so far are recorded in §1.5 – §1.9;
+> §1.10 is the **plan** of the Báo package; its Phase 2 code (P1-28, P1-29) is recorded in §1.11 ·
 > **§3 Unresolved technical decisions** (links to [OPEN_QUESTIONS.md](../Design/OPEN_QUESTIONS.md)).
 > When something is built and approved, move it into §1. System contracts: [SHARED_INTERFACES.md](SHARED_INTERFACES.md) (draft).
 >
@@ -40,6 +41,11 @@
     └── ProjectSettings/          + SceneTemplateSettings.json (DL-429)
     (Builds/ is created by local builds and ignored by Game/.gitignore)
 ```
+
+*Update 2026-11-21:* the tree above is the P1-05 state. Since then `Scripts/` holds the code of §1.5 – §1.9 (folders `Core` (+ `Ids`), `Player`,
+`Train`, `NPC`, `Interaction`, `Dialogue`, `Systems`, `UI`, `DevTools`), `Tests/EditMode/` holds the EditMode tests (247 at the train slice),
+`Data/` the configuration assets, `Prefabs/` the UI and carriage prefabs, `Scenes/Test/` also `DialogueUI_Test.unity` and `TrainSlice_Test.unity`,
+and `Assets/TextMesh Pro/` TMP's essential resources. `main` = `d8413ee` (PR #10). Per-package file lists: §1.5 – §1.9.
 
 ### 1.2 Engine and settings
 
@@ -237,7 +243,7 @@ Record for [P1-21](../Planning/Prototype1/TASK_REFERENCE.md#p1-21), [P1-22](../P
 [P1-23](../Planning/Prototype1/TASK_REFERENCE.md#p1-23) (original owner: Member A) and [P1-25](../Planning/Prototype1/TASK_REFERENCE.md#p1-25)
 (original owner: Member B), plus the minimum P1-04 UI configuration (Member B), 2026-11-20, branch `feature/p1-21-22-23-25-dialogue-system`
 (from `23c878e` = `main`). One sequential work package executed by the user across both tracks; formal ownership unchanged (DL-452).
-**Not committed.** Decisions (after the user's manual test of `DialogueUI_Test`): [TA-17](../Design/OPEN_QUESTIONS.md#ta-17) →
+~~Not committed.~~ *Merged into `main` via PR #9 (`835ed64`, merge `7a50210`); status corrected 2026-11-21.* Decisions (after the user's manual test of `DialogueUI_Test`): [TA-17](../Design/OPEN_QUESTIONS.md#ta-17) →
 DL-453 (contract v1.3 frozen), DL-454 (Liberation Sans), DL-455 (thought close, resolves GD-08), DL-456 (click-anywhere advance),
 DL-457 (all-hidden choices = terminal node), DL-458 (one toast at a time; duration value still PROPOSED), DL-459 (DevTools / test scene,
 PROVISIONAL).
@@ -298,7 +304,7 @@ implementation detail). Shared contracts added in v1.3: `INotificationView`, `IT
 ### 1.9 First playable train slice record (P1-02 – P1-04, P1-08 – P1-10, P1-12 – P1-20)
 
 Work package on branch **`feature/p1-02-20-first-playable-train-slice`** (from `7a50210` = `main` after PR #9), 2026-11-20, executed by the
-user under the temporary arrangement (DL-001, DL-460); formal owners unchanged. **Not committed.** Contracts: SHARED_INTERFACES **v1.3
+user under the temporary arrangement (DL-001, DL-460); formal owners unchanged. ~~Not committed.~~ *Merged into `main` via PR #10 (`4e32de2`, merge `d8413ee`); status corrected 2026-11-21.* Contracts: SHARED_INTERFACES **v1.3
 unchanged**: every new type is an implementation of an existing contract (`ISeatSystem`, `IPlayer`, `IInteractable`, `IInteractionRouter`,
 `ICameraOverride`, `INotificationView`, `IDialogueRunner`) or an implementation detail. Labels below follow CLAUDE.md; **PROPOSED rules were
 chosen by Claude for the greybox and are listed for review in [OPEN_QUESTIONS](../Design/OPEN_QUESTIONS.md) (GD-05, GD-09, GD-10, GD-13).**
@@ -461,7 +467,145 @@ status and source; values stay PROPOSED/BASELINE/TBD) · P1-08, P1-09, P1-10 Com
 P1-15 Complete (Cutscene behaviour TBD switch, DL-465) · P1-16, P1-17 Complete (placeholder targets) · P1-18 Complete (layout DL-464;
 initial-seat first-sit TBD, DL-465) · **P1-19, P1-20 Complete** (DL-462). Main-scene integration stays with P1-44 / P1-45.
 
-## 2. Intended architecture (P1-05 setup built, §1.4; P1-06/P1-07 code, §1.5; P1-26/P1-27 code, §1.6; P1-24 code, §1.7; dialogue & UI, §1.8; train slice, §1.9)
+### 1.10 Báo First Event & Investigation package plan (P1-23, P1-28 – P1-33)
+
+**Plan.** Phase 1 (2026-11-21) changed documentation only. *(Status note 2026-11-21: Phase 2 (P1-29, P1-28) is built on the branch, not
+committed; record in [§1.11](#111-báo-package-phase-2-implementation-record-p1-29-p1-28). Phases 3 – 7 are not started.)* Branch `feature/p1-28-33-bao-first-event-investigation`
+(from `d8413ee` = `main`). Decisions: DL-468 – DL-474, review decisions DL-475 – DL-479, final approval DL-480 – DL-484. **No open
+Phase 1 item:** [TA-19](../Design/OPEN_QUESTIONS.md#ta-19), [GD-11](../Design/OPEN_QUESTIONS.md#gd-11) and [GD-16](../Design/OPEN_QUESTIONS.md#gd-16)
+are resolved; what is deliberately left for later is listed under "Deferred" below. Contract: [SHARED_INTERFACES §12](SHARED_INTERFACES.md#12-báo-package-contracts-v14)
+(**v1.4, frozen**, DL-480). No task status changes because of this plan.
+
+**Final approval (DL-480 – DL-484):** v1.4 frozen; command IDs `BAO_GIVE_SEAT`, `BAO_LEAVE`, `OPEN_INVESTIGATE`, `SHOW_THOUGHT`;
+GD-11 staging and movement (Báo to the player's current seat, waits while the player stands, nearest door of the player's car, Cutscene
+during approach and transfer, player stays where the stand-up ended, Báo leaves to a connector and is hidden); **Branch A outcome
+(`D1_BAO_SEAT_GIVEN`, +1 Merit) written only after `CompleteTransfer` = `Accepted`, no rollback system** (DL-483); safety steps,
+recovery and configurable timeouts (DL-484); attempt baseline 2, configurable (DL-478).
+
+**Approved (DL-468 – DL-479):** scope = the Báo event and his investigation, each task trimmed to Báo; P1-32 = Báo data & spots (the
+Investigate UI is P1-31); order below; test scene `Scenes/Test/BaoEvent_Test.unity`, no Main-scene integration; v1 – v1.3 unchanged and v1.4
+additive and limited to five types; `SeatRegistry.CancelTransfer` implementation-only; transitions after `DialogueEnded`, discarded on
+`Aborted` with safe recovery (DL-476); temporary station-arrival stub; two Báo dialogue files with speaker `NVC` (DL-475); Focus View rules,
+tutorial banner, 300m info line, JSON spot data, `StorySystemsHost`, code placement (DL-477, PROVISIONAL); attempt rules (DL-478);
+command and event safety requirements (DL-479).
+
+**Phases (audited order, DL-468):**
+
+| Phase | Content | Gate |
+|---|---|---|
+| 1 | Documentation, v1.4 (this record); r2 after the review (DL-475 – DL-479); final approval and freeze (DL-480 – DL-484) | **Complete (documentation only)** |
+| 2 | P1-29 NPC mover, P1-28 EventDirector + CommandRegistry + station stub, v1.4 C# contract files, EditMode tests | **Built on the branch, not committed** (§1.11). v1.4 C# files of this phase: `INpcMover`, `EventRunState`; `SpotState`, `SpotResult`, `IInvestigateSession` follow in Phase 3 |
+| 3 | P1-30 Investigate session + spot data loader, EditMode tests | – (DL-477, DL-478, DL-480) |
+| 4 | P1-32 Báo dialogue and spot data, data tests (verbatim GDD §8.1; option A without SetFlag / AwardMerit, DL-483) | – (DL-475, DL-481, DL-483) |
+| 5 | P1-31 Focus View prefab and view, P1-23 caller integration (Unity Editor work) | – (DL-477) |
+| 6 | P1-33 Báo flow, story systems host, flow tests | – (DL-482 – DL-484) |
+| 7 | `BaoEvent_Test.unity`, Play Mode session, the user's manual test, `/finish-task` per task | – |
+
+**Planned runtime shape (PROPOSED unless marked):**
+```
+StationArrivalStub (DevTools, DL-474) ──station 1──▶ EventDirector (P1-28; EventRunState per event)
+                                                     │ starts when the GD-11 conditions hold
+                                                     ▼
+BaoEventFlow (P1-33) ── INpcMover (P1-29): Place at door → MoveTo stop point ──Arrived──▶
+                     ── IDialogueRunner: D1_BAO_INTRO → D1_BAO_REQUEST (P1-32 data)
+                     ── CommandRegistry: choice commands recorded ──DialogueEnded(Completed)──▶ run in order (DL-473)
+                                                                  ──DialogueEnded(Aborted)───▶ discard + recovery (DL-476)
+                        ├─ A  BAO_GIVE_SEAT: BeginTransfer → IPlayer.RequestStandUp → player Release → MoveTo anchor → CompleteTransfer
+                        │                     (done only when Accepted, DL-479) → Set D1_BAO_SEAT_GIVEN + Award D1_MERIT_BAO_SEAT_GIVEN
+                        │                     (only now, DL-483) → SHOW_THOUGHT (Branch A thought) → Done
+                        ├─ B / Expose  BAO_LEAVE: MoveTo connector → Remove → Done (player keeps the seat)
+                        └─ C  OPEN_INVESTIGATE: IInvestigateSession.Start(NPC_BAO) (P1-30) ⇄ Focus View (P1-31) + IThoughtView (P1-23)
+                              Exited → D1_BAO_REQUEST again (Expose visible once D1_BAO_WATCH_FOUND)
+Recovery (abort or failure): CancelTransfer / Release(seat, Báo) → Investigate Exit → Hide thought → own handles disposed → Báo removed → Done.
+```
+- **Command queue (CONFIRMED requirement, DL-473; abort rule DL-476):** `DialogueRunner` (P1-25) runs Command effects during the choice,
+  before it exits the Dialogue mode and hides the box (verified in `DialogueRunner.OnChoiceSelected` / `End`). Transition commands therefore
+  only record a request; the EventDirector runs the requests after `DialogueEnded` with reason `Completed`, and discards them on `Aborted`.
+  `SetFlag` / `AwardMerit` choice effects stay immediate, **except Branch A**, which has none (DL-483). The runner is unchanged.
+- **Branch A outcome (DL-483, CONFIRMED):** the Báo flow, not the dialogue data, writes `D1_BAO_SEAT_GIVEN` and awards
+  `D1_MERIT_BAO_SEAT_GIVEN`, and only after `CompleteTransfer` returns `Accepted`. A failure or an abort before that writes neither.
+  Premature writes are prevented, so no StoryState / Merit rollback exists. A P1-32 data test checks that option A has no SetFlag /
+  AwardMerit effect. Branch B and Expose flags stay choice effects (their outcome cannot fail).
+- **Command and event safety (requirements DL-479; steps approved DL-484, PROVISIONAL; timeouts configurable):** step table, fallbacks,
+  idempotency and the recovery list are in [SHARED_INTERFACES §12](SHARED_INTERFACES.md#12-báo-package-contracts-v14). Key points: a
+  transfer is done only when `CompleteTransfer` returns `Accepted`; a seat is never left `Reserved` for Báo; the event's own mode and lock
+  handles are always disposed; no retry after an abort. ~~Choice-time flags and Merit are not rolled back (open: TA-19 item 11).~~
+  *(Superseded by DL-483: nothing is written early, so nothing needs rolling back.)*
+- **Station stub (PROVISIONAL, DL-474):** `Scripts/DevTools/` component, present only in test scenes; fires station index 1 after a
+  configurable delay (PROPOSED) or a debug key; calls an EventDirector implementation method. Replacement: P1-40's `StationArrived(int)`
+  event (SHARED_INTERFACES §9), subscribed by the EventDirector host; the stub is removed; the Báo condition is unchanged.
+- **Seat-transfer cancel (DL-472):** implementation member on `SeatRegistry`, reached through `SeatSystemHost.Registry`; not on
+  `ISeatSystem`. Needed only while the transfer is pending, because a `Reserved` seat is already released by the NPC's
+  `ISeatSystem.Release` (verified in `SeatRegistry.Release`).
+- **Investigation attempts (rules DL-471, DL-478):** one counter of incorrect attempts per investigate set for the run (Báo: 2, BASELINE FOR
+  TESTING, `InvestigateConfig`, configurable for QA); an incorrect completion (a spot marked "not a clue" in the data: Trang phục, Băng keo
+  trên mặt) costs 1; the clue (Đồng hồ) costs 0; early release costs nothing (INT-09); an investigated spot cannot be investigated again;
+  at 0 only non-clue spots are blocked and the clue stays investigable. Kept inside the session (`RemainingAttempts`, `CanInvestigate`);
+  no separate turn system. With the baseline of 2 the limit never blocks Báo's spots (INFERRED; it matters only when QA lowers it).
+  *(r1 text "at 0 no further hold starts" superseded by DL-478.)*
+- **Story systems host (PROVISIONAL, DL-477):** until now only DevTools harnesses build StoryState, MeritLedger, DialogueRunner and the
+  command registry (`DialogueUiTestHarness`, `TrainSliceTestHarness`); the package adds a production `StorySystemsHost` in `Scripts/Systems/`.
+
+**Reused without change (verified at `d8413ee`):** `SeatRegistry` / `SeatSystemHost` (transfer, one occupant per seat, `Reserved` not
+clickable, DL-462); `PlayerController.RequestStandUp` (the stand-up progresses while input is locked; Dialogue / Focus View never change the
+pose); `GameState` / `InputLock`; `DialogueRunner`, `DialogueLoader`, `DialogueLibrary`, `DialogueBoxView`, `NpcDialogueHandler`;
+`StoryState` (`D1_BAO_*` approved), `ConditionEvaluator`, `MeritLedger` / `MeritConfig` (`D1_MERIT_BAO_SEAT_GIVEN`); `CameraRig.Overrides`;
+`ToastView`, `ThoughtView`, `UiPointerGuard`; markers `MK_BAO_SPAWN`, `MK_BAO_STOP`, `MK_PLAYER_AFTER_GIVE_SEAT`; door anchors; `NpcIds.Bao`;
+`InvestigateConfig` (spot hold 0.4 s, PROPOSED).
+
+**Known gaps the package fills:** no Báo NPC object in any scene; `TrainSlice_Test` has no `ThoughtPanel`; no production story host; no
+cancel for a pending transfer; no real `ICommandRegistry` (only the `LoggingCommandRegistry` test double). *(Status note 2026-11-21:
+the real `CommandRegistry` now exists, owned by the EventDirector, §1.11; the other gaps remain.)*
+
+**Deferred (explicitly not decided in Phase 1):**
+- **Configuration values** (PROPOSED starting values set, with status, in the phase that creates them; DL-484): Báo walk speed, station-stub
+  delay, Báo stop offset (initial value from `MK_BAO_STOP`), Focus View camera size, the stand-up and arrival safety timeouts.
+- **Train journey (P1-40)** replaces the station stub later (DL-474); station timing stays [GD-06](../Design/OPEN_QUESTIONS.md#gd-06).
+- **`SpotState.Connected`**: out of scope; may be appended in a later additive contract version (SHARED_INTERFACES §12).
+- **Khánh's dialogue file location and thoughts after choices** (DL-451 items 2 – 3 for P1-34): not decided for Khánh.
+- **Cutscene → `Transition` lock mapping** stays PROPOSED (DL-435); **Stamina in Cutscene** stays TBD ([TA-14](../Design/OPEN_QUESTIONS.md#ta-14)
+  item 2, DL-465); during Báo's Cutscene staging the current switch value (`false`) applies.
+- **Main-scene integration** stays with P1-44 / P1-45 (DL-469); formal QA with P1-48.
+- **Marker statuses** of `MK_BAO_SPAWN`, `MK_BAO_STOP`, `MK_PLAYER_AFTER_GIVE_SEAT` are updated in the Editor in Phase 7 (DL-482).
+
+### 1.11 Báo package Phase 2 implementation record (P1-29, P1-28)
+
+Record for [P1-29](../Planning/Prototype1/TASK_REFERENCE.md#p1-29) (original owner: Member A) and
+[P1-28](../Planning/Prototype1/TASK_REFERENCE.md#p1-28) (original owner: Member B), 2026-11-21, branch
+`feature/p1-28-33-bao-first-event-investigation` (HEAD `355522a`). **Not committed or merged.** Phase 2 of the plan in §1.10, built on the
+user's instruction, followed by an independent audit (two fixes, see below). Contract: v1.4 (SHARED_INTERFACES §12), **unchanged**.
+No new decision was needed; the implementation follows DL-472 – DL-484. **Both tasks are Partial:** the modules are complete, but
+Báo's own event, its command handlers and the scene NPC belong to P1-33 (Phase 6) and the test scene (Phase 7).
+
+| Deliverable | Result | Status |
+|---|---|---|
+| v1.4 C# contract files (this phase) | `Scripts/NPC/INpcMover.cs`, `Scripts/Systems/EventRunState.cs`, text as frozen in §12. `SpotState`, `SpotResult`, `IInvestigateSession` are written by P1-30 (Phase 3) | Complete (on branch) |
+| P1-29 NPC mover | `Scripts/NPC/NpcMover.cs` (plain C#, implements `INpcMover`): horizontal only (y stays where the NPC was placed), speed read from config every tick, targets clamped to the train's inner extent; every MoveTo / Stop / Place / Remove gives the NPC a new version, and an arrival is delivered only if the version is unchanged and the move is still running, so `Arrived` comes once, only for the current move, never inside `MoveTo`, never stale (also when another NPC's `Arrived` handler cancels it in the same tick); subscribers isolated; implementation members `Register`, `SetBounds`, `IsKnown`, `IsPresent`, `NpcChanged`, `DescribeNpcs()`. `Scripts/NPC/NpcMoverHost.cs` (scene wrapper, `DefaultExecutionOrder(-90)`): builds the mover in `Awake` from the listed `NpcActor`s (inactive = not present), bounds from `TrainLayout`, ticks in `Update`, applies position and `SetActive` | Module complete (on branch). Not yet used in a saved scene |
+| P1-28 EventDirector | `Scripts/Systems/EventDirector.cs` (plain C#, `IDisposable`): `Register(EventDefinition)`, `NotifyStationArrived(int)`, `Trigger`, `Complete`, `GetState` / `IsTriggered`, `EventStateChanged`, `DescribeEvents()`; NotRun → Running → Done, never back; a repeated trigger is ignored and logged; a triggered event waits (NotRun, logged once) until its flag condition (`IConditionEvaluator`) and gameplay precondition hold and is re-checked every `Tick`; a throwing start ends the event as Done ("failed to start"); an event with a condition but no evaluator is rejected at registration. `EventDefinition.cs`, `EventIds.cs` (`D1-E01` from GDD §8.1, station index 1) | Module complete (on branch). Báo's event is registered by P1-33 |
+| P1-28 commands | `Scripts/Systems/CommandRegistry.cs` (the real v1 `ICommandRegistry`, owned by the EventDirector; replaces the `LoggingCommandRegistry` test double in gameplay), `CommandIds.cs` (the four DL-481 IDs). `EventDirector.RegisterDeferredCommand(id, handler, oncePerRun)`: executing the command only records a request; during a dialogue it waits for `DialogueEnded` (`Completed` → ready, `Aborted` → discarded, DL-473 / DL-476), outside a dialogue it is ready at once; ready requests run in order on the next `Tick`, only those ready when the Tick began; `DiscardRequests` (recovery) also stops requests already due in the current Tick. Once-per-run commands run at most once (DL-479); an identical request already queued is ignored with a warning; a throwing handler is logged and the others still run. The runner is bound with `BindDialogueRunner` after construction (the runner is built with `Commands`) | Mechanism complete (on branch). Handlers for the four IDs belong to P1-33 |
+| Station-arrival stub (DL-474) | `Scripts/DevTools/StationArrivalStub.cs`: fires station index 1 once after the configured delay, debug key F5 fires again; reports through a C# event and a `UnityEvent<int>`. **No gameplay code references it**; the scene owner wires it to `EventDirector.NotifyStationArrived`. Replacement: P1-40's `StationArrived(int)` | Complete (on branch); temporary |
+| Configuration (DL-443, DL-484) | New sections on the root `TuningConfig`: `Npc` → `Data/NpcConfig.asset` (`Scripts/NPC/NpcConfig.cs`), `Events` → `Data/EventConfig.asset` (`Scripts/Systems/EventConfig.cs`). Values (**PROPOSED**, each with status and source; created through Editor APIs): NPC walk speed **2 u/s** (no source value; slower than the player's 3.0), station-stub delay **8 s** (not a station timing; GD-06 open) | Complete (on branch) |
+| EditMode tests | `Tests/EditMode/NpcMoverTests.cs` (21), `EventDirectorTests.cs` (21, fake runner), `EventDirectorDialogueRunnerTests.cs` (2, the **real** `DialogueRunner`: a chosen command runs only on the Tick after `Completed`, and is discarded on `Aborted`), `CommandRegistryTests.cs` (4), `BaoPhase2ConfigTests.cs` (3: config sections, statuses and sources; the stub fires once at station 1 through both hooks) | **51 new; full suite 298 / 298 passed** (Unity Test Runner via Unity MCP, 2026-11-21, after the audit fixes). Baseline before Phase 2: 247 / 247 |
+
+- **Play Mode check (2026-11-21, before the audit fixes; `TrainSlice_Test` with temporary runtime objects, nothing saved):** the stub fired
+  at 8.01 s and `D1-E01` went NotRun → Running; an NPC placed at x 6.5 became active; `MoveTo` 9.75 raised no synchronous `Arrived`; it
+  arrived once at x 9.75 after 1.62 s (2 u/s) and the event went Done; a second stub report and a manual trigger were ignored; `BAO_LEAVE`
+  requested twice ran once; `MoveTo` then `Remove` hid the NPC with no stale `Arrived`. The audit fixes (below) are pure logic and covered
+  by EditMode tests; Play Mode was not rerun for them.
+- **Audit fixes (2026-11-21):** (1) `EventDirector.Tick` no longer runs requests discarded by a handler in the same Tick (DL-476 recovery);
+  (2) a NaN NPC speed no longer moves NPCs to a NaN position. Tests added for both. Trailing spaces removed from the two new `.asset.meta` files.
+- Compiled with 0 errors. No scenes, prefabs, ProjectSettings, packages or frozen contract text changed. Unity generated all `.meta` files.
+- **Not verified yet:** the F5 key with a real keyboard; `NpcMoverHost` in a saved scene with a real Báo object; the EventDirector in a
+  scene host (built by `StorySystemsHost`, P1-33 / DL-477; no production host ticks it yet); the whole Báo flow (Phase 6 – 7).
+- **Known limitations and follow-ups:**
+  - Once-per-run applies per command ID. §12 also requires "each `SHOW_THOUGHT` at most once" per thought; the EventDirector only drops an
+    identical request that is still queued, so P1-33's `SHOW_THOUGHT` handler must keep that rule (for example by tracking the shown texts).
+  - The identical-request rule also applies to repeatable commands: the same command with the same argument twice before a Tick runs once.
+  - `NpcMoverHost` with a `TrainLayout` that has no carriages gets bounds 0..0 (every move ends at x = 0); a scene set-up error only.
+  - The NPC's seated look, the stop offset and the safety timeouts are not built (P1-33, DL-484).
+  - Walk speed and stub delay are PROPOSED; review them in the Phase 7 playtest.
+
+## 2. Intended architecture (P1-05 setup built, §1.4; P1-06/P1-07 code, §1.5; P1-26/P1-27 code, §1.6; P1-24 code, §1.7; dialogue & UI, §1.8; train slice, §1.9; Báo Phase 2, §1.11)
 
 ### 2.1 Scenes (PROVISIONAL, DL-403, DL-415)
 - `Assets/_Project/Scenes/Main/Main.unity`: the single main gameplay scene. Intended content *(PROPOSED)*: the four-car train,
@@ -500,6 +644,8 @@ Assets/_Project/Scripts/                       (CongQuaExpress.Game.asmdef here,
 ├── UI/            HUD, dialogue UI and UI controllers                                     (P1-21 – P1-23, P1-31, P1-42, P1-43)
 │                  P1-21 – P1-23 views, UiConfig, UiPointerGuard (§1.8; DL-459 PROVISIONAL)
 └── DevTools/      test-scene harnesses and test doubles, not used by gameplay (§1.8; DL-459 PROVISIONAL)
+                   Báo package (§1.10; placement PROVISIONAL, DL-477): Systems/ EventDirector, CommandRegistry, Báo flow, story host;
+                   NPC/ mover; Interaction/ Investigate logic + spot loader; UI/ Focus View; DevTools/ station-arrival stub (DL-474)
 Assets/_Project/Tests/EditMode/   CongQuaExpress.Tests.EditMode.asmdef + EditMode tests   (DL-421)
 Assets/_Project/Data/             ScriptableObject assets (tuning, Merit baselines, stations, seat setup), dialogue data
 ```
@@ -629,7 +775,9 @@ Assets/_Project/Data/             ScriptableObject assets (tuning, Merit baselin
 | [TA-17](../Design/OPEN_QUESTIONS.md#ta-17) | Dialogue & UI review (v1.3, font, thought close, advance click, runner edge case, toast, tooling) | Resolved (DL-453 – DL-459) |
 | [TA-07](../Design/OPEN_QUESTIONS.md#ta-07) | Movement physics | Partly resolved (horizontal only); recommendation (kinematic Rigidbody2D, cast against `World`) implemented in §1.9, awaiting confirmation |
 | [TA-08](../Design/OPEN_QUESTIONS.md#ta-08) | Camera (custom vs Cinemachine) | Open; recommendation (small custom script, no package) implemented in §1.9, awaiting confirmation |
-| [TA-18](../Design/OPEN_QUESTIONS.md#ta-18) | Train-slice review items (placement, ID formats, test tooling) | Open (new, 2026-11-20) |
+| [TA-18](../Design/OPEN_QUESTIONS.md#ta-18) | Train-slice review items (placement, ID formats, test tooling) | Resolved (DL-466, DL-467; item 8 closed 2026-11-21) |
+| [TA-19](../Design/OPEN_QUESTIONS.md#ta-19) | Báo package proposals and the v1.4 contract freeze | Resolved (DL-475 – DL-484; v1.4 frozen, DL-480) |
+| [GD-16](../Design/OPEN_QUESTIONS.md#gd-16) | Investigation attempt mechanism (rule DL-471) | Resolved (DL-478, 2026-11-21) |
 | [TA-09](../Design/OPEN_QUESTIONS.md#ta-09) | Test execution | Open |
 | [TA-10](../Design/OPEN_QUESTIONS.md#ta-10) | GameState modes vs Player states | PROVISIONAL (DL-301) |
 | [CFG-03](../Design/OPEN_QUESTIONS.md#cfg-03), [CFG-04](../Design/OPEN_QUESTIONS.md#cfg-04), [CFG-05](../Design/OPEN_QUESTIONS.md#cfg-05) | Input actions, layers, build scenes | PROVISIONAL (DL-406 – DL-411, DL-415, DL-417 – DL-419, DL-422) |

@@ -1524,6 +1524,12 @@ _EventDirector_
 >
 > - CONFIRMED: the Báo event is triggered when Báo boards at the station after Bến Thành; he then approaches T1-04 and starts the event automatically (DL-209). This replaces "Lắng nghe các sự kiện hệ thống như PlayerFirstSit để kích hoạt sự kiện Báo".
 > - TBD: edge cases and Báo's entry point ([GD-11](../../Design/OPEN_QUESTIONS.md#gd-11)).
+>
+> **[Added note – CONFIRMED / PROVISIONAL, 2026-11-21]** Not part of the source text.
+>
+> - CONFIRMED (DL-473): choice effects that start a transition (seat transfer, NPC leaving, opening Investigate, showing a thought) run after `DialogueEnded`; the command handler only records the request.
+> - PROVISIONAL (DL-474): until P1-40 exists, a temporary station-arrival stub reports station index 1; P1-40 later replaces it with its `StationArrived(int)` event, without changing the Báo condition.
+> - ~~PROPOSED: `EventRunState` (NotRun / Running / Done) in the v1.4 draft (SHARED_INTERFACES §12); command IDs in [TA-19](../../Design/OPEN_QUESTIONS.md#ta-19) item 4.~~ *Superseded 2026-11-21:* CONFIRMED: `EventRunState` in v1.4, frozen (DL-480); command IDs `BAO_GIVE_SEAT`, `BAO_LEAVE`, `OPEN_INVESTIGATE`, `SHOW_THOUGHT` (DL-481); safety steps and configurable timeouts (DL-484).
 
 | NGƯỜI PHỤ TRÁCH | TÌNH TRẠNG | NHÃN | HẠN CHÓT | TASK ID | LOẠI NỘI DUNG |
 |---|---|---|---|---|---|
@@ -1618,6 +1624,12 @@ Comments: Để trống – cập nhật trao đổi trong Notion sau khi import
 ## P1-30 · Investigate Logic
 
 _Investigate logic_
+
+> **[Added note – CONFIRMED, 2026-11-21]** Not part of the source text.
+>
+> - CONFIRMED (DL-471, user rule; no source defines attempts): an incorrect investigation consumes one investigation attempt, gives no clue, does not change Merit, and its result is neutral and factual; a correct investigation reveals its intended clue. No large turn system.
+> - ~~PROPOSED / TBD: what counts as incorrect for Báo, the attempt budget, the counter's scope and the behaviour at zero ([GD-16](../../Design/OPEN_QUESTIONS.md#gd-16)).~~ *Superseded by DL-478 (2026-11-21):* CONFIRMED: incorrect = 1 attempt, correct = 0; an investigated spot cannot be investigated again; at zero only non-clue spots are blocked (the clue stays investigable). Báo, verified against GDD §8.1: Trang phục and Băng keo trên mặt are not clues, Đồng hồ is the clue. Budget 2: BASELINE FOR TESTING, configurable. The early-release rule below is unchanged (cancel, no effect, no attempt used).
+> - ~~PROPOSED: API `IInvestigateSession` / `SpotState` / `SpotResult` in the v1.4 draft (SHARED_INTERFACES §12).~~ *Superseded 2026-11-21:* CONFIRMED: the API is in v1.4, frozen (DL-480); `SpotState` has `Unseen`, `Available`, `Investigated` only (Connected out of scope).
 
 | NGƯỜI PHỤ TRÁCH | TÌNH TRẠNG | NHÃN | HẠN CHÓT | TASK ID | LOẠI NỘI DUNG |
 |---|---|---|---|---|---|
@@ -1718,6 +1730,11 @@ _Bao: dialogue data & investigate spots_
 > **[Added note – 2026-11-18, design clarification round]** Not part of the source text. Status labels per CLAUDE.md.
 >
 > - The GDD §8.1 text referenced below is now in `Documentation/Source/GDD - Ngày 1.docx`. Lines about Quân in §8.1 are out of Prototype 1 scope (DL-102).
+>
+> **[Added note – CONFIRMED / PROVISIONAL, 2026-11-21]** Not part of the source text.
+>
+> - CONFIRMED: two dialogue files `D1_BAO_INTRO` / `D1_BAO_REQUEST`, speaker `NVC` (DL-475); option A carries **no** SetFlag / AwardMerit effect, only the `BAO_GIVE_SEAT` command (DL-481, DL-483); spot classification verified against GDD §8.1 (Trang phục, Băng keo trên mặt: not clues; Đồng hồ: the clue) (DL-478).
+> - PROVISIONAL (DL-477): spot data as JSON in `Data/Investigate/`, dialogue in `Data/Dialogue/`; tutorial banner and the "300m trong ngày hôm nay." info line shown by Focus View.
 
 | NGƯỜI PHỤ TRÁCH | TÌNH TRẠNG | NHÃN | HẠN CHÓT | TASK ID | LOẠI NỘI DUNG |
 |---|---|---|---|---|---|
@@ -1771,7 +1788,12 @@ _Bao: event flow_
 >
 > - CONFIRMED: start condition: Báo boards at the station after Bến Thành and starts the event automatically at T1-04 (DL-209); this answers "điều kiện ngồi đầu tiên đã được GD/PM chốt".
 > - CONFIRMED: Branch A order: protagonist stands first, then Báo sits (DL-208). Merit +1 is BASELINE FOR TESTING (DL-213).
-> - TBD: edge cases and staging ([GD-11](../../Design/OPEN_QUESTIONS.md#gd-11)).
+> - TBD: edge cases and staging ([GD-11](../../Design/OPEN_QUESTIONS.md#gd-11)). *→ Resolved 2026-11-21 by DL-482 (see the note below).*
+>
+> **[Added note – CONFIRMED / PROVISIONAL, 2026-11-21]** Not part of the source text.
+>
+> - CONFIRMED (DL-483): for Branch A, `D1_BAO_SEAT_GIVEN` and Merit +1 (`D1_MERIT_BAO_SEAT_GIVEN`) are recorded **only after `CompleteTransfer` returns `Accepted`**, not when option A is selected. A failed transfer or an abort before that records neither. No StoryState/Merit rollback system; premature writes are prevented. This specifies *when* "flag D1_BAO_SEAT_GIVEN và Merit +1" below happen.
+> - PROVISIONAL (DL-482): Báo goes to the seat the player currently occupies (waits while the player stands), enters at the nearest door of the player's car, the approach and transfer run in Cutscene mode, the player stays where the stand-up ended, Báo leaves to a connector and is hidden. Recovery and safety steps: DL-476, DL-479, DL-484.
 
 | NGƯỜI PHỤ TRÁCH | TÌNH TRẠNG | NHÃN | HẠN CHÓT | TASK ID | LOẠI NỘI DUNG |
 |---|---|---|---|---|---|

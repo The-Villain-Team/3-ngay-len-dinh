@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0dcd31b02a10db4c998962e51ec2477, type: 3}
+  m_Name: EventConfig
+  m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.Systems.EventConfig
+  _stationStubDelaySeconds:
+    _value: 8
+    _status: 1
+    _source: Temporary station-arrival stub only (DL-474); not a station timing (GD-06 open); configurable (DL-484). P1-28
