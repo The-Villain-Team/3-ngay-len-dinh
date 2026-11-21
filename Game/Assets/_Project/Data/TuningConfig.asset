@@ -20,3 +20,5 @@ MonoBehaviour:
   _camera: {fileID: 11400000, guid: 9260ed235920c8a45949bc3fd489b3aa, type: 2}
   _investigate: {fileID: 11400000, guid: c22c93c8f4c3f3d4994e0dbfa348acdc, type: 2}
   _timer: {fileID: 11400000, guid: 7d5c56caa3c3c88468847fe412d1534e, type: 2}
+  _npc: {fileID: 11400000, guid: eee646f7f9e46d541a01613bcfe97ff8, type: 2}
+  _events: {fileID: 11400000, guid: 560bdf2f0f7883846a1059b86b54b8ac, type: 2}

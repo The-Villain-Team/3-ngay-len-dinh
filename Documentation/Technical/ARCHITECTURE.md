@@ -5,7 +5,7 @@
 > **§2 Intended architecture**: items marked **PROVISIONAL** / **BASELINE FOR TESTING** are user-approved
 > (DL-301 – DL-304; P1-05 working baseline DL-403 – DL-423), everything else is **PROPOSED**. The P1-05 project setup
 > (scenes, input, layers, folders, assemblies, editor settings, build list) now exists, see §1.4; the gameplay systems built so far are recorded in §1.5 – §1.9;
-> §1.10 is the **plan** of the next package (nothing built yet) ·
+> §1.10 is the **plan** of the Báo package; its Phase 2 code (P1-28, P1-29) is recorded in §1.11 ·
 > **§3 Unresolved technical decisions** (links to [OPEN_QUESTIONS.md](../Design/OPEN_QUESTIONS.md)).
 > When something is built and approved, move it into §1. System contracts: [SHARED_INTERFACES.md](SHARED_INTERFACES.md) (draft).
 >
@@ -469,7 +469,8 @@ initial-seat first-sit TBD, DL-465) · **P1-19, P1-20 Complete** (DL-462). Main-
 
 ### 1.10 Báo First Event & Investigation package plan (P1-23, P1-28 – P1-33)
 
-**Plan only; nothing is built.** Phase 1 (2026-11-21) changed documentation only. Branch `feature/p1-28-33-bao-first-event-investigation`
+**Plan.** Phase 1 (2026-11-21) changed documentation only. *(Status note 2026-11-21: Phase 2 (P1-29, P1-28) is built on the branch, not
+committed; record in [§1.11](#111-báo-package-phase-2-implementation-record-p1-29-p1-28). Phases 3 – 7 are not started.)* Branch `feature/p1-28-33-bao-first-event-investigation`
 (from `d8413ee` = `main`). Decisions: DL-468 – DL-474, review decisions DL-475 – DL-479, final approval DL-480 – DL-484. **No open
 Phase 1 item:** [TA-19](../Design/OPEN_QUESTIONS.md#ta-19), [GD-11](../Design/OPEN_QUESTIONS.md#gd-11) and [GD-16](../Design/OPEN_QUESTIONS.md#gd-16)
 are resolved; what is deliberately left for later is listed under "Deferred" below. Contract: [SHARED_INTERFACES §12](SHARED_INTERFACES.md#12-báo-package-contracts-v14)
@@ -493,7 +494,7 @@ command and event safety requirements (DL-479).
 | Phase | Content | Gate |
 |---|---|---|
 | 1 | Documentation, v1.4 (this record); r2 after the review (DL-475 – DL-479); final approval and freeze (DL-480 – DL-484) | **Complete (documentation only)** |
-| 2 | P1-29 NPC mover, P1-28 EventDirector + CommandRegistry + station stub, v1.4 C# contract files, EditMode tests | Ready: no open decision; starts only on the user's instruction |
+| 2 | P1-29 NPC mover, P1-28 EventDirector + CommandRegistry + station stub, v1.4 C# contract files, EditMode tests | **Built on the branch, not committed** (§1.11). v1.4 C# files of this phase: `INpcMover`, `EventRunState`; `SpotState`, `SpotResult`, `IInvestigateSession` follow in Phase 3 |
 | 3 | P1-30 Investigate session + spot data loader, EditMode tests | – (DL-477, DL-478, DL-480) |
 | 4 | P1-32 Báo dialogue and spot data, data tests (verbatim GDD §8.1; option A without SetFlag / AwardMerit, DL-483) | – (DL-475, DL-481, DL-483) |
 | 5 | P1-31 Focus View prefab and view, P1-23 caller integration (Unity Editor work) | – (DL-477) |
@@ -553,7 +554,8 @@ pose); `GameState` / `InputLock`; `DialogueRunner`, `DialogueLoader`, `DialogueL
 `InvestigateConfig` (spot hold 0.4 s, PROPOSED).
 
 **Known gaps the package fills:** no Báo NPC object in any scene; `TrainSlice_Test` has no `ThoughtPanel`; no production story host; no
-cancel for a pending transfer; no real `ICommandRegistry` (only the `LoggingCommandRegistry` test double).
+cancel for a pending transfer; no real `ICommandRegistry` (only the `LoggingCommandRegistry` test double). *(Status note 2026-11-21:
+the real `CommandRegistry` now exists, owned by the EventDirector, §1.11; the other gaps remain.)*
 
 **Deferred (explicitly not decided in Phase 1):**
 - **Configuration values** (PROPOSED starting values set, with status, in the phase that creates them; DL-484): Báo walk speed, station-stub
@@ -566,7 +568,44 @@ cancel for a pending transfer; no real `ICommandRegistry` (only the `LoggingComm
 - **Main-scene integration** stays with P1-44 / P1-45 (DL-469); formal QA with P1-48.
 - **Marker statuses** of `MK_BAO_SPAWN`, `MK_BAO_STOP`, `MK_PLAYER_AFTER_GIVE_SEAT` are updated in the Editor in Phase 7 (DL-482).
 
-## 2. Intended architecture (P1-05 setup built, §1.4; P1-06/P1-07 code, §1.5; P1-26/P1-27 code, §1.6; P1-24 code, §1.7; dialogue & UI, §1.8; train slice, §1.9)
+### 1.11 Báo package Phase 2 implementation record (P1-29, P1-28)
+
+Record for [P1-29](../Planning/Prototype1/TASK_REFERENCE.md#p1-29) (original owner: Member A) and
+[P1-28](../Planning/Prototype1/TASK_REFERENCE.md#p1-28) (original owner: Member B), 2026-11-21, branch
+`feature/p1-28-33-bao-first-event-investigation` (HEAD `355522a`). **Not committed or merged.** Phase 2 of the plan in §1.10, built on the
+user's instruction, followed by an independent audit (two fixes, see below). Contract: v1.4 (SHARED_INTERFACES §12), **unchanged**.
+No new decision was needed; the implementation follows DL-472 – DL-484. **Both tasks are Partial:** the modules are complete, but
+Báo's own event, its command handlers and the scene NPC belong to P1-33 (Phase 6) and the test scene (Phase 7).
+
+| Deliverable | Result | Status |
+|---|---|---|
+| v1.4 C# contract files (this phase) | `Scripts/NPC/INpcMover.cs`, `Scripts/Systems/EventRunState.cs`, text as frozen in §12. `SpotState`, `SpotResult`, `IInvestigateSession` are written by P1-30 (Phase 3) | Complete (on branch) |
+| P1-29 NPC mover | `Scripts/NPC/NpcMover.cs` (plain C#, implements `INpcMover`): horizontal only (y stays where the NPC was placed), speed read from config every tick, targets clamped to the train's inner extent; every MoveTo / Stop / Place / Remove gives the NPC a new version, and an arrival is delivered only if the version is unchanged and the move is still running, so `Arrived` comes once, only for the current move, never inside `MoveTo`, never stale (also when another NPC's `Arrived` handler cancels it in the same tick); subscribers isolated; implementation members `Register`, `SetBounds`, `IsKnown`, `IsPresent`, `NpcChanged`, `DescribeNpcs()`. `Scripts/NPC/NpcMoverHost.cs` (scene wrapper, `DefaultExecutionOrder(-90)`): builds the mover in `Awake` from the listed `NpcActor`s (inactive = not present), bounds from `TrainLayout`, ticks in `Update`, applies position and `SetActive` | Module complete (on branch). Not yet used in a saved scene |
+| P1-28 EventDirector | `Scripts/Systems/EventDirector.cs` (plain C#, `IDisposable`): `Register(EventDefinition)`, `NotifyStationArrived(int)`, `Trigger`, `Complete`, `GetState` / `IsTriggered`, `EventStateChanged`, `DescribeEvents()`; NotRun → Running → Done, never back; a repeated trigger is ignored and logged; a triggered event waits (NotRun, logged once) until its flag condition (`IConditionEvaluator`) and gameplay precondition hold and is re-checked every `Tick`; a throwing start ends the event as Done ("failed to start"); an event with a condition but no evaluator is rejected at registration. `EventDefinition.cs`, `EventIds.cs` (`D1-E01` from GDD §8.1, station index 1) | Module complete (on branch). Báo's event is registered by P1-33 |
+| P1-28 commands | `Scripts/Systems/CommandRegistry.cs` (the real v1 `ICommandRegistry`, owned by the EventDirector; replaces the `LoggingCommandRegistry` test double in gameplay), `CommandIds.cs` (the four DL-481 IDs). `EventDirector.RegisterDeferredCommand(id, handler, oncePerRun)`: executing the command only records a request; during a dialogue it waits for `DialogueEnded` (`Completed` → ready, `Aborted` → discarded, DL-473 / DL-476), outside a dialogue it is ready at once; ready requests run in order on the next `Tick`, only those ready when the Tick began; `DiscardRequests` (recovery) also stops requests already due in the current Tick. Once-per-run commands run at most once (DL-479); an identical request already queued is ignored with a warning; a throwing handler is logged and the others still run. The runner is bound with `BindDialogueRunner` after construction (the runner is built with `Commands`) | Mechanism complete (on branch). Handlers for the four IDs belong to P1-33 |
+| Station-arrival stub (DL-474) | `Scripts/DevTools/StationArrivalStub.cs`: fires station index 1 once after the configured delay, debug key F5 fires again; reports through a C# event and a `UnityEvent<int>`. **No gameplay code references it**; the scene owner wires it to `EventDirector.NotifyStationArrived`. Replacement: P1-40's `StationArrived(int)` | Complete (on branch); temporary |
+| Configuration (DL-443, DL-484) | New sections on the root `TuningConfig`: `Npc` → `Data/NpcConfig.asset` (`Scripts/NPC/NpcConfig.cs`), `Events` → `Data/EventConfig.asset` (`Scripts/Systems/EventConfig.cs`). Values (**PROPOSED**, each with status and source; created through Editor APIs): NPC walk speed **2 u/s** (no source value; slower than the player's 3.0), station-stub delay **8 s** (not a station timing; GD-06 open) | Complete (on branch) |
+| EditMode tests | `Tests/EditMode/NpcMoverTests.cs` (21), `EventDirectorTests.cs` (21, fake runner), `EventDirectorDialogueRunnerTests.cs` (2, the **real** `DialogueRunner`: a chosen command runs only on the Tick after `Completed`, and is discarded on `Aborted`), `CommandRegistryTests.cs` (4), `BaoPhase2ConfigTests.cs` (3: config sections, statuses and sources; the stub fires once at station 1 through both hooks) | **51 new; full suite 298 / 298 passed** (Unity Test Runner via Unity MCP, 2026-11-21, after the audit fixes). Baseline before Phase 2: 247 / 247 |
+
+- **Play Mode check (2026-11-21, before the audit fixes; `TrainSlice_Test` with temporary runtime objects, nothing saved):** the stub fired
+  at 8.01 s and `D1-E01` went NotRun → Running; an NPC placed at x 6.5 became active; `MoveTo` 9.75 raised no synchronous `Arrived`; it
+  arrived once at x 9.75 after 1.62 s (2 u/s) and the event went Done; a second stub report and a manual trigger were ignored; `BAO_LEAVE`
+  requested twice ran once; `MoveTo` then `Remove` hid the NPC with no stale `Arrived`. The audit fixes (below) are pure logic and covered
+  by EditMode tests; Play Mode was not rerun for them.
+- **Audit fixes (2026-11-21):** (1) `EventDirector.Tick` no longer runs requests discarded by a handler in the same Tick (DL-476 recovery);
+  (2) a NaN NPC speed no longer moves NPCs to a NaN position. Tests added for both. Trailing spaces removed from the two new `.asset.meta` files.
+- Compiled with 0 errors. No scenes, prefabs, ProjectSettings, packages or frozen contract text changed. Unity generated all `.meta` files.
+- **Not verified yet:** the F5 key with a real keyboard; `NpcMoverHost` in a saved scene with a real Báo object; the EventDirector in a
+  scene host (built by `StorySystemsHost`, P1-33 / DL-477; no production host ticks it yet); the whole Báo flow (Phase 6 – 7).
+- **Known limitations and follow-ups:**
+  - Once-per-run applies per command ID. §12 also requires "each `SHOW_THOUGHT` at most once" per thought; the EventDirector only drops an
+    identical request that is still queued, so P1-33's `SHOW_THOUGHT` handler must keep that rule (for example by tracking the shown texts).
+  - The identical-request rule also applies to repeatable commands: the same command with the same argument twice before a Tick runs once.
+  - `NpcMoverHost` with a `TrainLayout` that has no carriages gets bounds 0..0 (every move ends at x = 0); a scene set-up error only.
+  - The NPC's seated look, the stop offset and the safety timeouts are not built (P1-33, DL-484).
+  - Walk speed and stub delay are PROPOSED; review them in the Phase 7 playtest.
+
+## 2. Intended architecture (P1-05 setup built, §1.4; P1-06/P1-07 code, §1.5; P1-26/P1-27 code, §1.6; P1-24 code, §1.7; dialogue & UI, §1.8; train slice, §1.9; Báo Phase 2, §1.11)
 
 ### 2.1 Scenes (PROVISIONAL, DL-403, DL-415)
 - `Assets/_Project/Scenes/Main/Main.unity`: the single main gameplay scene. Intended content *(PROPOSED)*: the four-car train,

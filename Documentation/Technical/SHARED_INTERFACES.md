@@ -13,6 +13,9 @@
 >   `IInvestigateSession`, `SpotState`, `SpotResult`, `EventRunState`, plus usage rules on existing contracts (command queue, command IDs
 >   DL-481, safety and recovery DL-479 / DL-484, Branch A outcome timing DL-483). **No v1 – v1.3 member, rule or label changed.** The C#
 >   files are written in Phase 2 (none exists yet). *(Was a draft proposal earlier the same day: r1, then r2.)*
+>   *(Status note 2026-11-21, documentation only: Phase 2 wrote `NPC/INpcMover.cs` (P1-29) and `Systems/EventRunState.cs` (P1-28) with
+>   the frozen text, on the branch, not committed; `SpotState`, `SpotResult`, `IInvestigateSession` are written by P1-30 in Phase 3.
+>   Implementation record: [ARCHITECTURE §1.11](ARCHITECTURE.md#111-báo-package-phase-2-implementation-record-p1-29-p1-28).)*
 > - **CONFIRMED** = a responsibility rule, data item or event name stated in a source, or decided by the user (DECISION_LOG).
 > - **PROVISIONAL** = the user-approved technical direction: GameState owns modes (DL-301); C# events with Inspector wiring (DL-302);
 >   ScriptableObjects for configurable data (DL-303); contract code placement and namespaces (DL-440).
@@ -569,6 +572,12 @@ Consumers subscribe to `IGameState.ModeChanged` (C# event, DL-302 PROVISIONAL) o
 > exactly; `INpcMover.Arrived` stale-event rules made explicit; `IInvestigateSession.CanInvestigate` added and the attempt rules aligned
 > with DL-478; no Merit dependency stated; command and event safety (DL-476, DL-479) added below. The first draft (r1) is superseded; its
 > differences are listed in the change log.
+> *(Status note 2026-11-21, documentation only; the contract text above and below is unchanged: "Nothing is implemented yet" is
+> superseded for two types. `INpcMover` (P1-29, implemented by `NpcMover`) and `EventRunState` (P1-28, used by `EventDirector`) exist as
+> C# files on the branch, not committed; the real `ICommandRegistry` (`CommandRegistry`) and the command queue mechanism below (DL-473 / DL-476:
+> record, run after `Completed`, discard on `Aborted`; once-per-run) are implemented by the EventDirector; the Báo command handlers, safety
+> steps and recovery belong to P1-33. `SpotState`, `SpotResult` and `IInvestigateSession` follow in Phase 3 (P1-30). Record:
+> [ARCHITECTURE §1.11](ARCHITECTURE.md#111-báo-package-phase-2-implementation-record-p1-29-p1-28).)*
 
 **Why these five and nothing else.** Each type is used by more than one system (the v1.3 rule for "shared"):
 - `INpcMover`: implemented by P1-29, called by the Báo flow (P1-33) and read by the Investigate host for the camera target (P1-30).
@@ -770,3 +779,4 @@ uncompleted spots, flags, the spot data, thought handling (done by the Investiga
 | v1.4 (draft) | 2026-11-21 | From Phase 1 of the Báo package (branch `feature/p1-28-33-bao-first-event-investigation`, DL-468). **Additive proposal only; no v1 – v1.3 member, rule or label changed.** New §12: `INpcMover`, `SpotState`, `SpotResult`, `IInvestigateSession`, `EventRunState` (refined from the §10 pseudocode, differences listed in §12); usage rules for the command queue after `DialogueEnded` (DL-473), the station-arrival stub (DL-474) and the implementation-only `SeatRegistry.CancelTransfer` (DL-472). Header: v1.4 status line and a status note that PR #9 / PR #10 are merged (documentation only). No C# file yet | **not approved** (direction approved, DL-470; freeze pending, TA-19 item 1) |
 | v1.4 (draft r2) | 2026-11-21 | After the user's Phase 1 review (DL-475 – DL-479). **Still additive; v1 – v1.3 unchanged.** §12 r1 superseded: `SpotState.Connected` removed (out of scope; may be appended later); `SpotResult.ConsumedAttempt` = true only for an incorrect investigation that used an attempt of a limited budget; `INpcMover.Arrived` only for the current move, never stale, never raised inside `MoveTo`; `IInvestigateSession.CanInvestigate` added; `BeginHold` blocks only non-clue spots at zero attempts (DL-478; r1 blocked every spot); no Merit dependency stated; Focus View minimum-surface review; command queue: `Aborted` discards pending transitions (DL-476); command and event safety steps and recovery (DL-479, PROPOSED steps) | **not approved** (freeze pending, TA-19 item 1) |
 | **v1.4 (frozen)** | 2026-11-21 | Final Phase 1 approval. **Additive; no v1 – v1.3 member, rule or label changed.** Frozen text = draft r2 plus the required correction: Branch A's `D1_BAO_SEAT_GIVEN` and `D1_MERIT_BAO_SEAT_GIVEN` are written only after `CompleteTransfer` returns `Accepted` (DL-483; overrides the §8 "Awarded by" entry for that award, §8 text unchanged); command IDs filled in (DL-481, §6 TBD for Báo); `RejectedAlreadyRunning` reaction decided for Báo (DL-482, §5 TBD); safety steps approved, timeouts configurable (DL-484). Header: document status v1.4. §12 heading shortened (link anchor `#12-báo-package-contracts-v14`). v1.3 remains the previous frozen baseline | **approved by the user (DL-480; TA-19)** |
+| v1.4 (status note) | 2026-11-21 | **Documentation only; no contract change.** Phase 2 of the Báo package (P1-29, P1-28) wrote the v1.4 C# files `INpcMover.cs` and `EventRunState.cs` with the frozen text (on the branch, not committed). Status notes added to the header and to §12 (the "nothing is implemented yet" wording is kept and annotated). Record: ARCHITECTURE §1.11 | not needed (no contract change) |
