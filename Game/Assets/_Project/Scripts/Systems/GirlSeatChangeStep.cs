@@ -8,5 +8,8 @@ namespace CongQuaExpress.Systems
         Walking = 2,
         Confrontation = 3,
         Done = 4,
+
+        /// <summary>She sits beside Quân; the protagonist stood up and the scene waits until the player clicks the girl or Quân (PROPOSED, DL-502).</summary>
+        AwaitingPlayer = 5,
     }
 }

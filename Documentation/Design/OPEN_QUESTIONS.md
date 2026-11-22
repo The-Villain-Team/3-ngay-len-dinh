@@ -286,6 +286,27 @@ TBD in all sources (GDD TBD-09 refers to an older GDD, [SRC-04](#src-04)). P1 sh
 - **Unknown:** does this end the conversation only, or close Khánh's story for the rest of Day 1?
 - **Affects:** P1-34, P1-49.
 
+### ST-12: Remaining Day 1 NPCs: details chosen by Claude (DL-501) — **Open (PROPOSED, 2026-11-22)**
+
+All reversible; each is data or a constant.
+1. Worker trigger: station index 4 (Tân Cảng), after Báo and Quân are Done (GDD: "thời điểm chính xác TBD").
+2. Player standing at the trigger: the worker appears as a cameo beside seat T2-03 (car 2) and the event ends (GDD §6.2 does not name his car).
+3. The worker stops beside the player like Báo (same offset); his refusal costs the same station time as Báo's; giving the seat costs none.
+4. "Không": he walks to the car connector and leaves (the GDD only says he does not take the seat).
+5. New IDs: `NPC_WORKER`, `NPC_ANH_DUONG`, `D1_CHUONG_BADGE_FOUND` (unlocks "Mã LC-07…"), `WORKER_GIVE_SEAT`, `WORKER_LEAVE`, `D1_MERIT_WORKER_SEAT_GIVEN`, `D1_MERIT_WORKER_REFUSED`; files `D1_CHUONG`, `D1_WORKER_INTRO`, `D1_WORKER_REQUEST`, spots `CHUONG`, `WORKER`, `KHANH`, `KHANH_GIRLFRIEND`.
+6. Written by Claude (no GDD text): Chương's "Công việc?" answer; non-clue spots for Khánh and the girlfriend; the girlfriend's "Khoan đã…" is now a line inside the exchange (was a thought after it); her answer to "Bạn đã nói chuyện này…" is new (the GDD repeated her previous line).
+7. Ánh Dương stands in car 3, 4 units left of Khánh (GDD: position awaits layout). Tân's lines show in turn while the player is within 6 units.
+- **Affects:** `Data/Dialogue`, `Data/Investigate`, `WorkerEventFlow`, `BaoEvent_Test`.
+
+<a id="st-13"></a>
+### ST-13: Overheard confrontation and full carriage: details chosen by Claude (DL-502) — **Open (PROPOSED, 2026-11-22)**
+
+1. Thought after she sits: "Mình cũng tò mò không biết cô ấy sẽ xử lý tên kia thế nào. Lại gần nghe thử xem." (`GirlSeatChangeFlow.ListenThought`).
+2. Passengers: greyed copies of the girl's sprite, not clickable, IDs `NPC_CROWD_<seat>`; all free seats of the girl's carriage (T1), including the player's old seat.
+3. **Needs a decision:** the protagonist now stands up and the carriage is full, so at station 4 the worker (DL-501) finds a standing player and only appears as a cameo (ST-12 item 2). Keep this, move the worker earlier, or give him another trigger?
+4. The station cost of the girl's event is still charged once, after the overheard talk.
+- **Affects:** `GirlSeatChangeFlow`, `StorySystemsHost`, `WorkerEventFlow` timing.
+
 ---
 
 ## 4. Technical architecture decisions

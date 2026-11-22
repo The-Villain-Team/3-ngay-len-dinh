@@ -26,5 +26,8 @@ A 2D narrative exploration game for Windows PC, developed collaboratively by a s
 | `Game/` | Unity project |
 | `Game/Assets/_Project/` | Team-created game content |
 | `CLAUDE.md` | Project conventions, Unity file rules, and Git workflow |
+| `PROJECT_STATUS.md` | Where the project stands now (read first) |
+| `Documentation/Technical/DEV_NOTES.md` | How to change each system: APIs, hooks, gotchas, test commands |
+| `Documentation/Technical/UNITY_WORKFLOW.md` | Unity/Git workflow details: layout, VS Code, folders, when Unity must be closed |
 
 See [CLAUDE.md](CLAUDE.md) for contribution rules before making changes.

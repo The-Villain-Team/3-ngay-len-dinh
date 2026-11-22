@@ -91,7 +91,8 @@ Contract column = section of [SHARED_INTERFACES.md](SHARED_INTERFACES.md). Histo
 | Events and commands | `EventDirector`, `CommandRegistry`, `EventDefinition`, `EventConfig` (Systems) | when events run, event state, dialogue commands | §6, §12 | P1-28 · §1.11 |
 | NPC movement | `NpcMover`, `NpcMoverHost`, `NpcActor` (NPC) | NPC walking along the aisle | §12 | P1-29 · §1.11 |
 | Investigate | `InvestigateSession`, `InvestigateBudget` (daily, shared, DL-495), `SpotSetLoader` (Interaction); `FocusView`, `InvestigateStage` (UI) | spot states, hold timing, results; Focus View presentation | §10, §12 | P1-30 – P1-32 · §1.12 – §1.15 |
-| Story flows | `BaoEventFlow` (D1-E01), `QuanEventFlow` (D1-E02), `GirlSeatChangeFlow` (D1-I04), `NpcSeatTransfer`, `SeatChangeConfirmation` (Systems) | per-event steps, recovery, station charges | §12 | P1-33 – P1-35 · §1.14, §1.15 |
+| Story flows | `BaoEventFlow` (D1-E01), `QuanEventFlow` (D1-E02), `GirlSeatChangeFlow` (D1-I04), `WorkerEventFlow` (D1-E03, DL-501), `NpcSeatTransfer`, `SeatChangeConfirmation` (Systems) | per-event steps, recovery, station charges | §12 | P1-33 – P1-35, DL-501 · §1.14, §1.15 |
+| Ambient cameo lines | `AmbientChatter` (NPC): world-space lines above a non-interactive cameo while the player is near (Tân) | none (no dialogue, no lock) | — | DL-501 |
 | Station time | `TrainJourney` (Systems) | current station; `Spend` is the only way to advance (DL-488) | – | integrated slice · §1.15 |
 | UI views | `DialogueBoxView`, `ToastView`, `ThoughtView`, `ConfirmPromptView`, `UiPointerGuard`, `UiMessages` (UI); `UiRoot` prefab | presentation only | §11 | P1-21 – P1-23 · §1.8 |
 | Not built yet | Timer (P1-39; `ITimer`, `TimerConfig` only), Day End (P1-41), Ending logic and scenes (P1-35 – P1-38), Main-scene integration (P1-44 / P1-45) | | §9 | |

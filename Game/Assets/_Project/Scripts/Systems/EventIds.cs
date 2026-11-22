@@ -20,5 +20,11 @@ namespace CongQuaExpress.Systems
 
         /// <summary>The girl with the pink hair clip changes her seat after the warning (GDD §8.3 "Event ID: D1-I04"; DL-491).</summary>
         public const string GirlSeatChange = "D1-I04";
+
+        /// <summary>Anh công nhân's dynamic seat request (GDD §6.1 / §8.4 "Event ID: D1-E03"; DL-501).</summary>
+        public const string WorkerSeatRequest = "D1-E03";
+
+        /// <summary>Station index of Tân Cảng, two stations after Quân's (GDD: "thời điểm chính xác TBD"; PROPOSED, DL-501).</summary>
+        public const int WorkerTriggerStation = 4;
     }
 }

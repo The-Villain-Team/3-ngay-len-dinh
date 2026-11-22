@@ -4,37 +4,48 @@
     {
       "id": "start",
       "speaker": "Khánh",
-      "text": "…",
+      "text": "Hửm? À... chào cậu. Có chuyện gì không?",
       "choices": [
         { "text": "Không được đem hoa lên tàu.", "next": "a_nvc" },
-        { "text": "Sao anh lại đem hoa lên tàu vậy", "next": "plan" },
+        { "text": "Sao anh lại đem hoa lên tàu vậy", "next": "b_nvc" },
         {
           "text": "Tôi nghĩ anh nên biết một chuyện...",
           "condition": "D1_KHANH_PROPOSAL_INFO && D1_KHANH_CONNECTED && D1_GF_STUDY_ABROAD && D1_GF_BREAKUP_INTENT && !D1_KHANH_PROPOSAL_ENDING && !D1_KHANH_OPEN_ENDING",
           "next": "tell_1"
         },
+        {
+          "text": "Investigate",
+          "effects": [ { "type": "Command", "command": "OPEN_INVESTIGATE", "args": "NPC_KHANH" } ]
+        },
         { "text": "Mà thôi." }
       ]
     },
-    { "id": "a_nvc", "speaker": "NVC", "text": "Này anh đem bó hoa lớn như thế lên tàu thật là chiếm chỗ đấy.", "next": "a_khanh" },
+    { "id": "a_nvc", "speaker": "NVC", "text": "Này anh, bó hoa to thế này mang lên tàu chiếm chỗ người khác lắm đấy.", "next": "a_khanh" },
     {
       "id": "a_khanh",
       "speaker": "Khánh",
-      "text": "Xin lỗi nhé anh bạn, tui chỉ cần nó cho 1 dịp thật sự rất quan trọng.",
+      "text": "À... xin lỗi nhé anh bạn. Tôi biết là hơi vướng, nhưng hôm nay tôi thật sự cần nó cho một dịp rất quan trọng.",
       "choices": [
         { "text": "Tôi không quan tâm", "next": "a1_nvc" },
         {
           "text": "Có dịp gì quan trọng sao?",
           "effects": [ { "type": "Command", "command": "SPEND_STATIONS", "args": "1:D1_KHANH_ASK_OCCASION" } ],
           "next": "plan"
+        },
+        {
+          "text": "Investigate",
+          "effects": [ { "type": "Command", "command": "OPEN_INVESTIGATE", "args": "NPC_KHANH" } ]
         }
       ]
     },
-    { "id": "a1_nvc", "speaker": "NVC", "text": "Đừng viện cớ nữa anh bạn, lần sau đừng có đem mấy thứ này lên tàu nữa." },
+    { "id": "a1_nvc", "speaker": "NVC", "text": "Lý do gì thì cũng vậy thôi. Lần sau đừng mang mấy thứ cồng kềnh thế này lên tàu nữa.", "next": "a1_khanh" },
+    { "id": "a1_khanh", "speaker": "Khánh", "text": "...Ừ. Tôi xin lỗi." },
+    { "id": "b_nvc", "speaker": "NVC", "text": "Bó hoa đẹp thật đấy. Anh mang lên tàu để tặng ai à?", "next": "plan" },
+    { "id": "plan", "speaker": "Khánh", "text": "Hehe... nói nhỏ cậu nghe nhé. Tôi đang chuẩn bị cầu hôn bạn gái. Bọn tôi quen nhau được hai năm rồi.", "next": "menu" },
     {
-      "id": "plan",
+      "id": "menu",
       "speaker": "Khánh",
-      "text": "Tôi đang chuẩn bị cầu hôn bạn gái, chúng tôi đã quen nhau 2 năm rồi.",
+      "text": "Cậu muốn hỏi gì cứ hỏi nhé. Nói chuyện chút cho tôi đỡ run.",
       "choices": [
         { "text": "Chúc may mắn", "next": "luck_nvc" },
         {
@@ -51,25 +62,32 @@
           "text": "Tôi nghĩ anh nên biết một chuyện...",
           "condition": "D1_KHANH_PROPOSAL_INFO && D1_KHANH_CONNECTED && D1_GF_STUDY_ABROAD && D1_GF_BREAKUP_INTENT && !D1_KHANH_PROPOSAL_ENDING && !D1_KHANH_OPEN_ENDING",
           "next": "tell_1"
-        }
+        },
+        {
+          "text": "Investigate",
+          "effects": [ { "type": "Command", "command": "OPEN_INVESTIGATE", "args": "NPC_KHANH" } ]
+        },
+        { "text": "Mà thôi." }
       ]
     },
-    { "id": "luck_nvc", "speaker": "NVC", "text": "Ồ tuyệt thật, vậy chúc anh may mắn nhé.", "next": "luck_khanh" },
-    { "id": "luck_khanh", "speaker": "Khánh", "text": "Cảm ơn cậu." },
-    { "id": "time_nvc", "speaker": "NVC", "text": "Ồ vì sao anh lại chọn ngày hôm nay vậy?", "next": "time_khanh_1" },
-    { "id": "time_khanh_1", "speaker": "Khánh", "text": "Thật ra gần đây cô ấy khá lạnh nhạt dù chẳng có xích mích gì giữa chúng tôi cả.", "next": "time_khanh_2" },
-    { "id": "time_khanh_2", "speaker": "Khánh", "text": "Nên tôi nghĩ rằng chắc hẳn cô ấy đang muốn 1 bước tiến mới.", "next": "plan" },
-    { "id": "place_nvc", "speaker": "NVC", "text": "Anh định cầu hôn ở đâu vậy?", "next": "place_khanh" },
-    { "id": "place_khanh", "speaker": "Khánh", "text": "Tôi đã hẹn cô ấy ở ga An Phú vào 3 giờ, nhưng do căng thẳng quá nên tui muốn tới sớm nửa tiếng để đợi sẵn cô ấy ở đó.", "next": "plan" },
-    { "id": "tell_1", "speaker": "NVC", "text": "Bạn gái anh đang ở một toa khác trên chuyến tàu này.", "next": "tell_2" },
-    { "id": "tell_2", "speaker": "Khánh", "text": "Thật sao? Cậu gặp cô ấy ở đâu vậy?", "next": "tell_3" },
-    { "id": "tell_3", "speaker": "NVC", "text": "Thật ra còn có chuyện quan trọng.", "next": "tell_4" },
-    { "id": "tell_4", "speaker": "Khánh", "text": "Chuyện gì cơ?", "next": "tell_5" },
-    { "id": "tell_5", "speaker": "NVC", "text": "Thật ra cô ấy lạnh nhạt với anh là do cô ấy sắp đi du học. Hình như cô ấy... đang định nói lời chia tay với anh đấy.", "next": "tell_6" },
+    { "id": "luck_nvc", "speaker": "NVC", "text": "Tuyệt thật đấy. Vậy chúc anh may mắn nhé!", "next": "luck_khanh" },
+    { "id": "luck_khanh", "speaker": "Khánh", "text": "Cảm ơn cậu nhiều. Mong là tới lúc đó tôi không run quá mà làm rơi cả nhẫn..." },
+    { "id": "time_nvc", "speaker": "NVC", "text": "Sao anh lại chọn đúng hôm nay vậy?", "next": "time_khanh_1" },
+    { "id": "time_khanh_1", "speaker": "Khánh", "text": "Thật ra... dạo gần đây cô ấy hơi lạnh nhạt với tôi, dù bọn tôi chẳng có xích mích gì cả.", "next": "time_khanh_2" },
+    { "id": "time_khanh_2", "speaker": "Khánh", "text": "Nên tôi nghĩ chắc cô ấy đang chờ một bước tiến mới. Hai năm rồi mà, cũng đến lúc rồi.", "next": "menu" },
+    { "id": "place_nvc", "speaker": "NVC", "text": "Anh định cầu hôn ở đâu vậy?", "next": "place_khanh_1" },
+    { "id": "place_khanh_1", "speaker": "Khánh", "text": "Ở ga An Phú. Bọn tôi hẹn nhau lúc 3 giờ.", "next": "place_khanh_2" },
+    { "id": "place_khanh_2", "speaker": "Khánh", "text": "Nhưng tôi căng thẳng quá nên định tới sớm nửa tiếng, đứng đợi sẵn ở đó cho chắc.", "next": "menu" },
+    { "id": "tell_1", "speaker": "NVC", "text": "Bạn gái anh... đang ở một toa khác trên chính chuyến tàu này đấy.", "next": "tell_2" },
+    { "id": "tell_2", "speaker": "Khánh", "text": "Hả? Thật sao? Cậu gặp cô ấy ở đâu vậy?", "next": "tell_3" },
+    { "id": "tell_3", "speaker": "NVC", "text": "Còn một chuyện quan trọng hơn nữa.", "next": "tell_4" },
+    { "id": "tell_4", "speaker": "Khánh", "text": "...Chuyện gì cơ?", "next": "tell_5" },
+    { "id": "tell_5", "speaker": "NVC", "text": "Cô ấy lạnh nhạt với anh là vì sắp đi du học. Hình như cô ấy... đang định nói lời chia tay với anh đấy.", "next": "tell_pause" },
+    { "id": "tell_pause", "speaker": "Khánh", "text": "...", "next": "tell_6" },
     {
       "id": "tell_6",
       "speaker": "Khánh",
-      "text": "Trời ơi, thật sự lại có chuyện như thế này sao. Vậy tôi còn cầu hôn cô ấy để làm gì nữa chứ...",
+      "text": "Trời ơi... sao lại thành ra thế này chứ. Vậy tôi còn cầu hôn cô ấy để làm gì nữa...",
       "choices": [
         {
           "text": "Thôi, đừng buồn",
@@ -86,15 +104,19 @@
             { "type": "AwardMerit", "awardId": "D1_MERIT_KHANH_ENDING_1" }
           ],
           "next": "e1_nvc_1"
+        },
+        {
+          "text": "Investigate",
+          "effects": [ { "type": "Command", "command": "OPEN_INVESTIGATE", "args": "NPC_KHANH" } ]
         }
       ]
     },
-    { "id": "e2_nvc", "speaker": "NVC", "text": "Anh bạn, ít ra thì cô ấy đã hạnh phúc và sẽ được theo đuổi ước mơ của mình mà.", "next": "e2_khanh" },
+    { "id": "e2_nvc", "speaker": "NVC", "text": "Anh bạn, ít ra thì cô ấy sẽ hạnh phúc và được theo đuổi ước mơ của mình mà.", "next": "e2_khanh" },
     { "id": "e2_khanh", "speaker": "Khánh", "text": "Ừm... Cảm ơn cậu, tôi sẽ nói chuyện với cô ấy." },
     { "id": "e1_nvc_1", "speaker": "NVC", "text": "Hãy cầu hôn cô ấy đi, anh bạn.", "next": "e1_khanh_1" },
-    { "id": "e1_khanh_1", "speaker": "Khánh", "text": "Gì cơ, cầu hôn ư? Nhưng, nhưng cô ấy...", "next": "e1_nvc_2" },
-    { "id": "e1_nvc_2", "speaker": "NVC", "text": "Điều đấy không quan trọng đâu anh bạn. Nếu hai người yêu nhau thật lòng thì đó cũng chỉ là một thử thách mà thôi.", "next": "e1_khanh_2" },
-    { "id": "e1_khanh_2", "speaker": "Khánh", "text": "Tôi, tôi hiểu rồi. Cảm ơn anh bạn, tôi không thể đợi được nữa. Tôi sẽ cầu hôn cô ấy ngay bây giờ!", "next": "e1_nvc_3" },
+    { "id": "e1_khanh_1", "speaker": "Khánh", "text": "Gì cơ, cầu hôn ư? Nhưng... nhưng cô ấy...", "next": "e1_nvc_2" },
+    { "id": "e1_nvc_2", "speaker": "NVC", "text": "Điều đó không quan trọng đâu anh bạn. Nếu hai người thật lòng yêu nhau thì khoảng cách cũng chỉ là một thử thách mà thôi.", "next": "e1_khanh_2" },
+    { "id": "e1_khanh_2", "speaker": "Khánh", "text": "Tôi... tôi hiểu rồi. Cảm ơn anh bạn, tôi không đợi được nữa. Tôi sẽ cầu hôn cô ấy ngay bây giờ!", "next": "e1_nvc_3" },
     { "id": "e1_nvc_3", "speaker": "NVC", "text": "H-hả, gì cơ? Ngay bây giờ ư?" }
   ]
 }

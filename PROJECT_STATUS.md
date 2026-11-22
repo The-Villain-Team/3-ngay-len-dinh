@@ -3,12 +3,14 @@
 > Concise snapshot for a fresh Claude Code session. Replace outdated content; do not append history.
 > Details live in `Documentation/` (system map: ARCHITECTURE §1; TASK_INDEX, DECISION_LOG, OPEN_QUESTIONS). Past task records:
 > `Documentation/Archive/` (read only when history is needed).
-> **Last updated:** 2026-11-21
+> **Last updated:** 2026-11-22
 
 ## Repository state
 
-- **Branch:** `feature/p1-30-investigate-workflow` (pushed to `origin`; based on `main` `4d4e338`, PR #11). No PR yet.
-- The story slice and the documentation restructure are committed. **Uncommitted:** PlayMode test infrastructure (DL-500, see below).
+- **Branch:** `feature/day1-remaining-npcs` (new, local, from `feature/p1-30-investigate-workflow` `1e3a772`). No PR yet.
+- `1e3a772` contains the story slice and the PlayMode tests (DL-500). **Uncommitted:** the remaining Day 1 NPCs (DL-501) and the overheard confrontation (DL-502), below.
+- Docs (uncommitted): new `Documentation/Technical/DEV_NOTES.md` (how to change each system; read before opening code) and
+  `UNITY_WORKFLOW.md` (Unity/Git details moved out of `CLAUDE.md`, which shrank from 24 to 17 KB).
 - Unity `6000.6.9f1`, controlled through Unity MCP. Test scene: `Game/Assets/_Project/Scenes/Test/BaoEvent_Test.unity`.
 
 ## Current work: Day 1 playable story slice (Báo → Quân → the girl, Khánh, station time)
@@ -25,6 +27,8 @@
 | Quân / girl three spots each; confrontation pacing (DL-496, DL-497) | Implemented and tested |
 | The girl on T1-03 (player's left, only the player beside her), Quân stops on the right, her Investigate always offered (DL-498) | Implemented and tested (EditMode + scripted Play Mode); awaiting the user's playthrough |
 | Investigate after Quân's "Tại sao?"; "Mà thôi." for the girl, Khánh, his girlfriend (DL-499) | Implemented and tested in EditMode (data only); not run in Play Mode; awaiting the user's playthrough |
+| **Remaining Day 1 NPCs (DL-501):** anh công nhân seat request (`WorkerEventFlow`, station 4), Chương dialogue + badge spot, Tân ambient lines (`AmbientChatter`), Ánh Dương cameo; Investigate in every menu, "Mà thôi." to leave, topics return to the menu, Investigate exit reopens a click NPC's dialogue; Khánh / girlfriend / girl wording polished | Implemented and tested (EditMode + existing PlayMode suite); new NPCs not covered by a PlayMode test; awaiting the user's review and playthrough; details PROPOSED (ST-12) |
+| **Overheard confrontation (DL-502):** after the girl sits beside Quân, the protagonist stands up + thought; the talk starts only when the player clicks the girl or Quân; afterwards every free T1 seat gets a background passenger | Implemented and tested (EditMode `JourneySliceTests` 32/32, PlayMode suite 5/5); click, stand-up and passengers not yet seen in Play Mode; awaiting the user's playthrough; details PROPOSED (ST-13) |
 | Timer, Day End, Train Journey events at An Phú, endings, Main-scene integration | Not implemented |
 
 **Modified systems:**
@@ -33,7 +37,13 @@
 - **Seats and player:** `Train/SeatRegistry.CancelTransfer`, `Player/PlayerController.RequestSit`.
 - **Data:** `Data/Dialogue/*.json`, `Data/Investigate/*.json`; EventConfig, MeritConfig and InvestigateConfig assets.
 
-## Latest test results (2026-11-21)
+## Latest test results (2026-11-22, DL-501)
+
+- **EditMode:** full suite 458 / 459, then the one failure fixed (the worker now starts at station 4 in the girl chain test) and
+  `JourneySliceTests` rerun 32 / 32. New: 2 worker tests; Khánh / girlfriend / girl / flag / Merit tests updated to the new data.
+- **PlayMode:** project tests all passed (7 passed, 2 Input System package tests skipped as unstable); Console clean.
+
+## Earlier test results (2026-11-21)
 
 - **EditMode:** 457 / 457 passed (full suite, after DL-500).
 - **PlayMode tests (new, DL-500):** 5 / 5 passed in `BaoEvent_Test` with real keyboard/mouse events, about 45 s: smoke + F5;
@@ -54,6 +64,10 @@
 
 ## Needs the user's decision (see OPEN_QUESTIONS)
 
+- **ST-13 (new):** the worker now meets a standing player at station 4 and becomes a cameo; thought wording; passenger look.
+
+- **ST-12 (new):** review the worker / Chương / Tân / Ánh Dương details and the polished dialogue text.
+
 - **ST-11:**
   - May the frozen SHARED_INTERFACES §12 text be updated for the daily budget?
   - May the budget block story clues (it can lock the Quân/girl story)?
@@ -69,11 +83,12 @@
   - NPCs have no seated pose.
   - Unity's trailing spaces in `.unity` / `.prefab` files.
 
-## PlayMode test infrastructure (DL-500, uncommitted)
+## Remaining Day 1 NPCs (DL-501, uncommitted)
 
-- New: `Game/Assets/_Project/Tests/PlayMode/` (`CongQuaExpress.Tests.PlayMode.asmdef`, `StorySceneFixture.cs`, `BaoEventScenePlayTests.cs`);
-  `Game/Packages/manifest.json` gets `"testables": ["com.unity.inputsystem"]` (user-approved). Docs: DECISION_LOG DL-500, ARCHITECTURE §1 Tests / §2.8,
-  CLAUDE.md testing and MCP-economy rules. Replaces hand-scripted MCP Play Mode runs; how to run: ARCHITECTURE §1 "Tests".
+- New code: `Systems/WorkerEventFlow.cs`, `WorkerEventStep.cs`, `NPC/AmbientChatter.cs`; `NpcDialogueHandler` reopens a click NPC dialogue after Investigate;
+  new flags / Merit / IDs. Data: `D1_CHUONG`, `D1_WORKER_INTRO`, `D1_WORKER_REQUEST`; spots `CHUONG`, `WORKER`, `KHANH`, `KHANH_GIRLFRIEND`;
+  rewritten `D1_KHANH`, `D1_KHANH_GIRLFRIEND`, `D1_PINK_HAIR_GIRL`. Scene `BaoEvent_Test`: `NPC_WORKER` (hidden until his event), `NPC_ANH_DUONG`,
+  Chương interactive, Tân ambient lines; MeritConfig +2 / −1 worker awards.
 
 ## Workflow and documentation (2026-11-21)
 
@@ -85,7 +100,8 @@
 
 ## Next recommended task
 
-1. **User:** play `BaoEvent_Test` (status line at the top, F5 = departure, F9 = new day) and answer ST-11 items 1 – 2 and GD-17.
-2. **User:** open a PR for `feature/p1-30-investigate-workflow` once satisfied.
-3. **Then (Claude):** apply the approved answers, starting with the frozen-text update for DL-495 if approved. The next implementation
-   milestone depends on GD-17: the Timer / Day End path (P1-39 – P1-41), or Main-scene integration of the slice (P1-45).
+1. **User:** play `BaoEvent_Test` and review the new NPCs and dialogue text (worker arrives at station 4 = Tân Cảng; Chương in car 1;
+   Tân car 2; Ánh Dương car 3); answer ST-12, and ST-11 items 1 – 2 and GD-17.
+2. **User:** commit on `feature/day1-remaining-npcs` once satisfied.
+3. **Then (Claude):** apply the feedback. The next milestone depends on GD-17: the Timer / Day End path (P1-39 – P1-41), or Main-scene
+   integration of the slice (P1-45).

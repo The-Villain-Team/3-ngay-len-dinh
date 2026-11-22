@@ -1,0 +1,111 @@
+# Dev Notes: how to change the systems (cheat sheet)
+
+> Working notes for whoever edits code (people and Claude). Goal: change a system without re-reading its source.
+> **Rule:** when you change a system's public API, hooks or gotchas, update its block here in the same task. Wrong notes are
+> worse than none. Keep each block short; the "why" lives in DECISION_LOG, contracts in SHARED_INTERFACES, the system map in
+> ARCHITECTURE §1. Last checked: 2026-11-22 (DL-502).
+
+Paths are relative to `Game/Assets/_Project/`. Namespace root: `CongQuaExpress.*`, one assembly (`Scripts/CongQuaExpress.Game.asmdef`).
+
+## Contents
+[Composition](#composition) · [Story flow recipe](#story-flow-recipe) · [EventDirector](#eventdirector) · [Dialogue](#dialogue) ·
+[NPC clicks](#npc-clicks) · [Investigate](#investigate) · [Seats](#seats) · [Player](#player) · [NPCs](#npcs) ·
+[Story state, Merit, time](#story-state-merit-time) · [Camera, thought, modes](#camera-thought-modes) · [Adding content](#adding-content) ·
+[Tests](#tests) · [Tooling](#tooling)
+
+## Composition
+- `Systems/StorySystemsHost.cs` (MonoBehaviour, execution order −50) builds **everything story-related** in `Build()`: StoryState,
+  Merit, EventDirector, TrainJourney, DialogueRunner, InvestigateSession/Budget, `NpcDialogueHandler`, every `*EventFlow`,
+  `SeatChangeConfirmation`. `Update()` ticks the director, then each flow's `Tick(dt)`. `OnDestroy` disposes in reverse.
+- Flows are **plain C#** (constructor injection, `IDisposable`) so EditMode tests can build them without a scene.
+- A flow is created only if its NPC exists in the scene (`FindActor(npcId)`; null otherwise, so other scenes keep working).
+- Host Inspector arrays (scene data, edit in the Editor): `_dialogueFiles`, `_spotFiles`, `_npcDialogues` (NPC → click dialogue).
+- Test scene: `Scenes/Test/BaoEvent_Test.unity` (the whole Day 1 slice).
+
+## Story flow recipe
+Pattern used by `BaoEventFlow`, `QuanEventFlow`, `GirlSeatChangeFlow`, `WorkerEventFlow`:
+1. `public static readonly NpcId X`, `DialogueId`s; a `XxxStep` enum (append new values at the end).
+2. Constructor: `director.Register(new EventDefinition(EventIds.Xxx, Begin, canStart: CanStart))`; optionally
+   `director.RegisterDeferredCommand(new CommandId(CommandIds.Yyy), handler, oncePerRun)` (a dialogue `Command` effect triggers it
+   after the dialogue ends); subscribe `runner.DialogueEnded`, `mover.Arrived`.
+3. `CanStart()` usually = `GameMode.Gameplay && !InputLock.IsLocked && !runner.IsRunning && !investigate.IsActive` (+ other events Done).
+4. `Begin()`: validate everything **before** changing state; on a problem call `Fail(reason)` (logs a warning, charges no time).
+5. Walks: `mover.MoveTo(npc, x)` + timeout in `Tick` (`EventConfig.ArrivalTimeoutSeconds`), on timeout `mover.Place`.
+6. Cutscenes: `_gameState.EnterMode(GameMode.Cutscene, this)` → handle; camera `ICameraOverride.Push(view, this)` → handle.
+7. `Finish(outcome)`: release handles (`ExitAllOwnedBy(this)`, `InputLock.ReleaseAllOwnedBy(this)`), `director.Complete(id, outcome)`,
+   then `journey.Spend(EventConfig.Stations(...), reason, EventIds.Xxx)`.
+8. Wire it in `StorySystemsHost.Build()` + `Update()` + `OnDestroy()`; add a test in `Tests/EditMode/JourneySliceTests.cs`.
+
+## EventDirector
+`Systems/EventDirector.cs`. `Register`, `Trigger(id)`, `Complete(id, outcome)`, `GetState(id)` (NotRun/Running/Done),
+`NotifyStationArrived(i)`, `Tick()`. **Events are not exclusive:** several can be Running; each `CanStart` must exclude conflicts
+(e.g. the worker waits while `GirlSeatChange` is Running). IDs: `Systems/EventIds.cs`, `Systems/CommandIds.cs`.
+
+## Dialogue
+- JSON in `Data/Dialogue/*.json`: `dialogueId`, `nodes[]` with `id`, `speaker`, `text`, `next`, or `choices[]`
+  (`text`, `next`, `condition` = a story flag, `effects[]`). Effect types: `SetFlag` (`flag`, `value`), `AwardMerit`, `Command`
+  (`command`, `args`, e.g. `OPEN_INVESTIGATE` + NPC id). A choice without `next` ends the dialogue.
+- `DialogueRunner.StartDialogue(id, new DialogueContext(npc, DialogueStartSource.X))` → `Started` / `RejectedAlreadyRunning` / …;
+  `DialogueEnded(args)` with `args.Dialogue`, `args.Reason` (`Aborted` = not completed); `Abort()`.
+- Rules (DL-501): every interactive NPC menu offers "Investigate" and a leave option ("Mà thôi."); topics return to the menu.
+
+## NPC clicks
+`InteractionRouter.TryInteract` (range + input lock checks; only `NpcActor.IsInteractable`) → `InteractionRequested` →
+`Dialogue/NpcDialogueHandler`: first `Intercept(npc)` (an event may consume the click, e.g. `GirlSeatChangeFlow.TryListen`),
+else the `_npcDialogues` map. Leaving Investigate reopens the NPC's click dialogue. `NpcActor.SetInteractable(bool)` switches
+clickability at runtime (Quân during the girl's listen step).
+
+## Investigate
+`Interaction/InvestigateSession`: `Start(npc)`, `BeginHold(spotId)`, `CancelHold()`, `Exit()`, `Tick(dt)`, `IsActive`;
+events `Started`, `SpotCompleted`, `Exited(npc)`. Spots: `Data/Investigate/<NPC>.json` (`npcId`, `spots[]`: `id`, `region`,
+`clue`, `info`, `thought`, `effects`). Daily budget shared by all NPCs: `InvestigateBudget` (3/day, DL-495). UI: `UI/FocusView`, `UI/InvestigateStage`.
+
+## Seats
+`Train/SeatRegistry` (via `_seatSystem.Registry`). Seat IDs `T<car>-<nn>` (e.g. `T1-03`); `Seats` (ordered), `GetState`
+(Free / Reserved / OccupiedByNpc / player), `GetOccupant`, `TryGetSeatOf(occupant)`, `TryGetPlayerSeat`, `TryGetAnchorPosition`.
+Changes: `TryOccupy`, `PlaceInitial(seat, who, false)` (no first-sit event), `Reserve`, `Release`, `BeginTransfer`/`CompleteTransfer`/`CancelTransfer`
+(NPC takes the player's seat). Occupants: `SeatOccupant.ForNpc(npcId)`. An NPC holds one seat at most; never leave a seat Reserved.
+Initial seating: `Data/SeatSetup_Day1.asset`.
+
+## Player
+`Player/PlayerController`: `Pose` (Standing/Sitting/StandingUp), `CurrentSeat`, `RequestStandUp()`, `TrySit(seat)`, `RequestSit(seat)`;
+`SitConfirmation` hook (used by `SeatChangeConfirmation`). Input = New Input System only.
+
+## NPCs
+`NPC/NpcActor` = scene GameObject (`_npcId`, `_interactable`). **All NPCs are placed in the scene**; `NpcMoverHost` registers them at start;
+there is no runtime spawning of real NPCs (DL-502 background passengers are plain sprites made by the host, `SpawnCrowd`).
+`INpcMover`: `MoveTo(npc, x)`, `Place(npc, pos)`, `TryGetPosition`, `Arrived` event. IDs: `NPC/NpcIds.cs`. Ambient lines: `NPC/AmbientChatter`.
+No seated pose yet.
+
+## Story state, Merit, time
+- Flags: `Systems/StoryFlags.cs` (catalog; unknown flags rejected), `StoryState.Get/Set`, `FlagChanged`.
+- Merit: `Systems/MeritAwards.cs` IDs + values in `Data/MeritConfig.asset`; `MeritLedger.Award(id)`, `DailyMerit`.
+- Time = stations, not seconds (DL-488): `TrainJourney.Spend(stations, reason, onceKey)`, `CurrentStationIndex`, `StationArrived`.
+  Costs live in `Data/EventConfig.asset` (`EventConfig.Stations(config, c => c.X, default)`). Worker triggers at station 4.
+
+## Camera, thought, modes
+`CameraRig.Overrides` (`ICameraOverride.Push`, dispose to pop); `ThoughtView.ShowThought(text)` (`IThoughtView`, `Closed`);
+`IGameState.EnterMode(GameMode, owner)` / `CurrentMode` / `InputLock`. Always release by owner when finishing.
+
+## Adding content
+| Add | Code | Data / Editor |
+|---|---|---|
+| NPC | `NpcIds` const | GameObject + `NpcActor` in the scene, listed in `NpcMoverHost` |
+| Click dialogue | – | JSON in `Data/Dialogue`, add to host `_dialogueFiles` and `_npcDialogues` (Editor) |
+| Investigate spots | – | JSON in `Data/Investigate`, add to host `_spotFiles` (Editor) |
+| Flag / Merit / command / event | `StoryFlags`, `MeritAwards` (+ `MeritConfig.asset`), `CommandIds`, `EventIds` | update `StoryStateTests` / `MeritConfigTests` counts |
+
+## Tests
+- EditMode: `Tests/EditMode/`. `JourneySliceTests` = the integrated Day 1 chain with fakes (`FakeThought`, `_view.Lines`, helpers
+  `Tick()`, `Walk()`, `Advance()`, `Choose(text)`, `StartGirlDialogue()`, `WarnTheGirl()`). Data tests per NPC (`KhanhStoryTests`, `BaoDataTests`).
+- PlayMode: `Tests/PlayMode/BaoEventScenePlayTests.cs` + `StorySceneFixture.cs` (loads `BaoEvent_Test`, real input events).
+- Run: see [Tooling](#tooling).
+
+## Tooling
+- Python is `py` (no `python` on this machine); Node is available.
+- Unity CLI from `Game/`: `unity status` (connection check), **`unity recompile` before running tests** (otherwise tests run old code),
+  `unity command "test run" --filter <Fixture>` (EditMode), `--mode playmode --async-tests true` then `unity command "test status"`.
+- After a recompile the Editor reloads for a few seconds: a test call may fail with "closed the connection" / "isn't reachable";
+  wait and retry, don't treat it as a test failure.
+- Test output is a table: redirect to a file in `$TEMP` and count the `Passed` / `Failed` column; print only failure lines.
+- Unity rewrites `TextMesh Pro/.../LiberationSans SDF.asset` during runs: not our change, discard it before committing.

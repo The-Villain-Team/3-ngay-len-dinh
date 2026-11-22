@@ -1,0 +1,6 @@
+{
+  "dialogueId": "D1_WORKER_INTRO",
+  "nodes": [
+    { "id": "line1", "speaker": "Anh công nhân", "text": "Chào cậu, có thể nhường cho anh chỗ này được không? Anh đứng hơi lâu nên chân cũng đau quá." }
+  ]
+}

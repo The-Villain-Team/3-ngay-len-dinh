@@ -23,5 +23,11 @@ namespace CongQuaExpress.Systems
 
         /// <summary>Warning the girl (GDD §8.3 / §11.2 "Cộng 3 Công đức"). Baseline value +3. ID PROPOSED (DL-489).</summary>
         public static readonly MeritAwardId GirlWarned = new MeritAwardId("D1_MERIT_GIRL_WARNED");
+
+        /// <summary>Anh công nhân, give the seat (GDD §8.4 / §11.2 "Cộng 2 Công đức"). Baseline value +2. ID PROPOSED (DL-501).</summary>
+        public static readonly MeritAwardId WorkerSeatGiven = new MeritAwardId("D1_MERIT_WORKER_SEAT_GIVEN");
+
+        /// <summary>Anh công nhân, refuse (GDD §8.4 / §11.2 "Trừ 1 Công đức"). Baseline value −1. ID PROPOSED (DL-501).</summary>
+        public static readonly MeritAwardId WorkerRefused = new MeritAwardId("D1_MERIT_WORKER_REFUSED");
     }
 }
