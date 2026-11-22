@@ -1,7 +1,10 @@
 {
   "dialogueId": "D1_CHUONG",
+  "firstNode": "open_first",
+  "openings": [ { "condition": "", "node": "menu" } ],
   "nodes": [
     { "id": "start", "speaker": "NVC", "text": "Chào anh, anh là nhân viên ga tàu ạ?", "next": "greet" },
+    { "id": "open_first", "speaker": "NVC (nghĩ)", "text": "(Một anh nhân viên mặc đồng phục chỉnh tề, trông nghiêm túc ra phết.)", "next": "start" },
     { "id": "greet", "speaker": "Chương", "text": "Đúng rồi, em cần hỗ trợ gì không?", "next": "menu" },
     {
       "id": "menu",

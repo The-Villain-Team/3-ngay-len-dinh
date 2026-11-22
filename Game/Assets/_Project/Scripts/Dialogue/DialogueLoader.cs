@@ -168,8 +168,48 @@ namespace CongQuaExpress.Dialogue
                 return null;
             }
 
-            WarnAboutUnreachableNodes(nodes, byId, context);
-            return new DialogueDefinition(dialogueId, nodes, byId);
+            DialogueNode firstNode = null;
+            var extraStarts = new List<DialogueNode>();
+            string firstId = OptionalReference(data.firstNode, "firstNode", nodeIds, context);
+            if (firstId != null)
+            {
+                firstNode = byId[firstId];
+                extraStarts.Add(firstNode);
+            }
+
+            var openings = new List<KeyValuePair<string, DialogueNode>>();
+            DialogueOpeningData[] openingData = data.openings ?? new DialogueOpeningData[0];
+            for (int i = 0; i < openingData.Length; i++)
+            {
+                string path = $"openings[{i}]";
+                DialogueOpeningData opening = openingData[i];
+                if (opening == null || IsMissing(opening.node))
+                {
+                    context.Error(path + ".node", "Required.");
+                    continue;
+                }
+
+                string condition = opening.condition ?? string.Empty;
+                if (!_conditions.TryValidate(condition, out string conditionError))
+                {
+                    context.Error(path + ".condition", conditionError);
+                }
+
+                string target = OptionalReference(opening.node, path + ".node", nodeIds, context);
+                if (target != null)
+                {
+                    openings.Add(new KeyValuePair<string, DialogueNode>(condition, byId[target]));
+                    extraStarts.Add(byId[target]);
+                }
+            }
+
+            if (context.HasErrors)
+            {
+                return null;
+            }
+
+            WarnAboutUnreachableNodes(nodes, byId, extraStarts, context);
+            return new DialogueDefinition(dialogueId, nodes, byId, firstNode, openings);
         }
 
         private DialogueNode BuildNode(DialogueNodeData data, string path, HashSet<string> nodeIds, Context context)
@@ -372,11 +412,16 @@ namespace CongQuaExpress.Dialogue
             }
         }
 
-        private static void WarnAboutUnreachableNodes(List<DialogueNode> nodes, Dictionary<string, DialogueNode> byId, Context context)
+        private static void WarnAboutUnreachableNodes(List<DialogueNode> nodes, Dictionary<string, DialogueNode> byId,
+            List<DialogueNode> extraStarts, Context context)
         {
             var reached = new HashSet<string>(StringComparer.Ordinal);
             var pending = new Stack<DialogueNode>();
             pending.Push(nodes[0]);
+            foreach (DialogueNode start in extraStarts)
+            {
+                pending.Push(start);
+            }
 
             while (pending.Count > 0)
             {

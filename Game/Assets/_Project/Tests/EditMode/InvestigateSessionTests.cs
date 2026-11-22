@@ -644,7 +644,7 @@ namespace CongQuaExpress.Tests.EditMode
             InvestigateConfig config = tuning.Investigate;
 
             Assert.That(config.SpotHoldSeconds.Value, Is.EqualTo(0.4f).Within(1e-6f));
-            Assert.That(config.DailyInvestigateBudget.Value, Is.EqualTo(3f), "DL-495: 3 completed investigations per day");
+            Assert.That(config.DailyInvestigateBudget.Value, Is.EqualTo(5f), "DL-503: 5 completed investigations per day");
             Assert.That(config.DailyInvestigateBudget.Status, Is.EqualTo(ConfigValueStatus.Confirmed));
             Assert.That(config.FocusViewSize.Value, Is.GreaterThan(0f));
             Assert.That(config.FocusViewSize.Status, Is.EqualTo(ConfigValueStatus.Proposed));

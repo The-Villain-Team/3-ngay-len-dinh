@@ -8,7 +8,7 @@ argument-hint: "P1-xx"
 
 Task requested: `$ARGUMENTS`
 
-Steps 1–5 are read-only. Read **targeted sections**, not whole documents (CLAUDE.md § "Task workflow and context budget").
+Steps 1–5 are read-only. Read **targeted sections**, not whole documents (`Documentation/Technical/CLAUDE_WORKFLOW.md` § Context budget).
 Do not re-read anything already in the current context. Never read `Documentation/Archive/` unless history is explicitly needed.
 
 ## 1. Orient
@@ -41,8 +41,8 @@ Do not re-read anything already in the current context. Never read `Documentatio
 - **Decisions needed:** every open design or architecture question in **one** list, each with options and a labeled recommendation.
   Small reversible choices: propose them as PROPOSED (configurable) instead of asking.
 - **Plan:** files to change, tests to write, Unity Editor steps (via Unity MCP or by the user), what the user should play-test.
-  Mark steps that need Unity closed and batch them (CLAUDE.md § "Unity Editor: open or closed?").
-- **Docs to update:** only those the update rules require (CLAUDE.md § "Progress tracking").
+  Mark steps that need Unity closed and batch them (CLAUDE.md § Unity essentials).
+- **Docs to update:** only those the update rules require (CLAUDE_WORKFLOW.md § Progress tracking).
 
 ## 7. Wait
 Stop until the user approves or answers. Never commit, push, merge or rebase.

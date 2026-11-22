@@ -3,7 +3,7 @@
 > Working notes for whoever edits code (people and Claude). Goal: change a system without re-reading its source.
 > **Rule:** when you change a system's public API, hooks or gotchas, update its block here in the same task. Wrong notes are
 > worse than none. Keep each block short; the "why" lives in DECISION_LOG, contracts in SHARED_INTERFACES, the system map in
-> ARCHITECTURE §1. Last checked: 2026-11-22 (DL-502).
+> ARCHITECTURE §1. Last checked: 2026-11-22 (DL-503).
 
 Paths are relative to `Game/Assets/_Project/`. Namespace root: `CongQuaExpress.*`, one assembly (`Scripts/CongQuaExpress.Game.asmdef`).
 
@@ -47,6 +47,9 @@ Pattern used by `BaoEventFlow`, `QuanEventFlow`, `GirlSeatChangeFlow`, `WorkerEv
   (`command`, `args`, e.g. `OPEN_INVESTIGATE` + NPC id). A choice without `next` ends the dialogue.
 - `DialogueRunner.StartDialogue(id, new DialogueContext(npc, DialogueStartSource.X))` → `Started` / `RejectedAlreadyRunning` / …;
   `DialogueEnded(args)` with `args.Dialogue`, `args.Reason` (`Aborted` = not completed); `Abort()`.
+- Openings (DL-503, optional file fields): `firstNode` = node shown the first time the dialogue starts in a run (the runner
+  remembers started IDs; not saved); `openings[]` = `{ "condition", "node" }`, later starts use the first that holds, else `nodes[0]`.
+  Used for first-impression / "I know who you are" thoughts (speaker `NVC (nghĩ)`), each copying the start node's choices.
 - Rules (DL-501): every interactive NPC menu offers "Investigate" and a leave option ("Mà thôi."); topics return to the menu.
 
 ## NPC clicks
@@ -58,7 +61,7 @@ clickability at runtime (Quân during the girl's listen step).
 ## Investigate
 `Interaction/InvestigateSession`: `Start(npc)`, `BeginHold(spotId)`, `CancelHold()`, `Exit()`, `Tick(dt)`, `IsActive`;
 events `Started`, `SpotCompleted`, `Exited(npc)`. Spots: `Data/Investigate/<NPC>.json` (`npcId`, `spots[]`: `id`, `region`,
-`clue`, `info`, `thought`, `effects`). Daily budget shared by all NPCs: `InvestigateBudget` (3/day, DL-495). UI: `UI/FocusView`, `UI/InvestigateStage`.
+`clue`, `info`, `thought`, `effects`). Daily budget shared by all NPCs: `InvestigateBudget` (5/day, DL-503; value in `InvestigateConfig.asset`). UI: `UI/FocusView`, `UI/InvestigateStage`.
 
 ## Seats
 `Train/SeatRegistry` (via `_seatSystem.Registry`). Seat IDs `T<car>-<nn>` (e.g. `T1-03`); `Seats` (ordered), `GetState`
@@ -81,7 +84,8 @@ No seated pose yet.
 - Flags: `Systems/StoryFlags.cs` (catalog; unknown flags rejected), `StoryState.Get/Set`, `FlagChanged`.
 - Merit: `Systems/MeritAwards.cs` IDs + values in `Data/MeritConfig.asset`; `MeritLedger.Award(id)`, `DailyMerit`.
 - Time = stations, not seconds (DL-488): `TrainJourney.Spend(stations, reason, onceKey)`, `CurrentStationIndex`, `StationArrived`.
-  Costs live in `Data/EventConfig.asset` (`EventConfig.Stations(config, c => c.X, default)`). Worker triggers at station 4.
+  Costs live in `Data/EventConfig.asset` (`EventConfig.Stations(config, c => c.X, default)`). Worker (DL-503): triggered at
+  construction, starts at a later station than Quân's end, only while the player is seated and not at the final station; no cameo.
 
 ## Camera, thought, modes
 `CameraRig.Overrides` (`ICameraOverride.Push`, dispose to pop); `ThoughtView.ShowThought(text)` (`IThoughtView`, `Closed`);
@@ -102,7 +106,8 @@ No seated pose yet.
 - Run: see [Tooling](#tooling).
 
 ## Tooling
-- Python is `py` (no `python` on this machine); Node is available.
+- Python is `py` (no `python` on this machine); Node is available. Set `PYTHONIOENCODING=utf-8` before printing Vietnamese
+  (the console default is cp1252 and crashes on Vietnamese text). Read and write files with `encoding="utf-8"`, `newline=""`.
 - Unity CLI from `Game/`: `unity status` (connection check), **`unity recompile` before running tests** (otherwise tests run old code),
   `unity command "test run" --filter <Fixture>` (EditMode), `--mode playmode --async-tests true` then `unity command "test status"`.
 - After a recompile the Editor reloads for a few seconds: a test call may fail with "closed the connection" / "isn't reachable";

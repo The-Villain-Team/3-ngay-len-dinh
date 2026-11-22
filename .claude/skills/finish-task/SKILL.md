@@ -33,7 +33,7 @@ Use what is already in the current context; do not re-read documents or files yo
 - Remove temporary debug values, `Debug.Log` spam, scratch scripts and test-only scene objects; restore temporary Editor/test settings.
 - Tunable values come from the shared config; PROPOSED/TBD values are not hard-coded as final.
 
-## 5. Documentation (only what changed; CLAUDE.md § "Progress tracking")
+## 5. Documentation (only what changed; `Documentation/Technical/CLAUDE_WORKFLOW.md` § Progress tracking)
 - `PROJECT_STATUS.md`: always, replace the snapshot (state, tests, open issues, next task).
 - `TASK_INDEX.md`: only if a task's status, dependencies or scope changed.
 - `DECISION_LOG.md`: only for decisions the user actually made. `OPEN_QUESTIONS.md`: only if a question was created, answered

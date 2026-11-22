@@ -1,10 +1,34 @@
 {
   "dialogueId": "D1_PINK_HAIR_GIRL",
+  "openings": [ { "condition": "D1_GIRL_WARNED", "node": "open_known" } ],
   "nodes": [
     {
-      "id": "start",
-      "speaker": "Cô gái",
-      "text": "Hửm? Cậu gọi mình hả?",
+      "id": "open_first",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Một cô gái xinh xắn, trông khá có gu đấy chứ.)",
+      "choices": [
+        { "text": "Chào bạn...", "next": "hello_nvc" },
+        {
+          "text": "Investigate",
+          "effects": [ { "type": "Command", "command": "OPEN_INVESTIGATE", "args": "NPC_PINK_HAIR_GIRL" } ]
+        },
+        {
+          "text": "Bạn có bạn trai chưa?",
+          "condition": "D1_QUAN_GALLERY_FOUND && D1_QUAN_IDENTITY_CONFIRMED && !D1_QUAN_SEAT_GIVEN && !D1_GIRL_WARNED",
+          "effects": [
+            { "type": "SetFlag", "flag": "D1_GIRL_WARNED", "value": "true" },
+            { "type": "AwardMerit", "awardId": "D1_MERIT_GIRL_WARNED" },
+            { "type": "Command", "command": "GIRL_CONFRONT_QUAN", "args": "Vãi nho, như vậy mà cũng được nữa sao." }
+          ],
+          "next": "warn_1"
+        },
+        { "text": "Mà thôi." }
+      ]
+    },
+    {
+      "id": "open_known",
+      "speaker": "NVC (nghĩ)",
+      "text": "(\"Bạn gái tương lai\" của anh chàng stalker đây mà.)",
       "choices": [
         { "text": "Chào bạn...", "next": "hello_nvc" },
         {
@@ -27,7 +51,29 @@
     { "id": "hello_nvc", "speaker": "NVC", "text": "Chào bạn.", "next": "hello_girl" },
     { "id": "hello_girl", "speaker": "Cô gái", "text": "Chào cậu.", "next": "metro_nvc" },
     { "id": "metro_nvc", "speaker": "NVC", "text": "Bạn hay đi metro tuyến này à?", "next": "metro_girl" },
-    { "id": "metro_girl", "speaker": "Cô gái", "text": "Ừ, mình đi tuyến này khá thường xuyên. Đi tàu cũng tiện, không phải lo kẹt xe.", "next": "start" },
+    {
+      "id": "metro_girl",
+      "speaker": "Cô gái",
+      "text": "Ừ, mình đi tuyến này khá thường xuyên. Đi tàu cũng tiện, không phải lo kẹt xe.",
+      "choices": [
+        { "text": "Chào bạn...", "next": "hello_nvc" },
+        {
+          "text": "Investigate",
+          "effects": [ { "type": "Command", "command": "OPEN_INVESTIGATE", "args": "NPC_PINK_HAIR_GIRL" } ]
+        },
+        {
+          "text": "Bạn có bạn trai chưa?",
+          "condition": "D1_QUAN_GALLERY_FOUND && D1_QUAN_IDENTITY_CONFIRMED && !D1_QUAN_SEAT_GIVEN && !D1_GIRL_WARNED",
+          "effects": [
+            { "type": "SetFlag", "flag": "D1_GIRL_WARNED", "value": "true" },
+            { "type": "AwardMerit", "awardId": "D1_MERIT_GIRL_WARNED" },
+            { "type": "Command", "command": "GIRL_CONFRONT_QUAN", "args": "Vãi nho, như vậy mà cũng được nữa sao." }
+          ],
+          "next": "warn_1"
+        },
+        { "text": "Mà thôi." }
+      ]
+    },
     { "id": "warn_1", "speaker": "NVC", "text": "Ờm, mình có thể hỏi bạn có bạn trai chưa được không?", "next": "warn_2" },
     { "id": "warn_2", "speaker": "Cô gái", "text": "Trời, cậu hỏi thẳng như vậy luôn hả?", "next": "warn_3" },
     { "id": "warn_3", "speaker": "NVC", "text": "Không phải, không phải! Thật ra là do mình có chuyện quan trọng.", "next": "warn_4" },

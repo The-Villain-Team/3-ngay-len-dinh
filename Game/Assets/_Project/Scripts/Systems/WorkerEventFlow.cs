@@ -14,10 +14,11 @@ namespace CongQuaExpress.Systems
     /// <see cref="StorySystemsHost"/>. Same rules as Báo's and Quân's events (transitions only after <c>DialogueEnded</c> = Completed,
     /// recovery without retry, outcome written only after an accepted transfer).
     /// <list type="number">
-    /// <item><b>Trigger:</b> arrival at <see cref="EventIds.WorkerTriggerStation"/> (PROPOSED). It starts once Quân's event is Done, the
-    /// girl's seat change is not running, the mode is Gameplay, nothing is locked, no dialogue runs and Investigate is closed.</item>
-    /// <item><b>GDD §6.2:</b> if the player sits, he enters the player's car at the nearest door and walks up to the seat; if the player
-    /// stands, he appears as a <b>cameo</b> in his assigned car (car 2, PROPOSED) and nothing else happens.</item>
+    /// <item><b>Trigger (DL-503, no fixed station):</b> he boards at any station after the one where Báo's and Quân's events were both
+    /// Done, but only while the player is <b>seated</b> and the train is not at the final station (there is still a station left
+    /// for his request). While the player stands he does not appear at all (no cameo); he comes as soon as the player sits again.
+    /// Also: the girl's seat change is not running, the mode is Gameplay, nothing is locked, no dialogue runs, Investigate is closed.</item>
+    /// <item>He enters the player's car at the nearest door and walks up to the player's seat.</item>
     /// <item><b>Request:</b> <c>D1_WORKER_INTRO</c>, then <c>D1_WORKER_REQUEST</c> ("Được", "Không", "Vết thương", "Băng gạc..." after
     /// the bandage spot, "Investigate"). "Vết thương" and "Băng gạc..." return to the choices inside the dialogue.</item>
     /// <item><b>Được</b> (<c>WORKER_GIVE_SEAT</c>): seat transfer; after it is Accepted: <c>D1_WORKER_HELPED</c>, Merit +2. No station
@@ -32,12 +33,6 @@ namespace CongQuaExpress.Systems
         public static readonly NpcId Worker = new NpcId(NpcIds.Worker);
         public static readonly DialogueId IntroDialogue = new DialogueId("D1_WORKER_INTRO");
         public static readonly DialogueId RequestDialogue = new DialogueId("D1_WORKER_REQUEST");
-
-        /// <summary>His assigned car for the cameo: he stands beside this seat (PROPOSED, DL-501).</summary>
-        public const string CameoSeat = "T2-03";
-
-        /// <summary>Offset from <see cref="CameoSeat"/> to his standing point (PROPOSED, DL-501).</summary>
-        public const float CameoOffsetX = 0.9f;
 
         private readonly EventDirector _director;
         private readonly IDialogueRunner _runner;
@@ -61,6 +56,7 @@ namespace CongQuaExpress.Systems
         private DialogueId? _nextDialogue;
         private DialogueId? _ourDialogue;
         private float _timer;
+        private int? _boardFromStation;
 
         public WorkerEventFlow(EventDirector director, IDialogueRunner runner, IStoryState story, IMeritLedger merit, SeatRegistry seats,
             IPlayer player, INpcMover mover, IInvestigateSession investigate, IGameState gameState, EventConfig config, TrainJourney journey,
@@ -83,7 +79,9 @@ namespace CongQuaExpress.Systems
             _transfer = new NpcSeatTransfer(seats, player, mover, Worker, floorY,
                 () => _config != null ? _config.StandUpTimeoutSeconds.Value : 5f, ArrivalTimeout);
 
-            _director.Register(new EventDefinition(EventIds.WorkerSeatRequest, Begin, EventIds.WorkerTriggerStation, canStart: CanStart));
+            // DL-503: triggered at once; it waits in the director until CanStart (seated player, a station left) holds.
+            _director.Register(new EventDefinition(EventIds.WorkerSeatRequest, Begin, canStart: CanStart));
+            _director.Trigger(EventIds.WorkerSeatRequest);
             _director.RegisterDeferredCommand(new CommandId(CommandIds.WorkerGiveSeat), _ => GiveSeat(), true);
             _director.RegisterDeferredCommand(new CommandId(CommandIds.WorkerLeave), _ => StartLeave("refused"), true);
 
@@ -96,15 +94,18 @@ namespace CongQuaExpress.Systems
 
         public WorkerEventStep Step { get; private set; } = WorkerEventStep.Waiting;
 
-        /// <summary>How the event ended ("cameo", "refused", "seat given", "failed: …", "aborted: …"); empty while it runs.</summary>
+        /// <summary>How the event ended ("refused", "seat given", "failed: …", "aborted: …"); empty while it runs.</summary>
         public string Outcome { get; private set; } = string.Empty;
-
-        public bool IsCameo { get; private set; }
 
         public EventRunState State => _director.GetState(EventIds.WorkerSeatRequest);
 
         public void Tick(float deltaTime)
         {
+            if (!_boardFromStation.HasValue && Done(EventIds.QuanSeatRequest) && Done(EventIds.BaoSeatRequest))
+            {
+                _boardFromStation = (_journey != null ? _journey.CurrentStationIndex : 0) + 1;
+            }
+
             if (_nextDialogue.HasValue && !_runner.IsRunning && !_investigate.IsActive)
             {
                 DialogueId dialogue = _nextDialogue.Value;
@@ -153,9 +154,16 @@ namespace CongQuaExpress.Systems
         // ---------- Start ----------
 
         private bool CanStart() =>
-            Done(EventIds.QuanSeatRequest) && Done(EventIds.BaoSeatRequest)
+            Done(EventIds.QuanSeatRequest) && Done(EventIds.BaoSeatRequest) && StationLeft() && PlayerSeated()
             && (!_director.IsRegistered(EventIds.GirlSeatChange) || _director.GetState(EventIds.GirlSeatChange) != EventRunState.Running)
             && _gameState.CurrentMode == GameMode.Gameplay && !_gameState.InputLock.IsLocked && !_runner.IsRunning && !_investigate.IsActive;
+
+        /// <summary>DL-503: he boards only at a later station than the one where Quân's event ended, and never at the final station.</summary>
+        private bool StationLeft() =>
+            _boardFromStation.HasValue
+            && (_journey == null || (_journey.CurrentStationIndex >= _boardFromStation.Value && !_journey.IsAtFinalStation));
+
+        private bool PlayerSeated() => _player.CurrentSeat.HasValue && _seats.TryGetPlayerSeat(out _);
 
         private bool Done(string eventId) => !_director.IsRegistered(eventId) || _director.GetState(eventId) == EventRunState.Done;
 
@@ -163,7 +171,7 @@ namespace CongQuaExpress.Systems
         {
             if (!_seats.TryGetPlayerSeat(out _seat) || !_player.CurrentSeat.HasValue || !_seats.TryGetAnchorPosition(_seat, out _anchor))
             {
-                BecomeCameo();
+                Recover("the player is not seated");
                 return;
             }
 
@@ -179,18 +187,6 @@ namespace CongQuaExpress.Systems
 
             Step = WorkerEventStep.Approaching;
             _timer = ArrivalTimeout();
-        }
-
-        private void BecomeCameo()
-        {
-            IsCameo = true;
-            if (_seats.TryGetAnchorPosition(new SeatId(CameoSeat), out Vector2 seat))
-            {
-                _mover.Place(Worker, new Vector2(seat.x + CameoOffsetX, _floorY));
-            }
-
-            Debug.Log("[WorkerEvent] The player is not seated (GDD §6.2): the worker appears as a cameo in car 2.");
-            Finish("cameo");
         }
 
         private void ArrivedAtStop()

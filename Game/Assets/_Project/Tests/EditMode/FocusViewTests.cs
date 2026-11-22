@@ -164,7 +164,7 @@ namespace CongQuaExpress.Tests.EditMode
 
             Assert.That(_view.SpotWidgetCount, Is.EqualTo(3));
             Assert.That(_view.IsTutorialShowing, Is.True, "first Investigate session of the run (DL-477)");
-            Assert.That(_view.AttemptsText, Is.EqualTo("Lượt điều tra còn lại hôm nay: 3"));
+            Assert.That(_view.AttemptsText, Is.EqualTo("Lượt điều tra còn lại hôm nay: 5"));
             Assert.That(_view.InfoText, Is.Empty);
         }
 
@@ -237,7 +237,7 @@ namespace CongQuaExpress.Tests.EditMode
             _view.HandlePointer(Center(Watch), false, true);
             Assert.That(_session.HeldSpotId, Is.Null, "moving off the held spot cancels");
             Assert.That(_session.GetSpotState(Outfit), Is.EqualTo(SpotState.Available));
-            Assert.That(_session.RemainingAttempts, Is.EqualTo(3), "INT-09: a cancelled hold uses no attempt");
+            Assert.That(_session.RemainingAttempts, Is.EqualTo(5), "INT-09: a cancelled hold uses no attempt");
         }
 
         [Test]
@@ -261,7 +261,7 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(_view.InfoText, Is.EqualTo("300m trong ngày hôm nay."));
             Assert.That(_thought.IsShowing, Is.True);
             Assert.That(_thought.CurrentText, Is.EqualTo("Oh sh... Chưa được 1/10 những gì anh ta kể."));
-            Assert.That(_view.AttemptsText, Is.EqualTo("Lượt điều tra còn lại hôm nay: 2"));
+            Assert.That(_view.AttemptsText, Is.EqualTo("Lượt điều tra còn lại hôm nay: 4"));
         }
 
         [Test]
@@ -272,7 +272,7 @@ namespace CongQuaExpress.Tests.EditMode
 
             Assert.That(_view.InfoText, Is.Empty);
             Assert.That(_thought.CurrentText, Is.EqualTo("Quần áo của anh ta khá đẹp đấy chứ."));
-            Assert.That(_view.AttemptsText, Is.EqualTo("Lượt điều tra còn lại hôm nay: 2"));
+            Assert.That(_view.AttemptsText, Is.EqualTo("Lượt điều tra còn lại hôm nay: 4"));
         }
 
         [Test]
