@@ -2,7 +2,7 @@
 
 > Status labels used in all project documentation: **CONFIRMED**, **PROVISIONAL**, **BASELINE FOR TESTING**,
 > **PROPOSED**, **TBD**, **INFERRED**. Definitions:
-> [CLAUDE.md](../../CLAUDE.md#documentation-and-information-rules). Last reviewed: 2026-11-18
+> [CLAUDE_WORKFLOW.md](../Technical/CLAUDE_WORKFLOW.md#documentation-rules). Last reviewed: 2026-11-18
 > (after the design clarification round).
 
 ## 1. Identity

@@ -164,10 +164,10 @@ namespace CongQuaExpress.Tests.EditMode
             try
             {
                 Assert.That(session.Start(new NpcId(NpcIds.Bao)), Is.True);
-                Assert.That(session.RemainingAttempts, Is.EqualTo(3));
+                Assert.That(session.RemainingAttempts, Is.EqualTo(5), "DL-503: 5 per day");
                 foreach (string spot in new[] { "BAO_OUTFIT", "BAO_FACE_TAPE", "BAO_WATCH" })
                 {
-                    Assert.That(session.BeginHold(spot), Is.True, spot + ": the daily budget of 3 covers Báo's three spots (DL-495)");
+                    Assert.That(session.BeginHold(spot), Is.True, spot + ": the daily budget of 5 covers Báo's three spots (DL-503)");
                     session.Tick(hold);
                 }
 
@@ -175,7 +175,7 @@ namespace CongQuaExpress.Tests.EditMode
                 {
                     ("BAO_OUTFIT", false, true), ("BAO_FACE_TAPE", false, true), ("BAO_WATCH", true, true),
                 }));
-                Assert.That(session.RemainingAttempts, Is.Zero);
+                Assert.That(session.RemainingAttempts, Is.EqualTo(2), "3 of the day's 5 used (DL-503)");
                 Assert.That(storyState.Get(StoryFlags.BaoWatchFound), Is.True);
                 Assert.That(storyState.Get(StoryFlags.BaoExposed), Is.False, "Investigate never exposes Báo by itself");
                 Assert.That(session.BeginHold("BAO_WATCH"), Is.False, "no re-investigation");

@@ -37,6 +37,7 @@ namespace CongQuaExpress.Dialogue
         private readonly ICommandRegistry _commands;
 
         private readonly List<DialogueChoice> _visibleChoices = new List<DialogueChoice>();
+        private readonly HashSet<DialogueId> _startedBefore = new HashSet<DialogueId>();
         private DialogueDefinition _dialogue;
         private DialogueContext _context;
         private DialogueNode _node;
@@ -94,8 +95,31 @@ namespace CongQuaExpress.Dialogue
             _dialogue = definition;
             _context = context;
             _modeHandle = _gameState.EnterMode(GameMode.Dialogue, this);
-            ShowNode(definition.StartNode);
+            ShowNode(ChooseOpening(definition));
             return DialogueStartResult.Started;
+        }
+
+        /// <summary>
+        /// DL-503: the first start in a run uses the file's <c>firstNode</c>; later starts the first opening whose condition holds;
+        /// otherwise the start node.
+        /// </summary>
+        private DialogueNode ChooseOpening(DialogueDefinition definition)
+        {
+            bool first = _startedBefore.Add(definition.Id);
+            if (first && definition.FirstNode != null)
+            {
+                return definition.FirstNode;
+            }
+
+            foreach (KeyValuePair<string, DialogueNode> opening in definition.Openings)
+            {
+                if (_conditions.Evaluate(opening.Key))
+                {
+                    return opening.Value;
+                }
+            }
+
+            return definition.StartNode;
         }
 
         public void Abort() => End(DialogueEndReason.Aborted);

@@ -303,7 +303,7 @@ All reversible; each is data or a constant.
 
 1. Thought after she sits: "Mình cũng tò mò không biết cô ấy sẽ xử lý tên kia thế nào. Lại gần nghe thử xem." (`GirlSeatChangeFlow.ListenThought`).
 2. Passengers: greyed copies of the girl's sprite, not clickable, IDs `NPC_CROWD_<seat>`; all free seats of the girl's carriage (T1), including the player's old seat.
-3. **Needs a decision:** the protagonist now stands up and the carriage is full, so at station 4 the worker (DL-501) finds a standing player and only appears as a cameo (ST-12 item 2). Keep this, move the worker earlier, or give him another trigger?
+3. ~~Worker meets a standing player at station 4~~ **Answered by DL-503 (user, 2026-11-22):** the worker has no fixed station and comes only while the player is seated (no cameo).
 4. The station cost of the girl's event is still charged once, after the overheard talk.
 - **Affects:** `GirlSeatChangeFlow`, `StorySystemsHost`, `WorkerEventFlow` timing.
 

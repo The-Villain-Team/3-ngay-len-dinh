@@ -31,7 +31,7 @@ namespace CongQuaExpress.NPC
 
         private void Start()
         {
-            PlayerController player = FindFirstObjectByType<PlayerController>();
+            PlayerController player = FindAnyObjectByType<PlayerController>();
             _player = player != null ? player.transform : null;
 
             var child = new GameObject("AmbientLine");

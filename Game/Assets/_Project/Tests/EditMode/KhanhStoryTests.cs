@@ -97,7 +97,7 @@ namespace CongQuaExpress.Tests.EditMode
         public void Girlfriend_StudyAbroadBranch_SetsBothFlags_WithFollowUps()
         {
             Start(Girlfriend);
-            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Chào bạn...", "Bạn đang đợi ai à?", "Bạn có vẻ đang suy nghĩ điều gì đó.", "Investigate", "Mà thôi." }));
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Chào bạn...", "Bạn đang đợi ai à?", "Bạn có vẻ đang suy nghĩ điều gì đó.", "Cậu có tin vào tình yêu sét đánh không?", "Investigate", "Mà thôi." }));
             Choose("Bạn có vẻ đang suy nghĩ điều gì đó.");
             AdvanceToChoices();
 

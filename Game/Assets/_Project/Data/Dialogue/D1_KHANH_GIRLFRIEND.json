@@ -1,5 +1,7 @@
 {
   "dialogueId": "D1_KHANH_GIRLFRIEND",
+  "firstNode": "open_first",
+  "openings": [ { "condition": "D1_KHANH_CONNECTED", "node": "open_known" } ],
   "nodes": [
     {
       "id": "start",
@@ -30,6 +32,81 @@
           ],
           "next": "think_nvc_1"
         },
+        { "text": "Cậu có tin vào tình yêu sét đánh không?", "next": "flirt_nvc_1" },
+        {
+          "text": "Investigate",
+          "effects": [ { "type": "Command", "command": "OPEN_INVESTIGATE", "args": "NPC_KHANH_GIRLFRIEND" } ]
+        },
+        { "text": "Mà thôi." }
+      ]
+    },
+    {
+      "id": "open_first",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Một cô gái cứ nhìn mãi ra cửa sổ, trông như đang nặng lòng chuyện gì đó.)",
+      "choices": [
+        { "text": "Chào bạn...", "next": "hello_nvc" },
+        {
+          "text": "Bạn đang đợi ai à?",
+          "condition": "!D1_KHANH_MEETING_INFO",
+          "effects": [ { "type": "SetFlag", "flag": "D1_GF_MEETING_INFO", "value": "true" } ],
+          "next": "wait_nvc"
+        },
+        {
+          "text": "Bạn đang đợi ai à?",
+          "condition": "D1_KHANH_MEETING_INFO",
+          "effects": [
+            { "type": "SetFlag", "flag": "D1_GF_MEETING_INFO", "value": "true" },
+            { "type": "SetFlag", "flag": "D1_KHANH_CONNECTED", "value": "true" }
+          ],
+          "next": "known_nvc"
+        },
+        {
+          "text": "Bạn có vẻ đang suy nghĩ điều gì đó.",
+          "effects": [
+            { "type": "SetFlag", "flag": "D1_GF_STUDY_ABROAD", "value": "true" },
+            { "type": "SetFlag", "flag": "D1_GF_BREAKUP_INTENT", "value": "true" }
+          ],
+          "next": "think_nvc_1"
+        },
+        { "text": "Cậu có tin vào tình yêu sét đánh không?", "next": "flirt_nvc_1" },
+        {
+          "text": "Investigate",
+          "effects": [ { "type": "Command", "command": "OPEN_INVESTIGATE", "args": "NPC_KHANH_GIRLFRIEND" } ]
+        },
+        { "text": "Mà thôi." }
+      ]
+    },
+    {
+      "id": "open_known",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Bạn gái của anh chàng ôm hoa đây mà.)",
+      "choices": [
+        { "text": "Chào bạn...", "next": "hello_nvc" },
+        {
+          "text": "Bạn đang đợi ai à?",
+          "condition": "!D1_KHANH_MEETING_INFO",
+          "effects": [ { "type": "SetFlag", "flag": "D1_GF_MEETING_INFO", "value": "true" } ],
+          "next": "wait_nvc"
+        },
+        {
+          "text": "Bạn đang đợi ai à?",
+          "condition": "D1_KHANH_MEETING_INFO",
+          "effects": [
+            { "type": "SetFlag", "flag": "D1_GF_MEETING_INFO", "value": "true" },
+            { "type": "SetFlag", "flag": "D1_KHANH_CONNECTED", "value": "true" }
+          ],
+          "next": "known_nvc"
+        },
+        {
+          "text": "Bạn có vẻ đang suy nghĩ điều gì đó.",
+          "effects": [
+            { "type": "SetFlag", "flag": "D1_GF_STUDY_ABROAD", "value": "true" },
+            { "type": "SetFlag", "flag": "D1_GF_BREAKUP_INTENT", "value": "true" }
+          ],
+          "next": "think_nvc_1"
+        },
+        { "text": "Cậu có tin vào tình yêu sét đánh không?", "next": "flirt_nvc_1" },
         {
           "text": "Investigate",
           "effects": [ { "type": "Command", "command": "OPEN_INVESTIGATE", "args": "NPC_KHANH_GIRLFRIEND" } ]
@@ -65,6 +142,7 @@
           ],
           "next": "think_nvc_1"
         },
+        { "text": "Cậu có tin vào tình yêu sét đánh không?", "next": "flirt_nvc_1" },
         {
           "text": "Investigate",
           "effects": [ { "type": "Command", "command": "OPEN_INVESTIGATE", "args": "NPC_KHANH_GIRLFRIEND" } ]
@@ -86,6 +164,11 @@
     { "id": "confirm_nvc_1", "speaker": "NVC", "text": "T... Tớ chỉ muốn hỏi liệu bạn trai của cậu có phải tên là Khánh không?", "next": "confirm_gf" },
     { "id": "confirm_gf", "speaker": "Bạn gái", "text": "Đúng rồi đấy... sao cậu lại biết vậy?", "next": "confirm_nvc_2" },
     { "id": "confirm_nvc_2", "speaker": "NVC", "text": "À, ừ thì... tớ chỉ đoán thôi.", "next": "menu" },
+    { "id": "flirt_nvc_1", "speaker": "NVC", "text": "Cậu có tin vào tình yêu sét đánh không? Hay để tớ đi ngang qua thêm lần nữa?", "next": "flirt_gf_1" },
+    { "id": "flirt_gf_1", "speaker": "Bạn gái", "text": "...Hả?", "next": "flirt_gf_2" },
+    { "id": "flirt_gf_2", "speaker": "Bạn gái", "text": "Xin lỗi nha, mình có bạn trai rồi. Mà tàu đang chạy, cậu định đi ngang qua kiểu gì vậy?", "next": "flirt_nvc_2" },
+    { "id": "flirt_nvc_2", "speaker": "NVC", "text": "À... ờ... tớ đùa thôi. Tớ đi ngang qua toa khác vậy.", "next": "flirt_think" },
+    { "id": "flirt_think", "speaker": "NVC (nghĩ)", "text": "(Mình vừa làm cái quái gì vậy... Thôi, coi như chưa có chuyện gì xảy ra.)", "next": "menu" },
     { "id": "think_nvc_1", "speaker": "NVC", "text": "Bạn có vẻ đang suy nghĩ điều gì đó.", "next": "think_gf_1" },
     { "id": "think_gf_1", "speaker": "Bạn gái", "text": "À... không có gì đâu. Chỉ là mình đang có chút chuyện khó nghĩ.", "next": "think_nvc_2" },
     { "id": "think_nvc_2", "speaker": "NVC", "text": "Nếu không phiền thì bạn có thể kể thử xem.", "next": "think_pause" },

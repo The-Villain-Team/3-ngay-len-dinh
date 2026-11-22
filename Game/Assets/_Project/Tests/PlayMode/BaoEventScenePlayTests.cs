@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Linq;
 using CongQuaExpress.Core;
 using CongQuaExpress.DevTools;
 using CongQuaExpress.NPC;
@@ -147,6 +148,13 @@ namespace CongQuaExpress.Tests.PlayMode
             yield return WaitUntil(() => Dialogue.IsShowing && Dialogue.ChoiceCount > 0, "the girl's choices");
             yield return Choose("Investigate");
             yield return WaitUntil(() => Focus.IsShowing, "the Focus View on the girl", 5f);
+
+            // DL-503: the day has more investigations (5) than the girl has spots (3); use the rest as if spent on other NPCs.
+            int spots = Story.Investigate.SpotIds.Count();
+            for (int i = spots; i < limit; i++)
+            {
+                Assert.That(Story.InvestigateBudget.TryConsume(), Is.True, "test: an investigation spent elsewhere");
+            }
 
             foreach (string spot in Story.Investigate.SpotIds)
             {

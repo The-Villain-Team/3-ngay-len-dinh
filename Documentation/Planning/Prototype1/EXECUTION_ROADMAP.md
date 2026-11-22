@@ -30,7 +30,7 @@
 | Commits, pushes, PRs, merges | **GitHub Desktop / GitHub** (user) | Claude never commits, pushes, merges or rebases without explicit approval. |
 
 **When Unity must be open or closed:** the full rules are in
-[CLAUDE.md § Unity Editor: open or closed?](../../../CLAUDE.md#unity-editor-open-or-closed). Summary:
+[CLAUDE.md § Unity essentials](../../../CLAUDE.md#unity-essentials). Summary:
 - **Unity can stay open** for read-only checks (Git inspection, logs, diff verification), documentation, C# and other
   plain-text files Unity only reads (`.cs`, `.asmdef`, JSON data), and Git `status`/`diff`/`log`/`add`/`commit`.
 - **Prefer the Unity Editor** for scenes, prefabs, Project Settings, Editor-managed assets, Play Mode, tests and builds.

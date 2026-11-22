@@ -13,7 +13,7 @@
 > - Do **not** edit the source text below. If the source changes, regenerate from the new `.docx`.
 > - Any clarification added later must be placed in a clearly marked block:
 >   `> **[Added note – STATUS, date]** …` where STATUS is CONFIRMED / PROVISIONAL / BASELINE FOR TESTING /
->   PROPOSED / TBD / INFERRED (definitions in [CLAUDE.md](../../../CLAUDE.md#documentation-and-information-rules)).
+>   PROPOSED / TBD / INFERRED (definitions in [CLAUDE_WORKFLOW.md](../../Technical/CLAUDE_WORKFLOW.md#documentation-rules)).
 > - **Added notes override the source text for Prototype 1 only where they say so** (user decisions,
 >   [DECISION_LOG.md](../../Design/DECISION_LOG.md)). The verbatim text is kept so the original requirement stays traceable.
 > - The metadata tables show the **original** owner, status, label and deadline from the handoff.

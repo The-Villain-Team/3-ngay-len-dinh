@@ -497,6 +497,7 @@ namespace CongQuaExpress.Tests.EditMode
 
             StartGirlDialogue();
             Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Chào bạn...", "Investigate", "Bạn có bạn trai chưa?", "Mà thôi." }));
+            Assert.That(_view.Lines.Last().Text, Is.EqualTo("(Một cô gái xinh xắn, trông khá có gu đấy chứ.)"), "the \"bạn gái tương lai\" thought only after the warning");
             Choose("Bạn có bạn trai chưa?");
             for (int i = 0; i < 8; i++)
             {
@@ -537,7 +538,8 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(_seats.GetState(GirlSeat), Is.EqualTo(SeatState.OccupiedByNpc), "DL-502: the carriage fills up at the station change");
             Assert.That(_seats.GetOccupant(GirlSeat), Is.EqualTo(SeatOccupant.ForNpc(new NpcId(GirlSeatChangeFlow.CrowdPrefix + GirlSeat.Value))));
 
-            // Station 4 is the worker's station (DL-501): his request follows; refuse it to get back to free play.
+            // DL-503: a later station than Quân's and the player is seated, so the worker's request follows; refuse it.
+            Tick();
             Assert.That(_worker.Step, Is.EqualTo(WorkerEventStep.Approaching));
             Walk();
             Tick();
@@ -555,6 +557,7 @@ namespace CongQuaExpress.Tests.EditMode
 
             StartGirlDialogue();
             Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Chào bạn...", "Investigate", "Mà thôi." }), "the warning is given once; Investigate always stays (DL-498)");
+            Assert.That(_view.Lines.Last().Text, Is.EqualTo("(\"Bạn gái tương lai\" của anh chàng stalker đây mà.)"), "after the warning");
         }
 
         [Test]
@@ -682,7 +685,7 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(pocket.IsClue, Is.True);
             Assert.That(pocket.InfoText, Does.Contain("kẹp tóc màu hồng"));
             Assert.That(_story.Get(StoryFlags.QuanGalleryFound), Is.True);
-            Assert.That(_investigate.RemainingAttempts, Is.Zero, "three completed investigations: the day's budget is used up");
+            Assert.That(_investigate.RemainingAttempts, Is.EqualTo(2), "three completed investigations use 3 of the day's 5 (DL-503)");
         }
 
         [Test]
@@ -709,12 +712,13 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(_investigate.SpotIds, Is.EqualTo(new[] { "GIRL_NECKLACE", "GIRL_PINK_WATCH", "GIRL_HAIR_CLIP" }));
 
             Assert.That(Investigate("GIRL_NECKLACE").ThoughtText, Is.EqualTo("Chiếc vòng cổ này tinh xảo thật đấy."));
-            Assert.That(_investigate.RemainingAttempts, Is.EqualTo(1));
+            Assert.That(_investigate.RemainingAttempts, Is.EqualTo(3), "DL-503: 5 per day");
             SpotResult clip = Investigate("GIRL_HAIR_CLIP");
             Assert.That(clip.IsClue, Is.True);
             Assert.That(_story.Get(StoryFlags.QuanIdentityConfirmed), Is.True);
-            Assert.That(_investigate.RemainingAttempts, Is.Zero);
-            Assert.That(_investigate.CanInvestigate("GIRL_PINK_WATCH"), Is.False, "a fourth investigation today is blocked");
+            Assert.That(_investigate.RemainingAttempts, Is.EqualTo(2));
+            Assert.That(Investigate("GIRL_PINK_WATCH").IsClue, Is.False, "the watch is still affordable and neutral");
+            Assert.That(_investigate.RemainingAttempts, Is.EqualTo(1));
             _investigate.Exit();
             Tick();
 
@@ -732,7 +736,9 @@ namespace CongQuaExpress.Tests.EditMode
             Tick();
             Investigate("GIRL_NECKLACE");
             Assert.That(Investigate("GIRL_PINK_WATCH").ThoughtText, Is.EqualTo("Một cái đồng hồ màu hồng."));
-            Assert.That(_investigate.CanInvestigate("GIRL_HAIR_CLIP"), Is.False, "the clue is blocked too once the day's 3 are used");
+            Assert.That(_investigate.RemainingAttempts, Is.EqualTo(2), "3 of the day's 5 used (DL-503)");
+            Assert.That(_investigate.Budget.TryConsume() && _investigate.Budget.TryConsume(), Is.True, "test: two more spots elsewhere");
+            Assert.That(_investigate.CanInvestigate("GIRL_HAIR_CLIP"), Is.False, "the clue is blocked too once the day's 5 are used");
             _investigate.Exit();
             Tick();
 
@@ -740,12 +746,35 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(_investigate.RemainingAttempts, Is.Zero, "advancing stations does not reset the budget");
 
             _investigate.Budget.StartNewDay();
-            Assert.That(_investigate.RemainingAttempts, Is.EqualTo(3));
+            Assert.That(_investigate.RemainingAttempts, Is.EqualTo(5));
             StartGirlDialogue();
             Choose("Investigate");
             Tick();
             Assert.That(Investigate("GIRL_HAIR_CLIP").IsClue, Is.True);
             Assert.That(_story.Get(StoryFlags.QuanIdentityConfirmed), Is.True);
+        }
+
+        [Test]
+        public void Openings_FirstMeetingIsAThought_LaterStartsReflectWhatThePlayerKnows()
+        {
+            StartGirlDialogue();
+            Assert.That(_view.Lines.Last().Text, Is.EqualTo("(Một cô gái xinh xắn, trông khá có gu đấy chứ.)"), "DL-503: first impression");
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Chào bạn...", "Investigate", "Mà thôi." }), "same choices as usual");
+            Choose("Mà thôi.");
+
+            StartGirlDialogue();
+            Assert.That(_view.Lines.Last().Text, Is.EqualTo("(Một cô gái xinh xắn, trông khá có gu đấy chứ.)"),
+                "later starts reuse the thought; her \"Hửm? Cậu gọi mình hả?\" line was removed (user, 2026-11-22)");
+            Choose("Mà thôi.");
+
+            _story.Set(StoryFlags.QuanGalleryFound, true);
+            StartGirlDialogue();
+            Assert.That(_view.Lines.Last().Text, Does.Not.Contain("anh chàng stalker"), "the gallery alone is not enough");
+            Choose("Mà thôi.");
+
+            _story.Set(StoryFlags.GirlWarned, true);
+            StartGirlDialogue();
+            Assert.That(_view.Lines.Last().Text, Does.Contain("anh chàng stalker"), "only after Quân is exposed (the warning)");
         }
 
         // ---------- Khánh ----------
@@ -817,7 +846,8 @@ namespace CongQuaExpress.Tests.EditMode
         public void Worker_WoundAndBandage_ReturnToTheRequest_ThenRefusal_LeavesWithMinusOne_AndOneStation()
         {
             RefuseQuanAfterFindingTheGallery();
-            _journey.AdvanceTo(EventIds.WorkerTriggerStation, "test");
+            Tick();
+            _journey.AdvanceTo(_journey.CurrentStationIndex + 1, "test: next station (DL-503)");
             Tick();
             Walk();
             Tick();
@@ -855,14 +885,31 @@ namespace CongQuaExpress.Tests.EditMode
         }
 
         [Test]
-        public void Worker_PlayerStanding_BecomesACameo()
+        public void Worker_ComesOnlyWhileThePlayerIsSeated_AndNotAtTheSameStation()
         {
             RefuseQuanAfterFindingTheGallery();
-            _player.FinishStandUp();
-            _journey.AdvanceTo(EventIds.WorkerTriggerStation, "test");
             Tick();
-            Assert.That(_worker.IsCameo, Is.True);
-            Assert.That(_runner.IsRunning, Is.False);
+            Assert.That(_worker.State, Is.EqualTo(EventRunState.NotRun), "DL-503: not at the station where Quân's event ended");
+
+            _player.FinishStandUp();
+            _journey.AdvanceTo(_journey.CurrentStationIndex + 1, "test");
+            Tick();
+            Assert.That(_worker.State, Is.EqualTo(EventRunState.NotRun), "standing player: he does not appear (no cameo)");
+            Assert.That(_mover.TryGetPosition(Worker, out _), Is.False, "not present");
+
+            Assert.That(_player.Sit(PlayerSeat), Is.EqualTo(SeatRequestResult.Accepted));
+            Tick();
+            Assert.That(_worker.Step, Is.EqualTo(WorkerEventStep.Approaching), "he comes as soon as the player sits");
+        }
+
+        [Test]
+        public void Worker_NeverComesAtTheFinalStation()
+        {
+            RefuseQuanAfterFindingTheGallery();
+            Tick();
+            _journey.AdvanceTo(_journey.FinalStationIndex, "test");
+            Tick();
+            Assert.That(_worker.State, Is.EqualTo(EventRunState.NotRun));
         }
 
         // ---------- Helpers ----------
