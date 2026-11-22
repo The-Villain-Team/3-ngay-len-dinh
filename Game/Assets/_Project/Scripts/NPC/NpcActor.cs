@@ -20,6 +20,9 @@ namespace CongQuaExpress.NPC
 
         public bool IsInteractable => _interactable && isActiveAndEnabled;
 
+        /// <summary>Runtime switch, e.g. Quân becomes clickable while the girl's confrontation waits for the player (DL-502).</summary>
+        public void SetInteractable(bool value) => _interactable = value;
+
         public NpcId Npc => string.IsNullOrWhiteSpace(_npcId) ? default : new NpcId(_npcId);
 
         public SeatId Seat => default;

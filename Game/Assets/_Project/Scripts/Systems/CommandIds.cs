@@ -32,5 +32,11 @@ namespace CongQuaExpress.Systems
 
         /// <summary>The warned girl changes her seat to sit by Quân, then the confrontation plays (DL-491). Argument: the protagonist's closing thought.</summary>
         public const string GirlConfrontQuan = "GIRL_CONFRONT_QUAN";
+
+        /// <summary>Anh công nhân "Được": start the seat transfer to him (DL-501). Argument: none.</summary>
+        public const string WorkerGiveSeat = "WORKER_GIVE_SEAT";
+
+        /// <summary>Anh công nhân "Không": he walks away to the next car (DL-501). Argument: none.</summary>
+        public const string WorkerLeave = "WORKER_LEAVE";
     }
 }

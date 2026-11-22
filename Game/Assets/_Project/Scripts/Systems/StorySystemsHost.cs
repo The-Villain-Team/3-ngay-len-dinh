@@ -41,12 +41,16 @@ namespace CongQuaExpress.Systems
         [SerializeField] private TextAsset[] _dialogueFiles = new TextAsset[0];
         [SerializeField] private TextAsset[] _spotFiles = new TextAsset[0];
         [SerializeField] private InteractionRouterHost _router;
-        [Tooltip("Which dialogue a click on an NPC starts (Khánh, his girlfriend, the girl with the pink hair clip). Báo and Quân are " +
-                 "started by their events, not by a click.")]
+        [Tooltip("Which dialogue a click on an NPC starts (Khánh, his girlfriend, the girl with the pink hair clip, Chương). Báo, Quân " +
+                 "and the worker are started by their events, not by a click.")]
         [SerializeField] private NpcDialogueEntry[] _npcDialogues = new NpcDialogueEntry[0];
 
         private bool _built;
         private NpcDialogueHandler _npcHandler;
+        private NpcActor _quanActor;
+        private bool _quanInteractable;
+        private SpriteRenderer _crowdTemplate;
+        private readonly List<GameObject> _crowd = new List<GameObject>();
 
         public StoryState StoryState { get; private set; }
 
@@ -71,6 +75,9 @@ namespace CongQuaExpress.Systems
 
         /// <summary>Null when the scene has no girl with the pink hair clip.</summary>
         public GirlSeatChangeFlow GirlSeatChange { get; private set; }
+
+        /// <summary>Null when the scene has no worker NPC (DL-501).</summary>
+        public WorkerEventFlow WorkerEvent { get; private set; }
 
         /// <summary>Null when no confirmation prompt is assigned.</summary>
         public SeatChangeConfirmation SeatChange { get; private set; }
@@ -138,7 +145,7 @@ namespace CongQuaExpress.Systems
                     }
                 }
 
-                _npcHandler = new NpcDialogueHandler(_router.Router, Runner, map);
+                _npcHandler = new NpcDialogueHandler(_router.Router, Runner, map, Investigate);
             }
 
             // The seat the player starts the day on ("ghế ban đầu", GDD §6.4).
@@ -163,7 +170,23 @@ namespace CongQuaExpress.Systems
             {
                 GirlSeatChange = new GirlSeatChangeFlow(Director, Runner, _seatSystem.Registry, _npcs.Mover, Investigate, _thoughtView,
                     _gameStateHost.GameState, _tuning.Events, Journey, girl.transform.position.y, _camera.Overrides,
-                    _tuning.Camera != null ? _tuning.Camera.ViewCenterY.Value : 0f);
+                    _tuning.Camera != null ? _tuning.Camera.ViewCenterY.Value : 0f, _player.RequestStandUp);
+                _crowdTemplate = girl.GetComponentInChildren<SpriteRenderer>(true);
+                GirlSeatChange.CarriageFilled += SpawnCrowd;
+                if (_npcHandler != null)
+                {
+                    _npcHandler.Intercept = GirlSeatChange.TryListen;
+                }
+
+                _quanActor = FindActor(QuanEventFlow.Quan);
+                _quanInteractable = _quanActor != null && _quanActor.IsInteractable;
+            }
+
+            NpcActor worker = FindActor(WorkerEventFlow.Worker);
+            if (worker != null)
+            {
+                WorkerEvent = new WorkerEventFlow(Director, Runner, StoryState, Merit, _seatSystem.Registry, _player, _npcs.Mover, Investigate,
+                    _gameStateHost.GameState, _tuning.Events, Journey, NearestDoorX, NearestConnectorX, worker.transform.position.y);
             }
 
             if (_confirmPrompt != null)
@@ -187,6 +210,12 @@ namespace CongQuaExpress.Systems
             BaoEvent?.Tick(Time.deltaTime);
             QuanEvent?.Tick(Time.deltaTime);
             GirlSeatChange?.Tick(Time.deltaTime);
+            if (_quanActor != null && GirlSeatChange != null)
+            {
+                _quanActor.SetInteractable(_quanInteractable || GirlSeatChange.IsAwaitingPlayer);
+            }
+
+            WorkerEvent?.Tick(Time.deltaTime);
             Investigate.Tick(Time.deltaTime);
         }
 
@@ -205,6 +234,12 @@ namespace CongQuaExpress.Systems
             SeatChange?.Dispose();
             Investigate.Exit();
             _npcHandler?.Dispose();
+            WorkerEvent?.Dispose();
+            if (GirlSeatChange != null)
+            {
+                GirlSeatChange.CarriageFilled -= SpawnCrowd;
+            }
+
             GirlSeatChange?.Dispose();
             QuanEvent?.Dispose();
             BaoEvent?.Dispose();
@@ -244,6 +279,38 @@ namespace CongQuaExpress.Systems
             }
 
             return best;
+        }
+
+        /// <summary>Background passengers on the seats freed by the station change (DL-502): plain sprites copied from the girl's look,
+        /// greyed, not clickable.</summary>
+        private void SpawnCrowd(IReadOnlyList<KeyValuePair<SeatId, SeatOccupant>> seats)
+        {
+            NpcActor girl = FindActor(GirlSeatChangeFlow.Girl);
+            foreach (KeyValuePair<SeatId, SeatOccupant> entry in seats)
+            {
+                if (!_seatSystem.Registry.TryGetAnchorPosition(entry.Key, out Vector2 anchor))
+                {
+                    continue;
+                }
+
+                var passenger = new GameObject(entry.Value.ToString());
+                passenger.transform.SetParent(transform, false);
+                if (_crowdTemplate != null && girl != null)
+                {
+                    Vector3 offset = _crowdTemplate.transform.position - girl.transform.position;
+                    passenger.transform.position = new Vector3(anchor.x, girl.transform.position.y, girl.transform.position.z) + offset;
+                    passenger.transform.localScale = _crowdTemplate.transform.lossyScale;
+                    SpriteRenderer renderer = passenger.AddComponent<SpriteRenderer>();
+                    renderer.sprite = _crowdTemplate.sprite;
+                    renderer.drawMode = _crowdTemplate.drawMode;
+                    renderer.size = _crowdTemplate.size;
+                    renderer.sortingLayerID = _crowdTemplate.sortingLayerID;
+                    renderer.sortingOrder = _crowdTemplate.sortingOrder - 1;
+                    renderer.color = new Color(0.55f, 0.55f, 0.6f);
+                }
+
+                _crowd.Add(passenger);
+            }
         }
 
         private static NpcActor FindActor(NpcId npc)

@@ -47,7 +47,14 @@ namespace CongQuaExpress.Systems
         public static readonly StoryFlagId KhanhProposalEnding = new StoryFlagId("D1_KHANH_PROPOSAL_ENDING");
         public static readonly StoryFlagId KhanhOpenEnding = new StoryFlagId("D1_KHANH_OPEN_ENDING");
 
-        /// <summary>A new list with the 19 flag definitions (14 of Prototype 1 plus the 5 Quân / girl flags, DL-489).</summary>
+        // Anh công nhân (GDD §8.4, §10.4) and Chương (GDD §8.5, §10.4); DL-501. D1_CHUONG_BADGE_FOUND is PROPOSED (no source ID).
+        public static readonly StoryFlagId WorkerHelped = new StoryFlagId("D1_WORKER_HELPED");
+        public static readonly StoryFlagId WorkerRefused = new StoryFlagId("D1_WORKER_REFUSED");
+        public static readonly StoryFlagId WorkerBandageFound = new StoryFlagId("D1_WORKER_BANDAGE_FOUND");
+        public static readonly StoryFlagId ChuongBadgeFound = new StoryFlagId("D1_CHUONG_BADGE_FOUND");
+        public static readonly StoryFlagId ChuongLcKnowledge = new StoryFlagId("D1_CHUONG_LC_KNOWLEDGE");
+
+        /// <summary>A new list with the 24 flag definitions (14 of Prototype 1, the 5 Quân / girl flags, DL-489, and the 5 worker / Chương flags, DL-501).</summary>
         public static IReadOnlyList<StoryFlagDefinition> CreatePrototype1Catalog() => new[]
         {
             StoryFlagDefinition.Stored(BaoSeatGiven, StoryFlagCategory.EventOutcome),
@@ -74,6 +81,12 @@ namespace CongQuaExpress.Systems
 
             StoryFlagDefinition.Stored(KhanhProposalEnding, StoryFlagCategory.EndingResult),
             StoryFlagDefinition.Stored(KhanhOpenEnding, StoryFlagCategory.EndingResult),
+
+            StoryFlagDefinition.Stored(WorkerHelped, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(WorkerRefused, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(WorkerBandageFound, StoryFlagCategory.Discovery),
+            StoryFlagDefinition.Stored(ChuongBadgeFound, StoryFlagCategory.Discovery),
+            StoryFlagDefinition.Stored(ChuongLcKnowledge, StoryFlagCategory.Discovery),
         };
     }
 }

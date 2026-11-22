@@ -1,0 +1,35 @@
+{
+  "dialogueId": "D1_CHUONG",
+  "nodes": [
+    { "id": "start", "speaker": "NVC", "text": "Chào anh, anh là nhân viên ga tàu ạ?", "next": "greet" },
+    { "id": "greet", "speaker": "Chương", "text": "Đúng rồi, em cần hỗ trợ gì không?", "next": "menu" },
+    {
+      "id": "menu",
+      "speaker": "Chương",
+      "text": "(Anh ấy đứng thẳng lưng, mỉm cười chờ em nói tiếp.)",
+      "choices": [
+        { "text": "Công việc?", "next": "job_nvc" },
+        {
+          "text": "Mã LC-07 có ý nghĩa gì vậy anh?",
+          "condition": "D1_CHUONG_BADGE_FOUND",
+          "effects": [ { "type": "SetFlag", "flag": "D1_CHUONG_LC_KNOWLEDGE", "value": "true" } ],
+          "next": "lc_nvc"
+        },
+        {
+          "text": "Investigate",
+          "effects": [ { "type": "Command", "command": "OPEN_INVESTIGATE", "args": "NPC_CHUONG" } ]
+        },
+        { "text": "Không có gì đâu, cảm ơn anh.", "next": "bye_chuong" }
+      ]
+    },
+    { "id": "job_nvc", "speaker": "NVC", "text": "Làm nhân viên metro chắc vất vả lắm anh nhỉ?", "next": "job_chuong_1" },
+    { "id": "job_chuong_1", "speaker": "Chương", "text": "Cũng quen rồi em. Ngày nào anh cũng đi dọc mấy toa này, xem có ai cần giúp hay có ai bỏ quên đồ không.", "next": "job_chuong_2" },
+    { "id": "job_chuong_2", "speaker": "Chương", "text": "Mệt thì có mệt, nhưng thấy mọi người đi lại an toàn là anh vui rồi.", "next": "menu" },
+    { "id": "lc_nvc", "speaker": "NVC", "text": "Mã LC-07 trên thẻ của anh có ý nghĩa gì vậy anh?", "next": "lc_chuong_1" },
+    { "id": "lc_chuong_1", "speaker": "Chương", "text": "À, mọi nhân viên ở đây đều có mã bắt đầu bằng LC.", "next": "lc_chuong_2" },
+    { "id": "lc_chuong_2", "speaker": "Chương", "text": "Nghe nói ông chủ muốn như vậy vì LC là viết tắt của Liêm Chính đấy.", "next": "lc_nvc_2" },
+    { "id": "lc_nvc_2", "speaker": "NVC", "text": "À, ra là vậy.", "next": "lc_chuong_3" },
+    { "id": "lc_chuong_3", "speaker": "Chương", "text": "Ừ. Có gì cần hỗ trợ cứ tìm anh nhé.", "next": "menu" },
+    { "id": "bye_chuong", "speaker": "Chương", "text": "Ừ, cần gì cứ gọi anh nhé." }
+  ]
+}

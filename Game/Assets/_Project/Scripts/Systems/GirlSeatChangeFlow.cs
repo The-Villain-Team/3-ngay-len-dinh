@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using CongQuaExpress.Core;
 using CongQuaExpress.Dialogue;
 using CongQuaExpress.Interaction;
@@ -23,7 +24,10 @@ namespace CongQuaExpress.Systems
     /// Reserved for her (nobody else can take it while she walks), she walks there (timeout: placed), then occupies it
     /// (<c>OccupiedByNpc</c>). If the destination cannot be occupied, she goes back to her old seat when it is still Free and the event
     /// fails. She never holds two seats and no seat is left Reserved.</item>
-    /// <item><b>Confrontation:</b> <c>D1_GIRL_CONFRONT</c>, then the closing thought. No Merit (GDD §11.2 "Xem cảnh đối thoại Quân: 0").</item>
+    /// <item><b>Listening (PROPOSED, DL-502):</b> once she sits, the protagonist stands up and thinks <see cref="ListenThought"/>; the
+    /// confrontation starts only when the player clicks the girl or Quân (<see cref="TryListen"/>).</item>
+    /// <item><b>Confrontation:</b> <c>D1_GIRL_CONFRONT</c>, then the closing thought; afterwards every free seat of her carriage is
+    /// taken by background passengers (<see cref="CarriageFilled"/>, PROPOSED, DL-502). No Merit (GDD §11.2 "Xem cảnh đối thoại Quân: 0").</item>
     /// <item><b>Time:</b> once the confrontation completed, the configured station cost is charged once (PROPOSED, DL-491). A failure or
     /// an aborted confrontation charges nothing; a seat change that already happened stays.</item>
     /// </list>
@@ -33,6 +37,12 @@ namespace CongQuaExpress.Systems
         public static readonly NpcId Girl = new NpcId(NpcIds.PinkHairGirl);
         public static readonly DialogueId ConfrontDialogue = new DialogueId("D1_GIRL_CONFRONT");
         private static readonly SeatOccupant GirlOccupant = SeatOccupant.ForNpc(Girl);
+
+        /// <summary>The protagonist's thought after she sat down (PROPOSED wording, DL-502).</summary>
+        public const string ListenThought = "Mình cũng tò mò không biết cô ấy sẽ xử lý tên kia thế nào. Lại gần nghe thử xem.";
+
+        /// <summary>Prefix of the background passengers' occupant IDs (<c>NPC_CROWD_T1-04</c>).</summary>
+        public const string CrowdPrefix = "NPC_CROWD_";
 
         private readonly EventDirector _director;
         private readonly IDialogueRunner _runner;
@@ -46,6 +56,7 @@ namespace CongQuaExpress.Systems
         private readonly ICameraOverride _camera;
         private readonly float _viewCenterY;
         private readonly float _floorY;
+        private readonly Action _standUp;
 
         private string _closingThought = string.Empty;
         private SeatId _oldSeat;
@@ -62,8 +73,9 @@ namespace CongQuaExpress.Systems
         /// <param name="viewCenterY">Camera centre height for that framing (CameraConfig view centre).</param>
         public GirlSeatChangeFlow(EventDirector director, IDialogueRunner runner, SeatRegistry seats, INpcMover mover,
             IInvestigateSession investigate, IThoughtView thought, IGameState gameState, EventConfig config, TrainJourney journey, float floorY,
-            ICameraOverride camera = null, float viewCenterY = 0f)
+            ICameraOverride camera = null, float viewCenterY = 0f, Action standUp = null)
         {
+            _standUp = standUp;
             _director = director ?? throw new ArgumentNullException(nameof(director));
             _runner = runner ?? throw new ArgumentNullException(nameof(runner));
             _seats = seats ?? throw new ArgumentNullException(nameof(seats));
@@ -91,6 +103,29 @@ namespace CongQuaExpress.Systems
         public SeatId TargetSeat => _target;
 
         public EventRunState State => _director.GetState(EventIds.GirlSeatChange);
+
+        /// <summary>True while the scene waits for the player to click the girl or Quân.</summary>
+        public bool IsAwaitingPlayer => Step == GirlSeatChangeStep.AwaitingPlayer;
+
+        /// <summary>Raised after the confrontation with the seats given to background passengers (seat, occupant).</summary>
+        public event Action<IReadOnlyList<KeyValuePair<SeatId, SeatOccupant>>> CarriageFilled;
+
+        /// <summary>
+        /// A click on <paramref name="npc"/>. While the scene waits for the player, a click on the girl or Quân starts the confrontation
+        /// and returns true (the click is consumed); otherwise false.
+        /// </summary>
+        public bool TryListen(NpcId npc)
+        {
+            if (Step != GirlSeatChangeStep.AwaitingPlayer || (npc != Girl && npc != QuanEventFlow.Quan) || _runner.IsRunning || _investigate.IsActive)
+            {
+                return false;
+            }
+
+            Step = GirlSeatChangeStep.Confrontation;
+            FrameCamera(_targetX);
+            StartConfrontation();
+            return true;
+        }
 
         /// <summary>The destination seat from the configuration (T1-09); invalid when not configured.</summary>
         public SeatId DestinationSeat
@@ -228,8 +263,12 @@ namespace CongQuaExpress.Systems
             _target = destination;
             _mover.Place(Girl, new Vector2(_targetX, _floorY));
             ReleaseCutscene();
-            Step = GirlSeatChangeStep.Confrontation;
-            _startDialogue = true;
+            _cameraHandle?.Dispose();
+            _cameraHandle = null;
+            Step = GirlSeatChangeStep.AwaitingPlayer;
+            _standUp?.Invoke();
+            _thought?.ShowThought(ListenThought);
+            Debug.Log("[GirlSeatChange] She sits beside Quân; waiting for the player to click her or Quân.");
         }
 
         private void StartConfrontation()
@@ -269,6 +308,7 @@ namespace CongQuaExpress.Systems
             }
 
             Finish("seat changed");
+            FillCarriage();
             int cost = EventConfig.Stations(_config, c => c.GirlSeatChangeStationCost, 1);
             if (_journey != null && cost > 0)
             {
@@ -276,9 +316,36 @@ namespace CongQuaExpress.Systems
             }
         }
 
+        private void FillCarriage()
+        {
+            string name = _target.Value;
+            int dash = name.IndexOf('-');
+            string carriage = dash > 0 ? name.Substring(0, dash + 1) : string.Empty;
+            var filled = new List<KeyValuePair<SeatId, SeatOccupant>>();
+            foreach (SeatId seat in _seats.Seats)
+            {
+                if (carriage.Length == 0 || !seat.Value.StartsWith(carriage, StringComparison.Ordinal) || _seats.GetState(seat) != SeatState.Free)
+                {
+                    continue;
+                }
+
+                SeatOccupant passenger = SeatOccupant.ForNpc(new NpcId(CrowdPrefix + seat.Value));
+                if (_seats.PlaceInitial(seat, passenger, false) == SeatRequestResult.Accepted)
+                {
+                    filled.Add(new KeyValuePair<SeatId, SeatOccupant>(seat, passenger));
+                }
+            }
+
+            Debug.Log($"[GirlSeatChange] Station change: {filled.Count} passengers take the free seats of carriage {carriage.TrimEnd('-')}.");
+            if (filled.Count > 0)
+            {
+                CarriageFilled?.Invoke(filled);
+            }
+        }
+
         private void FrameCamera(float seatX)
         {
-            if (_camera == null)
+            if (_camera == null || _cameraHandle != null)
             {
                 return;
             }

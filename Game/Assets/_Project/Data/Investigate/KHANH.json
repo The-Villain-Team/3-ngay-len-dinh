@@ -1,0 +1,23 @@
+{
+  "npcId": "NPC_KHANH",
+  "spots": [
+    {
+      "id": "KHANH_BOUQUET",
+      "region": { "x": 0.1, "y": 1.3, "width": 0.6, "height": 0.7 },
+      "clue": "false",
+      "thought": "Một bó hồng đỏ thật to, được gói cẩn thận ghê."
+    },
+    {
+      "id": "KHANH_PHONE",
+      "region": { "x": -0.6, "y": 1.1, "width": 0.3, "height": 0.35 },
+      "clue": "false",
+      "thought": "Anh ta cứ mở điện thoại ra xem giờ suốt."
+    },
+    {
+      "id": "KHANH_SHIRT",
+      "region": { "x": -0.35, "y": 1.9, "width": 0.5, "height": 0.6 },
+      "clue": "false",
+      "thought": "Áo sơ mi phẳng phiu, chắc là vừa mới ủi sáng nay."
+    }
+  ]
+}

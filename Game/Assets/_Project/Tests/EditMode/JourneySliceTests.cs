@@ -30,6 +30,7 @@ namespace CongQuaExpress.Tests.EditMode
         private static readonly NpcId Bao = new NpcId(NpcIds.Bao);
         private static readonly NpcId Quan = new NpcId(NpcIds.Quan);
         private static readonly NpcId Girl = new NpcId(NpcIds.PinkHairGirl);
+        private static readonly NpcId Worker = new NpcId(NpcIds.Worker);
         private const float StandX = 21.25f - 0.9f;
 
         private readonly List<Object> _created = new List<Object>();
@@ -51,6 +52,7 @@ namespace CongQuaExpress.Tests.EditMode
         private FakePrompt _prompt;
         private BaoEventFlow _bao;
         private QuanEventFlow _quan;
+        private WorkerEventFlow _worker;
         private GirlSeatChangeFlow _girl;
         private SeatChangeConfirmation _seatChange;
 
@@ -83,7 +85,7 @@ namespace CongQuaExpress.Tests.EditMode
             _journey.StationArrived += _director.NotifyStationArrived;
             _director.RegisterDeferredCommand(new CommandId(CommandIds.SpendStations), argument => _journey.SpendCommand(argument), false);
 
-            string[] dialogues = { "D1_BAO_INTRO", "D1_BAO_REQUEST", "D1_QUAN_INTRO", "D1_QUAN_REQUEST", "D1_PINK_HAIR_GIRL", "D1_GIRL_CONFRONT", "D1_KHANH", "D1_KHANH_GIRLFRIEND" };
+            string[] dialogues = { "D1_BAO_INTRO", "D1_BAO_REQUEST", "D1_QUAN_INTRO", "D1_QUAN_REQUEST", "D1_PINK_HAIR_GIRL", "D1_GIRL_CONFRONT", "D1_KHANH", "D1_KHANH_GIRLFRIEND", "D1_CHUONG", "D1_WORKER_INTRO", "D1_WORKER_REQUEST" };
             DialogueLibrary library = DialogueLibrary.Build(DialogueLoader.CreateDefault(_tuning.Merit),
                 dialogues.Select(name => AssetDatabase.LoadAssetAtPath<TextAsset>($"Assets/_Project/Data/Dialogue/{name}.json")).ToArray(),
                 out IReadOnlyList<DialogueIssue> issues);
@@ -107,9 +109,10 @@ namespace CongQuaExpress.Tests.EditMode
             _mover.Register(Bao, Vector2.zero, false);
             _mover.Register(Quan, Vector2.zero, false);
             _mover.Register(Girl, new Vector2(9.75f, 0f), true);
+            _mover.Register(Worker, Vector2.zero, false);
 
             SpotSetLoader loader = SpotSetLoader.CreateDefault();
-            InvestigateSet[] sets = new[] { "BAO", "QUAN", "PINK_HAIR_GIRL" }
+            InvestigateSet[] sets = new[] { "BAO", "QUAN", "PINK_HAIR_GIRL", "WORKER", "CHUONG", "KHANH", "KHANH_GIRLFRIEND" }
                 .Select(name => loader.Load(AssetDatabase.LoadAssetAtPath<TextAsset>($"Assets/_Project/Data/Investigate/{name}.json").text, name, out _))
                 .ToArray();
             Assert.That(sets, Has.All.Not.Null);
@@ -121,6 +124,8 @@ namespace CongQuaExpress.Tests.EditMode
                 _ => 6.5f, _ => 32f, 0f, _journey);
             _quan = new QuanEventFlow(_director, _runner, _story, _merit, _seats, _player, _mover, _investigate, _gameState, _events, _journey,
                 PlayerSeat, _ => 6.5f, 0f);
+            _worker = new WorkerEventFlow(_director, _runner, _story, _merit, _seats, _player, _mover, _investigate, _gameState, _events, _journey,
+                _ => 6.5f, _ => 32f, 0f);
             _girl = new GirlSeatChangeFlow(_director, _runner, _seats, _mover, _investigate, _thought, _gameState, _events, _journey, 0f);
             _seatChange = new SeatChangeConfirmation(_story, _gameState, _seats, _journey, _player.Sit, _prompt, _events);
         }
@@ -130,6 +135,7 @@ namespace CongQuaExpress.Tests.EditMode
         {
             _seatChange.Dispose();
             _girl.Dispose();
+            _worker.Dispose();
             _quan.Dispose();
             _bao.Dispose();
             _investigate.Dispose();
@@ -492,7 +498,7 @@ namespace CongQuaExpress.Tests.EditMode
             StartGirlDialogue();
             Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Chào bạn...", "Investigate", "Bạn có bạn trai chưa?", "Mà thôi." }));
             Choose("Bạn có bạn trai chưa?");
-            for (int i = 0; i < 7; i++)
+            for (int i = 0; i < 8; i++)
             {
                 Advance();
             }
@@ -513,6 +519,11 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(_seats.GetOccupant(StandSeat), Is.EqualTo(SeatOccupant.ForNpc(Girl)));
             Assert.That(_mover.TryGetPosition(Girl, out Vector2 girlAt) && Mathf.Abs(girlAt.x - 21.25f) < 0.01f, Is.True);
             Tick();
+            Assert.That(_girl.Step, Is.EqualTo(GirlSeatChangeStep.AwaitingPlayer), "DL-502: the scene waits for the player's click");
+            Assert.That(_runner.IsRunning, Is.False);
+            Assert.That(_thought.Shown.Last(), Is.EqualTo(GirlSeatChangeFlow.ListenThought));
+            Assert.That(_girl.TryListen(new NpcId(NpcIds.Khanh)), Is.False, "only the girl or Quân");
+            Assert.That(_girl.TryListen(QuanEventFlow.Quan), Is.True);
             Assert.That(_runner.CurrentDialogueId, Is.EqualTo(GirlSeatChangeFlow.ConfrontDialogue));
             for (int i = 0; i < 8; i++)
             {
@@ -523,6 +534,23 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(_girl.Outcome, Is.EqualTo("seat changed"));
             Assert.That(_journey.CurrentStationIndex, Is.EqualTo(4), "exactly one station once the event completed");
             Assert.That(_merit.DailyMerit, Is.EqualTo(3), "watching the scene adds no Merit (GDD §11.2)");
+            Assert.That(_seats.GetState(GirlSeat), Is.EqualTo(SeatState.OccupiedByNpc), "DL-502: the carriage fills up at the station change");
+            Assert.That(_seats.GetOccupant(GirlSeat), Is.EqualTo(SeatOccupant.ForNpc(new NpcId(GirlSeatChangeFlow.CrowdPrefix + GirlSeat.Value))));
+
+            // Station 4 is the worker's station (DL-501): his request follows; refuse it to get back to free play.
+            Assert.That(_worker.Step, Is.EqualTo(WorkerEventStep.Approaching));
+            Walk();
+            Tick();
+            Advance();
+            Tick();
+            Choose("Không");
+            Advance();
+            Advance();
+            Advance();
+            Tick();
+            Walk();
+            Tick();
+            Assert.That(_worker.Outcome, Is.EqualTo("refused"));
             Assert.That(_gameState.ActiveModeCount, Is.Zero);
 
             StartGirlDialogue();
@@ -536,7 +564,7 @@ namespace CongQuaExpress.Tests.EditMode
             _story.Set(StoryFlags.QuanIdentityConfirmed, true);
             StartGirlDialogue();
             Choose("Bạn có bạn trai chưa?");
-            for (int i = 0; i < 7; i++)
+            for (int i = 0; i < 8; i++)
             {
                 Advance();
             }
@@ -545,6 +573,7 @@ namespace CongQuaExpress.Tests.EditMode
             Tick();
             Walk();
             Tick();
+            Assert.That(_girl.TryListen(Girl), Is.True);
             Assert.That(_runner.CurrentDialogueId, Is.EqualTo(GirlSeatChangeFlow.ConfrontDialogue));
             _runner.Abort();
 
@@ -618,6 +647,7 @@ namespace CongQuaExpress.Tests.EditMode
             Tick();
             Walk();
             Tick();
+            Assert.That(_girl.TryListen(GirlSeatChangeFlow.Girl), Is.True, "DL-502: the player clicks to listen");
             Advance();
             Advance();
             Advance(); // "Đừng nói nhiều, mau đưa cho mình xem thử." → the shock line
@@ -730,8 +760,9 @@ namespace CongQuaExpress.Tests.EditMode
             Choose("Có dịp gì quan trọng sao?");
             Tick();
             Assert.That(_journey.CurrentStationIndex, Is.Zero, "never inside the dialogue");
-            Assert.That(_view.Lines.Last().Text, Is.EqualTo("Tôi đang chuẩn bị cầu hôn bạn gái, chúng tôi đã quen nhau 2 năm rồi."));
+            Assert.That(_view.Lines.Last().Speaker, Is.EqualTo("Khánh"));
 
+            Advance(); // the proposal line, then Khánh's menu (DL-501)
             Choose("Chúc may mắn");
             Advance();
             Advance();
@@ -745,6 +776,7 @@ namespace CongQuaExpress.Tests.EditMode
             Choose("Không được đem hoa lên tàu.");
             Advance();
             Choose("Có dịp gì quan trọng sao?");
+            Advance();
             Choose("Chúc may mắn");
             Advance();
             Advance();
@@ -757,6 +789,8 @@ namespace CongQuaExpress.Tests.EditMode
         {
             StartKhanh();
             Choose("Sao anh lại đem hoa lên tàu vậy");
+            Advance();
+            Advance();
             Choose("Thời gian...");
             Advance();
             Advance();
@@ -775,6 +809,60 @@ namespace CongQuaExpress.Tests.EditMode
             _runner.Abort();
             Tick();
             Assert.That(_journey.CurrentStationIndex, Is.Zero);
+        }
+
+        // ---------- Anh công nhân (DL-501) ----------
+
+        [Test]
+        public void Worker_WoundAndBandage_ReturnToTheRequest_ThenRefusal_LeavesWithMinusOne_AndOneStation()
+        {
+            RefuseQuanAfterFindingTheGallery();
+            _journey.AdvanceTo(EventIds.WorkerTriggerStation, "test");
+            Tick();
+            Walk();
+            Tick();
+            Advance(); // his greeting
+            Tick();
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Được", "Không", "Vết thương", "Investigate" }));
+
+            Choose("Vết thương");
+            Advance();
+            Advance();
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Được", "Không", "Vết thương", "Investigate" }), "back to the request");
+
+            Choose("Investigate");
+            Tick();
+            Assert.That(_investigate.IsActive, Is.True);
+            _investigate.BeginHold("WORKER_BANDAGE");
+            _investigate.Tick(1f);
+            _investigate.Exit();
+            Tick();
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Được", "Không", "Vết thương", "Băng gạc...", "Investigate" }));
+
+            int station = _journey.CurrentStationIndex;
+            Choose("Không");
+            Advance();
+            Advance();
+            Advance();
+            Tick();
+            Walk();
+            Tick();
+            Assert.That(_worker.Outcome, Is.EqualTo("refused"));
+            Assert.That(_story.Get(StoryFlags.WorkerRefused), Is.True);
+            Assert.That(_merit.DailyMerit, Is.EqualTo(-1));
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(station + 1));
+            Assert.That(_gameState.CurrentMode, Is.EqualTo(GameMode.Gameplay));
+        }
+
+        [Test]
+        public void Worker_PlayerStanding_BecomesACameo()
+        {
+            RefuseQuanAfterFindingTheGallery();
+            _player.FinishStandUp();
+            _journey.AdvanceTo(EventIds.WorkerTriggerStation, "test");
+            Tick();
+            Assert.That(_worker.IsCameo, Is.True);
+            Assert.That(_runner.IsRunning, Is.False);
         }
 
         // ---------- Helpers ----------
@@ -849,7 +937,7 @@ namespace CongQuaExpress.Tests.EditMode
         {
             StartGirlDialogue();
             Choose("Bạn có bạn trai chưa?");
-            for (int i = 0; i < 7; i++)
+            for (int i = 0; i < 8; i++)
             {
                 Advance();
             }
@@ -885,11 +973,12 @@ namespace CongQuaExpress.Tests.EditMode
             _bao.Tick(deltaTime);
             _quan.Tick(deltaTime);
             _girl.Tick(deltaTime);
+            _worker.Tick(deltaTime);
         }
 
         private void Walk()
         {
-            for (int i = 0; i < 600 && (_mover.IsMoving(Bao) || _mover.IsMoving(Quan) || _mover.IsMoving(Girl)); i++)
+            for (int i = 0; i < 600 && (_mover.IsMoving(Bao) || _mover.IsMoving(Quan) || _mover.IsMoving(Girl) || _mover.IsMoving(Worker)); i++)
             {
                 _mover.Tick(0.1f);
             }

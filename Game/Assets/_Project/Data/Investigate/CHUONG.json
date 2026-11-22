@@ -1,0 +1,21 @@
+{
+  "npcId": "NPC_CHUONG",
+  "spots": [
+    {
+      "id": "CHUONG_UNIFORM",
+      "region": { "x": -0.4, "y": 1.2, "width": 0.65, "height": 1.0 },
+      "clue": "false",
+      "thought": "Đồng phục nhân viên metro, nhìn gọn gàng ghê."
+    },
+    {
+      "id": "CHUONG_BADGE",
+      "region": { "x": 0.05, "y": 2.0, "width": 0.3, "height": 0.3 },
+      "clue": "true",
+      "info": "Logo metro. Mã LC-07.",
+      "thought": "LC-07? Mã nhân viên gì mà lạ vậy nhỉ.",
+      "effects": [
+        { "type": "SetFlag", "flag": "D1_CHUONG_BADGE_FOUND", "value": "true" }
+      ]
+    }
+  ]
+}

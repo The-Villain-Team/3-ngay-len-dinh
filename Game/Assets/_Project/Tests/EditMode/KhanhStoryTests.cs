@@ -61,15 +61,15 @@ namespace CongQuaExpress.Tests.EditMode
         public void Khanh_FirstChoices_AndTheDismissiveBranch_EndWithoutInformation()
         {
             Start(Khanh);
-            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Không được đem hoa lên tàu.", "Sao anh lại đem hoa lên tàu vậy", "Mà thôi." }));
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Không được đem hoa lên tàu.", "Sao anh lại đem hoa lên tàu vậy", "Investigate", "Mà thôi." }));
 
             Choose("Không được đem hoa lên tàu.");
-            Assert.That(_view.Lines.Last(), Is.EqualTo(("NVC", "Này anh đem bó hoa lớn như thế lên tàu thật là chiếm chỗ đấy.")));
-            Advance();
+            Assert.That(_view.Lines.Last().Speaker, Is.EqualTo("NVC"));
+            AdvanceToChoices();
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Tôi không quan tâm", "Có dịp gì quan trọng sao?", "Investigate" }), "Investigate in every menu (DL-501)");
             Choose("Tôi không quan tâm");
-            Advance();
+            AdvanceToEnd();
 
-            Assert.That(_runner.IsRunning, Is.False);
             Assert.That(StoryFlags.CreatePrototype1Catalog().Where(f => !f.IsComposite).Any(f => _story.Get(f.Id)), Is.False);
         }
 
@@ -78,37 +78,30 @@ namespace CongQuaExpress.Tests.EditMode
         {
             Start(Khanh);
             Choose("Sao anh lại đem hoa lên tàu vậy");
+            AdvanceToChoices();
             Choose("Thời gian...");
             Assert.That(_story.Get(StoryFlags.KhanhProposalInfo), Is.True);
-            Advance();
-            Advance();
-            Advance();
-            Assert.That(_view.Lines.Last().Text, Is.EqualTo("Tôi đang chuẩn bị cầu hôn bạn gái, chúng tôi đã quen nhau 2 năm rồi."), "back to the menu");
+            AdvanceToChoices();
+            Assert.That(_view.Choices.Last().Contains("Địa điểm..."), Is.True, "back to the menu");
 
             Choose("Địa điểm...");
             Assert.That(_story.Get(StoryFlags.KhanhMeetingInfo), Is.True);
             Assert.That(_story.Get(StoryFlags.KhanhStoryDiscovered), Is.True, "composite flag (DL-123)");
-            Advance();
-            Advance();
-            Choose("Chúc may mắn");
-            Advance();
-            Advance();
-            Assert.That(_runner.IsRunning, Is.False);
+            AdvanceToChoices();
             Assert.That(_view.Choices.Last().Contains(Tell), Is.False, "the connection needs both sides");
+            Choose("Chúc may mắn");
+            AdvanceToEnd();
         }
 
         [Test]
         public void Girlfriend_StudyAbroadBranch_SetsBothFlags_WithFollowUps()
         {
             Start(Girlfriend);
-            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Chào bạn...", "Bạn đang đợi ai à?", "Bạn có vẻ đang suy nghĩ điều gì đó.", "Mà thôi." }));
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Chào bạn...", "Bạn đang đợi ai à?", "Bạn có vẻ đang suy nghĩ điều gì đó.", "Investigate", "Mà thôi." }));
             Choose("Bạn có vẻ đang suy nghĩ điều gì đó.");
-            for (int i = 0; i < 9; i++)
-            {
-                Advance();
-            }
+            AdvanceToChoices();
 
-            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Bạn đã nói chuyện này với anh ấy chưa?", "Bạn có thật sự muốn chia tay không?" }));
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Bạn đã nói chuyện này với anh ấy chưa?", "Bạn có thật sự muốn chia tay không?", "Investigate", "Mà thôi." }));
             Assert.That(_story.Get(StoryFlags.GfStudyAbroad), Is.True);
             Assert.That(_story.Get(StoryFlags.GfBreakupIntent), Is.True);
             Assert.That(_story.Get(StoryFlags.GfStoryDiscovered), Is.True);
@@ -119,29 +112,20 @@ namespace CongQuaExpress.Tests.EditMode
         {
             Start(Girlfriend);
             Choose("Bạn đang đợi ai à?");
-            Advance();
-            Advance();
-            Advance();
-            Advance();
-            Assert.That(_runner.IsRunning, Is.False, "without Khánh's appointment the exchange ends after the meeting info");
+            AdvanceToChoices();
+            Assert.That(_view.Lines.Any(l => l.Text.StartsWith("T... Tớ chỉ muốn hỏi")), Is.False, "no confirmation without Khánh's appointment");
             Assert.That(_story.Get(StoryFlags.GfMeetingInfo), Is.True);
             Assert.That(_story.Get(StoryFlags.KhanhConnected), Is.False);
+            Choose("Mà thôi.");
+            Assert.That(_runner.IsRunning, Is.False, "Mà thôi. leaves the conversation");
 
             _story.Set(StoryFlags.KhanhMeetingInfo, true);
             Start(Girlfriend);
             Choose("Bạn đang đợi ai à?");
-            for (int i = 0; i < 4; i++)
-            {
-                Advance();
-            }
-
-            Assert.That(_view.Lines.Last(), Is.EqualTo(("NVC", "T... Tớ chỉ muốn hỏi liệu bạn trai của cậu có phải tên là Khánh không?")));
+            AdvanceToChoices();
+            Assert.That(_view.Lines.Any(l => l.Text == "(Khoan đã... lại là ga An Phú, lúc 3 giờ ư?)"), Is.True, "the protagonist's thought, inside the exchange");
+            Assert.That(_view.Lines.Any(l => l.Text == "T... Tớ chỉ muốn hỏi liệu bạn trai của cậu có phải tên là Khánh không?"), Is.True);
             Assert.That(_story.Get(StoryFlags.KhanhConnected), Is.True, "PROPOSED (ST-01): the confirmation connects both sides");
-            Advance();
-            Advance();
-            Advance();
-            _director.Tick();
-            Assert.That(_thoughts, Is.EqualTo(new[] { "Khoan đã, lại là ga An Phú lúc 3 giờ ư?" }), "the protagonist's thought, after the dialogue (DL-473)");
         }
 
         [TestCase("Hãy cầu hôn cô ấy đi", 3, true, false, "H-hả, gì cơ? Ngay bây giờ ư?")]
@@ -151,48 +135,31 @@ namespace CongQuaExpress.Tests.EditMode
             // Khánh's side.
             Start(Khanh);
             Choose("Sao anh lại đem hoa lên tàu vậy");
+            AdvanceToChoices();
             Choose("Thời gian...");
-            Advance();
-            Advance();
-            Advance();
+            AdvanceToChoices();
             Choose("Địa điểm...");
-            Advance();
-            Advance();
-            Choose("Chúc may mắn");
-            Advance();
-            Advance();
+            AdvanceToChoices();
+            Choose("Mà thôi.");
             // The girlfriend's side: her worries, then the confirmation.
             Start(Girlfriend);
             Choose("Bạn có vẻ đang suy nghĩ điều gì đó.");
-            for (int i = 0; i < 9; i++)
-            {
-                Advance();
-            }
-
+            AdvanceToChoices();
             Choose("Bạn có thật sự muốn chia tay không?");
-            Advance();
-            Start(Girlfriend);
+            AdvanceToChoices();
             Choose("Bạn đang đợi ai à?");
-            for (int i = 0; i < 7; i++)
-            {
-                Advance();
-            }
+            AdvanceToChoices();
+            Choose("Mà thôi.");
 
             // Back to Khánh: the connection option is there.
             Start(Khanh);
             Assert.That(_view.Choices.Last().Contains(Tell), Is.True);
             Choose(Tell);
-            for (int i = 0; i < 5; i++)
-            {
-                Advance();
-            }
+            AdvanceToChoices();
 
-            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Thôi, đừng buồn", "Hãy cầu hôn cô ấy đi" }));
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Thôi, đừng buồn", "Hãy cầu hôn cô ấy đi", "Investigate" }));
             Choose(choice);
-            while (_runner.IsRunning)
-            {
-                Advance();
-            }
+            AdvanceToEnd();
 
             Assert.That(_view.Lines.Last().Text, Is.EqualTo(lastLine));
             Assert.That(_merit.DailyMerit, Is.EqualTo(merit));
@@ -234,6 +201,21 @@ namespace CongQuaExpress.Tests.EditMode
 
         private void Advance() => _view.RaiseAdvance();
 
+        /// <summary>Advances the lines until a choice menu is shown (or the dialogue ends).</summary>
+        private void AdvanceToChoices()
+        {
+            for (int i = 0; i < 100 && _runner.IsRunning && !_view.AwaitingChoice; i++)
+            {
+                Advance();
+            }
+        }
+
+        private void AdvanceToEnd()
+        {
+            AdvanceToChoices();
+            Assert.That(_runner.IsRunning, Is.False, "the dialogue ends without another menu");
+        }
+
         private sealed class RecordingView : IDialogueView
         {
             public event Action AdvanceRequested;
@@ -244,9 +226,19 @@ namespace CongQuaExpress.Tests.EditMode
 
             public List<string[]> Choices { get; } = new List<string[]>();
 
-            public void ShowLine(string speaker, string text) => Lines.Add((speaker, text));
+            public bool AwaitingChoice { get; private set; }
 
-            public void ShowChoices(IReadOnlyList<string> choiceTexts) => Choices.Add(choiceTexts.ToArray());
+            public void ShowLine(string speaker, string text)
+            {
+                Lines.Add((speaker, text));
+                AwaitingChoice = false;
+            }
+
+            public void ShowChoices(IReadOnlyList<string> choiceTexts)
+            {
+                Choices.Add(choiceTexts.ToArray());
+                AwaitingChoice = true;
+            }
 
             public void Hide()
             {

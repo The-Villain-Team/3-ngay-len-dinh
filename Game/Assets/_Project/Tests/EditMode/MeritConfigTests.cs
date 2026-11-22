@@ -38,15 +38,16 @@ namespace CongQuaExpress.Tests.EditMode
                 Is.EquivalentTo(new[]
                 {
                     MeritAwards.BaoSeatGiven, MeritAwards.KhanhEnding1, MeritAwards.KhanhEnding2, MeritAwards.QuanSeatGiven, MeritAwards.GirlWarned,
+                    MeritAwards.WorkerSeatGiven, MeritAwards.WorkerRefused, // DL-501
                 }));
 
             // DL-213: the values are BASELINE FOR TESTING, not final balance. GDD §11.2: giving Quân the seat loses 2, warning the girl earns 3.
             foreach (MeritAwardDefinition definition in merit.Awards)
             {
                 Assert.That(definition.Status, Is.EqualTo(ConfigValueStatus.BaselineForTesting), definition.ToString());
-                if (definition.Award == MeritAwards.QuanSeatGiven)
+                if (definition.Award == MeritAwards.QuanSeatGiven || definition.Award == MeritAwards.WorkerRefused)
                 {
-                    Assert.That(definition.Value, Is.EqualTo(-2), definition.ToString());
+                    Assert.That(definition.Value, Is.LessThan(0), definition.ToString());
                 }
                 else
                 {
@@ -55,6 +56,9 @@ namespace CongQuaExpress.Tests.EditMode
             }
 
             Assert.That(merit.Awards.Single(a => a.Award == MeritAwards.GirlWarned).Value, Is.EqualTo(3));
+            Assert.That(merit.Awards.Single(a => a.Award == MeritAwards.WorkerSeatGiven).Value, Is.EqualTo(2));
+            Assert.That(merit.Awards.Single(a => a.Award == MeritAwards.WorkerRefused).Value, Is.EqualTo(-1));
+            Assert.That(merit.Awards.Single(a => a.Award == MeritAwards.QuanSeatGiven).Value, Is.EqualTo(-2));
         }
 
         [Test]

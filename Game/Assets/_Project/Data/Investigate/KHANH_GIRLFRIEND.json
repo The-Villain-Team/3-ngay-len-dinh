@@ -1,0 +1,23 @@
+{
+  "npcId": "NPC_KHANH_GIRLFRIEND",
+  "spots": [
+    {
+      "id": "GF_PHONE",
+      "region": { "x": -0.55, "y": 1.1, "width": 0.3, "height": 0.35 },
+      "clue": "false",
+      "thought": "Cô ấy cứ mở khung chat ra rồi lại tắt đi."
+    },
+    {
+      "id": "GF_FACE",
+      "region": { "x": -0.2, "y": 2.4, "width": 0.4, "height": 0.4 },
+      "clue": "false",
+      "thought": "Ánh mắt cô ấy trông buồn quá."
+    },
+    {
+      "id": "GF_BAG",
+      "region": { "x": 0.15, "y": 1.0, "width": 0.45, "height": 0.5 },
+      "clue": "false",
+      "thought": "Túi xách có móc khóa hình hai con gấu nhỏ."
+    }
+  ]
+}

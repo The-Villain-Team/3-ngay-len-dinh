@@ -34,6 +34,7 @@ namespace CongQuaExpress.Tests.EditMode
                 "D1_KHANH_PROPOSAL_INFO", "D1_KHANH_MEETING_INFO", "D1_KHANH_STORY_DISCOVERED",
                 "D1_GF_MEETING_INFO", "D1_GF_STUDY_ABROAD", "D1_GF_BREAKUP_INTENT", "D1_GF_STORY_DISCOVERED",
                 "D1_KHANH_CONNECTED", "D1_KHANH_PROPOSAL_ENDING", "D1_KHANH_OPEN_ENDING",
+                "D1_WORKER_HELPED", "D1_WORKER_REFUSED", "D1_WORKER_BANDAGE_FOUND", "D1_CHUONG_BADGE_FOUND", "D1_CHUONG_LC_KNOWLEDGE",
             };
 
             Assert.That(_state.Definitions.Select(d => d.Id.Value), Is.EquivalentTo(expected));
@@ -108,8 +109,9 @@ namespace CongQuaExpress.Tests.EditMode
         [Test]
         public void OutOfScopeGddFlag_IsNotAvailable()
         {
-            // GDD §10.4 lists the worker's flags, but the worker is outside Prototype 1 (DL-102). Quân and the girl are in (DL-489).
-            Assert.That(_state.IsKnown(new StoryFlagId("D1_WORKER_HELPED")), Is.False);
+            // The worker and Chương joined the slice by the user decision (DL-501); a flag no source defines stays unknown.
+            Assert.That(_state.IsKnown(new StoryFlagId("D1_TAN_OBSERVED")), Is.False);
+            Assert.That(_state.IsKnown(new StoryFlagId("D1_WORKER_HELPED")), Is.True);
             Assert.That(_state.IsKnown(new StoryFlagId("D1_QUAN_SEAT_GIVEN")), Is.True);
             Assert.That(_state.IsKnown(new StoryFlagId("D1_GIRL_WARNED")), Is.True);
         }

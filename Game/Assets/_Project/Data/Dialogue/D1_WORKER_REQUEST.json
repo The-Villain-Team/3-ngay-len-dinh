@@ -1,0 +1,41 @@
+{
+  "dialogueId": "D1_WORKER_REQUEST",
+  "nodes": [
+    {
+      "id": "request",
+      "speaker": "Anh công nhân",
+      "text": "(Anh ấy khẽ nhăn mặt, tay vịn chặt thanh nắm, dồn sức sang chân còn lại.)",
+      "choices": [
+        {
+          "text": "Được",
+          "effects": [ { "type": "Command", "command": "WORKER_GIVE_SEAT" } ],
+          "next": "give_nvc"
+        },
+        {
+          "text": "Không",
+          "effects": [
+            { "type": "SetFlag", "flag": "D1_WORKER_REFUSED", "value": "true" },
+            { "type": "AwardMerit", "awardId": "D1_MERIT_WORKER_REFUSED" },
+            { "type": "Command", "command": "WORKER_LEAVE" }
+          ],
+          "next": "refuse_nvc"
+        },
+        { "text": "Vết thương", "next": "wound_nvc" },
+        { "text": "Băng gạc...", "condition": "D1_WORKER_BANDAGE_FOUND", "next": "bandage_nvc" },
+        {
+          "text": "Investigate",
+          "effects": [ { "type": "Command", "command": "OPEN_INVESTIGATE", "args": "NPC_WORKER" } ]
+        }
+      ]
+    },
+    { "id": "give_nvc", "speaker": "NVC", "text": "Được thôi, anh cứ ngồi đi ạ.", "next": "give_worker" },
+    { "id": "give_worker", "speaker": "Anh công nhân", "text": "Cảm ơn nhé, cậu tốt bụng quá." },
+    { "id": "refuse_nvc", "speaker": "NVC", "text": "Anh đi tìm chỗ khác đi, em cũng đang muốn ngồi ạ.", "next": "refuse_pause" },
+    { "id": "refuse_pause", "speaker": "Anh công nhân", "text": "...", "next": "refuse_worker" },
+    { "id": "refuse_worker", "speaker": "Anh công nhân", "text": "Được, anh hiểu rồi." },
+    { "id": "wound_nvc", "speaker": "NVC", "text": "Chân anh bị làm sao đấy ạ?", "next": "wound_worker" },
+    { "id": "wound_worker", "speaker": "Anh công nhân", "text": "À, anh làm ở công trường, sáng nay không cẩn thận nên bị thương ấy mà.", "next": "request" },
+    { "id": "bandage_nvc", "speaker": "NVC", "text": "Sao phần băng bó này trông lạ thế anh?", "next": "bandage_worker" },
+    { "id": "bandage_worker", "speaker": "Anh công nhân", "text": "Haha, em tinh mắt đấy. Anh tự băng nên nhìn nó hơi kì cục. Xấu tí mà đỡ tốn tiền em ạ.", "next": "request" }
+  ]
+}
