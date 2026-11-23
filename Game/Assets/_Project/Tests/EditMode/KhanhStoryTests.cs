@@ -108,6 +108,26 @@ namespace CongQuaExpress.Tests.EditMode
         }
 
         [Test]
+        public void Girlfriend_FlirtTwice_SecondTimeShowsOnlyAThought()
+        {
+            const string Flirt = "Cậu có tin vào tình yêu sét đánh không?";
+            Start(Girlfriend);
+            Choose(Flirt);
+            Assert.That(_story.Get(StoryFlags.GfFlirtRejected), Is.True, "DL-504: the first attempt is turned down");
+            AdvanceToChoices();
+            Assert.That(_view.Lines.Any(l => l.Text.StartsWith("Xin lỗi nha, mình có bạn trai rồi.")), Is.True);
+            Assert.That(_view.Choices.Last().Count(c => c == Flirt), Is.EqualTo(1), "the line is still offered once");
+
+            int linesBefore = _view.Lines.Count;
+            Choose(Flirt);
+            AdvanceToChoices();
+            var repeat = _view.Lines.Skip(linesBefore).ToList();
+            Assert.That(repeat[0].Speaker, Is.EqualTo("NVC (nghĩ)"), "only a thought, no new exchange");
+            Assert.That(repeat[0].Text.Contains("mặt dày"), Is.True);
+            Assert.That(repeat.Any(l => l.Speaker == "NVC" || l.Text.StartsWith("Xin lỗi nha")), Is.False, "the rejection is not replayed");
+        }
+
+        [Test]
         public void Girlfriend_Confirmation_OnlyAfterKhanhsAppointment_AndItConnectsTheStory()
         {
             Start(Girlfriend);

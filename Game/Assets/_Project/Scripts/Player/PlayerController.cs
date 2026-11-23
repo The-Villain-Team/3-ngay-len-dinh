@@ -11,7 +11,7 @@ namespace CongQuaExpress.Player
     /// <see cref="IPlayer"/>.
     /// <list type="bullet">
     /// <item>A/D (Left/Right) move horizontally only, while standing (DL-202, DL-203). No depth movement, so no diagonal.
-    /// Speed = config speed × stamina band (P1-15). A kinematic body casts against layer <c>World</c> (end walls), so the
+    /// Speed = config speed (stamina removed, DL-505). A kinematic body casts against layer <c>World</c> (end walls), so the
     /// player cannot pass through the train ends; the floor height is fixed (TA-07 recommendation).</item>
     /// <item>W (Up) held for the configured threshold while seated starts the stand-up (DL-203, DL-407); the StandingUp lock is
     /// held for the stand-up duration; on completion the player calls <c>ISeatSystem.Release</c>, which is the
@@ -31,7 +31,6 @@ namespace CongQuaExpress.Player
         [SerializeField] private GameStateHost _gameStateHost;
         [SerializeField] private SeatSystemHost _seatSystem;
         [SerializeField] private TuningConfig _tuning;
-        [SerializeField] private PlayerStamina _stamina;
 
         [Header("Input (DL-409)")]
         [SerializeField] private InputActionReference _move;
@@ -226,7 +225,7 @@ namespace CongQuaExpress.Player
 
             if (step.MoveAxis != 0)
             {
-                float speed = PlayerTuning.MoveSpeed.Value * (_stamina != null ? _stamina.SpeedMultiplier : 1f);
+                float speed = PlayerTuning.MoveSpeed.Value;
                 if (!MoveHorizontally(step.MoveAxis * speed * Time.deltaTime))
                 {
                     _machine.NotifyBlocked();

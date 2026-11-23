@@ -10,7 +10,7 @@ Paths are relative to `Game/Assets/_Project/`. Namespace root: `CongQuaExpress.*
 ## Contents
 [Composition](#composition) · [Story flow recipe](#story-flow-recipe) · [EventDirector](#eventdirector) · [Dialogue](#dialogue) ·
 [NPC clicks](#npc-clicks) · [Investigate](#investigate) · [Seats](#seats) · [Player](#player) · [NPCs](#npcs) ·
-[Story state, Merit, time](#story-state-merit-time) · [Camera, thought, modes](#camera-thought-modes) · [Adding content](#adding-content) ·
+[Story state, Merit, time](#story-state-merit-time) · [Camera, thought, modes](#camera-thought-modes) · [HUD](#hud-temporary-dl-504) · [Adding content](#adding-content) ·
 [Tests](#tests) · [Tooling](#tooling)
 
 ## Composition
@@ -51,6 +51,9 @@ Pattern used by `BaoEventFlow`, `QuanEventFlow`, `GirlSeatChangeFlow`, `WorkerEv
   remembers started IDs; not saved); `openings[]` = `{ "condition", "node" }`, later starts use the first that holds, else `nodes[0]`.
   Used for first-impression / "I know who you are" thoughts (speaker `NVC (nghĩ)`), each copying the start node's choices.
 - Rules (DL-501): every interactive NPC menu offers "Investigate" and a leave option ("Mà thôi."); topics return to the menu.
+  `DialogueBoxView` draws the choice text `Investigate` as a magnifier icon above the box's right edge (DL-505); the data is unchanged.
+- Talk time (DL-505): `Systems/TalkTimeRule` (built by the host) listens to `DialogueRunner.ChoicePicked` and charges 1 station when a
+  clicked conversation ends after ≥ 2 topics (topic = choice whose path reaches another choice list). Excluded: seat-request dialogues.
 
 ## NPC clicks
 `InteractionRouter.TryInteract` (range + input lock checks; only `NpcActor.IsInteractable`) → `InteractionRequested` →
@@ -68,7 +71,8 @@ events `Started`, `SpotCompleted`, `Exited(npc)`. Spots: `Data/Investigate/<NPC>
 (Free / Reserved / OccupiedByNpc / player), `GetOccupant`, `TryGetSeatOf(occupant)`, `TryGetPlayerSeat`, `TryGetAnchorPosition`.
 Changes: `TryOccupy`, `PlaceInitial(seat, who, false)` (no first-sit event), `Reserve`, `Release`, `BeginTransfer`/`CompleteTransfer`/`CancelTransfer`
 (NPC takes the player's seat). Occupants: `SeatOccupant.ForNpc(npcId)`. An NPC holds one seat at most; never leave a seat Reserved.
-Initial seating: `Data/SeatSetup_Day1.asset`.
+Initial seating: `Data/SeatSetup_Day1.asset` (car 1 full, cars 2–4 one free seat, DL-505).
+Seat requests (Báo, Quân, worker) require `SeatRequestRule.PlayerCarIsFull(seats)` (DL-505). Nhi stands beside Quân (no seat).
 
 ## Player
 `Player/PlayerController`: `Pose` (Standing/Sitting/StandingUp), `CurrentSeat`, `RequestStandUp()`, `TrySit(seat)`, `RequestSit(seat)`;
@@ -81,7 +85,7 @@ there is no runtime spawning of real NPCs (DL-502 background passengers are plai
 No seated pose yet.
 
 ## Story state, Merit, time
-- Flags: `Systems/StoryFlags.cs` (catalog; unknown flags rejected), `StoryState.Get/Set`, `FlagChanged`.
+- Flags: `Systems/StoryFlags.cs` (catalog; unknown flags rejected; a new flag also goes into `StoryStateTests.Catalog_ContainsExactlyTheApprovedFlags`), `StoryState.Get/Set`, `FlagChanged`.
 - Merit: `Systems/MeritAwards.cs` IDs + values in `Data/MeritConfig.asset`; `MeritLedger.Award(id)`, `DailyMerit`.
 - Time = stations, not seconds (DL-488): `TrainJourney.Spend(stations, reason, onceKey)`, `CurrentStationIndex`, `StationArrived`.
   Costs live in `Data/EventConfig.asset` (`EventConfig.Stations(config, c => c.X, default)`). Worker (DL-503): triggered at
@@ -90,6 +94,11 @@ No seated pose yet.
 ## Camera, thought, modes
 `CameraRig.Overrides` (`ICameraOverride.Push`, dispose to pop); `ThoughtView.ShowThought(text)` (`IThoughtView`, `Closed`);
 `IGameState.EnterMode(GameMode, owner)` / `CurrentMode` / `InputLock`. Always release by owner when finishing.
+
+## HUD (temporary, DL-504)
+`UI/HudView` on `Prefabs/UI/UiRoot.prefab` (child `Hud`) builds its own children at `Awake` (no scene set-up); finds
+`StorySystemsHost`, `GameStateHost` if not assigned. Stamina was removed (DL-505). Merit = `IMeritLedger.DailyMeritChanged` → `UI/MeritPopupQueue` (plain C#, tested). Layout fields are on the component.
+Don't set TMP outline/underlay from code: it edits the shared font material asset.
 
 ## Adding content
 | Add | Code | Data / Editor |
@@ -113,4 +122,7 @@ No seated pose yet.
 - After a recompile the Editor reloads for a few seconds: a test call may fail with "closed the connection" / "isn't reachable";
   wait and retry, don't treat it as a test failure.
 - Test output is a table: redirect to a file in `$TEMP` and count the `Passed` / `Failed` column; print only failure lines.
+- **Before running EditMode tests, make sure the Editor is not in Play Mode** (`script eval "return EditorApplication.isPlaying;"`):
+  in Play Mode the run fails inside Unity and the CLI waits for its full timeout (10 min).
+- `--filter` takes one full name (e.g. `CongQuaExpress.Tests.EditMode.StoryStateTests`); `A|B` lists do not match.
 - Unity rewrites `TextMesh Pro/.../LiberationSans SDF.asset` during runs: not our change, discard it before committing.

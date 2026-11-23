@@ -22,9 +22,9 @@ namespace CongQuaExpress.DevTools
     /// <see cref="NpcDialogueHandler"/>, using placeholder test data (a test NPC mapped to the sample dialogue).</item>
     /// <item>Seats the test NPC on its seat through the Seat System (replacing the background passenger there).</item>
     /// <item>Placeholder camera overrides (P1-17) for checks: F1 = Focus View on the test target, F2 = Ending view on the
-    /// Ending 2 placeholder viewpoint, F3 = close the newest, F4 = Cutscene mode (to observe the TBD stamina switch).
+    /// Ending 2 placeholder viewpoint, F3 = close the newest, F4 = Cutscene mode.
     /// No Investigate or Ending gameplay.</item>
-    /// <item>A status text with mode, locks, player state/seat, stamina, hover and the last results.</item>
+    /// <item>A status text with mode, locks, player state/seat, hover and the last results.</item>
     /// </list>
     /// </summary>
     public sealed class TrainSliceTestHarness : MonoBehaviour
@@ -33,7 +33,6 @@ namespace CongQuaExpress.DevTools
         [SerializeField] private TuningConfig _tuning;
         [SerializeField] private SeatSystemHost _seatSystem;
         [SerializeField] private PlayerController _player;
-        [SerializeField] private PlayerStamina _stamina;
         [SerializeField] private InteractionRouterHost _router;
         [SerializeField] private PointerPicker _picker;
         [SerializeField] private CameraRig _camera;
@@ -226,9 +225,6 @@ namespace CongQuaExpress.DevTools
                 .Append(" | Seat: ").Append(_player.CurrentSeat.HasValue ? _player.CurrentSeat.Value.ToString() : "-")
                 .Append(" | Hold: ").Append((_player.HoldProgress * 100f).ToString("0")).Append('%')
                 .Append(" | x=").Append(_player.transform.position.x.ToString("0.00")).Append('\n');
-            text.Append("Stamina: ").Append(_stamina.Value.ToString("0.0")).Append('/').Append(_stamina.Max.ToString("0"))
-                .Append(" | Speed x").Append(_stamina.SpeedMultiplier.ToString("0.0#"))
-                .Append(_stamina.IsPaused ? " | PAUSED" : string.Empty).Append('\n');
             IInteractable hover = _picker.HoveredTarget;
             text.Append("Hover: ").Append(Name(hover))
                 .Append(" | Last click: ").Append(_router.Router.LastResult?.ToString() ?? "-")

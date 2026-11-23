@@ -4,13 +4,7 @@
     {
       "id": "line1",
       "speaker": "Báo",
-      "text": "Này cậu bạn gì đó ơi, có thể cho tôi xin ngồi ghế được không?",
-      "next": "line2"
-    },
-    {
-      "id": "line2",
-      "speaker": "Báo",
-      "text": "Chuyện là tôi vừa tham gia cuộc thi chạy bộ, phải chạy tận 30km xuyên suốt từ Thủ Đức xuống Sài Gòn..."
+      "text": "Ê nhóc, cho anh ngồi ghế này được không?"
     }
   ]
 }

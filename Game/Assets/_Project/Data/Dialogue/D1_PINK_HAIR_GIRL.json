@@ -49,11 +49,11 @@
       ]
     },
     { "id": "hello_nvc", "speaker": "NVC", "text": "Chào bạn.", "next": "hello_girl" },
-    { "id": "hello_girl", "speaker": "Cô gái", "text": "Chào cậu.", "next": "metro_nvc" },
+    { "id": "hello_girl", "speaker": "Nhi", "text": "Chào cậu.", "next": "metro_nvc" },
     { "id": "metro_nvc", "speaker": "NVC", "text": "Bạn hay đi metro tuyến này à?", "next": "metro_girl" },
     {
       "id": "metro_girl",
-      "speaker": "Cô gái",
+      "speaker": "Nhi",
       "text": "Ừ, mình đi tuyến này khá thường xuyên. Đi tàu cũng tiện, không phải lo kẹt xe.",
       "choices": [
         { "text": "Chào bạn...", "next": "hello_nvc" },
@@ -75,12 +75,12 @@
       ]
     },
     { "id": "warn_1", "speaker": "NVC", "text": "Ờm, mình có thể hỏi bạn có bạn trai chưa được không?", "next": "warn_2" },
-    { "id": "warn_2", "speaker": "Cô gái", "text": "Trời, cậu hỏi thẳng như vậy luôn hả?", "next": "warn_3" },
+    { "id": "warn_2", "speaker": "Nhi", "text": "Trời, cậu hỏi thẳng như vậy luôn hả?", "next": "warn_3" },
     { "id": "warn_3", "speaker": "NVC", "text": "Không phải, không phải! Thật ra là do mình có chuyện quan trọng.", "next": "warn_4" },
-    { "id": "warn_4", "speaker": "Cô gái", "text": "Chuyện gì mà cậu phải hỏi tớ như vậy chứ?", "next": "warn_5" },
+    { "id": "warn_4", "speaker": "Nhi", "text": "Chuyện gì mà cậu phải hỏi tớ như vậy chứ?", "next": "warn_5" },
     { "id": "warn_5", "speaker": "NVC", "text": "Ờm... bạn nam mặc áo xanh kia, tớ thấy cậu ấy có rất nhiều ảnh của cậu chụp trên metro. Tớ thấy hơi lạ nên mới hỏi.", "next": "warn_pause" },
-    { "id": "warn_pause", "speaker": "Cô gái", "text": "...", "next": "warn_6" },
-    { "id": "warn_6", "speaker": "Cô gái", "text": "Gì cơ? Mình đâu có quen cậu ấy. Lát nữa mình sẽ hỏi chuyện này cho rõ ràng. Cảm ơn cậu nhiều nhé.", "next": "warn_7" },
+    { "id": "warn_pause", "speaker": "Nhi", "text": "...", "next": "warn_6" },
+    { "id": "warn_6", "speaker": "Nhi", "text": "Gì cơ? Mình đâu có quen cậu ấy. Lát nữa mình sẽ hỏi chuyện này cho rõ ràng. Cảm ơn cậu nhiều nhé.", "next": "warn_7" },
     { "id": "warn_7", "speaker": "NVC", "text": "Ờm, được... vậy cậu tự cẩn thận nhé." }
   ]
 }

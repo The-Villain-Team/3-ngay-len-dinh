@@ -163,7 +163,8 @@ namespace CongQuaExpress.Systems
             _boardFromStation.HasValue
             && (_journey == null || (_journey.CurrentStationIndex >= _boardFromStation.Value && !_journey.IsAtFinalStation));
 
-        private bool PlayerSeated() => _player.CurrentSeat.HasValue && _seats.TryGetPlayerSeat(out _);
+        // DL-505: he asks only when the player's car has no other free seat.
+        private bool PlayerSeated() => _player.CurrentSeat.HasValue && _seats.TryGetPlayerSeat(out _) && SeatRequestRule.PlayerCarIsFull(_seats);
 
         private bool Done(string eventId) => !_director.IsRegistered(eventId) || _director.GetState(eventId) == EventRunState.Done;
 

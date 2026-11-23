@@ -3,17 +3,17 @@
   "firstNode": "open_first",
   "openings": [ { "condition": "", "node": "menu" } ],
   "nodes": [
-    { "id": "start", "speaker": "NVC", "text": "Chào anh, anh là nhân viên ga tàu ạ?", "next": "greet" },
-    { "id": "open_first", "speaker": "NVC (nghĩ)", "text": "(Một anh nhân viên mặc đồng phục chỉnh tề, trông nghiêm túc ra phết.)", "next": "start" },
-    { "id": "greet", "speaker": "Chương", "text": "Đúng rồi, em cần hỗ trợ gì không?", "next": "menu" },
+    { "id": "start", "speaker": "NVC", "text": "Chào chú, chú là nhân viên ga tàu ạ?", "next": "greet" },
+    { "id": "open_first", "speaker": "NVC (nghĩ)", "text": "Có vẻ anh ấy là nhân viên của ga tàu này.", "next": "start" },
+    { "id": "greet", "speaker": "Chương", "text": "Đúng rồi, con cần chú hỗ trợ gì không?", "next": "menu" },
     {
       "id": "menu",
       "speaker": "Chương",
-      "text": "(Anh ấy đứng thẳng lưng, mỉm cười chờ em nói tiếp.)",
+      "text": "(Chú ấy đứng thẳng lưng, mỉm cười chờ con nói tiếp.)",
       "choices": [
         { "text": "Công việc?", "next": "job_nvc" },
         {
-          "text": "Mã LC-07 có ý nghĩa gì vậy anh?",
+          "text": "Mã nhân viên?",
           "condition": "D1_CHUONG_BADGE_FOUND",
           "effects": [ { "type": "SetFlag", "flag": "D1_CHUONG_LC_KNOWLEDGE", "value": "true" } ],
           "next": "lc_nvc"
@@ -22,17 +22,38 @@
           "text": "Investigate",
           "effects": [ { "type": "Command", "command": "OPEN_INVESTIGATE", "args": "NPC_CHUONG" } ]
         },
-        { "text": "Không có gì đâu, cảm ơn anh.", "next": "bye_chuong" }
+        { "text": "Không có gì đâu, cảm ơn chú.", "next": "bye_chuong" }
       ]
     },
-    { "id": "job_nvc", "speaker": "NVC", "text": "Làm nhân viên metro chắc vất vả lắm anh nhỉ?", "next": "job_chuong_1" },
-    { "id": "job_chuong_1", "speaker": "Chương", "text": "Cũng quen rồi em. Ngày nào anh cũng đi dọc mấy toa này, xem có ai cần giúp hay có ai bỏ quên đồ không.", "next": "job_chuong_2" },
-    { "id": "job_chuong_2", "speaker": "Chương", "text": "Mệt thì có mệt, nhưng thấy mọi người đi lại an toàn là anh vui rồi.", "next": "menu" },
-    { "id": "lc_nvc", "speaker": "NVC", "text": "Mã LC-07 trên thẻ của anh có ý nghĩa gì vậy anh?", "next": "lc_chuong_1" },
-    { "id": "lc_chuong_1", "speaker": "Chương", "text": "À, mọi nhân viên ở đây đều có mã bắt đầu bằng LC.", "next": "lc_chuong_2" },
-    { "id": "lc_chuong_2", "speaker": "Chương", "text": "Nghe nói ông chủ muốn như vậy vì LC là viết tắt của Liêm Chính đấy.", "next": "lc_nvc_2" },
-    { "id": "lc_nvc_2", "speaker": "NVC", "text": "À, ra là vậy.", "next": "lc_chuong_3" },
-    { "id": "lc_chuong_3", "speaker": "Chương", "text": "Ừ. Có gì cần hỗ trợ cứ tìm anh nhé.", "next": "menu" },
-    { "id": "bye_chuong", "speaker": "Chương", "text": "Ừ, cần gì cứ gọi anh nhé." }
+    {
+      "id": "menu_after",
+      "speaker": "Chương",
+      "text": "(Chú ấy đứng thẳng lưng, mỉm cười chờ con nói tiếp.)",
+      "choices": [
+        { "text": "Công việc?", "next": "job_nvc" },
+        {
+          "text": "Mã nhân viên?",
+          "condition": "D1_CHUONG_BADGE_FOUND",
+          "effects": [ { "type": "SetFlag", "flag": "D1_CHUONG_LC_KNOWLEDGE", "value": "true" } ],
+          "next": "lc_nvc"
+        },
+        {
+          "text": "Investigate",
+          "effects": [ { "type": "Command", "command": "OPEN_INVESTIGATE", "args": "NPC_CHUONG" } ]
+        },
+        { "text": "Dạ dạ thôi", "next": "bye_after_nvc" }
+      ]
+    },
+    { "id": "job_nvc", "speaker": "NVC", "text": "Làm trên metro chắc vất vả lắm hả chú?", "next": "job_chuong_1" },
+    { "id": "job_chuong_1", "speaker": "Chương", "text": "Haha, chú cũng quen rồi. Chủ yếu là hỗ trợ được bà con cái chú cũng vui lây.", "next": "job_chuong_2" },
+    { "id": "job_chuong_2", "speaker": "Chương", "text": "Mệt thì có mệt nhưng đó là trách nhiệm của chú con ạ.", "next": "menu_after" },
+    { "id": "lc_nvc", "speaker": "NVC", "text": "Thẻ nhân viên ở đây có mã số lạ quá chú ha, con tưởng Metro thì sẽ để mã MT.", "next": "lc_chuong_1" },
+    { "id": "lc_chuong_1", "speaker": "Chương", "text": "À, ở đây nhân viên nào cũng mã LC hết con", "next": "lc_chuong_2" },
+    { "id": "lc_chuong_2", "speaker": "Chương", "text": "Nghe đâu ông d... cái này là ông chủ yêu cầu. Ý của ổng LC là viết tắt cho Liêm Chính.", "next": "lc_chuong_3" },
+    { "id": "lc_chuong_3", "speaker": "Chương", "text": "Ban đầu chú thấy mắc cười lắm, mà dần rồi cái thấy nó cũng hay.", "next": "lc_nvc_2" },
+    { "id": "lc_nvc_2", "speaker": "NVC", "text": "Dạ dạ, con thấy nó hay thiệt á chú", "next": "menu_after" },
+    { "id": "bye_chuong", "speaker": "Chương", "text": "Ừ, cần gì cứ gọi chú nhé." },
+    { "id": "bye_after_nvc", "speaker": "NVC", "text": "Dạ vậy ạ con chúc chú làm việc vui vẻ nhen.", "next": "bye_after_chuong" },
+    { "id": "bye_after_chuong", "speaker": "Chương", "text": "Ừ, cảm ơn con nhen. Có gì cần giúp đỡ cứ nói với chú" }
   ]
 }

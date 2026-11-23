@@ -15,6 +15,8 @@ namespace CongQuaExpress.UI
     /// <item>Advance: a click anywhere on the dialogue overlay (DL-456: whole screen), Space or Enter (Player/Advance action,
     /// DL-417). Only while no choices are shown. No auto-advance.</item>
     /// <item>Choices: left click on a choice button (DL-112). Space/Enter never pick a choice.</item>
+    /// <item>The choice <see cref="InvestigateChoiceText"/> is drawn as a magnifier icon button above the box's right edge instead
+    /// of a text row (DL-505, PROPOSED placeholder icon). Same index and same event as any other choice; the data is unchanged.</item>
     /// <item>No leakage: while open, a full-screen raycast target sits under the box, so world clicks hit UI instead
     /// (see <see cref="UiPointerGuard"/>); gameplay input is also locked by the runner's Dialogue mode.</item>
     /// </list>
@@ -22,6 +24,9 @@ namespace CongQuaExpress.UI
     [DisallowMultipleComponent]
     public sealed class DialogueBoxView : MonoBehaviour, IDialogueView
     {
+        /// <summary>Choice text shown as the Investigate icon (DL-501 / DL-505).</summary>
+        public const string InvestigateChoiceText = "Investigate";
+
         [SerializeField] private GameObject _root;
         [SerializeField] private Button _advanceArea;
         [SerializeField] private TMP_Text _speaker;
@@ -31,7 +36,13 @@ namespace CongQuaExpress.UI
         [SerializeField] private Button _choiceTemplate;
         [SerializeField] private InputActionReference _advanceAction;
 
+        [Header("Investigate icon (DL-505, reference 1920 × 1080)")]
+        [SerializeField] private Vector2 _investigateIconOffset = new Vector2(-96f, 352f);
+        [SerializeField] private float _investigateIconSize = 88f;
+
         private readonly List<Button> _choiceButtons = new List<Button>();
+        private RectTransform _iconSlot;
+        private static Sprite _magnifier;
         private bool _acceptsAdvance;
         private int _shownFrame = -1;
 
@@ -64,12 +75,18 @@ namespace CongQuaExpress.UI
             for (int i = 0; i < count; i++)
             {
                 int index = i;
-                Button button = Instantiate(_choiceTemplate, _choiceContainer);
+                bool icon = choiceTexts[i] == InvestigateChoiceText && IconSlot() != null;
+                Button button = Instantiate(_choiceTemplate, icon ? IconSlot() : _choiceContainer);
                 button.gameObject.name = $"Choice {i}";
                 button.gameObject.SetActive(true);
                 TMP_Text label = button.GetComponentInChildren<TMP_Text>(true);
                 UiText.ShowLiterally(label);
                 label.text = choiceTexts[i] ?? string.Empty;
+                if (icon)
+                {
+                    MakeIcon(button, label);
+                }
+
                 button.onClick.AddListener(() => ChoiceSelected?.Invoke(index));
                 _choiceButtons.Add(button);
             }
@@ -103,6 +120,87 @@ namespace CongQuaExpress.UI
             {
                 _choiceButtons[index].onClick.Invoke();
             }
+        }
+
+        /// <summary>Holder of the Investigate icon, a sibling of the choice list (created on first use).</summary>
+        private RectTransform IconSlot()
+        {
+            if (_iconSlot == null && _choiceContainer != null && _choiceContainer.parent != null)
+            {
+                var go = new GameObject("InvestigateIconSlot", typeof(RectTransform));
+                go.layer = _choiceContainer.gameObject.layer;
+                _iconSlot = (RectTransform)go.transform;
+                _iconSlot.SetParent(_choiceContainer.parent, false);
+                _iconSlot.anchorMin = _iconSlot.anchorMax = _iconSlot.pivot = new Vector2(1f, 0f);
+                _iconSlot.anchoredPosition = _investigateIconOffset;
+                _iconSlot.sizeDelta = new Vector2(_investigateIconSize, _investigateIconSize);
+            }
+
+            return _iconSlot;
+        }
+
+        /// <summary>Turns a choice button into the square magnifier button; the label stays (hidden) so tools can read the text.</summary>
+        private void MakeIcon(Button button, TMP_Text label)
+        {
+            if (button.TryGetComponent(out HorizontalLayoutGroup row)) row.enabled = false;
+            if (button.TryGetComponent(out LayoutElement element)) element.ignoreLayout = true;
+            var rect = (RectTransform)button.transform;
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+            label.enabled = false;
+
+            var glyph = new GameObject("Icon", typeof(RectTransform), typeof(Image));
+            glyph.layer = button.gameObject.layer;
+            var glyphRect = (RectTransform)glyph.transform;
+            glyphRect.SetParent(rect, false);
+            glyphRect.anchorMin = Vector2.zero;
+            glyphRect.anchorMax = Vector2.one;
+            glyphRect.offsetMin = new Vector2(14f, 14f);
+            glyphRect.offsetMax = new Vector2(-14f, -14f);
+            Image image = glyph.GetComponent<Image>();
+            image.sprite = Magnifier();
+            image.preserveAspect = true;
+            image.raycastTarget = false;
+            image.color = label.color;
+        }
+
+        /// <summary>Placeholder magnifier (ring + handle), drawn once in code until the art exists.</summary>
+        private static Sprite Magnifier()
+        {
+            if (_magnifier != null)
+            {
+                return _magnifier;
+            }
+
+            const int size = 64;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false) { name = "InvestigateIcon", hideFlags = HideFlags.DontSave };
+            var pixels = new Color32[size * size];
+            var center = new Vector2(26f, 38f);
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    var p = new Vector2(x + 0.5f, y + 0.5f);
+                    float ring = Mathf.Abs(Vector2.Distance(p, center) - 17f) - 4f;
+                    float handle = DistanceToSegment(p, new Vector2(39f, 25f), new Vector2(56f, 8f)) - 5f;
+                    float alpha = Mathf.Clamp01(0.5f - Mathf.Min(ring, handle));
+                    pixels[y * size + x] = new Color32(255, 255, 255, (byte)(alpha * 255f));
+                }
+            }
+
+            texture.SetPixels32(pixels);
+            texture.Apply(false, true);
+            _magnifier = Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f));
+            _magnifier.hideFlags = HideFlags.DontSave;
+            return _magnifier;
+        }
+
+        private static float DistanceToSegment(Vector2 p, Vector2 a, Vector2 b)
+        {
+            Vector2 ab = b - a;
+            float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude);
+            return Vector2.Distance(p, a + ab * t);
         }
 
         private void Awake()

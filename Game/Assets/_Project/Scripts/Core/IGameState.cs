@@ -16,7 +16,7 @@ namespace CongQuaExpress.Core
     /// <item><see cref="ModeChanged"/> is raised only when <see cref="CurrentMode"/> actually changes, after the mode
     /// and its lock have been updated. An exception in one subscriber is logged and does not stop the others.</item>
     /// </list>
-    /// Consumers: Timer pauses while the mode is not Gameplay (P1-39); Stamina, Player and UI read the mode or the lock.
+    /// Consumers: Timer pauses while the mode is not Gameplay (P1-39); Player and UI read the mode or the lock.
     /// </summary>
     public interface IGameState
     {

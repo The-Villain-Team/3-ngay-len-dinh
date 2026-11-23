@@ -79,6 +79,9 @@ namespace CongQuaExpress.Systems
         /// <summary>Null when the scene has no worker NPC (DL-501).</summary>
         public WorkerEventFlow WorkerEvent { get; private set; }
 
+        /// <summary>Talking costs time (DL-505).</summary>
+        public TalkTimeRule TalkTime { get; private set; }
+
         /// <summary>Null when no confirmation prompt is assigned.</summary>
         public SeatChangeConfirmation SeatChange { get; private set; }
 
@@ -122,6 +125,11 @@ namespace CongQuaExpress.Systems
             Runner = new DialogueRunner(library, _gameStateHost.GameState, _dialogueView, StoryState, new ConditionEvaluator(StoryState),
                 Merit, Director.Commands);
             Director.BindDialogueRunner(Runner);
+            // The seat requests have their own outcome costs, so they are not counted (DL-505, PROPOSED).
+            TalkTime = new TalkTimeRule(Runner, library, Journey, new[]
+            {
+                BaoEventFlow.RequestDialogue, QuanEventFlow.RequestDialogue, WorkerEventFlow.RequestDialogue,
+            });
 
             IReadOnlyList<InvestigateSet> sets = SpotSetLoader.CreateDefault().LoadAll(_spotFiles, out IReadOnlyList<DialogueIssue> spotIssues);
             Report(spotIssues);
@@ -244,6 +252,7 @@ namespace CongQuaExpress.Systems
             QuanEvent?.Dispose();
             BaoEvent?.Dispose();
             Journey.StationArrived -= Director.NotifyStationArrived;
+            TalkTime.Dispose();
             Runner.Dispose();
             Director.Dispose();
             _built = false;
