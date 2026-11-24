@@ -6,7 +6,7 @@ namespace CongQuaExpress.Systems
     /// <summary>
     /// The approved Story Flag IDs of Prototype 1 and the catalogue that <see cref="StoryState"/> uses (P1-26).
     /// <list type="bullet">
-    /// <item>IDs: CONFIRMED by DL-114 (GDD §10.4) plus <c>D1_KHANH_CONNECTED</c> (DL-215). No other flag exists.</item>
+    /// <item>IDs: CONFIRMED by DL-114 (GDD §10.4) plus <c>D1_KHANH_CONNECTED</c> (DL-215) and <c>D1_GF_FLIRT_REJECTED</c> (DL-504).</item>
     /// <item>Composite rules: CONFIRMED by DL-123 (GDD §9.2/§10.4).</item>
     /// <item>Quân / girl flags (GDD §10.4): added by the integrated slice at the user's request (DL-489), overriding DL-102 for them.</item>
     /// <item>Not included: the GDD §10.4 flags of the worker and Chương (DL-102),
@@ -40,6 +40,9 @@ namespace CongQuaExpress.Systems
         public static readonly StoryFlagId GfBreakupIntent = new StoryFlagId("D1_GF_BREAKUP_INTENT");
         public static readonly StoryFlagId GfStoryDiscovered = new StoryFlagId("D1_GF_STORY_DISCOVERED");
 
+        // Set when the girlfriend turns down the "tình yêu sét đánh" line; a repeat then shows only a thought (DL-504, PROPOSED ID).
+        public static readonly StoryFlagId GfFlirtRejected = new StoryFlagId("D1_GF_FLIRT_REJECTED");
+
         // Connection (DL-215; what sets it is TBD, ST-01).
         public static readonly StoryFlagId KhanhConnected = new StoryFlagId("D1_KHANH_CONNECTED");
 
@@ -54,7 +57,7 @@ namespace CongQuaExpress.Systems
         public static readonly StoryFlagId ChuongBadgeFound = new StoryFlagId("D1_CHUONG_BADGE_FOUND");
         public static readonly StoryFlagId ChuongLcKnowledge = new StoryFlagId("D1_CHUONG_LC_KNOWLEDGE");
 
-        /// <summary>A new list with the 24 flag definitions (14 of Prototype 1, the 5 Quân / girl flags, DL-489, and the 5 worker / Chương flags, DL-501).</summary>
+        /// <summary>A new list with the 25 flag definitions (14 of Prototype 1, the 5 Quân / girl flags, DL-489, the 5 worker / Chương flags, DL-501, and the flirt flag, DL-504).</summary>
         public static IReadOnlyList<StoryFlagDefinition> CreatePrototype1Catalog() => new[]
         {
             StoryFlagDefinition.Stored(BaoSeatGiven, StoryFlagCategory.EventOutcome),
@@ -76,6 +79,7 @@ namespace CongQuaExpress.Systems
             StoryFlagDefinition.Stored(GfStudyAbroad, StoryFlagCategory.Discovery),
             StoryFlagDefinition.Stored(GfBreakupIntent, StoryFlagCategory.Discovery),
             StoryFlagDefinition.CompositeAnyOf(GfStoryDiscovered, StoryFlagCategory.Discovery, GfMeetingInfo, GfStudyAbroad, GfBreakupIntent),
+            StoryFlagDefinition.Stored(GfFlirtRejected, StoryFlagCategory.EventOutcome),
 
             StoryFlagDefinition.Stored(KhanhConnected, StoryFlagCategory.Connection),
 

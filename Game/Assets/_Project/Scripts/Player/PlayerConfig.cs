@@ -10,7 +10,7 @@ namespace CongQuaExpress.Player
     [CreateAssetMenu(fileName = "PlayerConfig", menuName = "Cong Qua Express/Config/Player Config")]
     public sealed class PlayerConfig : ScriptableObject
     {
-        [Tooltip("Horizontal walking speed at full stamina speed, units per second (1 unit = 1 Rev B grid unit, DL-412).")]
+        [Tooltip("Horizontal walking speed, units per second (1 unit = 1 Rev B grid unit, DL-412).")]
         [SerializeField] private TunedFloat _moveSpeed;
 
         [Tooltip("How long W / Up arrow must be held while seated before standing up, seconds (DL-203, DL-407).")]

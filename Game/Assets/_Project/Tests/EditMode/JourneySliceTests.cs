@@ -23,7 +23,9 @@ namespace CongQuaExpress.Tests.EditMode
     /// </summary>
     public sealed class JourneySliceTests
     {
-        private static readonly SeatId FarSeat = new SeatId("T1-02");
+        // DL-505: car 1 is full (seat requests need it), so the free seats the player can move to are in car 2.
+        private static readonly SeatId FarSeat = new SeatId("T2-04");
+        private static readonly SeatId SpareSeat = new SeatId("T2-05");
         private static readonly SeatId PlayerSeat = new SeatId("T1-04");
         private static readonly SeatId GirlSeat = new SeatId("T1-03");
         private static readonly SeatId StandSeat = new SeatId("T1-09");
@@ -32,6 +34,7 @@ namespace CongQuaExpress.Tests.EditMode
         private static readonly NpcId Girl = new NpcId(NpcIds.PinkHairGirl);
         private static readonly NpcId Worker = new NpcId(NpcIds.Worker);
         private const float StandX = 21.25f - 0.9f;
+        private const float GirlStandX = StandX + EventConfig.DefaultGirlStandOffsetX;
 
         private readonly List<Object> _created = new List<Object>();
         private TuningConfig _tuning;
@@ -100,8 +103,10 @@ namespace CongQuaExpress.Tests.EditMode
                 new KeyValuePair<SeatId, Vector2>(PlayerSeat, new Vector2(10.75f, 0f)),
                 new KeyValuePair<SeatId, Vector2>(GirlSeat, new Vector2(9.75f, 0f)),
                 new KeyValuePair<SeatId, Vector2>(StandSeat, new Vector2(21.25f, 0f)),
+                new KeyValuePair<SeatId, Vector2>(SpareSeat, new Vector2(3.5f, 0f)),
             });
             _seats.PlaceInitial(GirlSeat, SeatOccupant.ForNpc(Girl), false);
+            _seats.PlaceInitial(StandSeat, SeatOccupant.ForNpc(new NpcId("BG_T1_09")), false);
             _seats.PlaceInitial(PlayerSeat, SeatOccupant.Player, false);
             _player = new FakePlayer(_seats) { CurrentSeat = PlayerSeat };
 
@@ -254,7 +259,7 @@ namespace CongQuaExpress.Tests.EditMode
         [Test]
         public void BeforeGivingASeat_SittingNeedsNoConfirmation()
         {
-            Assert.That(_seatChange.Intercept(StandSeat), Is.False);
+            Assert.That(_seatChange.Intercept(SpareSeat), Is.False);
             Assert.That(_prompt.IsShowing, Is.False);
         }
 
@@ -263,21 +268,21 @@ namespace CongQuaExpress.Tests.EditMode
         {
             GiveBaoTheSeat();
 
-            Assert.That(_seatChange.Intercept(StandSeat), Is.True);
+            Assert.That(_seatChange.Intercept(SpareSeat), Is.True);
             Assert.That(_prompt.IsShowing, Is.True);
             Assert.That(_prompt.Title, Is.EqualTo("Bạn có muốn ngồi ghế này không?"));
             Assert.That(_prompt.Body, Is.EqualTo("Việc này sẽ khiến chuyến tàu tiến thêm 1 ga."));
             Assert.That(_prompt.ConfirmLabel, Is.EqualTo("Ngồi xuống (-1 ga)"));
             Assert.That(_prompt.CancelLabel, Is.EqualTo("Không"));
             Assert.That(_gameState.CurrentMode, Is.EqualTo(GameMode.Dialogue), "gameplay input is locked while asking");
-            Assert.That(_seats.GetState(StandSeat), Is.EqualTo(SeatState.Free), "nothing happens before the answer");
+            Assert.That(_seats.GetState(SpareSeat), Is.EqualTo(SeatState.Free), "nothing happens before the answer");
             Assert.That(_seatChange.Intercept(FarSeat), Is.True, "a second request while open is swallowed");
 
             _prompt.Cancel();
 
             Assert.That(_prompt.IsShowing, Is.False);
             Assert.That(_gameState.CurrentMode, Is.EqualTo(GameMode.Gameplay));
-            Assert.That(_seats.GetState(StandSeat), Is.EqualTo(SeatState.Free));
+            Assert.That(_seats.GetState(SpareSeat), Is.EqualTo(SeatState.Free));
             Assert.That(_player.CurrentSeat.HasValue, Is.False);
             Assert.That(_journey.CurrentStationIndex, Is.EqualTo(1));
         }
@@ -513,12 +518,10 @@ namespace CongQuaExpress.Tests.EditMode
             Tick();
             Assert.That(_girl.Step, Is.EqualTo(GirlSeatChangeStep.Walking));
             Assert.That(_seats.GetState(GirlSeat), Is.EqualTo(SeatState.Free), "her old seat is released");
-            Assert.That(_seats.GetState(StandSeat), Is.EqualTo(SeatState.Reserved), "the new one is held for her");
             Walk();
 
-            Assert.That(_seats.GetState(StandSeat), Is.EqualTo(SeatState.OccupiedByNpc));
-            Assert.That(_seats.GetOccupant(StandSeat), Is.EqualTo(SeatOccupant.ForNpc(Girl)));
-            Assert.That(_mover.TryGetPosition(Girl, out Vector2 girlAt) && Mathf.Abs(girlAt.x - 21.25f) < 0.01f, Is.True);
+            Assert.That(_seats.TryGetSeatOf(SeatOccupant.ForNpc(Girl), out _), Is.False, "DL-505: she stands beside Quân, no seat");
+            Assert.That(_mover.TryGetPosition(Girl, out Vector2 girlAt) && Mathf.Abs(girlAt.x - GirlStandX) < 0.01f, Is.True);
             Tick();
             Assert.That(_girl.Step, Is.EqualTo(GirlSeatChangeStep.AwaitingPlayer), "DL-502: the scene waits for the player's click");
             Assert.That(_runner.IsRunning, Is.False);
@@ -583,7 +586,7 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(_girl.Outcome, Is.EqualTo("failed: confrontation aborted"));
             Assert.That(_journey.CurrentStationIndex, Is.EqualTo(3));
             Assert.That(_seats.GetState(GirlSeat), Is.EqualTo(SeatState.Free));
-            Assert.That(_seats.GetOccupant(StandSeat), Is.EqualTo(SeatOccupant.ForNpc(Girl)));
+            Assert.That(_seats.TryGetSeatOf(SeatOccupant.ForNpc(Girl), out _), Is.False, "she stands, holding no seat");
             Assert.That(_gameState.ActiveModeCount, Is.Zero);
         }
 
@@ -606,38 +609,39 @@ namespace CongQuaExpress.Tests.EditMode
         // ---------- Feedback round (DL-494 – DL-497) ----------
 
         [Test]
-        public void Girl_DestinationTaken_FailsBeforeAnythingChanges_NoConfrontation_NoTime()
+        public void Girl_StandsBesideQuan_InAFullCar_HerOldSeatIsFree_AndSheHoldsNoSeat()
         {
             RefuseQuanAfterFindingTheGallery();
             _story.Set(StoryFlags.QuanIdentityConfirmed, true);
-            _seats.PlaceInitial(StandSeat, SeatOccupant.ForNpc(new NpcId("NPC_OTHER")), false);
-            WarnTheGirl();
-            Tick();
-            Tick();
-
-            Assert.That(_girl.Outcome, Does.StartWith("failed: T1-09 is not free"), "no other seat, no standing substitute (DL-494)");
-            Assert.That(_seats.GetOccupant(GirlSeat), Is.EqualTo(SeatOccupant.ForNpc(Girl)), "she keeps her seat");
-            Assert.That(_mover.TryGetPosition(Girl, out Vector2 at) && Mathf.Abs(at.x - 9.75f) < 0.01f, Is.True);
-            Assert.That(_runner.IsRunning, Is.False, "no confrontation");
-            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(3), "a failed event costs no time");
-            Assert.That(_gameState.ActiveModeCount, Is.Zero);
-        }
-
-        [Test]
-        public void Girl_SeatChange_EndsOnT109_HerOldSeatIsFree_AndSheHoldsOnlyOneSeat()
-        {
-            RefuseQuanAfterFindingTheGallery();
-            _story.Set(StoryFlags.QuanIdentityConfirmed, true);
+            Assert.That(_seats.GetState(StandSeat), Is.EqualTo(SeatState.OccupiedByNpc), "T1-09 is taken: DL-505 needs no free seat");
             WarnTheGirl();
             Tick();
             Tick();
             Walk();
 
-            Assert.That(_girl.TargetSeat, Is.EqualTo(StandSeat));
-            Assert.That(_seats.GetState(StandSeat), Is.EqualTo(SeatState.OccupiedByNpc));
-            Assert.That(_seats.GetOccupant(StandSeat), Is.EqualTo(SeatOccupant.ForNpc(Girl)));
+            Assert.That(_girl.OldSeat, Is.EqualTo(GirlSeat));
+            Assert.That(_girl.StandX, Is.EqualTo(GirlStandX).Within(0.01f));
+            Assert.That(_mover.TryGetPosition(Girl, out Vector2 at) && Mathf.Abs(at.x - GirlStandX) < 0.01f, Is.True);
             Assert.That(_seats.GetState(GirlSeat), Is.EqualTo(SeatState.Free));
-            Assert.That(_seats.TryGetSeatOf(SeatOccupant.ForNpc(Girl), out SeatId held) && held == StandSeat, Is.True);
+            Assert.That(_seats.TryGetSeatOf(SeatOccupant.ForNpc(Girl), out _), Is.False);
+            Assert.That(_seats.GetOccupant(StandSeat), Is.EqualTo(SeatOccupant.ForNpc(new NpcId("BG_T1_09"))), "nobody is moved");
+            Assert.That(_girl.Step, Is.EqualTo(GirlSeatChangeStep.AwaitingPlayer));
+        }
+
+        [Test]
+        public void Girl_NotSeated_FailsBeforeAnythingChanges_NoConfrontation_NoTime()
+        {
+            RefuseQuanAfterFindingTheGallery();
+            _story.Set(StoryFlags.QuanIdentityConfirmed, true);
+            WarnTheGirl();
+            _seats.Release(GirlSeat, SeatOccupant.ForNpc(Girl));
+            Tick();
+            Tick();
+
+            Assert.That(_girl.Outcome, Does.StartWith("failed: the girl is not seated"));
+            Assert.That(_runner.IsRunning, Is.False, "no confrontation");
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(3), "a failed event costs no time");
+            Assert.That(_gameState.ActiveModeCount, Is.Zero);
         }
 
         [Test]
@@ -655,12 +659,12 @@ namespace CongQuaExpress.Tests.EditMode
             Advance();
             Advance(); // "Đừng nói nhiều, mau đưa cho mình xem thử." → the shock line
 
-            Assert.That(_view.Lines.Last(), Is.EqualTo(("Cô gái", "Trời, cậu chụp mình nhiều như vậy à...")));
+            Assert.That(_view.Lines.Last(), Is.EqualTo(("Nhi", "Trời, cậu chụp mình nhiều như vậy à...")));
             Assert.That(_view.Lines.Last().Text, Does.Not.Contain("đẹp"), "the positive reaction is not given away in the shock line");
             Advance();
             Assert.That(_view.Lines.Last(), Is.EqualTo(("Quân", "...")), "a separate beat: the pause before the reveal");
             Advance();
-            Assert.That(_view.Lines.Last(), Is.EqualTo(("Cô gái", "Thật ra... cũng đẹp đấy.")));
+            Assert.That(_view.Lines.Last(), Is.EqualTo(("Nhi", "Thật ra... cũng đẹp đấy.")));
             Advance();
             Assert.That(_view.Lines.Last().Text, Is.EqualTo("Sau này cứ đường đường chính chính mà chụp hình cho mình nhé."));
         }
@@ -900,6 +904,47 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(_player.Sit(PlayerSeat), Is.EqualTo(SeatRequestResult.Accepted));
             Tick();
             Assert.That(_worker.Step, Is.EqualTo(WorkerEventStep.Approaching), "he comes as soon as the player sits");
+        }
+
+        [Test]
+        public void Bao_DoesNotStart_WhileThePlayersCarHasAFreeSeat()
+        {
+            _seats.Release(StandSeat, SeatOccupant.ForNpc(new NpcId("BG_T1_09")));
+            _director.NotifyStationArrived(1);
+            Tick();
+            Tick();
+            Assert.That(_bao.State, Is.EqualTo(EventRunState.NotRun), "DL-505");
+        }
+
+        [Test]
+        public void Quan_IsACameo_WhenTheCarHasAFreeSeatAtHisCheck()
+        {
+            ReachBaoChoices();
+            Choose("Không, tôi cũng mệt mà.");
+            Advance();
+            Tick();
+            _seats.Release(StandSeat, SeatOccupant.ForNpc(new NpcId("BG_T1_09")));
+            Walk();
+            Tick();
+            Tick();
+
+            Assert.That(_quan.IsCameo, Is.True, "DL-505: with a free seat beside him he does not ask for the player's");
+            Assert.That(_runner.IsRunning, Is.False);
+        }
+
+        [Test]
+        public void Worker_WaitsWhileThePlayersCarHasAFreeSeat()
+        {
+            RefuseQuanAfterFindingTheGallery();
+            Tick();
+            _journey.AdvanceTo(_journey.CurrentStationIndex + 1, "test");
+            _seats.Release(StandSeat, SeatOccupant.ForNpc(new NpcId("BG_T1_09")));
+            Tick();
+            Assert.That(_worker.State, Is.EqualTo(EventRunState.NotRun), "DL-505");
+
+            _seats.PlaceInitial(StandSeat, SeatOccupant.ForNpc(new NpcId("BG_T1_09")), false);
+            Tick();
+            Assert.That(_worker.Step, Is.EqualTo(WorkerEventStep.Approaching));
         }
 
         [Test]

@@ -15,7 +15,6 @@ MonoBehaviour:
   _merit: {fileID: 11400000, guid: 9c075cb35cf05954c87ccac9b036d59b, type: 2}
   _ui: {fileID: 11400000, guid: 5bdf41083d10a2a48b893ad7249330ec, type: 2}
   _player: {fileID: 11400000, guid: e32d2e968a8f45541be8d2c38762dbf2, type: 2}
-  _stamina: {fileID: 11400000, guid: a6baad84400417d4ebf210b4451edfc5, type: 2}
   _interaction: {fileID: 11400000, guid: da264895733c55c4ea169ee24edb614b, type: 2}
   _camera: {fileID: 11400000, guid: 9260ed235920c8a45949bc3fd489b3aa, type: 2}
   _investigate: {fileID: 11400000, guid: c22c93c8f4c3f3d4994e0dbfa348acdc, type: 2}

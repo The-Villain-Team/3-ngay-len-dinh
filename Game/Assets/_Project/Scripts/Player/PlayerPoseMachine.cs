@@ -127,8 +127,7 @@ namespace CongQuaExpress.Player
         }
 
         /// <summary>
-        /// The requested move was fully blocked (e.g. a closed train end): the player is standing still, not moving, so
-        /// stamina uses the standing rate (P1-15).
+        /// The requested move was fully blocked (e.g. a closed train end): the player is standing still, not moving.
         /// </summary>
         public void NotifyBlocked()
         {

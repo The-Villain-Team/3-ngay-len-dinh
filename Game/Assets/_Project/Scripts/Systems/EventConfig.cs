@@ -44,11 +44,18 @@ namespace CongQuaExpress.Systems
         [Tooltip("Quân's stop point = the player's seat anchor x + this offset (positive = right of the player; the girl sits on the left, T1-03, DL-498).")]
         [SerializeField] private TunedFloat _quanStopOffsetX;
 
-        [Tooltip("The free seat in car 1 that Quân stands beside after the refusal or as a cameo; the warned girl moves to it.")]
+        [Tooltip("The seat in car 1 that Quân stands beside after the refusal or as a cameo (a position only; it may be occupied, DL-505).")]
         [SerializeField] private string _quanStandSeat = "T1-09";
 
         [Tooltip("Quân's standing point = the stand seat's anchor x + this offset.")]
         [SerializeField] private TunedFloat _quanStandOffsetX;
+
+        [Tooltip("Nhi's standing point = Quân's position x + this offset (negative = left of him). PROPOSED, DL-505.")]
+        [SerializeField] private TunedFloat _girlStandOffsetX =
+            new TunedFloat(DefaultGirlStandOffsetX, ConfigValueStatus.Proposed, "DL-505: Nhi stands beside Quân (offset PROPOSED)");
+
+        /// <summary>Used when no configuration is given.</summary>
+        public const float DefaultGirlStandOffsetX = -0.8f;
 
         public TunedFloat StationStubDelaySeconds => _stationStubDelaySeconds;
 
@@ -73,6 +80,8 @@ namespace CongQuaExpress.Systems
         public string QuanStandSeat => _quanStandSeat ?? string.Empty;
 
         public TunedFloat QuanStandOffsetX => _quanStandOffsetX;
+
+        public TunedFloat GirlStandOffsetX => _girlStandOffsetX;
 
         /// <summary>A station cost from a tuned value, rounded; at least 0. Null config = <paramref name="fallback"/>.</summary>
         public static int Stations(EventConfig config, System.Func<EventConfig, TunedFloat> select, int fallback) =>

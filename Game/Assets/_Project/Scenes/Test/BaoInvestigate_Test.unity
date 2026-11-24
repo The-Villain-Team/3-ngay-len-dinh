@@ -6613,7 +6613,6 @@ GameObject:
   - component: {fileID: 1132026932}
   - component: {fileID: 1132026931}
   - component: {fileID: 1132026930}
-  - component: {fileID: 1132026929}
   m_Layer: 6
   m_Name: Player
   m_TagString: Untagged
@@ -6638,21 +6637,6 @@ Transform:
   - {fileID: 915644493}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1132026929
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1132026927}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3d40691d94046094e898cb95817f30f1, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.Player.PlayerStamina
-  _tuning: {fileID: 11400000, guid: 79bf01a501e6f654f8cdbf58ae4d6f48, type: 2}
-  _gameStateHost: {fileID: 580666281}
-  _player: {fileID: 1132026930}
 --- !u!114 &1132026930
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6668,7 +6652,6 @@ MonoBehaviour:
   _gameStateHost: {fileID: 580666281}
   _seatSystem: {fileID: 580666280}
   _tuning: {fileID: 11400000, guid: 79bf01a501e6f654f8cdbf58ae4d6f48, type: 2}
-  _stamina: {fileID: 1132026929}
   _move: {fileID: -1680190386980627800, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   _stand: {fileID: -4289243783608735858, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   _sit: {fileID: -3113438030748480076, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}

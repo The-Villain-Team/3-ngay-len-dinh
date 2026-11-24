@@ -28,6 +28,7 @@ namespace CongQuaExpress.Tests.EditMode
     {
         private static readonly SeatId PlayerSeat = new SeatId("T1-04");
         private static readonly SeatId OtherSeat = new SeatId("T1-05");
+        private static readonly SeatOccupant Passenger = SeatOccupant.ForNpc(new NpcId("BG_T1_05"));
         private static readonly NpcId Bao = new NpcId(NpcIds.Bao);
         private static readonly SeatOccupant BaoOccupant = SeatOccupant.ForNpc(Bao);
         private const float DoorX = 6.5f;
@@ -82,6 +83,7 @@ namespace CongQuaExpress.Tests.EditMode
                 new KeyValuePair<SeatId, Vector2>(OtherSeat, new Vector2(12f, 0.6f)),
             });
             _seats.PlaceInitial(PlayerSeat, SeatOccupant.Player, false);
+            _seats.PlaceInitial(OtherSeat, Passenger, false); // DL-505: the car is full, so the request makes sense
             _player = new FakePlayer(_seats) { CurrentSeat = PlayerSeat };
 
             _mover = new NpcMover(() => 2f);
@@ -130,6 +132,20 @@ namespace CongQuaExpress.Tests.EditMode
         }
 
         [Test]
+        public void AFreeSeatInThePlayersCar_BaoWaits_UntilTheCarIsFull()
+        {
+            _seats.Release(OtherSeat, Passenger);
+
+            _director.NotifyStationArrived(1);
+            Tick();
+            Assert.That(_flow.State, Is.EqualTo(EventRunState.NotRun), "DL-505: nobody asks for a seat while another one is free");
+
+            _seats.PlaceInitial(OtherSeat, Passenger, false);
+            Tick();
+            Assert.That(_flow.State, Is.EqualTo(EventRunState.Running));
+        }
+
+        [Test]
         public void OtherStations_DoNotTrigger()
         {
             _director.NotifyStationArrived(0);
@@ -154,7 +170,7 @@ namespace CongQuaExpress.Tests.EditMode
             Tick();
 
             Assert.That(_runner.CurrentDialogueId, Is.EqualTo(BaoEventFlow.IntroDialogue));
-            Assert.That(_view.Lines.First().Text, Is.EqualTo("Này cậu bạn gì đó ơi, có thể cho tôi xin ngồi ghế được không?"));
+            Assert.That(_view.Lines.First().Text, Is.EqualTo("Ê nhóc, cho anh ngồi ghế này được không?"));
             Assert.That(_gameState.CurrentMode, Is.EqualTo(GameMode.Dialogue), "the Cutscene handle was released before the dialogue");
         }
 
@@ -164,12 +180,11 @@ namespace CongQuaExpress.Tests.EditMode
             ReachChoices();
 
             Assert.That(_runner.CurrentDialogueId, Is.EqualTo(BaoEventFlow.RequestDialogue));
-            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Được thôi...", "Không, tôi cũng mệt mà.", "Investigate" }));
-            Assert.That(_view.Lines.Select(l => l.Text).Take(3), Is.EqualTo(new[]
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Được thôi...", "Không, tôi cũng mệt mà.", "Khoảng cách chạy", "Investigate" }));
+            Assert.That(_view.Lines.Select(l => l.Text).Take(2), Is.EqualTo(new[]
             {
-                "Này cậu bạn gì đó ơi, có thể cho tôi xin ngồi ghế được không?",
-                "Chuyện là tôi vừa tham gia cuộc thi chạy bộ, phải chạy tận 30km xuyên suốt từ Thủ Đức xuống Sài Gòn...",
-                "Nên là giờ tay chân tôi bủn rủn hết rồi.",
+                "Ê nhóc, cho anh ngồi ghế này được không?",
+                "Anh mới thi chạy Marathon nên giờ mệt vãi!",
             }));
         }
 
@@ -260,7 +275,7 @@ namespace CongQuaExpress.Tests.EditMode
         {
             ReachChoices();
             Choose(1);
-            Assert.That(_view.Lines.Last().Text, Is.EqualTo("À, không sao đâu. Tôi hỏi thử thôi."));
+            Assert.That(_view.Lines.Last().Text, Is.EqualTo("À, không sao đâu. Anh hỏi thử thôi."));
             Advance();
             Tick();
 
@@ -280,7 +295,7 @@ namespace CongQuaExpress.Tests.EditMode
         public void Investigate_OpensAfterTheDialogue_ExitReturnsToTheChoices_WatchUnlocksExpose()
         {
             ReachChoices();
-            Choose(2);
+            Choose(3);
             Assert.That(_investigate.IsActive, Is.False, "never inside the choice (DL-473)");
             Tick();
             Assert.That(_investigate.IsActive, Is.True);
@@ -294,7 +309,7 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(_runner.CurrentDialogueId, Is.EqualTo(BaoEventFlow.RequestDialogue), "DL-475: the request starts again");
             Assert.That(_view.Choices.Last().Last(), Is.EqualTo("Anh chỉ mới chạy 300m thôi mà..."));
 
-            Choose(3);
+            Choose(4);
             Advance();
             Advance();
             Advance();
@@ -309,14 +324,14 @@ namespace CongQuaExpress.Tests.EditMode
         public void Investigate_WithoutTheClue_TheChoicesStayTheSame_AndTheStoryCanStillEnd()
         {
             ReachChoices();
-            Choose(2);
+            Choose(3);
             Tick();
             _investigate.BeginHold("BAO_OUTFIT");
             _investigate.Tick(1f);
             _investigate.Exit();
             Tick();
 
-            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Được thôi...", "Không, tôi cũng mệt mà.", "Investigate" }));
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Được thôi...", "Không, tôi cũng mệt mà.", "Khoảng cách chạy", "Investigate" }));
             Choose(1);
             Advance();
             Tick();

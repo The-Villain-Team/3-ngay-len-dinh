@@ -58,8 +58,8 @@ namespace CongQuaExpress.Tests.PlayMode
 
             yield return ClickNpc(Girl);
             yield return WaitUntil(() => Dialogue.IsShowing && Dialogue.ChoiceCount > 0, "the girl's choices");
-            Assert.That(Choices, Is.EqualTo(new[] { "Chào bạn...", "Investigate", "Mà thôi." }),
-                "Investigate is always offered; no warning before the photos (DL-498)");
+            Assert.That(Choices, Is.EqualTo(new[] { "Chào bạn...", "Mà thôi.", "Investigate" }),
+                "Investigate is always offered; no warning before the photos (DL-498); the icon is listed last (DL-505)");
 
             yield return Choose("Mà thôi.");
             yield return WaitUntil(() => !Dialogue.IsShowing, "the dialogue to close after 'Mà thôi.' (DL-499)", 5f);
@@ -92,10 +92,10 @@ namespace CongQuaExpress.Tests.PlayMode
             yield return Tap(Keyboard.spaceKey);
             yield return WaitUntil(() => !Thought.IsShowing, "the thought to close", 5f);
 
-            // Walk next to the free seat T1-02 (past the girl on T1-03) and click it.
-            Seat target = FindSeat("T1-02");
+            // DL-505: car 1 is full, so walk to the free seat T2-04 in car 2 and click it.
+            Seat target = FindSeat("T2-04");
             yield return WalkTo(target.AnchorPosition.x);
-            yield return ClickSeat("T1-02");
+            yield return ClickSeat("T2-04");
             yield return WaitUntil(() => Prompt.IsShowing, "the seat-change prompt", 5f);
             Assert.That(Prompt.Title, Is.EqualTo("Bạn có muốn ngồi ghế này không?"));
             Assert.That(Prompt.ConfirmLabel, Is.EqualTo("Ngồi xuống (-1 ga)"));
@@ -105,10 +105,10 @@ namespace CongQuaExpress.Tests.PlayMode
             Assert.That(Player.CurrentSeat.HasValue, Is.False, "cancel: still standing");
             Assert.That(Station, Is.EqualTo(1), "cancel: no time");
 
-            yield return ClickSeat("T1-02");
+            yield return ClickSeat("T2-04");
             yield return WaitUntil(() => Prompt.IsShowing, "the prompt again", 5f);
             yield return ClickPromptButton("Ngồi xuống (-1 ga)");
-            yield return WaitUntil(() => Player.CurrentSeat.HasValue && Player.CurrentSeat.Value.ToString() == "T1-02", "the player to sit on T1-02");
+            yield return WaitUntil(() => Player.CurrentSeat.HasValue && Player.CurrentSeat.Value.ToString() == "T2-04", "the player to sit on T2-04");
             Assert.That(Player.CurrentSeat.Value, Is.Not.EqualTo(original));
             Assert.That(Station, Is.EqualTo(2), "confirm: exactly one station");
             yield return WaitUntil(() => Story.QuanEvent.IsCameo, "Quân to become a cameo (Báo got the seat)");

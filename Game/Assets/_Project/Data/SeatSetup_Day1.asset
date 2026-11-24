@@ -293,3 +293,38 @@ MonoBehaviour:
       _value: NPC_KHANH_GIRLFRIEND
     _status: 1
     _source: 'Rev B Sheet 3.4: near window confirmed there, seat number PROPOSED'
+  - _seat:
+      _value: T1-02
+    _kind: 0
+    _npc:
+      _value: BG_T1_02
+    _status: 1
+    _source: "DL-505 (user rule): car 1 is full, so B\xE1o's and Qu\xE2n's seat requests make sense; which seats: PROPOSED"
+  - _seat:
+      _value: T1-09
+    _kind: 0
+    _npc:
+      _value: BG_T1_09
+    _status: 1
+    _source: "DL-505 (user rule): car 1 is full, so B\xE1o's and Qu\xE2n's seat requests make sense; which seats: PROPOSED"
+  - _seat:
+      _value: T2-06
+    _kind: 0
+    _npc:
+      _value: BG_T2_06
+    _status: 1
+    _source: 'DL-505: one free seat left in this car, so the worker''s request makes sense once the player sits there; which seats: PROPOSED'
+  - _seat:
+      _value: T3-06
+    _kind: 0
+    _npc:
+      _value: BG_T3_06
+    _status: 1
+    _source: 'DL-505: one free seat left in this car, so the worker''s request makes sense once the player sits there; which seats: PROPOSED'
+  - _seat:
+      _value: T4-11
+    _kind: 0
+    _npc:
+      _value: BG_T4_11
+    _status: 1
+    _source: 'DL-505: one free seat left in this car, so the worker''s request makes sense once the player sits there; which seats: PROPOSED'

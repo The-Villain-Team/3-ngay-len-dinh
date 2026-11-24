@@ -309,6 +309,32 @@ All reversible; each is data or a constant.
 
 ---
 
+### ST-14: Repeat flirt, temporary HUD, stamina numbers: details chosen by Claude (DL-504) — **Open (PROPOSED, 2026-11-22)**
+
+1. Repeat-flirt thought wording (node `flirt_again_think`) and the flag ID `D1_GF_FLIRT_REJECTED`.
+2. HUD: top-right corner (top-left is used by the test scenes' debug text), bar 190 × 12, text 22 px, popup 1.6 s; hidden in Focus View and Ending, shown in Dialogue and Cutscene.
+3. ~~Stamina numbers~~ **Obsolete: stamina removed (DL-505).** The HUD now shows only Merit.
+- **Affects:** dialogue data, `HudView`.
+
+---
+
+### ST-15: Feedback round details chosen by Claude (DL-505) — **Open (PROPOSED, 2026-11-23)**
+
+1. **Talk time:** a "topic" = a choice that leads back to a choice list; farewells and Investigate don't count; counted per conversation
+   (restarts after Investigate); event dialogues, the three seat-request dialogues and a conversation that already paid
+   (`SPEND_STATIONS`, Khánh's "Có dịp gì quan trọng sao?") are not charged. Threshold 2 / cost 1 are constants in `TalkTimeRule`.
+2. **Full cars:** background passengers added on T1-02, T1-09, T2-06, T3-06, T4-11 (one free seat left in cars 2–4: T2-04, T3-04, T4-03).
+   Quân becomes a cameo (rather than waiting) if car 1 has a free seat at his check.
+3. **Nhi** stands 0.8 left of Quân (`EventConfig._girlStandOffsetX`). Her name is shown from the first line (before she introduces herself).
+4. **Pronouns:** Báo's own lines now use anh/em ("Anh hỏi thử thôi", "anh cũng hồi phục… Cảm ơn em"); the player's choice
+   "Không, tôi cũng mệt mà." is unchanged. Chương: greeting / menu / first leave line changed from anh/em to chú/con.
+   The first thought keeps your wording "Có vẻ anh ấy là nhân viên…" — should it be "chú ấy"?
+5. **Investigate icon:** placeholder magnifier drawn in code, 88 px, above the box's right edge (`DialogueBoxView` fields).
+6. **Voice acting** (Chương with a Western-region accent, Nhi): needs recorded audio; no audio playback for dialogue exists yet.
+- **Affects:** `TalkTimeRule`, `SeatSetup_Day1.asset`, `EventConfig`, dialogue data, `DialogueBoxView`.
+
+---
+
 ## 4. Technical architecture decisions
 
 <a id="ta-07"></a>

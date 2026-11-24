@@ -162,7 +162,8 @@ namespace CongQuaExpress.Systems
         private bool ShouldRequest() =>
             (_story.Get(StoryFlags.BaoSeatRefused) || _story.Get(StoryFlags.BaoExposed)) && !_story.Get(StoryFlags.BaoSeatGiven)
             && _originalSeat.IsValid && _seats.TryGetPlayerSeat(out SeatId seat) && seat == _originalSeat && _player.CurrentSeat == _originalSeat
-            && _seats.TryGetSeatOf(SeatOccupant.ForNpc(Girl), out _);
+            && _seats.TryGetSeatOf(SeatOccupant.ForNpc(Girl), out _)
+            && SeatRequestRule.PlayerCarIsFull(_seats); // DL-505: with a free seat in the car he would not ask (cameo instead)
 
         private void Begin()
         {

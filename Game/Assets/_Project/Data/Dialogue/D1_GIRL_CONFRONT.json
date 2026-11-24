@@ -1,13 +1,13 @@
 {
   "dialogueId": "D1_GIRL_CONFRONT",
   "nodes": [
-    { "id": "line1", "speaker": "Cô gái", "text": "Này cậu kia, sao cậu lại giữ ảnh của mình nhiều thế ấy hả?", "next": "line2" },
+    { "id": "line1", "speaker": "Nhi", "text": "Này cậu kia, sao cậu lại giữ ảnh của mình nhiều thế ấy hả?", "next": "line2" },
     { "id": "line2", "speaker": "Quân", "text": "Hả... hả sao cậu lại biết...", "next": "line3" },
-    { "id": "line3", "speaker": "Cô gái", "text": "Đừng nói nhiều, mau đưa cho mình xem thử.", "next": "line4_shock" },
-    { "id": "line4_shock", "speaker": "Cô gái", "text": "Trời, cậu chụp mình nhiều như vậy à...", "next": "line4_pause" },
+    { "id": "line3", "speaker": "Nhi", "text": "Đừng nói nhiều, mau đưa cho mình xem thử.", "next": "line4_shock" },
+    { "id": "line4_shock", "speaker": "Nhi", "text": "Trời, cậu chụp mình nhiều như vậy à...", "next": "line4_pause" },
     { "id": "line4_pause", "speaker": "Quân", "text": "...", "next": "line4_reveal" },
-    { "id": "line4_reveal", "speaker": "Cô gái", "text": "Thật ra... cũng đẹp đấy.", "next": "line5" },
-    { "id": "line5", "speaker": "Cô gái", "text": "Sau này cứ đường đường chính chính mà chụp hình cho mình nhé.", "next": "line6" },
+    { "id": "line4_reveal", "speaker": "Nhi", "text": "Thật ra... cũng đẹp đấy.", "next": "line5" },
+    { "id": "line5", "speaker": "Nhi", "text": "Sau này cứ đường đường chính chính mà chụp hình cho mình nhé.", "next": "line6" },
     { "id": "line6", "speaker": "Quân", "text": "Gì cơ... cậu, cậu nói thật sao. Tớ nhất định sẽ chụp cho cậu thật đẹp." }
   ]
 }

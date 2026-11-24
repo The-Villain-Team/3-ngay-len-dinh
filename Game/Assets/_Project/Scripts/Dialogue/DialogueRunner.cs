@@ -67,6 +67,9 @@ namespace CongQuaExpress.Dialogue
 
         public event Action<DialogueEndedArgs> DialogueEnded;
 
+        /// <summary>A shown choice was picked, raised before its effects run (DL-505: <see cref="TalkTimeRule"/> counts topics).</summary>
+        public event Action<DialogueChoice> ChoicePicked;
+
         public bool IsRunning => _dialogue != null;
 
         /// <summary>The running dialogue's ID, or <c>default</c> when idle (debug / tests).</summary>
@@ -190,6 +193,15 @@ namespace CongQuaExpress.Dialogue
             DialogueChoice choice = _visibleChoices[index];
             _visibleChoices.Clear(); // a second click on the same list must not run the effects twice
             int session = _session;
+
+            try
+            {
+                ChoicePicked?.Invoke(choice);
+            }
+            catch (Exception exception)
+            {
+                Debug.LogException(exception);
+            }
 
             RunEffects(choice.Effects);
 

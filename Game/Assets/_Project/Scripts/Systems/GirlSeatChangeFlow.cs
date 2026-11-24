@@ -17,14 +17,12 @@ namespace CongQuaExpress.Systems
     /// <item><b>Start:</b> the warning choice records <c>GIRL_CONFRONT_QUAN</c> (argument: the protagonist's closing thought). After the
     /// warning dialogue completed, the event is triggered; it starts when the mode is Gameplay, nothing is locked, no dialogue runs and
     /// Investigate is closed.</item>
-    /// <item><b>Destination:</b> exactly the configured seat beside Quân (<see cref="EventConfig.QuanStandSeat"/>, T1-09). There is no
-    /// other seat and no "stand beside him" substitute. If the girl is not seated, Quân is not in the train, or the destination is not
-    /// Free, the event <b>fails</b> before anything changes: she keeps her seat, no confrontation, no time ("failed: …").</item>
-    /// <item><b>Seat change</b> (Cutscene mode, camera framed on the destination): her old seat is released (Free), the destination is
-    /// Reserved for her (nobody else can take it while she walks), she walks there (timeout: placed), then occupies it
-    /// (<c>OccupiedByNpc</c>). If the destination cannot be occupied, she goes back to her old seat when it is still Free and the event
-    /// fails. She never holds two seats and no seat is left Reserved.</item>
-    /// <item><b>Listening (PROPOSED, DL-502):</b> once she sits, the protagonist stands up and thinks <see cref="ListenThought"/>; the
+    /// <item><b>Destination (user decision, DL-505; replaces DL-494):</b> Nhi <b>stands</b> beside the standing Quân, at Quân's position
+    /// + <see cref="EventConfig.GirlStandOffsetX"/>; no seat is needed, so the car can be full. If she is not seated or Quân is not in the
+    /// train, the event <b>fails</b> before anything changes: she keeps her seat, no confrontation, no time ("failed: …").</item>
+    /// <item><b>Moving</b> (Cutscene mode, camera framed between them): her old seat is released (Free), she walks to the standing point
+    /// (timeout: placed). She holds no seat afterwards.</item>
+    /// <item><b>Listening (PROPOSED, DL-502):</b> once she stands beside him, the protagonist stands up and thinks <see cref="ListenThought"/>; the
     /// confrontation starts only when the player clicks the girl or Quân (<see cref="TryListen"/>).</item>
     /// <item><b>Confrontation:</b> <c>D1_GIRL_CONFRONT</c>, then the closing thought; afterwards every free seat of her carriage is
     /// taken by background passengers (<see cref="CarriageFilled"/>, PROPOSED, DL-502). No Merit (GDD §11.2 "Xem cảnh đối thoại Quân: 0").</item>
@@ -60,7 +58,6 @@ namespace CongQuaExpress.Systems
 
         private string _closingThought = string.Empty;
         private SeatId _oldSeat;
-        private SeatId _target;
         private float _targetX;
         private GameModeHandle _cutscene;
         private IDisposable _cameraHandle;
@@ -99,8 +96,11 @@ namespace CongQuaExpress.Systems
 
         public string Outcome { get; private set; } = string.Empty;
 
-        /// <summary>The seat she moved to; invalid until she occupies the destination.</summary>
-        public SeatId TargetSeat => _target;
+        /// <summary>The seat she left; invalid until she leaves it.</summary>
+        public SeatId OldSeat => _oldSeat;
+
+        /// <summary>Her standing point beside Quân (x); valid once she started moving.</summary>
+        public float StandX => _targetX;
 
         public EventRunState State => _director.GetState(EventIds.GirlSeatChange);
 
@@ -127,16 +127,6 @@ namespace CongQuaExpress.Systems
             return true;
         }
 
-        /// <summary>The destination seat from the configuration (T1-09); invalid when not configured.</summary>
-        public SeatId DestinationSeat
-        {
-            get
-            {
-                string name = _config != null ? _config.QuanStandSeat : string.Empty;
-                return string.IsNullOrWhiteSpace(name) ? default : new SeatId(name);
-            }
-        }
-
         public void Tick(float deltaTime)
         {
             if (_startDialogue && !_runner.IsRunning && !_investigate.IsActive)
@@ -154,7 +144,7 @@ namespace CongQuaExpress.Systems
             if (_timer <= 0f && Step == GirlSeatChangeStep.Walking)
             {
                 _timer = 0f;
-                Debug.LogWarning("[GirlSeatChange] Walk timed out; the girl is placed at the destination seat.");
+                Debug.LogWarning("[GirlSeatChange] Walk timed out; Nhi is placed beside Quân.");
                 _mover.Place(Girl, new Vector2(_targetX, _floorY));
                 Arrived();
             }
@@ -169,7 +159,7 @@ namespace CongQuaExpress.Systems
 
         public string Describe() =>
             $"Girl seat change: {State}, step {Step}{(Outcome.Length > 0 ? ", outcome " + Outcome : string.Empty)}" +
-            (_target.IsValid ? $", seat {_target}" : string.Empty);
+            (_oldSeat.IsValid ? $", left {_oldSeat}" : string.Empty);
 
         private void OnConfrontCommand(string closingThought)
         {
@@ -183,13 +173,6 @@ namespace CongQuaExpress.Systems
 
         private void Begin()
         {
-            SeatId destination = DestinationSeat;
-            if (!destination.IsValid || !_seats.IsRegistered(destination) || !_seats.TryGetAnchorPosition(destination, out Vector2 anchor))
-            {
-                Fail("the destination seat is not configured");
-                return;
-            }
-
             if (!_seats.TryGetSeatOf(GirlOccupant, out _oldSeat) || _seats.GetOccupant(_oldSeat) != GirlOccupant
                 || _seats.GetState(_oldSeat) != SeatState.OccupiedByNpc)
             {
@@ -197,32 +180,17 @@ namespace CongQuaExpress.Systems
                 return;
             }
 
-            if (!_mover.TryGetPosition(QuanEventFlow.Quan, out _) || !_mover.TryGetPosition(Girl, out _))
+            if (!_mover.TryGetPosition(QuanEventFlow.Quan, out Vector2 quan) || !_mover.TryGetPosition(Girl, out _))
             {
                 Fail("Quân or the girl is not in the train");
                 return;
             }
 
-            if (_seats.GetState(destination) != SeatState.Free)
-            {
-                // Checked before anything changes: she keeps her seat, nothing is pretended.
-                Fail($"{destination} is not free ({_seats.GetState(destination)}, {_seats.GetOccupant(destination)})");
-                return;
-            }
-
-            // Old seat first (she may hold only one seat), then the reservation of the destination.
             _seats.Release(_oldSeat, GirlOccupant);
-            if (_seats.Reserve(destination, GirlOccupant) != SeatRequestResult.Accepted)
-            {
-                _seats.TryOccupy(_oldSeat, GirlOccupant);
-                Fail($"{destination} could not be reserved");
-                return;
-            }
-
-            _targetX = anchor.x;
+            _targetX = quan.x + (_config != null ? _config.GirlStandOffsetX.Value : EventConfig.DefaultGirlStandOffsetX);
             _cutscene = _gameState.EnterMode(GameMode.Cutscene, this);
-            FrameCamera(anchor.x);
-            Debug.Log($"[GirlSeatChange] The girl leaves {_oldSeat} and goes to {destination} at x {_targetX:0.00}.");
+            FrameCamera(_targetX);
+            Debug.Log($"[GirlSeatChange] Nhi leaves {_oldSeat} and goes to stand beside Quân at x {_targetX:0.00}.");
             if (_mover.MoveTo(Girl, _targetX))
             {
                 Step = GirlSeatChangeStep.Walking;
@@ -245,22 +213,6 @@ namespace CongQuaExpress.Systems
         private void Arrived()
         {
             _timer = 0f;
-            SeatId destination = DestinationSeat;
-            SeatRequestResult result = _seats.TryOccupy(destination, GirlOccupant);
-            if (result != SeatRequestResult.Accepted)
-            {
-                if (_seats.GetState(destination) == SeatState.Reserved && _seats.GetOccupant(destination) == GirlOccupant)
-                {
-                    _seats.Release(destination, GirlOccupant);
-                }
-
-                bool back = _seats.TryOccupy(_oldSeat, GirlOccupant) == SeatRequestResult.Accepted
-                    && _seats.TryGetAnchorPosition(_oldSeat, out Vector2 oldAnchor) && _mover.Place(Girl, new Vector2(oldAnchor.x, _floorY));
-                Fail($"{destination} could not be occupied ({result}); " + (back ? $"she is back on {_oldSeat}" : "her old seat is taken, she stands"));
-                return;
-            }
-
-            _target = destination;
             _mover.Place(Girl, new Vector2(_targetX, _floorY));
             ReleaseCutscene();
             _cameraHandle?.Dispose();
@@ -268,7 +220,7 @@ namespace CongQuaExpress.Systems
             Step = GirlSeatChangeStep.AwaitingPlayer;
             _standUp?.Invoke();
             _thought?.ShowThought(ListenThought);
-            Debug.Log("[GirlSeatChange] She sits beside Quân; waiting for the player to click her or Quân.");
+            Debug.Log("[GirlSeatChange] Nhi stands beside Quân; waiting for the player to click her or Quân.");
         }
 
         private void StartConfrontation()
@@ -312,13 +264,13 @@ namespace CongQuaExpress.Systems
             int cost = EventConfig.Stations(_config, c => c.GirlSeatChangeStationCost, 1);
             if (_journey != null && cost > 0)
             {
-                _journey.Spend(cost, "Cô gái đổi chỗ sang ngồi cạnh Quân", EventIds.GirlSeatChange);
+                _journey.Spend(cost, "Nhi sang đứng cạnh Quân", EventIds.GirlSeatChange);
             }
         }
 
         private void FillCarriage()
         {
-            string name = _target.Value;
+            string name = _oldSeat.Value;
             int dash = name.IndexOf('-');
             string carriage = dash > 0 ? name.Substring(0, dash + 1) : string.Empty;
             var filled = new List<KeyValuePair<SeatId, SeatOccupant>>();

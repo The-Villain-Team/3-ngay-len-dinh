@@ -27,7 +27,6 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(tuning.Merit, Is.Not.Null);
             Assert.That(tuning.Ui, Is.Not.Null);
             Assert.That(tuning.Player, Is.Not.Null);
-            Assert.That(tuning.Stamina, Is.Not.Null);
             Assert.That(tuning.Interaction, Is.Not.Null);
             Assert.That(tuning.Camera, Is.Not.Null);
             Assert.That(tuning.Investigate, Is.Not.Null);
@@ -38,7 +37,7 @@ namespace CongQuaExpress.Tests.EditMode
         public void EveryTunedValue_HasASource_AndPositiveTimesAndRates()
         {
             var tuning = AssetDatabase.LoadAssetAtPath<TuningConfig>(Tuning);
-            var sections = new ScriptableObject[] { tuning.Player, tuning.Stamina, tuning.Interaction, tuning.Camera, tuning.Investigate, tuning.Timer };
+            var sections = new ScriptableObject[] { tuning.Player, tuning.Interaction, tuning.Camera, tuning.Investigate, tuning.Timer };
             int count = 0;
             foreach (ScriptableObject section in sections)
             {
@@ -60,8 +59,9 @@ namespace CongQuaExpress.Tests.EditMode
             }
 
             // 23 train-slice values + 3 Investigate values added by P1-30 (attempt budget, Focus View size and offset)
-            // + 2 Investigate screen values added by P1-31 (NPC height share, NPC screen position).
-            Assert.That(count, Is.EqualTo(28));
+            // + 2 Investigate screen values added by P1-31 (NPC height share, NPC screen position)
+            // − 11 Stamina values (stamina removed, DL-505).
+            Assert.That(count, Is.EqualTo(17));
         }
 
         [Test]
@@ -71,10 +71,6 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(tuning.Player.HoldToStandSeconds.Value, Is.EqualTo(0.45f));
             Assert.That(tuning.Player.HoldToStandSeconds.Status, Is.EqualTo(ConfigValueStatus.BaselineForTesting));
             Assert.That(tuning.Player.StandUpSeconds.Value, Is.EqualTo(0.5f));
-            Assert.That(tuning.Stamina.MoveDrainPerSecond.Value, Is.EqualTo(0.8f));
-            Assert.That(tuning.Stamina.IdleDrainPerSecond.Value, Is.EqualTo(0.2f));
-            Assert.That(tuning.Stamina.SitRegenPerSecond.Value, Is.EqualTo(1f));
-            Assert.That(tuning.Stamina.PauseDuringCutscene.Status, Is.EqualTo(ConfigValueStatus.Tbd));
             Assert.That(tuning.Interaction.GetRange(false), Is.EqualTo(1.5f).Within(1e-5f));
             Assert.That(tuning.Interaction.GetRange(true), Is.EqualTo(3.4f).Within(1e-5f));
             Assert.That(tuning.Camera.OrthographicSize.Value, Is.EqualTo(2.925f));
@@ -84,7 +80,7 @@ namespace CongQuaExpress.Tests.EditMode
         }
 
         [Test]
-        public void SeatSetup_StartsThePlayerOnT1_04_AndLeavesFreeSeatsInEveryCar()
+        public void SeatSetup_StartsThePlayerOnT1_04_Car1IsFull_OtherCarsKeepOneFreeSeat()
         {
             var setup = AssetDatabase.LoadAssetAtPath<SeatSetupConfig>(Setup);
             Assert.That(setup.PlayerStartSeat, Is.EqualTo(new SeatId("T1-04")));
@@ -111,8 +107,9 @@ namespace CongQuaExpress.Tests.EditMode
                     }
                 }
 
-                Assert.That(free, Is.GreaterThan(0), $"car {car} needs free seats (DL-207)");
-                Assert.That(free, Is.LessThan(6), $"most seats of car {car} are occupied (DL-207)");
+                // DL-505: seat requests only make sense in a full car. Car 1 (start, Báo, Quân) is full apart from the player's seat;
+                // each other car keeps exactly one free seat for the player, which makes that car full once the player sits there.
+                Assert.That(free, Is.EqualTo(car == 1 ? 0 : 1), $"car {car} free seats (DL-505)");
             }
         }
 
