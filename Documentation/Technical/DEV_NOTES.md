@@ -88,6 +88,7 @@ No seated pose yet.
 
 ## Story state, Merit, time
 - Flags: `Systems/StoryFlags.cs` (catalog; unknown flags rejected; a new flag also goes into `StoryStateTests.Catalog_ContainsExactlyTheApprovedFlags`), `StoryState.Get/Set`, `FlagChanged`.
+- Multi-flag clues (AND): `Systems/Day3StoryRules` (host-built, listens to `FlagChanged`, sets derived stored flags; Phase D adds the thieves link and the Thiên Ân referral; the host calls `Evaluate()` when Merit or the day changes; day Merit = `StorySystemsHost.DayMerit`). Composite flags are OR only.
 - Merit: `Systems/MeritAwards.cs` IDs + values in `Data/MeritConfig.asset`; `MeritLedger.Award(id)`, `DailyMerit`.
 - Time = stations, not seconds (DL-488): `TrainJourney.Spend(stations, reason, onceKey)`, `CurrentStationIndex`, `StationArrived`.
   Costs live in `Data/EventConfig.asset` (`EventConfig.Stations(config, c => c.X, default)`). Worker (DL-503): triggered at

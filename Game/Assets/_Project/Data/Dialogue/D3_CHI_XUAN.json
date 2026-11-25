@@ -1,0 +1,19 @@
+{
+  "dialogueId": "D3_CHI_XUAN",
+  "nodes": [
+    { "id": "start", "speaker": "NVC (nghĩ)", "text": "[PLACEHOLDER] Mẹ của bé Bi, đưa con đi Suối Tiên.", "next": "menu" },
+    {
+      "id": "menu",
+      "speaker": "Chị Xuân",
+      "text": "[PLACEHOLDER] (Chị nhìn con, rồi quay sang anh mỉm cười.)",
+      "choices": [
+        { "text": "Chị đưa bé đi chơi ạ?", "next": "trip_nvc" },
+        { "text": "Mà thôi.", "next": "bye" }
+      ]
+    },
+    { "id": "trip_nvc", "speaker": "NVC", "text": "[PLACEHOLDER] Chị đưa bé đi chơi ạ?", "next": "trip_xuan_1" },
+    { "id": "trip_xuan_1", "speaker": "Chị Xuân", "text": "[PLACEHOLDER] Ừ, hai mẹ con đi Suối Tiên. Bé mong lắm.", "next": "trip_xuan_2" },
+    { "id": "trip_xuan_2", "speaker": "Chị Xuân", "text": "[PLACEHOLDER] Ba cháu thường xuyên vắng nhà vì công việc, nên chỉ có hai mẹ con thôi.", "next": "menu" },
+    { "id": "bye", "speaker": "Chị Xuân", "text": "[PLACEHOLDER] Ừ, cảm ơn em nhé." }
+  ]
+}

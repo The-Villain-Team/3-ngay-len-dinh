@@ -1,0 +1,25 @@
+{
+  "npcId": "NPC_GIA_HUY",
+  "spots": [
+    {
+      "id": "HUY_BANDAGE",
+      "region": { "x": -0.55, "y": 1.2, "width": 0.4, "height": 0.4 },
+      "clue": "true",
+      "info": "[PLACEHOLDER] Tay trái băng gạc. Nhưng hắn than đau tay phải.",
+      "thought": "[PLACEHOLDER] Đau tay phải mà lại băng tay trái? Lạ thật.",
+      "effects": [
+        { "type": "SetFlag", "flag": "D3_HUY_BANDAGE_MISMATCH", "value": "true" }
+      ]
+    },
+    {
+      "id": "HUY_TATTOO",
+      "region": { "x": 0.15, "y": 1.2, "width": 0.4, "height": 0.4 },
+      "clue": "true",
+      "info": "[PLACEHOLDER] Tay phải có một hình xăm.",
+      "thought": "[PLACEHOLDER] Hình xăm này... mình sẽ nhớ nó.",
+      "effects": [
+        { "type": "SetFlag", "flag": "D3_HUY_TATTOO", "value": "true" }
+      ]
+    }
+  ]
+}

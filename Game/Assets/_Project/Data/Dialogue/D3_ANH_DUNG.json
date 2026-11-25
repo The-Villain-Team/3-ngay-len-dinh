@@ -1,0 +1,53 @@
+{
+  "dialogueId": "D3_ANH_DUNG",
+  "firstNode": "open_first",
+  "openings": [
+    { "condition": "D3_DUNG_CONVINCED", "node": "after" },
+    { "condition": "", "node": "menu" }
+  ],
+  "nodes": [
+    { "id": "open_first", "speaker": "NVC (nghĩ)", "text": "[PLACEHOLDER] Người đàn ông trung niên, trông mệt mỏi và buồn bã.", "next": "menu" },
+    {
+      "id": "menu",
+      "speaker": "Anh Dũng",
+      "text": "[PLACEHOLDER] (Anh nhìn ra cửa sổ, vẻ mặt mệt mỏi.)",
+      "choices": [
+        { "text": "Anh có vẻ mệt, anh ổn chứ?", "next": "tired_nvc" },
+        {
+          "text": "Vợ con anh cũng đang trên tàu.",
+          "condition": "D3_DUNG_IS_BI_FATHER",
+          "next": "family_nvc"
+        },
+        {
+          "text": "Investigate",
+          "effects": [ { "type": "Command", "command": "OPEN_INVESTIGATE", "args": "NPC_ANH_DUNG" } ]
+        },
+        { "text": "Mà thôi.", "next": "bye" }
+      ]
+    },
+    { "id": "tired_nvc", "speaker": "NVC", "text": "[PLACEHOLDER] Anh có vẻ mệt, anh ổn chứ?", "next": "tired_dung" },
+    { "id": "tired_dung", "speaker": "Anh Dũng", "text": "[PLACEHOLDER] Ừ, công việc dạo này nhiều quá em ạ.", "next": "menu" },
+    { "id": "family_nvc", "speaker": "NVC", "text": "[PLACEHOLDER] Vợ con anh cũng đang trên tàu này đó, họ đang đi Suối Tiên.", "next": "family_dung_1" },
+    { "id": "family_dung_1", "speaker": "Anh Dũng", "text": "[PLACEHOLDER] Hả? Hai mẹ con đi Suối Tiên mà không nói với anh sao...", "next": "advice" },
+    {
+      "id": "advice",
+      "speaker": "Anh Dũng",
+      "text": "[PLACEHOLDER] (Anh siết chặt chiếc huy hiệu mặt trời trên áo.)",
+      "choices": [
+        {
+          "text": "Gia đình quan trọng hơn công việc, anh hãy đi cùng họ.",
+          "effects": [
+            { "type": "SetFlag", "flag": "D3_DUNG_CONVINCED", "value": "true" },
+            { "type": "AwardMerit", "awardId": "D3_MERIT_DUNG_CONVINCED" }
+          ],
+          "next": "convinced_dung_1"
+        },
+        { "text": "Mà thôi, em xin lỗi.", "next": "menu" }
+      ]
+    },
+    { "id": "convinced_dung_1", "speaker": "Anh Dũng", "text": "[PLACEHOLDER] Em nói đúng. Anh xin nghỉ việc ngay bây giờ.", "next": "convinced_dung_2" },
+    { "id": "convinced_dung_2", "speaker": "Anh Dũng", "text": "[PLACEHOLDER] Anh sẽ đi Suối Tiên cùng hai mẹ con. Cảm ơn em." },
+    { "id": "after", "speaker": "Anh Dũng", "text": "[PLACEHOLDER] Anh đã xin nghỉ rồi. Giờ anh đi tìm hai mẹ con đây." },
+    { "id": "bye", "speaker": "Anh Dũng", "text": "[PLACEHOLDER] Ừ." }
+  ]
+}

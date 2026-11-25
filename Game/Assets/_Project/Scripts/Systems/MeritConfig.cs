@@ -12,6 +12,12 @@ namespace CongQuaExpress.Systems
     {
         [SerializeField] private List<MeritAwardDefinition> _awards = new List<MeritAwardDefinition>();
 
+        [Tooltip("Day 3 Merit needed before Thiên Ân befriends the player and mentions the job (DL-513; BASELINE FOR TESTING).")]
+        [SerializeField, Min(0)] private int _thienAnReferralThreshold = 3;
+
         public IReadOnlyList<MeritAwardDefinition> Awards => _awards;
+
+        /// <summary>Merit earned during day 3 that unlocks Thiên Ân's referral (PROPOSED value 3).</summary>
+        public int ThienAnReferralThreshold => _thienAnReferralThreshold;
     }
 }

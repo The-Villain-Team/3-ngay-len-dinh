@@ -87,6 +87,9 @@ namespace CongQuaExpress.Systems
         /// <summary>Talking costs time (DL-505).</summary>
         public TalkTimeRule TalkTime { get; private set; }
 
+        /// <summary>Day 3 derived clue flags (DL-512).</summary>
+        public Day3StoryRules Day3Rules { get; private set; }
+
         /// <summary>Null when no confirmation prompt is assigned.</summary>
         public SeatChangeConfirmation SeatChange { get; private set; }
 
@@ -135,8 +138,21 @@ namespace CongQuaExpress.Systems
             }
 
             CurrentDay = clamped;
+            if (_built)
+            {
+                _meritAtDayStart = Merit.DailyMerit;
+                Day3Rules.Evaluate();
+            }
+
             DayChanged?.Invoke(CurrentDay);
         }
+
+        private int _meritAtDayStart;
+
+        /// <summary>Merit earned since the current day started (D4, DL-513; <c>IMeritLedger</c> unchanged).</summary>
+        public int DayMerit => Merit == null ? 0 : Merit.DailyMerit - _meritAtDayStart;
+
+        private void OnMeritChangedForRules(int dailyMerit) => Day3Rules.Evaluate();
 
         /// <summary>The Day 1 story events (Báo, Quân, the girl, the worker) start only on day 1.</summary>
         private bool IsDayOne() => CurrentDay == 1;
@@ -146,6 +162,9 @@ namespace CongQuaExpress.Systems
             // Start, not Awake: the Seat System and the player have finished their own set-up by now.
             StoryState = new StoryState();
             Merit = new MeritLedger(_tuning.Merit);
+            _meritAtDayStart = Merit.DailyMerit;
+            Day3Rules = new Day3StoryRules(StoryState, () => DayMerit, _tuning.Merit.ThienAnReferralThreshold);
+            Merit.DailyMeritChanged += OnMeritChangedForRules;
             Director = new EventDirector(new ConditionEvaluator(StoryState));
             Journey = new TrainJourney();
             Journey.StationArrived += Director.NotifyStationArrived;
@@ -307,6 +326,8 @@ namespace CongQuaExpress.Systems
             BaoEvent?.Dispose();
             Journey.StationArrived -= Director.NotifyStationArrived;
             TalkTime.Dispose();
+            Merit.DailyMeritChanged -= OnMeritChangedForRules;
+            Day3Rules.Dispose();
             Runner.Dispose();
             Director.Dispose();
             _built = false;

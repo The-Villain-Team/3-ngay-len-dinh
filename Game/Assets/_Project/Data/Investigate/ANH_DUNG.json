@@ -1,0 +1,15 @@
+{
+  "npcId": "NPC_ANH_DUNG",
+  "spots": [
+    {
+      "id": "DUNG_BADGE",
+      "region": { "x": -0.3, "y": 1.5, "width": 0.4, "height": 0.4 },
+      "clue": "true",
+      "info": "[PLACEHOLDER] Huy hiệu hình mặt trời trên áo anh.",
+      "thought": "[PLACEHOLDER] Huy hiệu mặt trời... giống hình trong bức tranh của bé.",
+      "effects": [
+        { "type": "SetFlag", "flag": "D3_DUNG_BADGE_SEEN", "value": "true" }
+      ]
+    }
+  ]
+}
