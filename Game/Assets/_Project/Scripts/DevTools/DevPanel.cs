@@ -1,145 +1,539 @@
-using System.Text;
+using System;
+using System.Collections.Generic;
+using CongQuaExpress.Core;
+using CongQuaExpress.Interaction;
+using CongQuaExpress.NPC;
+using CongQuaExpress.Player;
 using CongQuaExpress.Systems;
+using CongQuaExpress.UI;
+using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 namespace CongQuaExpress.DevTools
 {
     /// <summary>
-    /// In-game developer panel for test scenes (not gameplay). F1 shows or hides it. Every button calls an existing API of the
-    /// production <see cref="StorySystemsHost"/>: reload the scene (full reset), new day, Investigate budget, advance one station,
-    /// the opening departure (<see cref="StationArrivalStub"/>), and toggling story flags. It also shows the day's state read-only
-    /// (station, Merit, budget, event states). It replaces the old F5 (departure) and F9 (new day) keys.
-    /// <para>Compiled to nothing outside the Editor and debug (Development) builds (the component stays so scenes keep their reference).
-    /// Clicks on the panel also reach the game behind it: hide the panel before testing clicks.</para>
+    /// In-game developer panel (user request 2026-11-25, DL-509; layout and tools PROPOSED). Test only: it exists in the Editor and in
+    /// development builds, never in a release build. F1 or the small "DEV" button opens/closes it. Builds its own canvas in code.
+    /// <list type="bullet">
+    /// <item><b>Ngày:</b> previous / next day buttons are placeholders (only day 1 exists); "Hồi lượt Investigate" calls the host's
+    /// day-transition hook (same as F9).</item>
+    /// <item><b>Tàu:</b> move to the next station (<see cref="TrainJourney.AdvanceTo"/>, not counted as time spent; station events
+    /// trigger as usual).</item>
+    /// <item><b>Di chuyển:</b> stand up, jump to a car, or jump next to an NPC and click him/her (the normal click path).</item>
+    /// <item><b>Hội thoại / mini game:</b> abort a stuck dialogue, start the photo mini game.</item>
+    /// <item><b>Tốc độ game</b> ×1 / ×2 / ×4, <b>chơi lại</b> the scene, and a toggle for every stored story flag.</item>
+    /// </list>
+    /// It only calls public APIs of the production systems; it adds no gameplay rule.
     /// </summary>
+    [DisallowMultipleComponent]
     public sealed class DevPanel : MonoBehaviour
     {
+        private const float PanelWidth = 560f;
+        private const float RowHeight = 46f;
+        private const float NpcSideOffset = 1.1f;
+
         [SerializeField] private StorySystemsHost _story;
+        [SerializeField] private PlayerController _player;
+        [SerializeField] private InteractionRouterHost _router;
+        [Tooltip("Font with Vietnamese glyphs. Empty: taken from the first text in the scene.")]
+        [SerializeField] private TMP_FontAsset _font;
+        [SerializeField] private int _sortingOrder = 900;
 
-#if UNITY_EDITOR || DEBUG
-        private const float Width = 340f;
+        private static readonly Color PanelColor = new Color(0.08f, 0.09f, 0.12f, 0.94f);
+        private static readonly Color ButtonColor = new Color(0.22f, 0.25f, 0.32f, 1f);
+        private static readonly Color OnColor = new Color(0.2f, 0.55f, 0.3f, 1f);
+        private static readonly Color HeaderColor = new Color(1f, 0.82f, 0.35f, 1f);
 
-        private bool _visible;
-        private bool _showFlags;
-        private Vector2 _scroll;
+        private RectTransform _panel;
+        private RectTransform _content;
+        private TMP_Text _status;
+        private TMP_Text _message;
+        private readonly List<(StoryFlagId Flag, Image Background, TMP_Text Label)> _flagRows = new List<(StoryFlagId, Image, TMP_Text)>();
+        private readonly List<(float Scale, Image Background)> _speedRows = new List<(float, Image)>();
+        private bool _built;
+
+        public bool IsOpen => _panel != null && _panel.gameObject.activeSelf;
+
+        /// <summary>Opens or closes the panel (F1 / the DEV button; also for tools).</summary>
+        public void Toggle()
+        {
+            if (!EnsureBuilt())
+            {
+                return;
+            }
+
+            _panel.gameObject.SetActive(!_panel.gameObject.activeSelf);
+            Refresh();
+        }
+
+        private void Awake()
+        {
+            if (!Debug.isDebugBuild)
+            {
+                Destroy(gameObject); // never in a release build
+            }
+        }
+
+        private void OnDestroy()
+        {
+            Time.timeScale = 1f;
+        }
 
         private void Update()
         {
             Keyboard keyboard = Keyboard.current;
             if (keyboard != null && keyboard.f1Key.wasPressedThisFrame)
             {
-                _visible = !_visible;
+                Toggle();
+            }
+
+            if (IsOpen)
+            {
+                Refresh();
             }
         }
 
-        private void OnGUI()
+        // ---------- Actions ----------
+
+        private void DayPlaceholder(string which) => Say($"{which}: chưa có chức năng (hiện mới làm Ngày 1).");
+
+        private void RefillInvestigate()
         {
-            if (!_visible || _story == null || _story.StoryState == null || _story.Journey == null)
+            _story.BeginNewDay();
+            Say("Đã hồi lượt Investigate (hook ngày mới, như F9).");
+        }
+
+        private void NextStation()
+        {
+            TrainJourney journey = _story.Journey;
+            if (journey.IsAtFinalStation)
+            {
+                Say("Tàu đã ở ga cuối.");
+                return;
+            }
+
+            journey.AdvanceTo(journey.CurrentStationIndex + 1, "dev panel");
+            Say("Tàu đến ga: " + journey.CurrentStationName);
+        }
+
+        private void StandUp()
+        {
+            if (!_player.CurrentSeat.HasValue)
+            {
+                Say("Nhân vật đang đứng rồi.");
+                return;
+            }
+
+            _player.RequestStandUp();
+            Say("Đang đứng dậy...");
+        }
+
+        private void GoToCar(int car)
+        {
+            Transform floor = FindFloor(car);
+            if (floor != null && Teleport(floor.position.x))
+            {
+                Say($"Đã đến toa {car}.");
+            }
+        }
+
+        private void TalkTo(NpcActor npc)
+        {
+            if (npc == null || !Teleport(npc.transform.position.x - NpcSideOffset))
             {
                 return;
             }
 
-            // Scale the whole IMGUI up so the buttons are easy to hit (about 2.7x at 1080p).
-            float scale = Mathf.Max(1f, Screen.height / 400f);
-            Matrix4x4 previous = GUI.matrix;
-            GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
-            GUILayout.BeginArea(new Rect(8f, 8f, Width, Screen.height / scale - 16f), GUI.skin.box);
-            _scroll = GUILayout.BeginScrollView(_scroll);
-            GUILayout.Label("DEV PANEL (F1 to hide)");
-
-            GUILayout.Label(BuildStatus());
-
-            GUILayout.Space(6f);
-            if (GUILayout.Button("Reload scene (full reset)"))
-            {
-                ReloadScene();
-            }
-
-            if (GUILayout.Button("Trigger departure (Bến Thành)"))
-            {
-                StationArrivalStub stub = FindAnyObjectByType<StationArrivalStub>();
-                if (stub != null)
-                {
-                    stub.Fire();
-                }
-                else
-                {
-                    Debug.LogWarning("[DevPanel] No StationArrivalStub in the scene.", this);
-                }
-            }
-
-            if (GUILayout.Button("Advance 1 station"))
-            {
-                _story.Journey.Spend(1, "dev panel");
-            }
-
-            if (GUILayout.Button("New day (day +1, restores Investigate budget)"))
-            {
-                _story.BeginNewDay();
-            }
-
-            GUILayout.BeginHorizontal();
-            for (int day = 1; day <= StorySystemsHost.LastDay; day++)
-            {
-                if (GUILayout.Button("Set day " + day))
-                {
-                    _story.SetDay(day);
-                }
-            }
-
-            GUILayout.EndHorizontal();
-
-            GUILayout.Space(6f);
-            _showFlags = GUILayout.Toggle(_showFlags, "Story flags (changing one can trigger events)");
-            if (_showFlags)
-            {
-                StoryState flags = _story.StoryState;
-                foreach (StoryFlagDefinition definition in flags.Definitions)
-                {
-                    if (definition.IsComposite)
-                    {
-                        continue;
-                    }
-
-                    bool value = flags.Get(definition.Id);
-                    bool toggled = GUILayout.Toggle(value, definition.Id.ToString());
-                    if (toggled != value)
-                    {
-                        flags.Set(definition.Id, toggled);
-                    }
-                }
-            }
-
-            GUILayout.EndScrollView();
-            GUILayout.EndArea();
-            GUI.matrix = previous;
+            InteractionResult result = _router.Router.TryInteract(npc);
+            Say(result == InteractionResult.Accepted ? $"Đang nói chuyện với {npc.Npc}." : $"{npc.Npc}: không mở được ({result}).");
         }
 
-        private string BuildStatus()
+        private void AbortDialogue()
         {
-            var text = new StringBuilder();
-            text.Append("Day: ").Append(_story.CurrentDay).Append('\n');
-            text.AppendLine(_story.Journey.Describe());
-            text.Append("Merit today: ").Append(_story.Merit.DailyMerit).Append(" (read-only; reload the scene to reset)\n");
-            text.Append("Investigate: ").Append(_story.InvestigateBudget.Remaining).Append('/').Append(_story.InvestigateBudget.Limit)
-                .Append(" (day ").Append(_story.InvestigateBudget.Day).Append(")\n");
-            text.Append(_story.Director.DescribeEvents());
-            return text.ToString();
+            if (!_story.Runner.IsRunning)
+            {
+                Say("Không có hội thoại nào đang mở.");
+                return;
+            }
+
+            _story.Runner.Abort();
+            Say("Đã đóng hội thoại (Aborted).");
         }
 
-        private static void ReloadScene()
+        private void StartPhotoGame()
         {
+            if (_story.PhotoMinigame == null)
+            {
+                Say("Scene không có NPC chụp ảnh.");
+                return;
+            }
+
+            if (_story.StoryState.Get(StoryFlags.PhotoDone))
+            {
+                Say("Đã chơi rồi: tắt cờ D1_PHOTO_DONE (và D1_PHOTO_SHARP_*) để chơi lại.");
+                return;
+            }
+
+            CommandResult result = _story.Director.Commands.Execute(new CommandId(CommandIds.StartPhotoMinigame), string.Empty);
+            Say("Mini game chụp ảnh: " + result);
+        }
+
+        private void SetSpeed(float scale)
+        {
+            Time.timeScale = scale;
+            Say($"Tốc độ game ×{scale:0}.");
+        }
+
+        private void Restart()
+        {
+            Time.timeScale = 1f;
             Scene scene = SceneManager.GetActiveScene();
 #if UNITY_EDITOR
-            // Test scenes are not in the build settings, so the plain LoadScene would fail in the Editor.
-            UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(scene.path,
-                new LoadSceneParameters(LoadSceneMode.Single));
+            UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(scene.path, new LoadSceneParameters(LoadSceneMode.Single));
 #else
             SceneManager.LoadScene(scene.buildIndex);
 #endif
         }
-#endif
+
+        private void ToggleFlag(StoryFlagId flag)
+        {
+            bool value = !_story.StoryState.Get(flag);
+            _story.StoryState.Set(flag, value);
+            Say($"{flag} = {(value ? 1 : 0)}");
+        }
+
+        /// <returns>False (with a message) while the player is seated or the game is not in Gameplay.</returns>
+        private bool Teleport(float x)
+        {
+            if (_player.CurrentSeat.HasValue || _player.Pose != PlayerPose.Standing)
+            {
+                Say("Hãy bấm \"Đứng dậy\" trước (nhân vật đang ngồi).");
+                return false;
+            }
+
+            if (_story.Runner.IsRunning)
+            {
+                Say("Đang có hội thoại: đóng nó trước.");
+                return false;
+            }
+
+            Vector3 position = _player.transform.position;
+            position.x = x;
+            _player.transform.position = position;
+            if (_player.TryGetComponent(out Rigidbody2D body))
+            {
+                body.position = new Vector2(x, body.position.y);
+                body.linearVelocity = Vector2.zero;
+            }
+
+            return true;
+        }
+
+        private void Say(string text)
+        {
+            if (_message != null)
+            {
+                _message.text = text;
+            }
+
+            Debug.Log("[DevPanel] " + text);
+        }
+
+        private void Refresh()
+        {
+            if (!_built || _story.StoryState == null)
+            {
+                return;
+            }
+
+            TrainJourney journey = _story.Journey;
+            _status.text = $"Ngày 1 · Ga {journey.CurrentStationIndex + 1}/{journey.FinalStationIndex + 1}: {journey.CurrentStationName}\n" +
+                           $"Investigate: {_story.InvestigateBudget.Remaining}/{_story.InvestigateBudget.Limit} · Merit hôm nay: {_story.Merit.DailyMerit}";
+            foreach ((StoryFlagId flag, Image background, TMP_Text label) in _flagRows)
+            {
+                bool on = _story.StoryState.Get(flag);
+                background.color = on ? OnColor : ButtonColor;
+                label.text = (on ? "[x] " : "[  ] ") + flag;
+            }
+
+            foreach ((float scale, Image background) in _speedRows)
+            {
+                background.color = Mathf.Approximately(Time.timeScale, scale) ? OnColor : ButtonColor;
+            }
+        }
+
+        // ---------- UI construction ----------
+
+        private bool EnsureBuilt()
+        {
+            if (_built)
+            {
+                return true;
+            }
+
+            if (_story == null) _story = FindFirstObjectByType<StorySystemsHost>();
+            if (_player == null) _player = FindFirstObjectByType<PlayerController>();
+            if (_router == null) _router = FindFirstObjectByType<InteractionRouterHost>();
+            if (_story == null || _story.StoryState == null || _player == null || _router == null)
+            {
+                Debug.LogWarning("[DevPanel] The story systems, the player or the interaction router are missing (or not started yet).");
+                return false;
+            }
+
+            if (_font == null)
+            {
+                TMP_Text any = FindFirstObjectByType<TMP_Text>(FindObjectsInactive.Include);
+                _font = any != null ? any.font : null;
+            }
+
+            Build();
+            _built = true;
+            return true;
+        }
+
+        private void Start()
+        {
+            // The DEV button exists from the start; the panel itself is built on first open.
+            BuildToggleButton();
+        }
+
+        private Canvas _canvas;
+
+        private Canvas RootCanvas()
+        {
+            if (_canvas != null)
+            {
+                return _canvas;
+            }
+
+            var go = new GameObject("DevPanelCanvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            go.transform.SetParent(transform, false);
+            _canvas = go.GetComponent<Canvas>();
+            _canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            _canvas.sortingOrder = _sortingOrder;
+            var scaler = go.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 0.5f;
+            return _canvas;
+        }
+
+        private void BuildToggleButton()
+        {
+            if (_font == null)
+            {
+                TMP_Text any = FindFirstObjectByType<TMP_Text>(FindObjectsInactive.Include);
+                _font = any != null ? any.font : null;
+            }
+
+            RectTransform button = NewRect("DevToggle", RootCanvas().transform);
+            button.anchorMin = button.anchorMax = button.pivot = new Vector2(1f, 0f);
+            button.anchoredPosition = new Vector2(-12f, 12f);
+            button.sizeDelta = new Vector2(90f, 44f);
+            MakeButton(button, "DEV", Toggle, new Color(0.6f, 0.15f, 0.15f, 0.85f));
+        }
+
+        private void Build()
+        {
+            _panel = NewRect("DevPanel", RootCanvas().transform);
+            _panel.anchorMin = new Vector2(1f, 0f);
+            _panel.anchorMax = new Vector2(1f, 1f);
+            _panel.pivot = new Vector2(1f, 0.5f);
+            _panel.offsetMin = new Vector2(-PanelWidth - 12f, 70f); // above the DEV button
+            _panel.offsetMax = new Vector2(-12f, -64f); // below the Merit counter
+            _panel.gameObject.AddComponent<Image>().color = PanelColor;
+
+            // Scroll view.
+            RectTransform viewport = NewRect("Viewport", _panel);
+            viewport.anchorMin = Vector2.zero;
+            viewport.anchorMax = Vector2.one;
+            viewport.offsetMin = new Vector2(12f, 12f);
+            viewport.offsetMax = new Vector2(-12f, -12f);
+            viewport.gameObject.AddComponent<RectMask2D>();
+            viewport.gameObject.AddComponent<Image>().color = Color.clear;
+
+            _content = NewRect("Content", viewport);
+            _content.anchorMin = new Vector2(0f, 1f);
+            _content.anchorMax = new Vector2(1f, 1f);
+            _content.pivot = new Vector2(0.5f, 1f);
+            _content.sizeDelta = Vector2.zero;
+            var layout = _content.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.spacing = 6f;
+            layout.childControlHeight = true;
+            layout.childControlWidth = true;
+            layout.childForceExpandHeight = false;
+            _content.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            var scroll = _panel.gameObject.AddComponent<ScrollRect>();
+            scroll.viewport = viewport;
+            scroll.content = _content;
+            scroll.horizontal = false;
+            scroll.scrollSensitivity = 30f;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+
+            Label("DEV PANEL (F1)", 30f, HeaderColor, 40f);
+            _status = Label(string.Empty, 22f, Color.white, 60f);
+            _message = Label("Chọn một chức năng.", 20f, new Color(0.7f, 0.9f, 1f), 52f);
+
+            Header("Ngày");
+            Row(("< Ngày trước", () => DayPlaceholder("Ngày trước")), ("Ngày sau >", () => DayPlaceholder("Ngày sau")));
+            Row(("Hồi lượt Investigate", RefillInvestigate));
+
+            Header("Tàu");
+            Row(("Ga tiếp theo", NextStation));
+
+            Header("Di chuyển");
+            Row(("Đứng dậy", StandUp));
+            var cars = new List<(string, Action)>();
+            for (int car = 1; car <= 4; car++)
+            {
+                int index = car;
+                if (FindFloor(index) != null)
+                {
+                    cars.Add(($"Toa {index}", () => GoToCar(index)));
+                }
+            }
+
+            Row(cars.ToArray());
+
+            Header("Nói chuyện với NPC (dịch tới cạnh rồi click)");
+            var npcs = new List<NpcActor>(FindObjectsByType<NpcActor>(FindObjectsSortMode.None));
+            npcs.Sort((a, b) => a.transform.position.x.CompareTo(b.transform.position.x));
+            var pair = new List<(string, Action)>();
+            foreach (NpcActor npc in npcs)
+            {
+                if (!npc.IsInteractable)
+                {
+                    continue;
+                }
+
+                NpcActor target = npc;
+                pair.Add((npc.Npc.ToString().Replace("NPC_", string.Empty), () => TalkTo(target)));
+                if (pair.Count == 2)
+                {
+                    Row(pair.ToArray());
+                    pair.Clear();
+                }
+            }
+
+            if (pair.Count > 0)
+            {
+                Row(pair.ToArray());
+            }
+
+            Header("Hội thoại / mini game");
+            Row(("Đóng hội thoại", AbortDialogue), ("Chơi chụp ảnh", StartPhotoGame));
+
+            Header("Tốc độ game");
+            RectTransform speedRow = Row(("×1", () => SetSpeed(1f)), ("×2", () => SetSpeed(2f)), ("×4", () => SetSpeed(4f)));
+            float[] scales = { 1f, 2f, 4f };
+            for (int i = 0; i < scales.Length; i++)
+            {
+                _speedRows.Add((scales[i], speedRow.GetChild(i).GetComponent<Image>()));
+            }
+
+            Header("Chơi lại");
+            Row(("Chơi lại scene từ đầu", Restart));
+
+            Header("Cờ cốt truyện (click để bật/tắt)");
+            foreach (StoryFlagDefinition definition in StoryFlags.CreatePrototype1Catalog())
+            {
+                if (definition.IsComposite)
+                {
+                    continue;
+                }
+
+                StoryFlagId flag = definition.Id;
+                RectTransform row = Row((flag.ToString(), () => ToggleFlag(flag)));
+                Transform button = row.GetChild(0);
+                TMP_Text label = button.GetComponentInChildren<TMP_Text>();
+                label.alignment = TextAlignmentOptions.MidlineLeft;
+                label.fontSize = 18f;
+                _flagRows.Add((flag, button.GetComponent<Image>(), label));
+            }
+
+            _panel.gameObject.SetActive(false);
+        }
+
+        private static Transform FindFloor(int car)
+        {
+            GameObject floor = GameObject.Find($"Train/Carriage_T{car}/Geometry/Floor");
+            return floor != null ? floor.transform : null;
+        }
+
+        private void Header(string text) => Label(text, 24f, HeaderColor, 36f);
+
+        private TMP_Text Label(string text, float size, Color color, float height)
+        {
+            RectTransform rect = NewRect("Label", _content);
+            rect.gameObject.AddComponent<LayoutElement>().preferredHeight = height;
+            TMP_Text label = AddText(rect, text, size, color);
+            label.alignment = TextAlignmentOptions.MidlineLeft;
+            label.textWrappingMode = TextWrappingModes.Normal;
+            return label;
+        }
+
+        private RectTransform Row(params (string Text, Action Click)[] buttons)
+        {
+            RectTransform row = NewRect("Row", _content);
+            row.gameObject.AddComponent<LayoutElement>().preferredHeight = RowHeight;
+            var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.spacing = 6f;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            foreach ((string text, Action click) in buttons)
+            {
+                MakeButton(NewRect("Button", row), text, click, ButtonColor);
+            }
+
+            return row;
+        }
+
+        private void MakeButton(RectTransform rect, string text, Action click, Color color)
+        {
+            Image background = rect.gameObject.AddComponent<Image>();
+            background.color = color;
+            Button button = rect.gameObject.AddComponent<Button>();
+            button.targetGraphic = background;
+            button.onClick.AddListener(() => click());
+            RectTransform labelRect = NewRect("Text", rect);
+            labelRect.anchorMin = Vector2.zero;
+            labelRect.anchorMax = Vector2.one;
+            labelRect.offsetMin = new Vector2(8f, 0f);
+            labelRect.offsetMax = new Vector2(-8f, 0f);
+            TMP_Text label = AddText(labelRect, text, 20f, Color.white);
+            label.raycastTarget = false;
+        }
+
+        private TMP_Text AddText(RectTransform rect, string text, float size, Color color)
+        {
+            TextMeshProUGUI label = rect.gameObject.AddComponent<TextMeshProUGUI>();
+            if (_font != null)
+            {
+                label.font = _font;
+            }
+
+            UiText.ShowLiterally(label);
+            label.text = text;
+            label.fontSize = size;
+            label.color = color;
+            label.alignment = TextAlignmentOptions.Center;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.overflowMode = TextOverflowModes.Ellipsis;
+            return label;
+        }
+
+        private static RectTransform NewRect(string name, Transform parent)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            go.layer = LayerMask.NameToLayer("UI") >= 0 ? LayerMask.NameToLayer("UI") : 0;
+            var rect = (RectTransform)go.transform;
+            rect.SetParent(parent, false);
+            return rect;
+        }
     }
 }

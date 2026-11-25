@@ -16,5 +16,11 @@ namespace CongQuaExpress.Dialogue
         public string next;
 
         public DialogueChoiceData[] choices;
+
+        /// <summary>
+        /// Optional: while this node's choices are shown, a click outside the choices (on the dialogue overlay) ends the dialogue
+        /// like a choice without <c>next</c> (Completed). Replaces the old "Mà thôi." leave choice (user request, DL-506).
+        /// </summary>
+        public bool clickOutsideToLeave;
     }
 }

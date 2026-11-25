@@ -21,9 +21,9 @@
             { "type": "Command", "command": "GIRL_CONFRONT_QUAN", "args": "Vãi nho, như vậy mà cũng được nữa sao." }
           ],
           "next": "warn_1"
-        },
-        { "text": "Mà thôi." }
-      ]
+        }
+      ],
+      "clickOutsideToLeave": true
     },
     {
       "id": "open_known",
@@ -44,9 +44,9 @@
             { "type": "Command", "command": "GIRL_CONFRONT_QUAN", "args": "Vãi nho, như vậy mà cũng được nữa sao." }
           ],
           "next": "warn_1"
-        },
-        { "text": "Mà thôi." }
-      ]
+        }
+      ],
+      "clickOutsideToLeave": true
     },
     { "id": "hello_nvc", "speaker": "NVC", "text": "Chào bạn.", "next": "hello_girl" },
     { "id": "hello_girl", "speaker": "Nhi", "text": "Chào cậu.", "next": "metro_nvc" },
@@ -70,9 +70,9 @@
             { "type": "Command", "command": "GIRL_CONFRONT_QUAN", "args": "Vãi nho, như vậy mà cũng được nữa sao." }
           ],
           "next": "warn_1"
-        },
-        { "text": "Mà thôi." }
-      ]
+        }
+      ],
+      "clickOutsideToLeave": true
     },
     { "id": "warn_1", "speaker": "NVC", "text": "Ờm, mình có thể hỏi bạn có bạn trai chưa được không?", "next": "warn_2" },
     { "id": "warn_2", "speaker": "Nhi", "text": "Trời, cậu hỏi thẳng như vậy luôn hả?", "next": "warn_3" },

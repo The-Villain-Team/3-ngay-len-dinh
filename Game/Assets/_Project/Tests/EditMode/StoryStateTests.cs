@@ -36,6 +36,7 @@ namespace CongQuaExpress.Tests.EditMode
                 "D1_GF_FLIRT_REJECTED", // DL-504
                 "D1_KHANH_CONNECTED", "D1_KHANH_PROPOSAL_ENDING", "D1_KHANH_OPEN_ENDING",
                 "D1_WORKER_HELPED", "D1_WORKER_REFUSED", "D1_WORKER_BANDAGE_FOUND", "D1_CHUONG_BADGE_FOUND", "D1_CHUONG_LC_KNOWLEDGE",
+                "D1_PHOTO_DONE", "D1_PHOTO_SHARP_1", "D1_PHOTO_SHARP_2", "D1_PHOTO_SHARP_3", // DL-507
             };
 
             Assert.That(_state.Definitions.Select(d => d.Id.Value), Is.EquivalentTo(expected));

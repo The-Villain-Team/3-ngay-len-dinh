@@ -5,8 +5,10 @@ namespace CongQuaExpress.Dialogue
     /// <summary>A validated, read-only dialogue node (P1-24). Built only by <see cref="DialogueLoader"/>.</summary>
     public sealed class DialogueNode
     {
-        internal DialogueNode(string id, string speaker, string text, string next, IReadOnlyList<DialogueChoice> choices)
+        internal DialogueNode(string id, string speaker, string text, string next, IReadOnlyList<DialogueChoice> choices,
+            bool clickOutsideToLeave = false)
         {
+            ClickOutsideToLeave = clickOutsideToLeave;
             Id = id;
             Speaker = speaker;
             Text = text;
@@ -29,6 +31,9 @@ namespace CongQuaExpress.Dialogue
         public IReadOnlyList<DialogueChoice> Choices { get; }
 
         public bool HasChoices => Choices.Count > 0;
+
+        /// <summary>A click outside the shown choices ends the dialogue (Completed), see <see cref="DialogueRunner.RequestLeave"/>.</summary>
+        public bool ClickOutsideToLeave { get; }
 
         /// <summary>True when the dialogue ends after this node.</summary>
         public bool IsEnd => Next == null && Choices.Count == 0;

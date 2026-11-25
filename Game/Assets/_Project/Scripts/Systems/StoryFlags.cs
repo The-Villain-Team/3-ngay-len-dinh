@@ -57,7 +57,14 @@ namespace CongQuaExpress.Systems
         public static readonly StoryFlagId ChuongBadgeFound = new StoryFlagId("D1_CHUONG_BADGE_FOUND");
         public static readonly StoryFlagId ChuongLcKnowledge = new StoryFlagId("D1_CHUONG_LC_KNOWLEDGE");
 
-        /// <summary>A new list with the 25 flag definitions (14 of Prototype 1, the 5 Quân / girl flags, DL-489, the 5 worker / Chương flags, DL-501, and the flirt flag, DL-504).</summary>
+        // Cô gái nhờ chụp ảnh (DL-507, PROPOSED IDs): the photo mini game was played, and how many of the 3 shots were sharp (exactly one
+        // of SHARP_1..3 is set; none means 0 sharp shots).
+        public static readonly StoryFlagId PhotoDone = new StoryFlagId("D1_PHOTO_DONE");
+        public static readonly StoryFlagId PhotoSharp1 = new StoryFlagId("D1_PHOTO_SHARP_1");
+        public static readonly StoryFlagId PhotoSharp2 = new StoryFlagId("D1_PHOTO_SHARP_2");
+        public static readonly StoryFlagId PhotoSharp3 = new StoryFlagId("D1_PHOTO_SHARP_3");
+
+        /// <summary>A new list with the 29 flag definitions (14 of Prototype 1, the 5 Quân / girl flags, DL-489, the 5 worker / Chương flags, DL-501, the flirt flag, DL-504, and the 4 photo flags, DL-507).</summary>
         public static IReadOnlyList<StoryFlagDefinition> CreatePrototype1Catalog() => new[]
         {
             StoryFlagDefinition.Stored(BaoSeatGiven, StoryFlagCategory.EventOutcome),
@@ -91,6 +98,11 @@ namespace CongQuaExpress.Systems
             StoryFlagDefinition.Stored(WorkerBandageFound, StoryFlagCategory.Discovery),
             StoryFlagDefinition.Stored(ChuongBadgeFound, StoryFlagCategory.Discovery),
             StoryFlagDefinition.Stored(ChuongLcKnowledge, StoryFlagCategory.Discovery),
+
+            StoryFlagDefinition.Stored(PhotoDone, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(PhotoSharp1, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(PhotoSharp2, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(PhotoSharp3, StoryFlagCategory.EventOutcome),
         };
     }
 }

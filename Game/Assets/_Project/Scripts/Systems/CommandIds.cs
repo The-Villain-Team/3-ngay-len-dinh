@@ -38,5 +38,8 @@ namespace CongQuaExpress.Systems
 
         /// <summary>Anh công nhân "Không": he walks away to the next car (DL-501). Argument: none.</summary>
         public const string WorkerLeave = "WORKER_LEAVE";
+
+        /// <summary>The long-haired girl's photo mini game (DL-507, PROPOSED ID): runs after the dialogue ends. Argument: none.</summary>
+        public const string StartPhotoMinigame = "START_PHOTO_MINIGAME";
     }
 }

@@ -15,6 +15,8 @@ namespace CongQuaExpress.UI
     /// <item>Advance: a click anywhere on the dialogue overlay (DL-456: whole screen), Space or Enter (Player/Advance action,
     /// DL-417). Only while no choices are shown. No auto-advance.</item>
     /// <item>Choices: left click on a choice button (DL-112). Space/Enter never pick a choice.</item>
+    /// <item>Leave: a click on the overlay while choices are shown raises <see cref="LeaveRequested"/>; the runner ends the dialogue
+    /// only if the node allows it (DL-506, replaces the "Mà thôi." choice).</item>
     /// <item>The choice <see cref="InvestigateChoiceText"/> is drawn as a magnifier icon button above the box's right edge instead
     /// of a text row (DL-505, PROPOSED placeholder icon). Same index and same event as any other choice; the data is unchanged.</item>
     /// <item>No leakage: while open, a full-screen raycast target sits under the box, so world clicks hit UI instead
@@ -22,7 +24,7 @@ namespace CongQuaExpress.UI
     /// </list>
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class DialogueBoxView : MonoBehaviour, IDialogueView
+    public sealed class DialogueBoxView : MonoBehaviour, IDialogueView, IDialogueLeaveSource
     {
         /// <summary>Choice text shown as the Investigate icon (DL-501 / DL-505).</summary>
         public const string InvestigateChoiceText = "Investigate";
@@ -49,6 +51,8 @@ namespace CongQuaExpress.UI
         public event Action AdvanceRequested;
 
         public event Action<int> ChoiceSelected;
+
+        public event Action LeaveRequested;
 
         public bool IsShowing => _root != null && _root.activeSelf;
 
@@ -110,6 +114,24 @@ namespace CongQuaExpress.UI
             if (IsShowing && _acceptsAdvance)
             {
                 AdvanceRequested?.Invoke();
+            }
+        }
+
+        /// <summary>Click on the overlay: advances a line, or asks to leave while choices are shown (DL-506).</summary>
+        public void ClickOverlay()
+        {
+            if (!IsShowing)
+            {
+                return;
+            }
+
+            if (_acceptsAdvance)
+            {
+                AdvanceRequested?.Invoke();
+            }
+            else if (_choiceButtons.Count > 0)
+            {
+                LeaveRequested?.Invoke();
             }
         }
 
@@ -214,7 +236,7 @@ namespace CongQuaExpress.UI
 
             if (_advanceArea != null)
             {
-                _advanceArea.onClick.AddListener(RequestAdvance);
+                _advanceArea.onClick.AddListener(ClickOverlay);
             }
 
             Hide();
