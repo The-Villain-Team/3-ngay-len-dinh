@@ -104,6 +104,7 @@ Don't set TMP outline/underlay from code: it edits the shared font material asse
 | Add | Code | Data / Editor |
 |---|---|---|
 | NPC | `NpcIds` const | GameObject + `NpcActor` in the scene, listed in `NpcMoverHost` |
+| Day-only NPC | – | put under a parent with `DayVisibility` (children shown only on that day); `Story.CurrentDay` / `SetDay` / `BeginNewDay` (1–3); Day 1 flows have `StartAllowed` (DL-506) |
 | Click dialogue | – | JSON in `Data/Dialogue`, add to host `_dialogueFiles` and `_npcDialogues` (Editor) |
 | Investigate spots | – | JSON in `Data/Investigate`, add to host `_spotFiles` (Editor) |
 | Flag / Merit / command / event | `StoryFlags`, `MeritAwards` (+ `MeritConfig.asset`), `CommandIds`, `EventIds` | update `StoryStateTests` / `MeritConfigTests` counts |
@@ -125,4 +126,6 @@ Don't set TMP outline/underlay from code: it edits the shared font material asse
 - **Before running EditMode tests, make sure the Editor is not in Play Mode** (`script eval "return EditorApplication.isPlaying;"`):
   in Play Mode the run fails inside Unity and the CLI waits for its full timeout (10 min).
 - `--filter` takes one full name (e.g. `CongQuaExpress.Tests.EditMode.StoryStateTests`); `A|B` lists do not match.
+- **Dev Panel** (`DevTools/DevPanel.cs`, in `BaoEvent_Test`): F1 toggles it. Buttons: reload scene, departure, +1 station, new day (day +1), Set day 1/2/3, flag toggles; shows station/Merit/budget/event states. Replaces the old F5/F9 keys. Add a debug action = one more button calling an existing API. PlayMode tests call `StationArrivalStub.Fire()` / `Story.BeginNewDay()` directly.
+- PlayMode tests in `BaoEventScenePlayTests` are flaky on this machine (one random test fails with "unexpected choices", also before the Dev Panel); re-run before suspecting code.
 - Unity rewrites `TextMesh Pro/.../LiberationSans SDF.asset` during runs: not our change, discard it before committing.

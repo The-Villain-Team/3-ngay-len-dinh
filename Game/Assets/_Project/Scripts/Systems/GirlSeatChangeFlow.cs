@@ -168,7 +168,12 @@ namespace CongQuaExpress.Systems
             _director.Trigger(EventIds.GirlSeatChange);
         }
 
-        private bool CanStart() =>
+        /// <summary>Extra start condition set by the host (Day 1 events start only on day 1, Phase B). Null = always allowed.</summary>
+        public Func<bool> StartAllowed { get; set; }
+
+        private bool DayAllows() => StartAllowed == null || StartAllowed();
+
+        private bool CanStart() => DayAllows() &&
             _gameState.CurrentMode == GameMode.Gameplay && !_gameState.InputLock.IsLocked && !_runner.IsRunning && !_investigate.IsActive;
 
         private void Begin()

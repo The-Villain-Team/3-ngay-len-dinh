@@ -97,9 +97,18 @@ namespace CongQuaExpress.Systems
             }
         }
 
+        /// <summary>Highest day of the game (3 days).</summary>
+        public const int LastDay = 3;
+
+        /// <summary>The current in-game day, 1 – <see cref="LastDay"/> (PROPOSED, Phase B B1). Story flags persist across days.</summary>
+        public int CurrentDay { get; private set; } = 1;
+
+        /// <summary>Raised after <see cref="CurrentDay"/> changed.</summary>
+        public event System.Action<int> DayChanged;
+
         /// <summary>
-        /// The day transition hook (DL-495): a new in-game day restores the daily Investigate budget. Day End (P1-41) and later days do not
-        /// exist yet; until then only the test scene's DevTools key calls this. It changes nothing else.
+        /// The day transition hook (DL-495): a new in-game day restores the daily Investigate budget and moves to the next day (at most
+        /// <see cref="LastDay"/>). Day End (P1-41) does not exist yet; until then only the Dev Panel calls this. It changes nothing else.
         /// </summary>
         public void BeginNewDay()
         {
@@ -107,7 +116,25 @@ namespace CongQuaExpress.Systems
             {
                 InvestigateBudget.StartNewDay();
             }
+
+            SetDay(Mathf.Min(CurrentDay + 1, LastDay));
         }
+
+        /// <summary>Sets the day directly (clamped to 1 – <see cref="LastDay"/>); does not reset the Investigate budget or any flag.</summary>
+        public void SetDay(int day)
+        {
+            int clamped = Mathf.Clamp(day, 1, LastDay);
+            if (clamped == CurrentDay)
+            {
+                return;
+            }
+
+            CurrentDay = clamped;
+            DayChanged?.Invoke(CurrentDay);
+        }
+
+        /// <summary>The Day 1 story events (Báo, Quân, the girl, the worker) start only on day 1.</summary>
+        private bool IsDayOne() => CurrentDay == 1;
 
         private void Start()
         {
@@ -203,6 +230,11 @@ namespace CongQuaExpress.Systems
                     _confirmPrompt, _tuning.Events);
                 _player.SitConfirmation = SeatChange.Intercept;
             }
+
+            if (BaoEvent != null) { BaoEvent.StartAllowed = IsDayOne; }
+            if (QuanEvent != null) { QuanEvent.StartAllowed = IsDayOne; }
+            if (GirlSeatChange != null) { GirlSeatChange.StartAllowed = IsDayOne; }
+            if (WorkerEvent != null) { WorkerEvent.StartAllowed = IsDayOne; }
 
             _built = true;
         }

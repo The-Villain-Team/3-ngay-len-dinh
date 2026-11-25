@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D2_CHU_BAY",
+  "nodes": [
+    {
+      "id": "n0",
+      "speaker": "NVC (nghĩ)",
+      "text": "[PLACEHOLDER] Chú mặc đồ shipper, bị thương một tay. Chú nói sắp xuống ga nên không cần ghế."
+    }
+  ]
+}

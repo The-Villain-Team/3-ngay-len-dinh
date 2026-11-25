@@ -4,7 +4,6 @@ using CongQuaExpress.Player;
 using CongQuaExpress.Systems;
 using TMPro;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace CongQuaExpress.DevTools
 {
@@ -12,7 +11,7 @@ namespace CongQuaExpress.DevTools
     /// Test-scene status text for <c>BaoEvent_Test.unity</c> (not gameplay): reads the production <see cref="StorySystemsHost"/> and shows
     /// the station (journey time), the mode, locks, the player's seat and pose, the Báo / Quân / girl event steps, the story flags that
     /// matter in this slice, Merit, the day's Investigate budget, and the debug keys. Hidden while Investigate is open so the inspection
-    /// window stays clean. Test-only key: F9 = start a new in-game day (calls the host's day-transition hook, DL-495; no Day End exists).
+    /// window stays clean. The debug actions (departure, new day, ...) live in <see cref="DevPanel"/> (F1).
     /// </summary>
     public sealed class StoryDebugStatus : MonoBehaviour
     {
@@ -26,12 +25,6 @@ namespace CongQuaExpress.DevTools
             if (_text == null || _story == null || _story.StoryState == null)
             {
                 return;
-            }
-
-            Keyboard keyboard = Keyboard.current;
-            if (keyboard != null && keyboard.f9Key.wasPressedThisFrame)
-            {
-                _story.BeginNewDay();
             }
 
             _text.enabled = !_story.Investigate.IsActive;
@@ -58,7 +51,7 @@ namespace CongQuaExpress.DevTools
                 .Append(" ID=").Append(Short(flags, StoryFlags.QuanIdentityConfirmed))
                 .Append(" GIVEN=").Append(Short(flags, StoryFlags.QuanSeatGiven))
                 .Append(" | GIRL_WARNED=").Append(Short(flags, StoryFlags.GirlWarned)).Append('\n');
-            text.Append("F5: departure from Bến Thành now (temporary stub; also fires by itself after the configured delay) · F9: new day (test only)");
+            text.Append("F1: Dev Panel (departure, new day, flags, reload)");
             _text.text = text.ToString();
         }
 

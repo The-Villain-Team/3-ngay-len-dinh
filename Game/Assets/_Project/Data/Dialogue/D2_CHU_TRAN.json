@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D2_CHU_TRAN",
+  "nodes": [
+    {
+      "id": "n0",
+      "speaker": "NVC (nghĩ)",
+      "text": "[PLACEHOLDER] Chú từ quê lên Sài Gòn, cầm một cuốn sổ và cây bút."
+    }
+  ]
+}
