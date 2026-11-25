@@ -3,14 +3,13 @@ using CongQuaExpress.Core;
 using CongQuaExpress.Systems;
 using UnityEngine;
 using UnityEngine.Events;
-using UnityEngine.InputSystem;
 
 namespace CongQuaExpress.DevTools
 {
     /// <summary>
     /// TEMPORARY station-arrival trigger (DL-474), for test scenes only, until the train journey (P1-40) exists. After the configured
     /// delay (<c>TuningConfig.Events.StationStubDelaySeconds</c>, PROPOSED) it reports arrival at <see cref="StationIndex"/> (default 1 =
-    /// Nhà hát Thành phố, DL-209) once; a debug key reports it again on demand (the EventDirector ignores repeats).
+    /// Nhà hát Thành phố, DL-209) once; the Dev Panel reports it again on demand (the EventDirector ignores repeats).
     /// <para>No gameplay code references this type: the scene wires <see cref="OnStationArrived"/> (or code subscribes to
     /// <see cref="StationArrived"/>) to <c>EventDirector.NotifyStationArrived</c>. <b>Replacement path:</b> P1-40 raises its own
     /// <c>StationArrived(int)</c>; the scene owner subscribes to that instead and this component is removed from the scenes. The Báo
@@ -22,7 +21,6 @@ namespace CongQuaExpress.DevTools
         [SerializeField] private TuningConfig _tuning;
         [SerializeField] private int _stationIndex = EventIds.BaoTriggerStation;
         [SerializeField] private bool _fireAutomatically = true;
-        [SerializeField] private Key _debugKey = Key.F5;
         [SerializeField] private UnityEvent<int> _onStationArrived = new UnityEvent<int>();
 
         private float _elapsed;
@@ -62,7 +60,7 @@ namespace CongQuaExpress.DevTools
             return true;
         }
 
-        /// <summary>Reports an arrival at <see cref="StationIndex"/> now (debug key, tests).</summary>
+        /// <summary>Reports an arrival at <see cref="StationIndex"/> now (Dev Panel, tests).</summary>
         public void Fire()
         {
             Debug.Log($"[StationArrivalStub] TEMPORARY stub: arrival at station {_stationIndex} (DL-474; replaced by P1-40).");
@@ -89,11 +87,6 @@ namespace CongQuaExpress.DevTools
         private void Update()
         {
             Tick(Time.deltaTime);
-            Keyboard keyboard = Keyboard.current;
-            if (keyboard != null && _debugKey != Key.None && keyboard[_debugKey].wasPressedThisFrame)
-            {
-                Fire();
-            }
         }
     }
 }

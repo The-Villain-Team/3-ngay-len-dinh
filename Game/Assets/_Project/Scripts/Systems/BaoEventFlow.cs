@@ -148,7 +148,12 @@ namespace CongQuaExpress.Systems
 
         // ---------- Start and approach ----------
 
-        private bool CanStart() =>
+        /// <summary>Extra start condition set by the host (Day 1 events start only on day 1, Phase B). Null = always allowed.</summary>
+        public Func<bool> StartAllowed { get; set; }
+
+        private bool DayAllows() => StartAllowed == null || StartAllowed();
+
+        private bool CanStart() => DayAllows() &&
             _seats.TryGetPlayerSeat(out _) && _player.CurrentSeat.HasValue && _gameState.CurrentMode == GameMode.Gameplay
             && !_gameState.InputLock.IsLocked && !_runner.IsRunning && !_investigate.IsActive
             && SeatRequestRule.PlayerCarIsFull(_seats); // DL-505: no request while the car still has a free seat

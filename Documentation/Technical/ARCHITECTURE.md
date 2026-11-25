@@ -108,7 +108,7 @@ Contract column = section of [SHARED_INTERFACES.md](SHARED_INTERFACES.md). Histo
 | Scene | Role | Wiring |
 |---|---|---|
 | `Main/Main.unity` | build scene; still camera + light only (integration P1-44 / P1-45) | – |
-| `Test/BaoEvent_Test.unity` | **current integrated test scene** (Báo, Quân, the girl, Khánh, station time) | `StorySystemsHost` + `StoryDebugStatus` (F9 = new day) |
+| `Test/BaoEvent_Test.unity` | **current integrated test scene** (Báo, Quân, the girl, Khánh, station time) | `StorySystemsHost` + `StoryDebugStatus` + `DevPanel` (F1) |
 | `Test/BaoInvestigate_Test.unity` | Investigate / Focus View alone | `InvestigateTestHarness` |
 | `Test/TrainSlice_Test.unity` | train slice (movement, seats, picking, camera) | `TrainSliceTestHarness` |
 | `Test/DialogueUI_Test.unity` | dialogue UI | `DialogueUiTestHarness` |

@@ -23,6 +23,7 @@ Ordered by how much downstream work each question blocks.
 | 8 | [ST-06](#st-06) | Edge cases of awarding Ending 2's +1 at "Thôi, đừng buồn" | P1-27, P1-36, P1-41, P1-49 |
 | 10 | [TA-07](#ta-07), [TA-08](#ta-08) | Physics body type, camera implementation (dialogue format TA-05 resolved, DL-447) | P1-12, P1-16 and later |
 | 11 | [TA-14](#ta-14) | Remaining item: does Stamina pause during Cutscene? (other items resolved/deferred, DL-433 – DL-440). Implemented as a TBD config switch (2026-11-20); kept TBD (DL-465) | P1-15 |
+| 9 | [ST-16](#st-16) | Day 2 follow-up (seat layout, Day 1 NPCs on Day 2, Investigate, requests, mini-game) | Day 2 content |
 | – | [TA-12](#ta-12), [TA-13](#ta-13), [GD-15](#gd-15), [ST-07](#st-07), [ST-08](#st-08), [GD-07](#gd-07), [GD-14](#gd-14), [ST-03](#st-03), [ST-04](#st-04), [ST-05](#st-05), [CFG-01](#cfg-01), [CFG-06](#cfg-06), [TA-09](#ta-09), [SRC-03](#src-03) – [SRC-05](#src-05) | narrower impact | see sections |
 
 ## Status summary
@@ -332,6 +333,21 @@ All reversible; each is data or a constant.
 5. **Investigate icon:** placeholder magnifier drawn in code, 88 px, above the box's right edge (`DialogueBoxView` fields).
 6. **Voice acting** (Chương with a Western-region accent, Nhi): needs recorded audio; no audio playback for dialogue exists yet.
 - **Affects:** `TalkTimeRule`, `SeatSetup_Day1.asset`, `EventConfig`, dialogue data, `DialogueBoxView`.
+
+---
+
+### ST-16: Day 2 follow-up tasks (DL-510) — **Open (new, 2026-11-25)**
+
+The Day 2 NPCs exist only as placeholders. Still to do or decide (user will write the flows and dialogue):
+1. Do the Day 1 NPCs appear on Day 2? (Their visibility is unchanged for now; the Day 1 *events* do not start on Day 2.)
+2. Day 2 seat layout / carriage (`SeatSetup_Day2`) and where the Day 2 NPCs stand (placeholder x 30 – 45).
+3. Investigate spots: Nguyên (box label, watch → exposure choice), Chú Trần (notebook), Khang's badge.
+4. Seat requests: Nguyên, Khang, Chú Bảy (refuses, gets off soon), Cô Lan; Khang's exposure choice via `D1_CHUONG_LC_KNOWLEDGE`
+   (refusing from suspicion costs no Merit); Chú Bảy's water-jug help (extra Công quả).
+5. Anh Hưng's hand mini-game (+30 s play time today and the next day, a watch, an Achievement): needs the Timer (P1-39 – P1-41)
+   and an Achievement system (none exists).
+6. Voice/final text, Cô Hạnh and Chú Trần story beats, Day 2 Merit values.
+- **Affects:** Day 2 content, P1-39 – P1-41.
 
 ---
 

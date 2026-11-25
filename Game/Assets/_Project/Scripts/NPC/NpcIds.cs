@@ -20,6 +20,18 @@ namespace CongQuaExpress.NPC
         public const string AnhDuong = "NPC_ANH_DUONG"; // PROPOSED (DL-501), cameo only
         public const string PhotoGirl = "NPC_PHOTO_GIRL"; // PROPOSED (DL-507): the long-haired girl who asks for a photo
 
+        // Day 2 characters (user list 2026-11-25). The strings are PROPOSED; placeholder click dialogue only.
+        public const string Nguyen = "NPC_NGUYEN";
+        public const string Khang = "NPC_KHANG";
+        public const string ChuBay = "NPC_CHU_BAY";
+        public const string CoHanh = "NPC_CO_HANH";
+        public const string CoLan = "NPC_CO_LAN";
+        public const string ChuTran = "NPC_CHU_TRAN";
+        public const string AnhHung = "NPC_ANH_HUNG";
+
+        /// <summary>The seven Day 2 NPCs, in the user's list order.</summary>
+        public static readonly string[] Day2 = { Nguyen, Khang, ChuBay, CoHanh, CoLan, ChuTran, AnhHung };
+
         public static NpcId Of(string value) => new NpcId(value);
     }
 }
