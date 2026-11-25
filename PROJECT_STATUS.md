@@ -2,7 +2,7 @@
 
 > Concise snapshot (target ≤ 4 KB) for a fresh Claude Code session. Replace outdated content; no history (that lives in Git,
 > DECISION_LOG and `Documentation/Archive/`). Details: ARCHITECTURE §1, TASK_INDEX, DECISION_LOG, OPEN_QUESTIONS.
-> **Last updated:** 2026-11-23
+> **Last updated:** 2026-11-25
 
 ## Repository state
 
@@ -18,6 +18,8 @@
 | **DL-503 (new):** worker only while the player is seated, at a later station than Quân's end, never at the final station (no cameo); first-click thought for the girl / Khánh / girlfriend / Chương and a "known" thought later; Investigate 5/day | Implemented and tested (EditMode, PlayMode budget test); not yet seen in a playthrough; wording PROPOSED |
 | **DL-504:** repeat flirt → thought only; temporary corner HUD (Merit with +/- popup, `UiRoot.prefab`) | Implemented; EditMode tested; wording PROPOSED (ST-14) |
 | **DL-505 (new, playtest feedback):** stamina removed; Báo / Chương lines; girl named Nhi; seat requests only in a full car; Nhi stands beside Quân; ≥ 2 topics in a talk = +1 station; Investigate as an icon | Implemented; EditMode + PlayMode pass; icon look not checked in Play Mode; details PROPOSED (ST-15) |
+| **DL-507 (new):** girlfriend wording, click dialogues always open with a thought, photo mini game NPC (Linh) | Done: Linh placed in `BaoEvent_Test` and wired; EditMode 476/476 pass; Play Mode (scripted) checked. DL-508: the "Cầu vồng" menu cannot be left by a click outside; Linh moved to car 2, x 55.35 (user) |
+| **DL-509 (new):** in-game dev panel (`BaoEvent_Test`, F1) | Done; Play Mode checked (all buttons); day buttons are placeholders |
 | Timer, Day End, An Phú events, endings (P1-36 – P1-41), Main-scene integration (P1-45) | Not implemented |
 
 **Art plan (PROPOSED):** `Documentation/Design/ART_PLAN_FLAT_VECTOR.md` (Flat Vector 2D; decisions listed in its §6).

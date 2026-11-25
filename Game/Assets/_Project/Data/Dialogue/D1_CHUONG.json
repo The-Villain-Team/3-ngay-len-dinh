@@ -1,7 +1,7 @@
 {
   "dialogueId": "D1_CHUONG",
   "firstNode": "open_first",
-  "openings": [ { "condition": "", "node": "menu" } ],
+  "openings": [ { "condition": "", "node": "open_again" } ],
   "nodes": [
     { "id": "start", "speaker": "NVC", "text": "Chào chú, chú là nhân viên ga tàu ạ?", "next": "greet" },
     { "id": "open_first", "speaker": "NVC (nghĩ)", "text": "Có vẻ anh ấy là nhân viên của ga tàu này.", "next": "start" },
@@ -10,6 +10,25 @@
       "id": "menu",
       "speaker": "Chương",
       "text": "(Chú ấy đứng thẳng, mỉm cười chờ con nói tiếp)",
+      "choices": [
+        { "text": "Công việc?", "next": "job_nvc" },
+        {
+          "text": "Mã nhân viên?",
+          "condition": "D1_CHUONG_BADGE_FOUND",
+          "effects": [ { "type": "SetFlag", "flag": "D1_CHUONG_LC_KNOWLEDGE", "value": "true" } ],
+          "next": "lc_nvc"
+        },
+        {
+          "text": "Investigate",
+          "effects": [ { "type": "Command", "command": "OPEN_INVESTIGATE", "args": "NPC_CHUONG" } ]
+        },
+        { "text": "Không có gì đâu, cảm ơn chú.", "next": "bye_chuong" }
+      ]
+    },
+    {
+      "id": "open_again",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Chú nhân viên ga tàu vẫn đứng đó, mỉm cười chờ mình nói tiếp.)",
       "choices": [
         { "text": "Công việc?", "next": "job_nvc" },
         {

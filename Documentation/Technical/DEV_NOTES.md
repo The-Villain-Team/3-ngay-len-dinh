@@ -117,6 +117,8 @@ Don't set TMP outline/underlay from code: it edits the shared font material asse
 - Run: see [Tooling](#tooling).
 
 ## Tooling
+- In-game dev panel (DL-509): `DevTools/DevPanel` in `BaoEvent_Test`, F1 or the DEV button. Builds its own canvas in code; Editor and
+  development builds only. Add a tool = one `Row(("label", Action))` call in `Build()`; use public system APIs only.
 - Python is `py` (no `python` on this machine); Node is available. Set `PYTHONIOENCODING=utf-8` before printing Vietnamese
   (the console default is cp1252 and crashes on Vietnamese text). Read and write files with `encoding="utf-8"`, `newline=""`.
 - Unity CLI from `Game/`: `unity status` (connection check), **`unity recompile` before running tests** (otherwise tests run old code),

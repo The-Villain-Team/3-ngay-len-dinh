@@ -1,0 +1,23 @@
+{
+  "dialogueId": "D1_PHOTO_GIRL_RESULT",
+  "openings": [
+    { "condition": "D1_PHOTO_SHARP_3", "node": "sharp3_1" },
+    { "condition": "D1_PHOTO_SHARP_2", "node": "sharp2_1" },
+    { "condition": "D1_PHOTO_SHARP_1", "node": "sharp1_1" }
+  ],
+  "nodes": [
+    { "id": "sharp0_1", "speaker": "Linh", "text": "Ơ... tấm nào cũng nhòe hết trơn vậy nè.", "next": "sharp0_2" },
+    { "id": "sharp0_2", "speaker": "Linh", "text": "Thôi không sao, tàu rung quá mà. Dù sao cũng cảm ơn cậu nha.", "next": "sharp0_3" },
+    { "id": "sharp0_3", "speaker": "NVC (nghĩ)", "text": "(Tay mình run hay tàu rung vậy trời...)" },
+
+    { "id": "sharp1_1", "speaker": "Linh", "text": "Để xem nào... có một tấm nét nè!", "next": "sharp1_2" },
+    { "id": "sharp1_2", "speaker": "Linh", "text": "Hơi ít nhưng mà tấm này đẹp lắm. Cảm ơn cậu nha!" },
+
+    { "id": "sharp2_1", "speaker": "Linh", "text": "Wow, hai tấm nét căng luôn! Cậu chụp khéo ghê.", "next": "sharp2_2" },
+    { "id": "sharp2_2", "speaker": "NVC", "text": "Hehe, tàu rung chứ không là được cả ba tấm rồi." },
+
+    { "id": "sharp3_1", "speaker": "Linh", "text": "Trời ơi, cả ba tấm đều đẹp xuất sắc! Cậu làm thợ ảnh được luôn đó.", "next": "sharp3_2" },
+    { "id": "sharp3_2", "speaker": "NVC", "text": "Quá khen, quá khen.", "next": "sharp3_3" },
+    { "id": "sharp3_3", "speaker": "Linh", "text": "Để mình đăng lên mạng liền mới được. Cảm ơn cậu nhiều nhé!" }
+  ]
+}

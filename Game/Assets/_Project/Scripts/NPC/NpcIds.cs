@@ -18,6 +18,7 @@ namespace CongQuaExpress.NPC
         public const string Quan = "NPC_QUAN"; // PROPOSED (integrated slice, DL-489)
         public const string Worker = "NPC_WORKER"; // PROPOSED (DL-501)
         public const string AnhDuong = "NPC_ANH_DUONG"; // PROPOSED (DL-501), cameo only
+        public const string PhotoGirl = "NPC_PHOTO_GIRL"; // PROPOSED (DL-507): the long-haired girl who asks for a photo
 
         public static NpcId Of(string value) => new NpcId(value);
     }

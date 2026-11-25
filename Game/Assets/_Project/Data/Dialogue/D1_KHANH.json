@@ -4,25 +4,6 @@
   "openings": [ { "condition": "D1_KHANH_PROPOSAL_INFO", "node": "open_known" } ],
   "nodes": [
     {
-      "id": "start",
-      "speaker": "Khánh",
-      "text": "Hửm? À... chào cậu. Có chuyện gì không?",
-      "choices": [
-        { "text": "Không được đem hoa lên tàu.", "next": "a_nvc" },
-        { "text": "Sao anh lại đem hoa lên tàu vậy", "next": "b_nvc" },
-        {
-          "text": "Tôi nghĩ anh nên biết một chuyện...",
-          "condition": "D1_KHANH_PROPOSAL_INFO && D1_KHANH_CONNECTED && D1_GF_STUDY_ABROAD && D1_GF_BREAKUP_INTENT && !D1_KHANH_PROPOSAL_ENDING && !D1_KHANH_OPEN_ENDING",
-          "next": "tell_1"
-        },
-        {
-          "text": "Investigate",
-          "effects": [ { "type": "Command", "command": "OPEN_INVESTIGATE", "args": "NPC_KHANH" } ]
-        }
-      ],
-      "clickOutsideToLeave": true
-    },
-    {
       "id": "open_first",
       "speaker": "NVC (nghĩ)",
       "text": "(Một anh chàng đẹp trai với bó hoa to đùng bên cạnh)",

@@ -103,6 +103,9 @@ namespace CongQuaExpress.Tests.EditMode
             AdvanceToChoices();
 
             Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Bạn đã nói chuyện này với anh ấy chưa?", "Bạn có thật sự muốn chia tay không?", "Cầu vồng", "Investigate" }));
+            Assert.That(_runner.CurrentNode.ClickOutsideToLeave, Is.False, "DL-508: this menu must be answered");
+            Assert.That(_runner.RequestLeave(), Is.False);
+            Assert.That(_runner.IsRunning, Is.True);
             Assert.That(_story.Get(StoryFlags.GfStudyAbroad), Is.True);
             Assert.That(_story.Get(StoryFlags.GfBreakupIntent), Is.True);
             Assert.That(_story.Get(StoryFlags.GfStoryDiscovered), Is.True);
@@ -130,6 +133,38 @@ namespace CongQuaExpress.Tests.EditMode
             Leave();
         }
 
+        [TestCase("Bạn có thật sự muốn chia tay không?", "Mình không biết nữa.")]
+        [TestCase("Bạn đã nói chuyện này với anh ấy chưa?", "Chưa.")]
+        public void Girlfriend_FollowUp_PlayerSaysTheQuestionFirst(string question, string answerStart)
+        {
+            Start(Girlfriend);
+            Choose("Bạn có chuyện gì buồn à?");
+            AdvanceToChoices();
+            int linesBefore = _view.Lines.Count;
+            Choose(question);
+            Advance();
+
+            var lines = _view.Lines.Skip(linesBefore).ToList();
+            Assert.That(lines[0].Speaker + ": " + lines[0].Text, Is.EqualTo("NVC: " + question), "the player asks first (user, 2026-11-25)");
+            Assert.That(lines[1].Speaker, Is.EqualTo("Bạn gái"));
+            Assert.That(lines[1].Text.StartsWith(answerStart), Is.True);
+        }
+
+        [Test]
+        public void ClickDialogues_NeverOpenWithTheNpcSpeaking()
+        {
+            // User, 2026-11-25: a click on an NPC opens with the player's own thought; the NPC speaks only after a choice.
+            foreach (DialogueId dialogue in new[] { Khanh, Girlfriend })
+            {
+                for (int i = 0; i < 3; i++)
+                {
+                    Start(dialogue);
+                    Assert.That(_view.Lines.Last().Speaker, Is.EqualTo("NVC (nghĩ)"), $"{dialogue} start #{i + 1}");
+                    Leave();
+                }
+            }
+        }
+
         [Test]
         public void Girlfriend_FlirtTwice_SecondTimeShowsOnlyAThought()
         {
@@ -138,7 +173,7 @@ namespace CongQuaExpress.Tests.EditMode
             Choose(Flirt);
             Assert.That(_story.Get(StoryFlags.GfFlirtRejected), Is.True, "DL-504: the first attempt is turned down");
             AdvanceToChoices();
-            Assert.That(_view.Lines.Any(l => l.Text.StartsWith("Xin lỗi nha, mình có bạn trai rồi.")), Is.True);
+            Assert.That(_view.Lines.Any(l => l.Text == "Xin lỗi nha, mình có bạn trai rồi"), Is.True, "shortened line (user, 2026-11-25)");
             Assert.That(_view.Choices.Last().Count(c => c == Flirt), Is.EqualTo(1), "the line is still offered once");
 
             int linesBefore = _view.Lines.Count;
@@ -146,7 +181,7 @@ namespace CongQuaExpress.Tests.EditMode
             AdvanceToChoices();
             var repeat = _view.Lines.Skip(linesBefore).ToList();
             Assert.That(repeat[0].Speaker, Is.EqualTo("NVC (nghĩ)"), "only a thought, no new exchange");
-            Assert.That(repeat[0].Text.Contains("mặt dày"), Is.True);
+            Assert.That(repeat[0].Text, Is.EqualTo("(Thôi, giữ lại chút liêm sỉ cuối cùng đi)"), "shortened thought (user, 2026-11-25)");
             Assert.That(repeat.Any(l => l.Speaker == "NVC" || l.Text.StartsWith("Xin lỗi nha")), Is.False, "the rejection is not replayed");
         }
 
@@ -158,6 +193,8 @@ namespace CongQuaExpress.Tests.EditMode
             AdvanceToChoices();
             Assert.That(_story.Get(StoryFlags.GfMeetingInfo), Is.True);
             Assert.That(_story.Get(StoryFlags.KhanhConnected), Is.False, "no connection without Khánh's appointment");
+            Choose("Bạn đã nói chuyện này với anh ấy chưa?"); // DL-508: this menu must be answered before leaving
+            AdvanceToChoices();
             Leave();
             Assert.That(_runner.IsRunning, Is.False, "a click outside leaves the conversation (DL-506)");
 
