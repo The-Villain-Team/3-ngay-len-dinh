@@ -1,0 +1,15 @@
+{
+  "npcId": "NPC_BE_BI",
+  "spots": [
+    {
+      "id": "BI_DRAWING",
+      "region": { "x": -0.3, "y": 0.6, "width": 0.6, "height": 0.6 },
+      "clue": "true",
+      "info": "[PLACEHOLDER] Bức tranh gia đình ba người. Trên áo người ba có hình mặt trời.",
+      "thought": "[PLACEHOLDER] Hình mặt trời trên áo ba... mình nên hỏi bé về nó.",
+      "effects": [
+        { "type": "SetFlag", "flag": "D3_SUN_ON_DRAWING", "value": "true" }
+      ]
+    }
+  ]
+}

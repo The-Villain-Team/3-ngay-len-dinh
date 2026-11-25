@@ -1,0 +1,48 @@
+{
+  "dialogueId": "D3_THIEN_AN",
+  "firstNode": "open_first",
+  "openings": [
+    { "condition": "D3_AN_HELPED", "node": "happy_menu" },
+    { "condition": "", "node": "sad_menu" }
+  ],
+  "nodes": [
+    { "id": "open_first", "speaker": "NVC (nghĩ)", "text": "[PLACEHOLDER] Người hiền lành, trông buồn. Hình như anh vừa mất thứ gì đó.", "next": "sad_menu" },
+    {
+      "id": "sad_menu",
+      "speaker": "Thiên Ân",
+      "text": "[PLACEHOLDER] (Anh sờ túi quần, vẻ mặt buồn bã.)",
+      "choices": [
+        {
+          "text": "Anh sao vậy? Trông anh buồn quá.",
+          "effects": [ { "type": "SetFlag", "flag": "D3_WALLET_IS_AN", "value": "true" } ],
+          "next": "lost_nvc"
+        },
+        { "text": "Mà thôi.", "next": "sad_bye" }
+      ]
+    },
+    { "id": "lost_nvc", "speaker": "NVC", "text": "[PLACEHOLDER] Anh sao vậy? Trông anh buồn quá.", "next": "lost_an_1" },
+    { "id": "lost_an_1", "speaker": "Thiên Ân", "text": "[PLACEHOLDER] Anh vừa bị mất ví, trong đó có cả giấy tờ.", "next": "lost_an_2" },
+    { "id": "lost_an_2", "speaker": "Thiên Ân", "text": "[PLACEHOLDER] Anh không biết bị lấy lúc nào nữa.", "next": "sad_menu" },
+    { "id": "sad_bye", "speaker": "Thiên Ân", "text": "[PLACEHOLDER] Ừ, cảm ơn em đã hỏi thăm." },
+    {
+      "id": "happy_menu",
+      "speaker": "Thiên Ân",
+      "text": "[PLACEHOLDER] (Anh mỉm cười, cầm chiếc ví đã lấy lại được.)",
+      "choices": [
+        { "text": "Anh làm nghề gì vậy?", "next": "job_nvc" },
+        {
+          "text": "Anh có chuyện gì muốn nói với em không?",
+          "condition": "D3_THIEN_AN_REFERRAL_OK",
+          "next": "referral_nvc"
+        },
+        { "text": "Mà thôi.", "next": "happy_bye" }
+      ]
+    },
+    { "id": "job_nvc", "speaker": "NVC", "text": "[PLACEHOLDER] Anh làm nghề gì vậy?", "next": "job_an" },
+    { "id": "job_an", "speaker": "Thiên Ân", "text": "[PLACEHOLDER] Anh là Developer. Cảm ơn em đã giúp anh nhiều lắm.", "next": "happy_menu" },
+    { "id": "referral_nvc", "speaker": "NVC", "text": "[PLACEHOLDER] Anh có chuyện gì muốn nói với em không?", "next": "referral_an_1" },
+    { "id": "referral_an_1", "speaker": "Thiên Ân", "text": "[PLACEHOLDER] Em tốt bụng thật. Mình kết bạn nhé?", "next": "referral_an_2" },
+    { "id": "referral_an_2", "speaker": "Thiên Ân", "text": "[PLACEHOLDER] Công ty anh đang tuyển người. Anh giới thiệu em ứng tuyển nhé." },
+    { "id": "happy_bye", "speaker": "Thiên Ân", "text": "[PLACEHOLDER] Ừ, hẹn gặp lại em." }
+  ]
+}

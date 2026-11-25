@@ -57,7 +57,25 @@ namespace CongQuaExpress.Systems
         public static readonly StoryFlagId ChuongBadgeFound = new StoryFlagId("D1_CHUONG_BADGE_FOUND");
         public static readonly StoryFlagId ChuongLcKnowledge = new StoryFlagId("D1_CHUONG_LC_KNOWLEDGE");
 
-        /// <summary>A new list with the 25 flag definitions (14 of Prototype 1, the 5 Quân / girl flags, DL-489, the 5 worker / Chương flags, DL-501, and the flirt flag, DL-504).</summary>
+        // Day 3, Xuân – Bi – Dũng (DL-508, PROPOSED IDs). D3_DUNG_IS_BI_FATHER is stored but set only by Day3StoryRules (gift AND badge seen).
+        public static readonly StoryFlagId SunOnDrawing = new StoryFlagId("D3_SUN_ON_DRAWING");
+        public static readonly StoryFlagId BiBadgeGift = new StoryFlagId("D3_BI_BADGE_GIFT");
+        public static readonly StoryFlagId DungBadgeSeen = new StoryFlagId("D3_DUNG_BADGE_SEEN");
+        public static readonly StoryFlagId DungIsBiFather = new StoryFlagId("D3_DUNG_IS_BI_FATHER");
+        public static readonly StoryFlagId DungConvinced = new StoryFlagId("D3_DUNG_CONVINCED");
+
+        // Day 3, Móc túi (DL-509, PROPOSED IDs). THIEVES_LINKED and THIEN_AN_REFERRAL_OK are set only by Day3StoryRules.
+        public static readonly StoryFlagId HuyBandageMismatch = new StoryFlagId("D3_HUY_BANDAGE_MISMATCH");
+        public static readonly StoryFlagId HuyTattoo = new StoryFlagId("D3_HUY_TATTOO");
+        public static readonly StoryFlagId BaoTattoo = new StoryFlagId("D3_BAO_TATTOO");
+        public static readonly StoryFlagId BaoWallet = new StoryFlagId("D3_BAO_WALLET");
+        public static readonly StoryFlagId WalletIsAn = new StoryFlagId("D3_WALLET_IS_AN");
+        public static readonly StoryFlagId ThievesLinked = new StoryFlagId("D3_THIEVES_LINKED");
+        public static readonly StoryFlagId ThievesAccused = new StoryFlagId("D3_THIEVES_ACCUSED");
+        public static readonly StoryFlagId AnHelped = new StoryFlagId("D3_AN_HELPED");
+        public static readonly StoryFlagId ThienAnReferralOk = new StoryFlagId("D3_THIEN_AN_REFERRAL_OK");
+
+        /// <summary>A new list with the 39 flag definitions (14 of Prototype 1, the 5 Quân / girl flags, DL-489, the 5 worker / Chương flags, DL-501, the flirt flag, DL-504, the 5 Day 3 Xuân – Bi – Dũng flags, DL-508, and the 9 Day 3 Móc túi flags, DL-509).</summary>
         public static IReadOnlyList<StoryFlagDefinition> CreatePrototype1Catalog() => new[]
         {
             StoryFlagDefinition.Stored(BaoSeatGiven, StoryFlagCategory.EventOutcome),
@@ -91,6 +109,22 @@ namespace CongQuaExpress.Systems
             StoryFlagDefinition.Stored(WorkerBandageFound, StoryFlagCategory.Discovery),
             StoryFlagDefinition.Stored(ChuongBadgeFound, StoryFlagCategory.Discovery),
             StoryFlagDefinition.Stored(ChuongLcKnowledge, StoryFlagCategory.Discovery),
+
+            StoryFlagDefinition.Stored(SunOnDrawing, StoryFlagCategory.Discovery),
+            StoryFlagDefinition.Stored(BiBadgeGift, StoryFlagCategory.Discovery),
+            StoryFlagDefinition.Stored(DungBadgeSeen, StoryFlagCategory.Discovery),
+            StoryFlagDefinition.Stored(DungIsBiFather, StoryFlagCategory.Discovery),
+            StoryFlagDefinition.Stored(DungConvinced, StoryFlagCategory.EventOutcome),
+
+            StoryFlagDefinition.Stored(HuyBandageMismatch, StoryFlagCategory.Discovery),
+            StoryFlagDefinition.Stored(HuyTattoo, StoryFlagCategory.Discovery),
+            StoryFlagDefinition.Stored(BaoTattoo, StoryFlagCategory.Discovery),
+            StoryFlagDefinition.Stored(BaoWallet, StoryFlagCategory.Discovery),
+            StoryFlagDefinition.Stored(WalletIsAn, StoryFlagCategory.Discovery),
+            StoryFlagDefinition.Stored(ThievesLinked, StoryFlagCategory.Discovery),
+            StoryFlagDefinition.Stored(ThievesAccused, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(AnHelped, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(ThienAnReferralOk, StoryFlagCategory.EventOutcome),
         };
     }
 }

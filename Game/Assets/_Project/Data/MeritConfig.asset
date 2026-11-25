@@ -41,3 +41,16 @@ MonoBehaviour:
       _value: D1_MERIT_WORKER_REFUSED
     _value: -1
     _status: 2
+  - _award:
+      _value: D3_MERIT_DUNG_CONVINCED
+    _value: 2
+    _status: 2
+  - _award:
+      _value: D3_MERIT_THIEVES_ACCUSED
+    _value: 2
+    _status: 2
+  - _award:
+      _value: D3_MERIT_AN_HELPED
+    _value: 1
+    _status: 2
+  _thienAnReferralThreshold: 3

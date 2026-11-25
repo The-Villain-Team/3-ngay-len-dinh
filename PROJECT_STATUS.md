@@ -7,6 +7,7 @@
 ## Repository state
 
 - **Branch:** `feature/hud-merit-stamina` (local, from `main` `fa38690`). No PR yet. **Uncommitted:** DL-504, DL-505 (below) + art plan.
+- **Branch `feature/day3`, uncommitted:** Phase A of `Planning/Prototype1/PLAN_DAY3.md` (DL-507): six placeholder Day 3 NPCs under `Day3NPCs`, decisions D1–D8 answered; Phase C (Xuân – Bi – Dũng, DL-508) implemented, EditMode 475/475, not played in Play Mode; Phase D (Móc túi, DL-509) implemented, EditMode 484/484, not played in Play Mode; follow-ups in ST-17.
 - **Branch `feature/devpanel-day2`, uncommitted:** Dev Panel (Phase A of `Planning/Prototype1/PLAN_DEVPANEL_DAY2.md`, F1; F5/F9 removed). Phase B done (DL-506): day counter 1–3, 7 placeholder Day 2 NPCs under `Day2NPCs` (shown only on day 2), Day 1 events start only on day 1; follow-ups in ST-16.
 - Unity `6000.6.9f1`, controlled through Unity MCP. Test scene: `Game/Assets/_Project/Scenes/Test/BaoEvent_Test.unity` (whole Day 1 slice).
 

@@ -1,0 +1,49 @@
+{
+  "dialogueId": "D3_GIA_HUY",
+  "firstNode": "open_first",
+  "openings": [
+    { "condition": "D3_THIEVES_ACCUSED", "node": "after" },
+    { "condition": "", "node": "menu" }
+  ],
+  "nodes": [
+    { "id": "open_first", "speaker": "NVC (nghĩ)", "text": "[PLACEHOLDER] Kẻ móc túi, mặc quần áo tối màu. Hắn vừa từ toa khác đi sang.", "next": "menu" },
+    {
+      "id": "menu",
+      "speaker": "Gia Huy",
+      "text": "[PLACEHOLDER] (Hắn nhìn quanh toa, miệng cười nhưng mắt không yên.)",
+      "choices": [
+        { "text": "Anh bị sao vậy?", "next": "hurt_nvc" },
+        {
+          "text": "Tôi nghĩ anh là kẻ móc túi.",
+          "condition": "!D3_THIEVES_LINKED",
+          "next": "wrong_nvc"
+        },
+        {
+          "text": "Hình xăm giống nhau, ví của Thiên Ân nằm trong túi đồng bọn anh. Tôi tố cáo hai người.",
+          "condition": "D3_THIEVES_LINKED && !D3_THIEVES_ACCUSED",
+          "effects": [
+            { "type": "SetFlag", "flag": "D3_THIEVES_ACCUSED", "value": "true" },
+            { "type": "SetFlag", "flag": "D3_AN_HELPED", "value": "true" },
+            { "type": "AwardMerit", "awardId": "D3_MERIT_THIEVES_ACCUSED" },
+            { "type": "AwardMerit", "awardId": "D3_MERIT_AN_HELPED" }
+          ],
+          "next": "accuse_nvc"
+        },
+        {
+          "text": "Investigate",
+          "effects": [ { "type": "Command", "command": "OPEN_INVESTIGATE", "args": "NPC_GIA_HUY" } ]
+        },
+        { "text": "Mà thôi.", "next": "bye" }
+      ]
+    },
+    { "id": "hurt_nvc", "speaker": "NVC", "text": "[PLACEHOLDER] Anh bị sao vậy?", "next": "hurt_huy" },
+    { "id": "hurt_huy", "speaker": "Gia Huy", "text": "[PLACEHOLDER] Đau tay phải thôi, không có gì đâu.", "next": "menu" },
+    { "id": "wrong_nvc", "speaker": "NVC", "text": "[PLACEHOLDER] Tôi nghĩ anh là kẻ móc túi.", "next": "wrong_huy" },
+    { "id": "wrong_huy", "speaker": "Gia Huy", "text": "[PLACEHOLDER] Nói bậy! Có bằng chứng không mà vu khống người ta?", "next": "menu" },
+    { "id": "accuse_nvc", "speaker": "NVC", "text": "[PLACEHOLDER] Hình xăm giống nhau, ví của Thiên Ân nằm trong túi đồng bọn anh. Tôi tố cáo hai người.", "next": "accuse_tan" },
+    { "id": "accuse_tan", "speaker": "Tân", "text": "[PLACEHOLDER] Tôi thấy hết rồi, hai người đó móc túi thật. Tôi xin làm chứng.", "next": "accuse_huy" },
+    { "id": "accuse_huy", "speaker": "Gia Huy", "text": "[PLACEHOLDER] Chết tiệt... Trả ví lại là được chứ gì." },
+    { "id": "after", "speaker": "Gia Huy", "text": "[PLACEHOLDER] (Hắn cúi đầu, không nói gì.)" },
+    { "id": "bye", "speaker": "Gia Huy", "text": "[PLACEHOLDER] Ừ." }
+  ]
+}

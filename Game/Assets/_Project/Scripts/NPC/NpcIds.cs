@@ -31,6 +31,17 @@ namespace CongQuaExpress.NPC
         /// <summary>The seven Day 2 NPCs, in the user's list order.</summary>
         public static readonly string[] Day2 = { Nguyen, Khang, ChuBay, CoHanh, CoLan, ChuTran, AnhHung };
 
+        // Day 3 characters (user list 2026-11-25). The strings are PROPOSED; placeholder click dialogue only.
+        public const string GiaHuy = "NPC_GIA_HUY";
+        public const string ThienBao = "NPC_THIEN_BAO";
+        public const string ThienAn = "NPC_THIEN_AN";
+        public const string ChiXuan = "NPC_CHI_XUAN";
+        public const string BeBi = "NPC_BE_BI";
+        public const string AnhDung = "NPC_ANH_DUNG";
+
+        /// <summary>The six Day 3 NPCs, in the user's list order.</summary>
+        public static readonly string[] Day3 = { GiaHuy, ThienBao, ThienAn, ChiXuan, BeBi, AnhDung };
+
         public static NpcId Of(string value) => new NpcId(value);
     }
 }
