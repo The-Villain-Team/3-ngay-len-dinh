@@ -23,7 +23,7 @@ namespace CongQuaExpress.Tests.PlayMode
         private static readonly NpcId Girl = new NpcId(NpcIds.PinkHairGirl);
 
         [UnityTest]
-        public IEnumerator Smoke_SceneBuildsEverySystem_AndF5Departs()
+        public IEnumerator Smoke_SceneBuildsEverySystem_AndDeparts()
         {
             yield return StartScene();
 
@@ -35,8 +35,9 @@ namespace CongQuaExpress.Tests.PlayMode
             Assert.That(Station, Is.Zero, "Bến Thành");
             Assert.That(GameState.GameState.CurrentMode, Is.EqualTo(GameMode.Gameplay));
 
-            yield return Tap(Keyboard.f5Key);
-            yield return WaitUntil(() => Station == 1, "departure to station 1 after F5", 5f);
+            Object.FindAnyObjectByType<StationArrivalStub>().Fire();
+            yield return Frames(4);
+            yield return WaitUntil(() => Station == 1, "departure to station 1", 5f);
             yield return WaitUntil(() => Story.BaoEvent.Step != BaoEventStep.Waiting, "Báo's event to start");
         }
 
@@ -73,7 +74,8 @@ namespace CongQuaExpress.Tests.PlayMode
         {
             yield return StartScene();
             SeatId original = Player.CurrentSeat.Value;
-            yield return Tap(Keyboard.f5Key);
+            Object.FindAnyObjectByType<StationArrivalStub>().Fire();
+            yield return Frames(4);
             yield return AdvanceUntilChoice(GiveBaoSeat);
             yield return Choose(GiveBaoSeat);
             yield return AdvanceUntilClosed();
@@ -136,7 +138,27 @@ namespace CongQuaExpress.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator DailyBudget_ThreeSpotsUseItUp_F9StartsANewDay()
+        public IEnumerator Day2Npcs_AreHiddenOnDay1_AndShownOnDay2()
+        {
+            yield return StartScene();
+            NpcActor[] day2 = NpcIds.Day2.Select(id => Object.FindObjectsByType<NpcActor>(FindObjectsInactive.Include)
+                .SingleOrDefault(a => a.Npc == new NpcId(id))).ToArray();
+            Assert.That(day2, Has.None.Null, "all seven Day 2 NPCs are in the scene");
+
+            yield return Frames(2);
+            Assert.That(day2.Select(a => a.gameObject.activeInHierarchy), Has.All.False, "hidden on day 1");
+
+            Story.SetDay(2);
+            yield return Frames(2);
+            Assert.That(day2.Select(a => a.gameObject.activeInHierarchy), Has.All.True, "shown on day 2");
+
+            Story.SetDay(1);
+            yield return Frames(2);
+            Assert.That(day2.Select(a => a.gameObject.activeInHierarchy), Has.All.False, "hidden again on day 1");
+        }
+
+        [UnityTest]
+        public IEnumerator DailyBudget_ThreeSpotsUseItUp_NewDayRestoresIt()
         {
             yield return StartScene();
             // Keep Báo away: this test is about the girl's Investigate only.
@@ -178,14 +200,15 @@ namespace CongQuaExpress.Tests.PlayMode
             yield return Tap(Keyboard.escapeKey);
             yield return WaitUntil(() => !Focus.IsShowing, "Investigate to close", 5f);
 
-            yield return Tap(Keyboard.f9Key);
-            yield return WaitUntil(() => Story.InvestigateBudget.Remaining == limit, "F9: a new day restores the budget", 5f);
+            Story.BeginNewDay();
+            yield return WaitUntil(() => Story.InvestigateBudget.Remaining == limit, "a new day restores the budget", 5f);
         }
 
-        /// <summary>F5 → refuse Báo → he leaves (one station) → Quân arrives and asks: his choice list is shown.</summary>
+        /// <summary>Departure → refuse Báo → he leaves (one station) → Quân arrives and asks: his choice list is shown.</summary>
         private IEnumerator ReachQuanChoices()
         {
-            yield return Tap(Keyboard.f5Key);
+            Object.FindAnyObjectByType<StationArrivalStub>().Fire();
+            yield return Frames(4);
             yield return AdvanceUntilChoice(RefuseBao);
             yield return Choose(RefuseBao);
             yield return AdvanceUntilClosed();

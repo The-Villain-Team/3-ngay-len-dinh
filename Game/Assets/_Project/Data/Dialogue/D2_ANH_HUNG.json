@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D2_ANH_HUNG",
+  "nodes": [
+    {
+      "id": "n0",
+      "speaker": "NVC (nghĩ)",
+      "text": "[PLACEHOLDER] Anh là thợ sửa đồng hồ, đang cầm theo một chiếc đồng hồ đang sửa."
+    }
+  ]
+}

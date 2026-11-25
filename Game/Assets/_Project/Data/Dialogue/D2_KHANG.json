@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D2_KHANG",
+  "nodes": [
+    {
+      "id": "n0",
+      "speaker": "NVC (nghĩ)",
+      "text": "[PLACEHOLDER] Người này bụng béo, trông mệt như vừa hết ca. Thẻ nhân viên ghi BL-10."
+    }
+  ]
+}

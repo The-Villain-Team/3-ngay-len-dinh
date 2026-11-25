@@ -132,6 +132,21 @@ namespace CongQuaExpress.Tests.EditMode
         }
 
         [Test]
+        public void StartAllowedFalse_BaoDoesNotStart_UntilItIsTrue()
+        {
+            bool dayOne = false; // Phase B: the host allows the Day 1 events only on day 1
+            _flow.StartAllowed = () => dayOne;
+
+            _director.NotifyStationArrived(1);
+            Tick();
+            Assert.That(_flow.State, Is.EqualTo(EventRunState.NotRun));
+
+            dayOne = true;
+            Tick();
+            Assert.That(_flow.State, Is.EqualTo(EventRunState.Running));
+        }
+
+        [Test]
         public void AFreeSeatInThePlayersCar_BaoWaits_UntilTheCarIsFull()
         {
             _seats.Release(OtherSeat, Passenger);
