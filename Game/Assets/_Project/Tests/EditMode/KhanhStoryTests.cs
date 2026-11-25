@@ -61,7 +61,8 @@ namespace CongQuaExpress.Tests.EditMode
         public void Khanh_FirstChoices_AndTheDismissiveBranch_EndWithoutInformation()
         {
             Start(Khanh);
-            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Không được đem hoa lên tàu.", "Sao anh lại đem hoa lên tàu vậy", "Investigate", "Mà thôi." }));
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Không được đem hoa lên tàu.", "Sao anh lại đem hoa lên tàu vậy", "Investigate" }));
+            Assert.That(_runner.CurrentNode.ClickOutsideToLeave, Is.True, "DL-506: a click outside leaves");
 
             Choose("Không được đem hoa lên tàu.");
             Assert.That(_view.Lines.Last().Speaker, Is.EqualTo("NVC"));
@@ -97,14 +98,36 @@ namespace CongQuaExpress.Tests.EditMode
         public void Girlfriend_StudyAbroadBranch_SetsBothFlags_WithFollowUps()
         {
             Start(Girlfriend);
-            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Chào bạn...", "Bạn đang đợi ai à?", "Bạn có vẻ đang suy nghĩ điều gì đó.", "Cậu có tin vào tình yêu sét đánh không?", "Investigate", "Mà thôi." }));
-            Choose("Bạn có vẻ đang suy nghĩ điều gì đó.");
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Chào bạn...", "Bạn có chuyện gì buồn à?", "Cậu có tin vào tình yêu sét đánh không?", "Investigate" }));
+            Choose("Bạn có chuyện gì buồn à?");
             AdvanceToChoices();
 
-            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Bạn đã nói chuyện này với anh ấy chưa?", "Bạn có thật sự muốn chia tay không?", "Investigate", "Mà thôi." }));
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Bạn đã nói chuyện này với anh ấy chưa?", "Bạn có thật sự muốn chia tay không?", "Cầu vồng", "Investigate" }));
             Assert.That(_story.Get(StoryFlags.GfStudyAbroad), Is.True);
             Assert.That(_story.Get(StoryFlags.GfBreakupIntent), Is.True);
             Assert.That(_story.Get(StoryFlags.GfStoryDiscovered), Is.True);
+            Assert.That(_story.Get(StoryFlags.KhanhConnected), Is.False, "not connected without Khánh's appointment");
+        }
+
+        [Test]
+        public void Girlfriend_Rainbow_ComfortsHer_ThenOffersTheRemainingFollowUps()
+        {
+            Start(Girlfriend);
+            Choose("Bạn có chuyện gì buồn à?");
+            AdvanceToChoices();
+            int linesBefore = _view.Lines.Count;
+            Choose("Cầu vồng");
+            AdvanceToChoices();
+
+            var lines = _view.Lines.Skip(linesBefore).Select(l => l.Speaker + ": " + l.Text).ToList();
+            Assert.That(lines, Is.EqualTo(new[]
+            {
+                "NVC: Đừng buồn nhé bởi vì..",
+                "NVC: Muốn có những ngày cầu vồng phải có những ngày mưa nặng hạt",
+                "Bạn gái: Mình... cảm ơn nhé",
+            }));
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Bạn đã nói chuyện này với anh ấy chưa?", "Bạn có thật sự muốn chia tay không?", "Investigate" }));
+            Leave();
         }
 
         [Test]
@@ -128,24 +151,21 @@ namespace CongQuaExpress.Tests.EditMode
         }
 
         [Test]
-        public void Girlfriend_Confirmation_OnlyAfterKhanhsAppointment_AndItConnectsTheStory()
+        public void Girlfriend_SadTopic_ConnectsTheStory_OnlyAfterKhanhsAppointment()
         {
             Start(Girlfriend);
-            Choose("Bạn đang đợi ai à?");
+            Choose("Bạn có chuyện gì buồn à?");
             AdvanceToChoices();
-            Assert.That(_view.Lines.Any(l => l.Text.StartsWith("T... Tớ chỉ muốn hỏi")), Is.False, "no confirmation without Khánh's appointment");
             Assert.That(_story.Get(StoryFlags.GfMeetingInfo), Is.True);
-            Assert.That(_story.Get(StoryFlags.KhanhConnected), Is.False);
-            Choose("Mà thôi.");
-            Assert.That(_runner.IsRunning, Is.False, "Mà thôi. leaves the conversation");
+            Assert.That(_story.Get(StoryFlags.KhanhConnected), Is.False, "no connection without Khánh's appointment");
+            Leave();
+            Assert.That(_runner.IsRunning, Is.False, "a click outside leaves the conversation (DL-506)");
 
             _story.Set(StoryFlags.KhanhMeetingInfo, true);
             Start(Girlfriend);
-            Choose("Bạn đang đợi ai à?");
+            Choose("Bạn có chuyện gì buồn à?");
             AdvanceToChoices();
-            Assert.That(_view.Lines.Any(l => l.Text == "(Khoan đã... lại là ga An Phú, lúc 3 giờ ư?)"), Is.True, "the protagonist's thought, inside the exchange");
-            Assert.That(_view.Lines.Any(l => l.Text == "T... Tớ chỉ muốn hỏi liệu bạn trai của cậu có phải tên là Khánh không?"), Is.True);
-            Assert.That(_story.Get(StoryFlags.KhanhConnected), Is.True, "PROPOSED (ST-01): the confirmation connects both sides");
+            Assert.That(_story.Get(StoryFlags.KhanhConnected), Is.True, "PROPOSED (ST-01, DL-506): her story connects both sides once Khánh's appointment is known");
         }
 
         [TestCase("Hãy cầu hôn cô ấy đi", 3, true, false, "H-hả, gì cơ? Ngay bây giờ ư?")]
@@ -160,16 +180,14 @@ namespace CongQuaExpress.Tests.EditMode
             AdvanceToChoices();
             Choose("Địa điểm...");
             AdvanceToChoices();
-            Choose("Mà thôi.");
-            // The girlfriend's side: her worries, then the confirmation.
+            Leave();
+            // The girlfriend's side: her worries.
             Start(Girlfriend);
-            Choose("Bạn có vẻ đang suy nghĩ điều gì đó.");
+            Choose("Bạn có chuyện gì buồn à?");
             AdvanceToChoices();
             Choose("Bạn có thật sự muốn chia tay không?");
             AdvanceToChoices();
-            Choose("Bạn đang đợi ai à?");
-            AdvanceToChoices();
-            Choose("Mà thôi.");
+            Leave();
 
             // Back to Khánh: the connection option is there.
             Start(Khanh);
@@ -220,6 +238,9 @@ namespace CongQuaExpress.Tests.EditMode
         }
 
         private void Advance() => _view.RaiseAdvance();
+
+        /// <summary>A click outside the choices (DL-506).</summary>
+        private void Leave() => Assert.That(_runner.RequestLeave(), Is.True, "the menu allows leaving by a click outside");
 
         /// <summary>Advances the lines until a choice menu is shown (or the dialogue ends).</summary>
         private void AdvanceToChoices()

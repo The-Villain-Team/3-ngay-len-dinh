@@ -388,7 +388,7 @@ namespace CongQuaExpress.Tests.EditMode
         {
             int station = _journey.CurrentStationIndex;
             StartGirlDialogue();
-            Choose("Mà thôi.");
+            Leave();
             Tick();
 
             Assert.That(_runner.IsRunning, Is.False);
@@ -490,7 +490,7 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(_journey.CurrentStationIndex, Is.EqualTo(3));
 
             StartGirlDialogue();
-            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Chào bạn...", "Investigate", "Mà thôi." }));
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Chào bạn...", "Investigate" }));
             Choose("Investigate");
             Tick();
             Assert.That(_investigate.IsActive, Is.True);
@@ -501,7 +501,7 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(_story.Get(StoryFlags.QuanIdentityConfirmed), Is.True);
 
             StartGirlDialogue();
-            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Chào bạn...", "Investigate", "Bạn có bạn trai chưa?", "Mà thôi." }));
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Chào bạn...", "Investigate", "Bạn có bạn trai chưa?" }));
             Assert.That(_view.Lines.Last().Text, Is.EqualTo("(Một cô gái xinh xắn, trông khá có gu đấy chứ.)"), "the \"bạn gái tương lai\" thought only after the warning");
             Choose("Bạn có bạn trai chưa?");
             for (int i = 0; i < 8; i++)
@@ -559,7 +559,7 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(_gameState.ActiveModeCount, Is.Zero);
 
             StartGirlDialogue();
-            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Chào bạn...", "Investigate", "Mà thôi." }), "the warning is given once; Investigate always stays (DL-498)");
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Chào bạn...", "Investigate" }), "the warning is given once; Investigate always stays (DL-498)");
             Assert.That(_view.Lines.Last().Text, Is.EqualTo("(\"Bạn gái tương lai\" của anh chàng stalker đây mà.)"), "after the warning");
         }
 
@@ -697,7 +697,7 @@ namespace CongQuaExpress.Tests.EditMode
         {
             Assert.That(_story.Get(StoryFlags.QuanGalleryFound), Is.False);
             StartGirlDialogue();
-            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Chào bạn...", "Investigate", "Mà thôi." }), "every character always offers Investigate (DL-498)");
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Chào bạn...", "Investigate" }), "every character always offers Investigate (DL-498)");
             Choose("Investigate");
             Tick();
             Assert.That(_investigate.IsActive, Is.True);
@@ -727,7 +727,7 @@ namespace CongQuaExpress.Tests.EditMode
             Tick();
 
             StartGirlDialogue();
-            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Chào bạn...", "Investigate", "Bạn có bạn trai chưa?", "Mà thôi." }), "the warning unlocks as before");
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Chào bạn...", "Investigate", "Bạn có bạn trai chưa?" }), "the warning unlocks as before");
         }
 
         [Test]
@@ -763,18 +763,18 @@ namespace CongQuaExpress.Tests.EditMode
         {
             StartGirlDialogue();
             Assert.That(_view.Lines.Last().Text, Is.EqualTo("(Một cô gái xinh xắn, trông khá có gu đấy chứ.)"), "DL-503: first impression");
-            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Chào bạn...", "Investigate", "Mà thôi." }), "same choices as usual");
-            Choose("Mà thôi.");
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Chào bạn...", "Investigate" }), "same choices as usual");
+            Leave();
 
             StartGirlDialogue();
             Assert.That(_view.Lines.Last().Text, Is.EqualTo("(Một cô gái xinh xắn, trông khá có gu đấy chứ.)"),
                 "later starts reuse the thought; her \"Hửm? Cậu gọi mình hả?\" line was removed (user, 2026-11-22)");
-            Choose("Mà thôi.");
+            Leave();
 
             _story.Set(StoryFlags.QuanGalleryFound, true);
             StartGirlDialogue();
             Assert.That(_view.Lines.Last().Text, Does.Not.Contain("anh chàng stalker"), "the gallery alone is not enough");
-            Choose("Mà thôi.");
+            Leave();
 
             _story.Set(StoryFlags.GirlWarned, true);
             StartGirlDialogue();
@@ -1079,6 +1079,9 @@ namespace CongQuaExpress.Tests.EditMode
         }
 
         private void Advance() => _view.RaiseAdvance();
+
+        /// <summary>A click outside the choices (DL-506, replaces the "Mà thôi." choice).</summary>
+        private void Leave() => Assert.That(_runner.RequestLeave(), Is.True, "the menu allows leaving by a click outside");
 
         private void Choose(string text)
         {

@@ -199,7 +199,7 @@ namespace CongQuaExpress.Tests.EditMode
             }));
             Assert.That(after.Choices.Select(c => (c.Text, TalkTimeRule.IsTopic(chuong, c))), Is.EqualTo(new[]
             {
-                ("Công việc?", true), ("Mã nhân viên?", true), ("Investigate", false), ("Dạ dạ thôi", false),
+                ("Công việc?", true), ("Mã nhân viên?", true), ("Investigate", false), ("Không có gì đâu, cảm ơn chú", false),
             }));
         }
 
