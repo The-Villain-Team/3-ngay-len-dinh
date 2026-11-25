@@ -57,14 +57,14 @@ namespace CongQuaExpress.Systems
         public static readonly StoryFlagId ChuongBadgeFound = new StoryFlagId("D1_CHUONG_BADGE_FOUND");
         public static readonly StoryFlagId ChuongLcKnowledge = new StoryFlagId("D1_CHUONG_LC_KNOWLEDGE");
 
-        // Day 3, Xuân – Bi – Dũng (DL-508, PROPOSED IDs). D3_DUNG_IS_BI_FATHER is stored but set only by Day3StoryRules (gift AND badge seen).
+        // Day 3, Xuân – Bi – Dũng (DL-512, PROPOSED IDs). D3_DUNG_IS_BI_FATHER is stored but set only by Day3StoryRules (gift AND badge seen).
         public static readonly StoryFlagId SunOnDrawing = new StoryFlagId("D3_SUN_ON_DRAWING");
         public static readonly StoryFlagId BiBadgeGift = new StoryFlagId("D3_BI_BADGE_GIFT");
         public static readonly StoryFlagId DungBadgeSeen = new StoryFlagId("D3_DUNG_BADGE_SEEN");
         public static readonly StoryFlagId DungIsBiFather = new StoryFlagId("D3_DUNG_IS_BI_FATHER");
         public static readonly StoryFlagId DungConvinced = new StoryFlagId("D3_DUNG_CONVINCED");
 
-        // Day 3, Móc túi (DL-509, PROPOSED IDs). THIEVES_LINKED and THIEN_AN_REFERRAL_OK are set only by Day3StoryRules.
+        // Day 3, Móc túi (DL-513, PROPOSED IDs). THIEVES_LINKED and THIEN_AN_REFERRAL_OK are set only by Day3StoryRules.
         public static readonly StoryFlagId HuyBandageMismatch = new StoryFlagId("D3_HUY_BANDAGE_MISMATCH");
         public static readonly StoryFlagId HuyTattoo = new StoryFlagId("D3_HUY_TATTOO");
         public static readonly StoryFlagId BaoTattoo = new StoryFlagId("D3_BAO_TATTOO");
@@ -75,7 +75,14 @@ namespace CongQuaExpress.Systems
         public static readonly StoryFlagId AnHelped = new StoryFlagId("D3_AN_HELPED");
         public static readonly StoryFlagId ThienAnReferralOk = new StoryFlagId("D3_THIEN_AN_REFERRAL_OK");
 
-        /// <summary>A new list with the 39 flag definitions (14 of Prototype 1, the 5 Quân / girl flags, DL-489, the 5 worker / Chương flags, DL-501, the flirt flag, DL-504, the 5 Day 3 Xuân – Bi – Dũng flags, DL-508, and the 9 Day 3 Móc túi flags, DL-509).</summary>
+        // Cô gái nhờ chụp ảnh (DL-507, PROPOSED IDs): the photo mini game was played, and how many of the 3 shots were sharp (exactly one
+        // of SHARP_1..3 is set; none means 0 sharp shots).
+        public static readonly StoryFlagId PhotoDone = new StoryFlagId("D1_PHOTO_DONE");
+        public static readonly StoryFlagId PhotoSharp1 = new StoryFlagId("D1_PHOTO_SHARP_1");
+        public static readonly StoryFlagId PhotoSharp2 = new StoryFlagId("D1_PHOTO_SHARP_2");
+        public static readonly StoryFlagId PhotoSharp3 = new StoryFlagId("D1_PHOTO_SHARP_3");
+
+        /// <summary>A new list with the 43 flag definitions (14 of Prototype 1, the 5 Quân / girl flags, DL-489, the 5 worker / Chương flags, DL-501, the flirt flag, DL-504, the 4 photo flags, DL-507, the 5 Day 3 Xuân – Bi – Dũng flags, DL-512, and the 9 Day 3 Móc túi flags, DL-513).</summary>
         public static IReadOnlyList<StoryFlagDefinition> CreatePrototype1Catalog() => new[]
         {
             StoryFlagDefinition.Stored(BaoSeatGiven, StoryFlagCategory.EventOutcome),
@@ -125,6 +132,10 @@ namespace CongQuaExpress.Systems
             StoryFlagDefinition.Stored(ThievesAccused, StoryFlagCategory.EventOutcome),
             StoryFlagDefinition.Stored(AnHelped, StoryFlagCategory.EventOutcome),
             StoryFlagDefinition.Stored(ThienAnReferralOk, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(PhotoDone, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(PhotoSharp1, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(PhotoSharp2, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(PhotoSharp3, StoryFlagCategory.EventOutcome),
         };
     }
 }

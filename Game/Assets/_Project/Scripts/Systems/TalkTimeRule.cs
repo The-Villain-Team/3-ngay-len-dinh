@@ -10,7 +10,7 @@ namespace CongQuaExpress.Systems
     /// <see cref="TopicThreshold"/> topics, the train moves on <see cref="StationCost"/> station(s). Plain C#.
     /// <list type="bullet">
     /// <item>A <b>topic</b> is a picked choice whose path reaches another choice list (it returns to a menu). Choices that end the talk
-    /// ("Mà thôi.", a farewell line) and the Investigate choice are not topics (PROPOSED).</item>
+    /// (a farewell line; leaving by a click outside, DL-506, picks no choice) and the Investigate choice are not topics (PROPOSED).</item>
     /// <item>Counted per conversation: the count restarts with every dialogue (also after Investigate reopens it).</item>
     /// <item>Not counted: an aborted dialogue, dialogues started by an event, the excluded seat-request dialogues (their outcomes have their own costs), and a
     /// conversation in which a choice already charged time (<c>SPEND_STATIONS</c>), so nothing is charged twice (PROPOSED).</item>

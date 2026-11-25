@@ -337,7 +337,7 @@ All reversible; each is data or a constant.
 
 ---
 
-### ST-16: Day 2 follow-up tasks (DL-506) — **Open (new, 2026-11-25)**
+### ST-16: Day 2 follow-up tasks (DL-510) — **Open (new, 2026-11-25)**
 
 The Day 2 NPCs exist only as placeholders. Still to do or decide (user will write the flows and dialogue):
 1. Do the Day 1 NPCs appear on Day 2? (Their visibility is unchanged for now; the Day 1 *events* do not start on Day 2.)
@@ -353,7 +353,7 @@ The Day 2 NPCs exist only as placeholders. Still to do or decide (user will writ
 
 ---
 
-### ST-17: Day 3 follow-up tasks (DL-507) — **Open (new, 2026-11-25)**
+### ST-17: Day 3 follow-up tasks (DL-511) — **Open (new, 2026-11-25)**
 
 Day 3 NPCs exist as placeholders; stories "Xuân – Bi – Dũng" (Phase C) and "Móc túi" (Phase D) follow. PROPOSED values, all configurable:
 1. Final dialogue text (user rewrites the `[PLACEHOLDER]` lines).

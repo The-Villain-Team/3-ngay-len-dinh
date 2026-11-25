@@ -4,12 +4,12 @@ using CongQuaExpress.Core;
 namespace CongQuaExpress.Systems
 {
     /// <summary>
-    /// Day 3 clue rules (DL-508, PROPOSED; decision D2 of PLAN_DAY3). Dialogue conditions hold one flag only, so a clue that needs
+    /// Day 3 clue rules (DL-512, PROPOSED; decision D2 of PLAN_DAY3). Dialogue conditions hold one flag only, so a clue that needs
     /// several flags is derived here. Plain C#, built by <see cref="StorySystemsHost"/>.
     /// <list type="bullet">
     /// <item><c>D3_DUNG_IS_BI_FATHER</c> = <c>D3_BI_BADGE_GIFT</c> (Bi said the badge is her gift) AND <c>D3_DUNG_BADGE_SEEN</c> (Dũng's badge investigated).</item>
-    /// <item><c>D3_THIEVES_LINKED</c> = both tattoos AND the wallet in Thiên Bảo's pocket AND that wallet is Thiên Ân's (DL-509).</item>
-    /// <item><c>D3_THIEN_AN_REFERRAL_OK</c> = <c>D3_AN_HELPED</c> AND day-3 Merit at or above the threshold (DL-509, D4/D5). Re-checked via <see cref="Evaluate"/>.</item>
+    /// <item><c>D3_THIEVES_LINKED</c> = both tattoos AND the wallet in Thiên Bảo's pocket AND that wallet is Thiên Ân's (DL-513).</item>
+    /// <item><c>D3_THIEN_AN_REFERRAL_OK</c> = <c>D3_AN_HELPED</c> AND day-3 Merit at or above the threshold (DL-513, D4/D5). Re-checked via <see cref="Evaluate"/>.</item>
     /// </list>
     /// </summary>
     public sealed class Day3StoryRules : IDisposable

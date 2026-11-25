@@ -39,8 +39,8 @@ namespace CongQuaExpress.Tests.EditMode
                 {
                     MeritAwards.BaoSeatGiven, MeritAwards.KhanhEnding1, MeritAwards.KhanhEnding2, MeritAwards.QuanSeatGiven, MeritAwards.GirlWarned,
                     MeritAwards.WorkerSeatGiven, MeritAwards.WorkerRefused, // DL-501
-                    MeritAwards.DungConvinced, // DL-508
-                    MeritAwards.ThievesAccused, MeritAwards.AnHelped, // DL-509
+                    MeritAwards.DungConvinced, // DL-512
+                    MeritAwards.ThievesAccused, MeritAwards.AnHelped, // DL-513
                 }));
 
             // DL-213: the values are BASELINE FOR TESTING, not final balance. GDD §11.2: giving Quân the seat loses 2, warning the girl earns 3.

@@ -11,7 +11,7 @@ using UnityEngine;
 
 namespace CongQuaExpress.Tests.EditMode
 {
-    /// <summary>Plan Day 3, Phase C (DL-508): the Xuân – Bi – Dũng story. Flag gating, the derived rule, the Merit award, the spot data.</summary>
+    /// <summary>Plan Day 3, Phase C (DL-512): the Xuân – Bi – Dũng story. Flag gating, the derived rule, the Merit award, the spot data.</summary>
     public sealed class Day3XuanBiDungTests
     {
         private static readonly DialogueId Bi = new DialogueId("D3_BE_BI");

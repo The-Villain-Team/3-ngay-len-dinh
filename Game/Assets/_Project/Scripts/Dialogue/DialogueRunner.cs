@@ -17,7 +17,8 @@ namespace CongQuaExpress.Dialogue
     /// <item>Choices are filtered with <see cref="IConditionEvaluator"/> when the node is shown. Effects run only when a choice
     /// is picked, in order, through their owners: StoryState, MeritLedger, the command registry. A failing effect is logged and the
     /// remaining effects still run.</item>
-    /// <item>End (last node advanced, a choice without <c>next</c>, or <see cref="Abort"/>): hides the view, exits the Dialogue
+    /// <item>End (last node advanced, a choice without <c>next</c>, a click outside the choices on a node that allows it
+    /// (<see cref="RequestLeave"/>, DL-506), or <see cref="Abort"/>): hides the view, exits the Dialogue
     /// mode (restoring the previous mode and releasing its lock), then raises <see cref="DialogueEnded"/>. The runner never
     /// touches seats, so a seated player stays seated.</item>
     /// <item>A node whose choices are all filtered out is a terminal node (DL-457): it shows its line, and Advance ends
@@ -63,6 +64,10 @@ namespace CongQuaExpress.Dialogue
 
             _view.AdvanceRequested += OnAdvanceRequested;
             _view.ChoiceSelected += OnChoiceSelected;
+            if (_view is IDialogueLeaveSource leaveSource)
+            {
+                leaveSource.LeaveRequested += OnLeaveRequested;
+            }
         }
 
         public event Action<DialogueEndedArgs> DialogueEnded;
@@ -133,7 +138,28 @@ namespace CongQuaExpress.Dialogue
             Abort();
             _view.AdvanceRequested -= OnAdvanceRequested;
             _view.ChoiceSelected -= OnChoiceSelected;
+            if (_view is IDialogueLeaveSource leaveSource)
+            {
+                leaveSource.LeaveRequested -= OnLeaveRequested;
+            }
         }
+
+        /// <summary>
+        /// DL-506: a click outside the choices. Ends the dialogue as Completed (like the old "Mà thôi." choice) when choices are shown
+        /// and the node has <see cref="DialogueNode.ClickOutsideToLeave"/>; otherwise ignored. Returns true when the dialogue ended.
+        /// </summary>
+        public bool RequestLeave()
+        {
+            if (!IsRunning || _visibleChoices.Count == 0 || !_node.ClickOutsideToLeave)
+            {
+                return false;
+            }
+
+            End(DialogueEndReason.Completed);
+            return true;
+        }
+
+        private void OnLeaveRequested() => RequestLeave();
 
         private void ShowNode(DialogueNode node)
         {

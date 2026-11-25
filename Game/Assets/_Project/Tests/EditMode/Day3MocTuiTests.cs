@@ -11,7 +11,7 @@ using UnityEngine;
 
 namespace CongQuaExpress.Tests.EditMode
 {
-    /// <summary>Plan Day 3, Phase D (DL-509): the "Móc túi" story. Clue flags, the derived rules, the accusation, Thiên Ân referral.</summary>
+    /// <summary>Plan Day 3, Phase D (DL-513): the "Móc túi" story. Clue flags, the derived rules, the accusation, Thiên Ân referral.</summary>
     public sealed class Day3MocTuiTests
     {
         private static readonly DialogueId Huy = new DialogueId("D3_GIA_HUY");

@@ -41,6 +41,13 @@ namespace CongQuaExpress.Tests.EditMode
             { 'id': 'q', 'speaker': 'A', 'text': 'Question', 'choices': [
               { 'text': 'Hidden', 'condition': 'D1_KHANH_CONNECTED' } ] } ] }";
 
+        private const string LeaveJson = @"{ 'dialogueId': 'TEST_LEAVE', 'nodes': [
+            { 'id': 'menu', 'speaker': 'A', 'text': 'Menu', 'clickOutsideToLeave': true, 'choices': [
+              { 'text': 'Topic', 'next': 'line' } ] },
+            { 'id': 'line', 'speaker': 'A', 'text': 'Line', 'next': 'locked' },
+            { 'id': 'locked', 'speaker': 'A', 'text': 'Locked', 'choices': [
+              { 'text': 'Back', 'next': 'menu' } ] } ] }";
+
         private InputLock _inputLock;
         private GameState _gameState;
         private StoryState _storyState;
@@ -63,7 +70,7 @@ namespace CongQuaExpress.Tests.EditMode
 
             var loader = new DialogueLoader(StoryFlags.CreatePrototype1Catalog(), new[] { new MeritAwardDefinition(TestAward, 2) });
             DialogueLibrary library = DialogueLibrary.Build(loader,
-                new[] { Asset("Linear", LinearJson), Asset("Choice", ChoiceJson), Asset("Hidden", AllHiddenJson) },
+                new[] { Asset("Linear", LinearJson), Asset("Choice", ChoiceJson), Asset("Hidden", AllHiddenJson), Asset("Leave", LeaveJson) },
                 out IReadOnlyList<DialogueIssue> issues);
             Assert.That(issues.Where(i => i.IsError), Is.Empty, string.Join("\n", issues));
 
@@ -386,6 +393,32 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(_view.Lines.Count, Is.EqualTo(1));
         }
 
+        // ---------- Leave by a click outside (DL-506) ----------
+
+        [Test]
+        public void RequestLeave_EndsCompleted_OnlyWhileTheNodeAllowsIt()
+        {
+            var leaveId = new DialogueId("TEST_LEAVE");
+            _runner.StartDialogue(leaveId, Context);
+            _view.RaiseLeave();
+
+            Assert.That(_runner.IsRunning, Is.False, "the menu node allows leaving");
+            Assert.That(_ended.Single().Reason, Is.EqualTo(DialogueEndReason.Completed), "same as the old leave choice");
+            Assert.That(_gameState.CurrentMode, Is.EqualTo(GameMode.Gameplay));
+
+            _runner.StartDialogue(leaveId, Context);
+            _view.RaiseChoice(0);
+            Assert.That(_runner.RequestLeave(), Is.False, "a plain line is not a menu");
+            _view.RaiseAdvance();
+            Assert.That(_runner.RequestLeave(), Is.False, "this menu has no clickOutsideToLeave");
+            Assert.That(_runner.IsRunning, Is.True);
+            _view.RaiseChoice(0);
+            Assert.That(_runner.RequestLeave(), Is.True);
+            Assert.That(_runner.IsRunning, Is.False);
+
+            Assert.That(_runner.RequestLeave(), Is.False, "nothing to leave when idle");
+        }
+
         // ---------- Helpers ----------
 
         private static DialogueId Linear => new DialogueId("TEST_LINEAR");
@@ -399,9 +432,11 @@ namespace CongQuaExpress.Tests.EditMode
             return asset;
         }
 
-        private sealed class StubDialogueView : IDialogueView
+        private sealed class StubDialogueView : IDialogueView, IDialogueLeaveSource
         {
             public event Action AdvanceRequested;
+
+            public event Action LeaveRequested;
 
             public event Action<int> ChoiceSelected;
 
@@ -429,6 +464,8 @@ namespace CongQuaExpress.Tests.EditMode
             public void RaiseAdvance() => AdvanceRequested?.Invoke();
 
             public void RaiseChoice(int index) => ChoiceSelected?.Invoke(index);
+
+            public void RaiseLeave() => LeaveRequested?.Invoke();
         }
 
         private sealed class FakeCommandRegistry : ICommandRegistry

@@ -44,6 +44,8 @@ namespace CongQuaExpress.Systems
         [Tooltip("Which dialogue a click on an NPC starts (Khánh, his girlfriend, the girl with the pink hair clip, Chương). Báo, Quân " +
                  "and the worker are started by their events, not by a click.")]
         [SerializeField] private NpcDialogueEntry[] _npcDialogues = new NpcDialogueEntry[0];
+        [Tooltip("Optional screen of the photo mini game (DL-507). Empty: it is created at run time on the dialogue box's canvas.")]
+        [SerializeField] private PhotoMinigameView _photoView;
 
         private bool _built;
         private NpcDialogueHandler _npcHandler;
@@ -79,10 +81,13 @@ namespace CongQuaExpress.Systems
         /// <summary>Null when the scene has no worker NPC (DL-501).</summary>
         public WorkerEventFlow WorkerEvent { get; private set; }
 
+        /// <summary>Null when the scene has no long-haired girl who asks for a photo (DL-507).</summary>
+        public PhotoMinigameFlow PhotoMinigame { get; private set; }
+
         /// <summary>Talking costs time (DL-505).</summary>
         public TalkTimeRule TalkTime { get; private set; }
 
-        /// <summary>Day 3 derived clue flags (DL-508).</summary>
+        /// <summary>Day 3 derived clue flags (DL-512).</summary>
         public Day3StoryRules Day3Rules { get; private set; }
 
         /// <summary>Null when no confirmation prompt is assigned.</summary>
@@ -144,7 +149,7 @@ namespace CongQuaExpress.Systems
 
         private int _meritAtDayStart;
 
-        /// <summary>Merit earned since the current day started (D4, DL-509; <c>IMeritLedger</c> unchanged).</summary>
+        /// <summary>Merit earned since the current day started (D4, DL-513; <c>IMeritLedger</c> unchanged).</summary>
         public int DayMerit => Merit == null ? 0 : Merit.DailyMerit - _meritAtDayStart;
 
         private void OnMeritChangedForRules(int dailyMerit) => Day3Rules.Evaluate();
@@ -175,6 +180,7 @@ namespace CongQuaExpress.Systems
             TalkTime = new TalkTimeRule(Runner, library, Journey, new[]
             {
                 BaoEventFlow.RequestDialogue, QuanEventFlow.RequestDialogue, WorkerEventFlow.RequestDialogue,
+                PhotoMinigameFlow.RequestDialogue, // the photo request costs no time (user, DL-507)
             });
 
             IReadOnlyList<InvestigateSet> sets = SpotSetLoader.CreateDefault().LoadAll(_spotFiles, out IReadOnlyList<DialogueIssue> spotIssues);
@@ -243,6 +249,21 @@ namespace CongQuaExpress.Systems
                     _gameStateHost.GameState, _tuning.Events, Journey, NearestDoorX, NearestConnectorX, worker.transform.position.y);
             }
 
+            if (FindActor(PhotoMinigameFlow.Girl) != null)
+            {
+                PhotoMinigameView view = _photoView;
+                if (view == null && _dialogueView != null)
+                {
+                    Canvas canvas = _dialogueView.GetComponentInParent<Canvas>(true);
+                    view = PhotoMinigameView.Create(canvas != null ? canvas.rootCanvas.transform : _dialogueView.transform.parent);
+                }
+
+                if (view != null)
+                {
+                    PhotoMinigame = new PhotoMinigameFlow(Director, Runner, StoryState, _gameStateHost.GameState, view);
+                }
+            }
+
             if (_confirmPrompt != null)
             {
                 SeatChange = new SeatChangeConfirmation(StoryState, _gameStateHost.GameState, _seatSystem.Seats, Journey, _player.TrySit,
@@ -291,6 +312,7 @@ namespace CongQuaExpress.Systems
             }
 
             SeatChange?.Dispose();
+            PhotoMinigame?.Dispose();
             Investigate.Exit();
             _npcHandler?.Dispose();
             WorkerEvent?.Dispose();

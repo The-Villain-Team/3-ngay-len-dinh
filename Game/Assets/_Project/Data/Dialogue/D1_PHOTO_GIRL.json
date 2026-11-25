@@ -1,0 +1,58 @@
+{
+  "dialogueId": "D1_PHOTO_GIRL",
+  "openings": [ { "condition": "D1_PHOTO_DONE", "node": "open_known" } ],
+  "nodes": [
+    {
+      "id": "open_first",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Một cô gái tóc dài xinh xắn cứ giơ điện thoại lên rồi lại hạ xuống. Hình như muốn chụp ảnh mà không ai chụp giúp.)",
+      "choices": [
+        { "text": "Bạn cần mình chụp giúp không?", "condition": "!D1_PHOTO_DONE", "next": "ask_nvc" },
+        { "text": "Chào bạn...", "next": "hello_nvc" }
+      ],
+      "clickOutsideToLeave": true
+    },
+    {
+      "id": "open_known",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Cô gái tóc dài nhờ mình chụp ảnh lúc nãy.)",
+      "choices": [
+        { "text": "Mấy tấm ảnh ổn không bạn?", "next": "after_nvc" },
+        { "text": "Chào bạn...", "next": "hello_nvc" }
+      ],
+      "clickOutsideToLeave": true
+    },
+    { "id": "hello_nvc", "speaker": "NVC", "text": "Chào bạn.", "next": "hello_girl" },
+    {
+      "id": "hello_girl",
+      "speaker": "Linh",
+      "text": "Chào cậu! Hôm nay trời đẹp ghê, nhìn qua cửa sổ tàu thích thật.",
+      "choices": [
+        { "text": "Bạn cần mình chụp giúp không?", "condition": "!D1_PHOTO_DONE", "next": "ask_nvc" },
+        { "text": "Mấy tấm ảnh ổn không bạn?", "condition": "D1_PHOTO_DONE", "next": "after_nvc" }
+      ],
+      "clickOutsideToLeave": true
+    },
+    { "id": "ask_nvc", "speaker": "NVC", "text": "Bạn muốn chụp ảnh à? Để mình chụp giúp cho.", "next": "ask_girl_1" },
+    { "id": "ask_girl_1", "speaker": "Linh", "text": "Thật hả? Cảm ơn cậu nhiều! Tàu rung quá, mình tự chụp tấm nào cũng bị nhòe.", "next": "ask_girl_2" },
+    {
+      "id": "ask_girl_2",
+      "speaker": "Linh",
+      "text": "Cậu chụp giúp mình 3 tấm nhé. Nhớ canh lúc máy lấy nét rõ rồi hãy bấm đó!",
+      "choices": [
+        {
+          "text": "Được, để mình chụp",
+          "effects": [ { "type": "Command", "command": "START_PHOTO_MINIGAME" } ],
+          "next": "ready_nvc"
+        },
+        { "text": "Thôi, để lúc khác nhé", "next": "later_nvc" }
+      ],
+      "clickOutsideToLeave": true
+    },
+    { "id": "ready_nvc", "speaker": "NVC", "text": "Ok, cười lên nào!" },
+    { "id": "later_nvc", "speaker": "NVC", "text": "Giờ mình hơi bận, để lúc khác nhé.", "next": "later_girl" },
+    { "id": "later_girl", "speaker": "Linh", "text": "Ừm, vậy lúc nào rảnh cậu giúp mình nha." },
+    { "id": "after_nvc", "speaker": "NVC", "text": "Mấy tấm ảnh lúc nãy ổn không bạn?", "next": "after_girl" },
+    { "id": "after_girl", "speaker": "Linh", "text": "Ổn mà! Cảm ơn cậu lần nữa nha." }
+  ]
+}

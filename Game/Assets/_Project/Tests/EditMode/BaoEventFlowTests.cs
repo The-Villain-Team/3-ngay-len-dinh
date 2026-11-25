@@ -195,7 +195,7 @@ namespace CongQuaExpress.Tests.EditMode
             ReachChoices();
 
             Assert.That(_runner.CurrentDialogueId, Is.EqualTo(BaoEventFlow.RequestDialogue));
-            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Được thôi...", "Không, tôi cũng mệt mà.", "Khoảng cách chạy", "Investigate" }));
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Được thôi...", "Không, tôi cũng mệt mà.", "Khoảng cách chạy?", "Investigate" }));
             Assert.That(_view.Lines.Select(l => l.Text).Take(2), Is.EqualTo(new[]
             {
                 "Ê nhóc, cho anh ngồi ghế này được không?",
@@ -346,7 +346,7 @@ namespace CongQuaExpress.Tests.EditMode
             _investigate.Exit();
             Tick();
 
-            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Được thôi...", "Không, tôi cũng mệt mà.", "Khoảng cách chạy", "Investigate" }));
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Được thôi...", "Không, tôi cũng mệt mà.", "Khoảng cách chạy?", "Investigate" }));
             Choose(1);
             Advance();
             Tick();

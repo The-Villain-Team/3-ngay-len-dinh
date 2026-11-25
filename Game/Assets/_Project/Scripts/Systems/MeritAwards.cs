@@ -30,13 +30,13 @@ namespace CongQuaExpress.Systems
         /// <summary>Anh công nhân, refuse (GDD §8.4 / §11.2 "Trừ 1 Công đức"). Baseline value −1. ID PROPOSED (DL-501).</summary>
         public static readonly MeritAwardId WorkerRefused = new MeritAwardId("D1_MERIT_WORKER_REFUSED");
 
-        /// <summary>Day 3: convincing Anh Dũng to join his family (user decision D6, DL-507). Baseline value +2. ID PROPOSED (DL-508).</summary>
+        /// <summary>Day 3: convincing Anh Dũng to join his family (user decision D6, DL-511). Baseline value +2. ID PROPOSED (DL-512).</summary>
         public static readonly MeritAwardId DungConvinced = new MeritAwardId("D3_MERIT_DUNG_CONVINCED");
 
-        /// <summary>Day 3: correct accusation of the pickpockets (user decision D6). Baseline +2. ID PROPOSED (DL-509).</summary>
+        /// <summary>Day 3: correct accusation of the pickpockets (user decision D6). Baseline +2. ID PROPOSED (DL-513).</summary>
         public static readonly MeritAwardId ThievesAccused = new MeritAwardId("D3_MERIT_THIEVES_ACCUSED");
 
-        /// <summary>Day 3: helping Thiên Ân get his wallet back (user decision D6). Baseline +1. ID PROPOSED (DL-509).</summary>
+        /// <summary>Day 3: helping Thiên Ân get his wallet back (user decision D6). Baseline +1. ID PROPOSED (DL-513).</summary>
         public static readonly MeritAwardId AnHelped = new MeritAwardId("D3_MERIT_AN_HELPED");
     }
 }

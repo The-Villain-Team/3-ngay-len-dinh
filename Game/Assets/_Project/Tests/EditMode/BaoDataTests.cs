@@ -56,7 +56,7 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That((start.Speaker, start.Text), Is.EqualTo(("Báo", "Anh mới thi chạy Marathon nên giờ mệt vãi!")));
             Assert.That(start.Choices.Select(c => c.Text), Is.EqualTo(new[]
             {
-                "Được thôi...", "Không, tôi cũng mệt mà.", "Khoảng cách chạy", "Investigate", "Anh chỉ mới chạy 300m thôi mà...",
+                "Được thôi...", "Không, tôi cũng mệt mà.", "Khoảng cách chạy?", "Investigate", "Anh chỉ mới chạy 300m thôi mà...",
             }));
             Assert.That(start.Choices.Take(4).All(c => string.IsNullOrEmpty(c.Condition)), Is.True);
             Assert.That(start.Choices[4].Condition, Is.EqualTo("D1_BAO_WATCH_FOUND"), "Expose only after the watch spot");
@@ -220,7 +220,7 @@ namespace CongQuaExpress.Tests.EditMode
             try
             {
                 runner.StartDialogue(new DialogueId("D1_BAO_REQUEST"), context);
-                Assert.That(view.Choices.Last(), Is.EqualTo(new[] { "Được thôi...", "Không, tôi cũng mệt mà.", "Khoảng cách chạy", "Investigate" }));
+                Assert.That(view.Choices.Last(), Is.EqualTo(new[] { "Được thôi...", "Không, tôi cũng mệt mà.", "Khoảng cách chạy?", "Investigate" }));
                 runner.Abort();
 
                 storyState.Set(StoryFlags.BaoWatchFound, true);

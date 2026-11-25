@@ -59,11 +59,11 @@ namespace CongQuaExpress.Tests.PlayMode
 
             yield return ClickNpc(Girl);
             yield return WaitUntil(() => Dialogue.IsShowing && Dialogue.ChoiceCount > 0, "the girl's choices");
-            Assert.That(Choices, Is.EqualTo(new[] { "Chào bạn...", "Mà thôi.", "Investigate" }),
+            Assert.That(Choices, Is.EqualTo(new[] { "Chào bạn...", "Investigate" }),
                 "Investigate is always offered; no warning before the photos (DL-498); the icon is listed last (DL-505)");
 
-            yield return Choose("Mà thôi.");
-            yield return WaitUntil(() => !Dialogue.IsShowing, "the dialogue to close after 'Mà thôi.' (DL-499)", 5f);
+            yield return ClickScreen(new Vector2(Screen.width * 0.5f, Screen.height * 0.75f)); // outside the box and the choices
+            yield return WaitUntil(() => !Dialogue.IsShowing, "the dialogue to close after a click outside the choices (DL-506)", 5f);
             Assert.That(GameState.GameState.CurrentMode, Is.EqualTo(GameMode.Gameplay));
             Assert.That(Station, Is.EqualTo(station), "no time");
             Assert.That(Story.StoryState.Get(StoryFlags.GirlWarned), Is.False);

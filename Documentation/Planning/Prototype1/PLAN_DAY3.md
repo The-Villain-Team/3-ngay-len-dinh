@@ -1,6 +1,6 @@
 # Plan: Ngày 3 (skeleton + 2 stories)
 
-> **Status: PROPOSED** (Claude Opus, 2026-11-25). Branch `feature/day3` (from `main` `7e979b0`, includes Day 2 / DL-506).
+> **Status: PROPOSED** (Claude Opus, 2026-11-25). Branch `feature/day3` (from `main` `7e979b0`, includes Day 2 / DL-510).
 > Executor: a fresh Claude Code session (Sonnet). **One phase per session**; report after each phase, wait for the user, `/clear`.
 > Follow `CLAUDE.md` (binding rules, Unity open/closed, no commits). Before coding read only `DEV_NOTES.md` § Story flow recipe,
 > Dialogue, NPC clicks, Investigate, Story state/Merit, Adding content, Tests, Tooling. Do not read the big docs in full.
@@ -8,7 +8,7 @@
 
 ## Facts already checked (don't re-derive)
 
-- Day system exists (DL-506): `StorySystemsHost.CurrentDay` / `SetDay` / `BeginNewDay`; day-only NPCs go under a parent with
+- Day system exists (DL-510): `StorySystemsHost.CurrentDay` / `SetDay` / `BeginNewDay`; day-only NPCs go under a parent with
   `NPC/DayVisibility` (see `Day2NPCs` in `Scenes/Test/BaoEvent_Test.unity`). Dev Panel F1 has "Set day 1/2/3".
 - Day 2 = template for NPC skeletons: `NPC/NpcIds.cs` (Day 2 block), `Data/Dialogue/D2_*.json`, `Tests/EditMode/Day2SkeletonTests`.
 - Dialogue choice `condition` = **one** story flag only. Investigate spot `effects` can `SetFlag` / `AwardMerit`. Template for an
@@ -39,7 +39,7 @@ Người chơi có thể điều tra, bảo vệ Thiên Ân và tố cáo hai t�
 User answers: scope = skeleton + both stories; dialogue text `[PLACEHOLDER]` (user rewrites later); Tân's role, Thiên Ân's
 threshold and Merit values = Sonnet proposes as **PROPOSED, configurable**, recorded in OPEN_QUESTIONS.
 
-## Phase A: Day 3 skeleton (low risk; copy DL-506)
+## Phase A: Day 3 skeleton (low risk; copy DL-510)
 
 1. `NpcIds` Day 3 block: `NPC_GIA_HUY`, `NPC_THIEN_BAO`, `NPC_THIEN_AN`, `NPC_CHI_XUAN`, `NPC_BE_BI`, `NPC_ANH_DUNG` (PROPOSED).
 2. `Data/Dialogue/D3_<NPC>.json`: one `[PLACEHOLDER]` `NVC (nghĩ)` line each, from the table only.

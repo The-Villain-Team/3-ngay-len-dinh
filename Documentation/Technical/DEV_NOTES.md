@@ -50,7 +50,9 @@ Pattern used by `BaoEventFlow`, `QuanEventFlow`, `GirlSeatChangeFlow`, `WorkerEv
 - Openings (DL-503, optional file fields): `firstNode` = node shown the first time the dialogue starts in a run (the runner
   remembers started IDs; not saved); `openings[]` = `{ "condition", "node" }`, later starts use the first that holds, else `nodes[0]`.
   Used for first-impression / "I know who you are" thoughts (speaker `NVC (nghĩ)`), each copying the start node's choices.
-- Rules (DL-501): every interactive NPC menu offers "Investigate" and a leave option ("Mà thôi."); topics return to the menu.
+- Rules (DL-501): every interactive NPC menu offers "Investigate"; topics return to the menu. Leaving (DL-506): no "Mà thôi."
+  choice; a node with `"clickOutsideToLeave": true` ends the dialogue (Completed) on a click on the overlay outside the choices
+  (`DialogueBoxView.ClickOverlay` → `IDialogueLeaveSource.LeaveRequested` → `DialogueRunner.RequestLeave()`; tests call `RequestLeave()`).
   `DialogueBoxView` draws the choice text `Investigate` as a magnifier icon above the box's right edge (DL-505); the data is unchanged.
 - Talk time (DL-505): `Systems/TalkTimeRule` (built by the host) listens to `DialogueRunner.ChoicePicked` and charges 1 station when a
   clicked conversation ends after ≥ 2 topics (topic = choice whose path reaches another choice list). Excluded: seat-request dialogues.
@@ -105,7 +107,7 @@ Don't set TMP outline/underlay from code: it edits the shared font material asse
 | Add | Code | Data / Editor |
 |---|---|---|
 | NPC | `NpcIds` const | GameObject + `NpcActor` in the scene, listed in `NpcMoverHost` |
-| Day-only NPC | – | put under a parent with `DayVisibility` (children shown only on that day); `Story.CurrentDay` / `SetDay` / `BeginNewDay` (1–3); Day 1 flows have `StartAllowed` (DL-506) |
+| Day-only NPC | – | put under a parent with `DayVisibility` (children shown only on that day); `Story.CurrentDay` / `SetDay` / `BeginNewDay` (1–3); Day 1 flows have `StartAllowed` (DL-510) |
 | Click dialogue | – | JSON in `Data/Dialogue`, add to host `_dialogueFiles` and `_npcDialogues` (Editor) |
 | Investigate spots | – | JSON in `Data/Investigate`, add to host `_spotFiles` (Editor) |
 | Flag / Merit / command / event | `StoryFlags`, `MeritAwards` (+ `MeritConfig.asset`), `CommandIds`, `EventIds` | update `StoryStateTests` / `MeritConfigTests` counts |
@@ -117,6 +119,8 @@ Don't set TMP outline/underlay from code: it edits the shared font material asse
 - Run: see [Tooling](#tooling).
 
 ## Tooling
+- In-game dev panel (DL-509): `DevTools/DevPanel` in `BaoEvent_Test`, F1 or the DEV button. Builds its own canvas in code; Editor and
+  development builds only. Add a tool = one `Row(("label", Action))` call in `Build()`; use public system APIs only.
 - Python is `py` (no `python` on this machine); Node is available. Set `PYTHONIOENCODING=utf-8` before printing Vietnamese
   (the console default is cp1252 and crashes on Vietnamese text). Read and write files with `encoding="utf-8"`, `newline=""`.
 - Unity CLI from `Game/`: `unity status` (connection check), **`unity recompile` before running tests** (otherwise tests run old code),
@@ -127,6 +131,6 @@ Don't set TMP outline/underlay from code: it edits the shared font material asse
 - **Before running EditMode tests, make sure the Editor is not in Play Mode** (`script eval "return EditorApplication.isPlaying;"`):
   in Play Mode the run fails inside Unity and the CLI waits for its full timeout (10 min).
 - `--filter` takes one full name (e.g. `CongQuaExpress.Tests.EditMode.StoryStateTests`); `A|B` lists do not match.
-- **Dev Panel** (`DevTools/DevPanel.cs`, in `BaoEvent_Test`): F1 toggles it. Buttons: reload scene, departure, +1 station, new day (day +1), Set day 1/2/3, flag toggles; shows station/Merit/budget/event states. Replaces the old F5/F9 keys. Add a debug action = one more button calling an existing API. PlayMode tests call `StationArrivalStub.Fire()` / `Story.BeginNewDay()` directly.
+- **Dev Panel:** see the DL-509 line above (F1; replaces the old F5/F9 keys). PlayMode tests call `StationArrivalStub.Fire()` / `Story.BeginNewDay()` directly.
 - PlayMode tests in `BaoEventScenePlayTests` are flaky on this machine (one random test fails with "unexpected choices", also before the Dev Panel); re-run before suspecting code.
 - Unity rewrites `TextMesh Pro/.../LiberationSans SDF.asset` during runs: not our change, discard it before committing.
