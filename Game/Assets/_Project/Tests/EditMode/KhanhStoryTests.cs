@@ -102,7 +102,7 @@ namespace CongQuaExpress.Tests.EditMode
             Choose("Bạn có chuyện gì buồn à?");
             AdvanceToChoices();
 
-            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Bạn đã nói chuyện này với anh ấy chưa?", "Bạn có thật sự muốn chia tay không?", "Cầu vồng", "Investigate" }));
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Bạn đã nói chuyện này với anh ấy chưa?", "Bạn có thật sự muốn chia tay không?", "Cầu vồng", "Vậy thôi..", "Investigate" }));
             Assert.That(_runner.CurrentNode.ClickOutsideToLeave, Is.False, "DL-508: this menu must be answered");
             Assert.That(_runner.RequestLeave(), Is.False);
             Assert.That(_runner.IsRunning, Is.True);
@@ -129,8 +129,36 @@ namespace CongQuaExpress.Tests.EditMode
                 "NVC: Muốn có những ngày cầu vồng phải có những ngày mưa nặng hạt",
                 "Bạn gái: Mình... cảm ơn nhé",
             }));
-            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Bạn đã nói chuyện này với anh ấy chưa?", "Bạn có thật sự muốn chia tay không?", "Investigate" }));
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Bạn đã nói chuyện này với anh ấy chưa?", "Bạn có thật sự muốn chia tay không?", "Vậy thôi..", "Investigate" }));
             Leave();
+        }
+
+        [Test]
+        public void Girlfriend_FollowUps_ReturnToTheSameMenu_WithTheRemainingOnes_UntilVayThoi()
+        {
+            // DL-514 (user, 2026-11-26): after one of the three follow-ups, back to that menu (not to the start) without the picked
+            // ones; "Vậy thôi.." ends the talk.
+            Start(Girlfriend);
+            Choose("Bạn có chuyện gì buồn à?");
+            AdvanceToChoices();
+
+            Choose("Bạn đã nói chuyện này với anh ấy chưa?");
+            AdvanceToChoices();
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Bạn có thật sự muốn chia tay không?", "Cầu vồng", "Vậy thôi..", "Investigate" }));
+
+            Choose("Cầu vồng");
+            AdvanceToChoices();
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Bạn có thật sự muốn chia tay không?", "Vậy thôi..", "Investigate" }));
+
+            Choose("Bạn có thật sự muốn chia tay không?");
+            AdvanceToChoices();
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Vậy thôi..", "Investigate" }));
+
+            int linesBefore = _view.Lines.Count;
+            Choose("Vậy thôi..");
+            AdvanceToEnd();
+            Assert.That(_view.Lines.Count, Is.EqualTo(linesBefore), "\"Vậy thôi..\" ends the talk at once");
+            Assert.That(_runner.IsRunning, Is.False);
         }
 
         [TestCase("Bạn có thật sự muốn chia tay không?", "Mình không biết nữa.")]
