@@ -43,6 +43,12 @@ namespace CongQuaExpress.Systems
         // Set when the girlfriend turns down the "tình yêu sét đánh" line; a repeat then shows only a thought (DL-504, PROPOSED ID).
         public static readonly StoryFlagId GfFlirtRejected = new StoryFlagId("D1_GF_FLIRT_REJECTED");
 
+        // Girlfriend's follow-up menu (DL-514, PROPOSED IDs): which of the three follow-ups was already picked, so the menu offers only
+        // the remaining ones (plus "Vậy thôi..").
+        public static readonly StoryFlagId GfAskedTalked = new StoryFlagId("D1_GF_ASKED_TALKED");
+        public static readonly StoryFlagId GfAskedBreakup = new StoryFlagId("D1_GF_ASKED_BREAKUP");
+        public static readonly StoryFlagId GfRainbowSaid = new StoryFlagId("D1_GF_RAINBOW_SAID");
+
         // Connection (DL-215; what sets it is TBD, ST-01).
         public static readonly StoryFlagId KhanhConnected = new StoryFlagId("D1_KHANH_CONNECTED");
 
@@ -82,7 +88,7 @@ namespace CongQuaExpress.Systems
         public static readonly StoryFlagId PhotoSharp2 = new StoryFlagId("D1_PHOTO_SHARP_2");
         public static readonly StoryFlagId PhotoSharp3 = new StoryFlagId("D1_PHOTO_SHARP_3");
 
-        /// <summary>A new list with the 43 flag definitions (14 of Prototype 1, the 5 Quân / girl flags, DL-489, the 5 worker / Chương flags, DL-501, the flirt flag, DL-504, the 4 photo flags, DL-507, the 5 Day 3 Xuân – Bi – Dũng flags, DL-512, and the 9 Day 3 Móc túi flags, DL-513).</summary>
+        /// <summary>A new list with the 46 flag definitions (14 of Prototype 1, the 5 Quân / girl flags, DL-489, the 5 worker / Chương flags, DL-501, the flirt flag, DL-504, the 3 girlfriend follow-up flags, DL-514, the 4 photo flags, DL-507, the 5 Day 3 Xuân – Bi – Dũng flags, DL-512, and the 9 Day 3 Móc túi flags, DL-513).</summary>
         public static IReadOnlyList<StoryFlagDefinition> CreatePrototype1Catalog() => new[]
         {
             StoryFlagDefinition.Stored(BaoSeatGiven, StoryFlagCategory.EventOutcome),
@@ -105,6 +111,9 @@ namespace CongQuaExpress.Systems
             StoryFlagDefinition.Stored(GfBreakupIntent, StoryFlagCategory.Discovery),
             StoryFlagDefinition.CompositeAnyOf(GfStoryDiscovered, StoryFlagCategory.Discovery, GfMeetingInfo, GfStudyAbroad, GfBreakupIntent),
             StoryFlagDefinition.Stored(GfFlirtRejected, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(GfAskedTalked, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(GfAskedBreakup, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(GfRainbowSaid, StoryFlagCategory.EventOutcome),
 
             StoryFlagDefinition.Stored(KhanhConnected, StoryFlagCategory.Connection),
 

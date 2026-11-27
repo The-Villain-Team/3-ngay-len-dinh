@@ -21,6 +21,7 @@
 | **DL-504:** repeat flirt → thought only; temporary corner HUD (Merit with +/- popup, `UiRoot.prefab`) | Implemented; EditMode tested; wording PROPOSED (ST-14) |
 | **DL-505 (new, playtest feedback):** stamina removed; Báo / Chương lines; girl named Nhi; seat requests only in a full car; Nhi stands beside Quân; ≥ 2 topics in a talk = +1 station; Investigate as an icon | Implemented; EditMode + PlayMode pass; icon look not checked in Play Mode; details PROPOSED (ST-15) |
 | **DL-507 (new):** girlfriend wording, click dialogues always open with a thought, photo mini game NPC (Linh) | Done: Linh placed in `BaoEvent_Test` and wired; EditMode 476/476 pass; Play Mode (scripted) checked. DL-508: the "Cầu vồng" menu cannot be left by a click outside; Linh moved to car 2, x 55.35 (user) |
+| **DL-514 (new, 2026-11-26):** girlfriend follow-up menu loops with "Vậy thôi.."; photo girl = Quỳnh Anh (new lines, blonde greybox); shots 2 (track, one button: hold to rise, DL-515) and 3 (align, WASD with inertia); Locket-style selfie after 3 sharp shots; dev panel "Reset chụp ảnh" | Implemented; EditMode 510/510; not played in Play Mode; values PROPOSED (ST-18) |
 | **DL-509 (new):** in-game dev panel (`BaoEvent_Test`, F1) | Done; Play Mode checked (all buttons); day buttons are placeholders |
 | Timer, Day End, An Phú events, endings (P1-36 – P1-41), Main-scene integration (P1-45) | Not implemented |
 

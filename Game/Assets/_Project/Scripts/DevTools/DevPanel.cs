@@ -23,7 +23,7 @@ namespace CongQuaExpress.DevTools
     /// <item><b>Tàu:</b> move to the next station (<see cref="TrainJourney.AdvanceTo"/>, not counted as time spent; station events
     /// trigger as usual).</item>
     /// <item><b>Di chuyển:</b> stand up, jump to a car, or jump next to an NPC and click him/her (the normal click path).</item>
-    /// <item><b>Hội thoại / mini game:</b> abort a stuck dialogue, start the photo mini game.</item>
+    /// <item><b>Hội thoại / mini game:</b> abort a stuck dialogue, start the photo mini game, reset its result to replay it (DL-515).</item>
     /// <item><b>Tốc độ game</b> ×1 / ×2 / ×4, <b>chơi lại</b> the scene, and a toggle for every stored story flag.</item>
     /// </list>
     /// It only calls public APIs of the production systems; it adds no gameplay rule.
@@ -173,12 +173,32 @@ namespace CongQuaExpress.DevTools
 
             if (_story.StoryState.Get(StoryFlags.PhotoDone))
             {
-                Say("Đã chơi rồi: tắt cờ D1_PHOTO_DONE (và D1_PHOTO_SHARP_*) để chơi lại.");
+                Say("Đã chơi rồi: bấm \"Reset chụp ảnh\" để chơi lại.");
                 return;
             }
 
-            CommandResult result = _story.Director.Commands.Execute(new CommandId(CommandIds.StartPhotoMinigame), string.Empty);
-            Say("Mini game chụp ảnh: " + result);
+            if (_story.Runner.IsRunning)
+            {
+                Say("Đang có hội thoại: đóng hội thoại trước.");
+                return;
+            }
+
+            // Started directly (not through START_PHOTO_MINIGAME, which runs once per run), so it can be replayed after a reset.
+            Say(_story.PhotoMinigame.StartForDebug() ? "Mini game chụp ảnh: bắt đầu." : "Mini game chụp ảnh: không bắt đầu được.");
+        }
+
+        /// <summary>DL-515: clears this run's photo result (D1_PHOTO_DONE, D1_PHOTO_SHARP_*) and closes the game if open.</summary>
+        private void ResetPhotoGame()
+        {
+            if (_story.PhotoMinigame == null)
+            {
+                Say("Scene không có NPC chụp ảnh.");
+                return;
+            }
+
+            _story.PhotoMinigame.ResetForDebug();
+            Refresh();
+            Say("Đã reset chụp ảnh: nói chuyện lại với Quỳnh Anh hoặc bấm \"Chơi chụp ảnh\".");
         }
 
         private void SetSpeed(float scale)
@@ -426,6 +446,7 @@ namespace CongQuaExpress.DevTools
 
             Header("Hội thoại / mini game");
             Row(("Đóng hội thoại", AbortDialogue), ("Chơi chụp ảnh", StartPhotoGame));
+            Row(("Reset chụp ảnh", ResetPhotoGame));
 
             Header("Tốc độ game");
             RectTransform speedRow = Row(("×1", () => SetSpeed(1f)), ("×2", () => SetSpeed(2f)), ("×4", () => SetSpeed(4f)));

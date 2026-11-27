@@ -7,13 +7,15 @@ using UnityEngine;
 namespace CongQuaExpress.Systems
 {
     /// <summary>
-    /// The long-haired girl who asks the player to take her photo (DL-507, user request 2026-11-25; details PROPOSED). Plain C#.
+    /// Quỳnh Anh, the girl who lets the player take her photo (DL-507, DL-514; details PROPOSED). Plain C#.
     /// <list type="bullet">
     /// <item>Her click dialogue <see cref="RequestDialogue"/> offers the request; the choice runs the deferred command
     /// <see cref="CommandIds.StartPhotoMinigame"/>, so the game starts after that dialogue has ended (Completed).</item>
     /// <item>While the game runs, the mode is <see cref="GameMode.Cutscene"/> (gameplay input locked).</item>
     /// <item>Result: sets <c>D1_PHOTO_DONE</c> and <c>D1_PHOTO_SHARP_n</c> (n = sharp shots, none for 0), then starts
     /// <see cref="ResultDialogue"/>, whose opening depends on those flags. Played once per run; no Merit and no station cost (user).</item>
+    /// <item>All three shots sharp: once the result dialogue has ended (Completed), the selfie of the player and her is shown
+    /// (<see cref="IPhotoMinigameView.ShowSelfie"/>, DL-514), again in <see cref="GameMode.Cutscene"/>.</item>
     /// </list>
     /// </summary>
     public sealed class PhotoMinigameFlow : IDisposable
@@ -38,22 +40,64 @@ namespace CongQuaExpress.Systems
             _gameState = gameState ?? throw new ArgumentNullException(nameof(gameState));
             _view = view ?? throw new ArgumentNullException(nameof(view));
             _seed = seed ?? (() => Environment.TickCount);
-            director.RegisterDeferredCommand(new CommandId(CommandIds.StartPhotoMinigame), _ => Begin(), true);
+            // Not once-per-run in the director (DL-515): Begin() itself refuses a second game while D1_PHOTO_DONE is set, so the dev
+            // panel reset (which clears that flag) lets the request start the game again.
+            director.RegisterDeferredCommand(new CommandId(CommandIds.StartPhotoMinigame), _ => Begin(), false);
+            _runner.DialogueEnded += OnDialogueEnded;
         }
 
-        public bool IsPlaying => _mode != null;
+        public bool IsPlaying => Current != null;
 
         /// <summary>The model of the running game, or null (debug / tests).</summary>
-        public PhotoFocusModel Current { get; private set; }
+        public PhotoShootSession Current { get; private set; }
+
+        /// <summary>True while the selfie screen is open.</summary>
+        public bool IsShowingSelfie { get; private set; }
 
         public void Dispose()
         {
-            if (IsPlaying)
+            _runner.DialogueEnded -= OnDialogueEnded;
+            if (IsPlaying || IsShowingSelfie)
             {
                 _view.Stop();
             }
 
             ReleaseMode();
+        }
+
+        /// <summary>
+        /// Dev tools only (DL-515): closes the game or the selfie if open and clears this run's photo result (<c>D1_PHOTO_DONE</c>,
+        /// <c>D1_PHOTO_SHARP_1..3</c>), so the request and the game can be played again.
+        /// </summary>
+        public void ResetForDebug()
+        {
+            if (IsPlaying || IsShowingSelfie)
+            {
+                _view.Stop();
+            }
+
+            Current = null;
+            IsShowingSelfie = false;
+            ReleaseMode();
+            _story.Set(StoryFlags.PhotoDone, false);
+            _story.Set(StoryFlags.PhotoSharp1, false);
+            _story.Set(StoryFlags.PhotoSharp2, false);
+            _story.Set(StoryFlags.PhotoSharp3, false);
+        }
+
+        /// <summary>
+        /// Dev tools only (DL-515): starts the game now, bypassing the once-per-run command. False when it cannot start (already open,
+        /// or already played in this run).
+        /// </summary>
+        public bool StartForDebug()
+        {
+            if (IsPlaying || _mode != null || _story.Get(StoryFlags.PhotoDone))
+            {
+                return false;
+            }
+
+            Begin();
+            return IsPlaying;
         }
 
         private void Begin()
@@ -65,13 +109,13 @@ namespace CongQuaExpress.Systems
             }
 
             _mode = _gameState.EnterMode(GameMode.Cutscene, this);
-            Current = new PhotoFocusModel(_seed());
+            Current = new PhotoShootSession(_seed());
             _view.Play(Current, OnFinished);
         }
 
         private void OnFinished(int sharpShots)
         {
-            if (!IsPlaying)
+            if (!IsPlaying || IsShowingSelfie)
             {
                 return;
             }
@@ -97,6 +141,30 @@ namespace CongQuaExpress.Systems
             {
                 Debug.LogWarning($"[PhotoMinigame] The result dialogue did not start: {result}.");
             }
+        }
+
+        private void OnDialogueEnded(DialogueEndedArgs args)
+        {
+            if (args.Dialogue != ResultDialogue || args.Reason != DialogueEndReason.Completed || !_story.Get(StoryFlags.PhotoSharp3)
+                || IsPlaying || _mode != null)
+            {
+                return;
+            }
+
+            _mode = _gameState.EnterMode(GameMode.Cutscene, this);
+            IsShowingSelfie = true;
+            _view.ShowSelfie(OnSelfieClosed);
+        }
+
+        private void OnSelfieClosed()
+        {
+            if (!IsShowingSelfie)
+            {
+                return;
+            }
+
+            IsShowingSelfie = false;
+            ReleaseMode();
         }
 
         private void ReleaseMode()
