@@ -40,7 +40,7 @@
       "text": "Đúng rùi, mình thích cảnh trên tàu lắm, mà mình tự chụp cứ bị nhòe quài à.",
       "choices": [
         {
-          "text": "Mình chụp cho, mình hay được khen là thợ chụp đại tài đấy",
+          "text": "Để mình giúp",
           "effects": [ { "type": "Command", "command": "START_PHOTO_MINIGAME" } ],
           "next": "ready_nvc"
         },
@@ -50,7 +50,9 @@
     },
     { "id": "ready_nvc", "speaker": "NVC", "text": "Mình chụp cho, mình hay được khen là thợ chụp đại tài đấy" },
     { "id": "later_nvc", "speaker": "NVC", "text": "Vậy à, vậy cậu cố lên nhé ^^", "next": "later_girl" },
-    { "id": "later_girl", "speaker": "Quỳnh Anh", "text": "..." },
+    { "id": "later_girl", "speaker": "Quỳnh Anh", "text": "...", "next": "later_nvc_2" },
+    { "id": "later_nvc_2", "speaker": "NVC", "text": "...", "next": "later_girl_2" },
+    { "id": "later_girl_2", "speaker": "Quỳnh Anh", "text": "...Ờm, mình cảm ơn nhé" },
     { "id": "after_nvc", "speaker": "NVC", "text": "Mấy tấm ảnh lúc nãy ổn không bạn?", "next": "after_girl" },
     { "id": "after_girl", "speaker": "Quỳnh Anh", "text": "Ổn mà! Cảm ơn cậu lần nữa nha." }
   ]

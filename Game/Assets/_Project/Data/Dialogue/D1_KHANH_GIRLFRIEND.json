@@ -141,8 +141,7 @@
     { "id": "think_nvc_3", "speaker": "NVC", "text": "Ồ, vậy là chuyện tốt mà?", "next": "think_gf_3" },
     { "id": "think_gf_3", "speaker": "Bạn gái", "text": "Ừ, nhưng mình đã quen bạn trai được 2 năm rồi. Mình không biết phải nói với anh ấy như thế nào.", "next": "think_nvc_4" },
     { "id": "think_nvc_4", "speaker": "NVC", "text": "Bạn định nói gì với anh ấy?", "next": "think_gf_4" },
-    { "id": "think_gf_4", "speaker": "Bạn gái", "text": "Mình đang nghĩ có lẽ nên chia tay trước khi đi. Mình không muốn anh ấy phải chờ đợi hay bị ràng buộc vì mình.", "next": "think_nvc_5" },
-    { "id": "think_nvc_5", "speaker": "NVC", "text": "Hai người chưa thử nói chuyện về chuyện đó sao?", "next": "think_gf_5" },
+    { "id": "think_gf_4", "speaker": "Bạn gái", "text": "Mình đang nghĩ có lẽ nên chia tay trước khi đi. Mình không muốn anh ấy phải chờ đợi hay bị ràng buộc vì mình.", "next": "think_gf_5" },
     {
       "id": "think_gf_5",
       "speaker": "Bạn gái",

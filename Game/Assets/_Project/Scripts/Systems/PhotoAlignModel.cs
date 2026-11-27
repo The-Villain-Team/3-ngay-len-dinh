@@ -4,56 +4,64 @@ using UnityEngine;
 namespace CongQuaExpress.Systems
 {
     /// <summary>
-    /// Third shot of the photo mini game (DL-514, user request 2026-11-26; values PROPOSED). Plain C#.
+    /// Third shot of the photo mini game (DL-514, DL-516; values PROPOSED). Plain C#.
     /// <list type="bullet">
-    /// <item>Two faint white circles: the <see cref="Target"/> (the real focus point) shakes and sways left and right by itself; the
-    /// <see cref="Reticle"/> is the player's, moved with W / A / S / D.</item>
-    /// <item>The reticle has inertia (acceleration and drag), so it is a little hard to stop exactly (user: "hơi khó điều khiển").</item>
-    /// <item>A shot (click / Space) is sharp when the two centres are within <see cref="AlignRadius"/> at that moment.</item>
+    /// <item>Two faint white circles: the <see cref="Target"/> (the real focus point) wanders by itself, hard to predict: it heads for
+    /// random points that change at random moments, at a varying speed, with a small sway and shake on top (DL-516, user 2026-11-27:
+    /// "tâm gốc di chuyển khó đoán hơn").</item>
+    /// <item>The <see cref="Reticle"/> is the player's: it follows the mouse (DL-516) with a small lag (<see cref="FollowRate"/>).</item>
+    /// <item>A shot (left click) is sharp when the two centres are within <see cref="AlignRadius"/> at that moment.</item>
     /// </list>
-    /// Positions are in a −1 … 1 box on both axes.
+    /// Positions are in a −1 … 1 box on both axes. The same seed and the same steps give the same movement.
     /// </summary>
     public sealed class PhotoAlignModel
     {
-        public const float DefaultAcceleration = 4.5f;
-        public const float DefaultDrag = 1.1f;
-        public const float DefaultMaxSpeed = 1.6f;
+        public const float DefaultFollowRate = 14f;
         public const float DefaultAlignRadius = 0.09f;
-        public const float DefaultSway = 0.45f;
-        public const float DefaultSwaySpeed = 1f;
+        public const float DefaultTargetSpeed = 0.9f;
+        public const float DefaultMinTurnTime = 0.35f;
+        public const float DefaultMaxTurnTime = 1.1f;
 
-        private const float Jitter = 0.035f;
+        private const float RangeX = 0.7f;
+        private const float RangeY = 0.5f;
+        private const float Steering = 5f;
+        private const float Jitter = 0.03f;
 
-        private readonly float _phaseX;
-        private readonly float _phaseY;
+        private readonly System.Random _random;
+        private readonly float _phase;
+        private Vector2 _anchor;
+        private Vector2 _anchorVelocity;
+        private Vector2 _waypoint;
+        private float _speedFactor = 1f;
+        private float _turnIn;
 
-        public PhotoAlignModel(int seed, float acceleration = DefaultAcceleration, float drag = DefaultDrag, float maxSpeed = DefaultMaxSpeed,
-            float alignRadius = DefaultAlignRadius, float sway = DefaultSway, float swaySpeed = DefaultSwaySpeed)
+        public PhotoAlignModel(int seed, float followRate = DefaultFollowRate, float alignRadius = DefaultAlignRadius,
+            float targetSpeed = DefaultTargetSpeed, float minTurnTime = DefaultMinTurnTime, float maxTurnTime = DefaultMaxTurnTime)
         {
-            var random = new System.Random(seed);
-            _phaseX = (float)(random.NextDouble() * Math.PI * 2.0);
-            _phaseY = (float)(random.NextDouble() * Math.PI * 2.0);
-            Acceleration = Math.Max(0f, acceleration);
-            Drag = Math.Max(0f, drag);
-            MaxSpeed = Math.Max(0.01f, maxSpeed);
+            _random = new System.Random(seed);
+            _phase = Next(0f, Mathf.PI * 2f);
+            FollowRate = Math.Max(0.01f, followRate);
             AlignRadius = Math.Max(0.001f, alignRadius);
-            Sway = Math.Max(0f, Math.Min(0.9f, sway));
-            SwaySpeed = Math.Max(0.01f, swaySpeed);
-            Target = TargetAt(0f);
-            Reticle = new Vector2(random.NextDouble() < 0.5 ? -0.65f : 0.65f, -0.5f);
+            TargetSpeed = Math.Max(0f, targetSpeed);
+            MinTurnTime = Math.Max(0.05f, minTurnTime);
+            MaxTurnTime = Math.Max(MinTurnTime, maxTurnTime);
+            _anchor = new Vector2(Next(-0.3f, 0.3f), Next(-0.2f, 0.2f));
+            PickWaypoint();
+            Target = _anchor + Wobble(0f);
+            Reticle = new Vector2(_random.NextDouble() < 0.5 ? -0.65f : 0.65f, -0.5f);
         }
 
-        public float Acceleration { get; }
-
-        public float Drag { get; }
-
-        public float MaxSpeed { get; }
+        /// <summary>How fast the reticle catches up with the mouse (1/s; higher = tighter).</summary>
+        public float FollowRate { get; }
 
         public float AlignRadius { get; }
 
-        public float Sway { get; }
+        /// <summary>The target's top cruising speed (box units/s, before the random speed factor).</summary>
+        public float TargetSpeed { get; }
 
-        public float SwaySpeed { get; }
+        public float MinTurnTime { get; }
+
+        public float MaxTurnTime { get; }
 
         public float Time { get; private set; }
 
@@ -61,14 +69,12 @@ namespace CongQuaExpress.Systems
 
         public Vector2 Reticle { get; private set; }
 
-        public Vector2 Velocity { get; private set; }
-
         public float Distance => Vector2.Distance(Target, Reticle);
 
         public bool IsAligned => Distance <= AlignRadius;
 
-        /// <summary>One step: <paramref name="input"/> is the W/A/S/D direction (each axis −1 … 1).</summary>
-        public void Advance(float deltaTime, Vector2 input)
+        /// <summary>One step: <paramref name="aim"/> is where the mouse points, in the same −1 … 1 box (clamped).</summary>
+        public void Advance(float deltaTime, Vector2 aim)
         {
             if (deltaTime <= 0f)
             {
@@ -76,37 +82,46 @@ namespace CongQuaExpress.Systems
             }
 
             Time += deltaTime;
-            Target = TargetAt(Time);
+            MoveTarget(deltaTime);
 
-            Vector2 push = Vector2.ClampMagnitude(input, 1f);
-            Vector2 velocity = Velocity + push * (Acceleration * deltaTime);
-            velocity /= 1f + Drag * deltaTime;
-            velocity = Vector2.ClampMagnitude(velocity, MaxSpeed);
-
-            Vector2 position = Reticle + velocity * deltaTime;
-            if (position.x < -1f || position.x > 1f)
-            {
-                position.x = Mathf.Clamp(position.x, -1f, 1f);
-                velocity.x = 0f;
-            }
-
-            if (position.y < -1f || position.y > 1f)
-            {
-                position.y = Mathf.Clamp(position.y, -1f, 1f);
-                velocity.y = 0f;
-            }
-
-            Reticle = position;
-            Velocity = velocity;
+            aim = new Vector2(Mathf.Clamp(aim.x, -1f, 1f), Mathf.Clamp(aim.y, -1f, 1f));
+            float t = 1f - Mathf.Exp(-FollowRate * deltaTime);
+            Reticle = Vector2.Lerp(Reticle, aim, t);
         }
 
-        /// <summary>Where the target is at a given time: a slow sway left and right, a small bob, and a fast shake.</summary>
-        public Vector2 TargetAt(float time)
+        private void MoveTarget(float deltaTime)
         {
-            float t = time * SwaySpeed;
-            float x = Sway * Mathf.Sin(1.1f * t + _phaseX) + Jitter * Mathf.Sin(time * 17f);
-            float y = 0.12f * Mathf.Sin(0.7f * t + _phaseY) + Jitter * Mathf.Sin(time * 23f + 1f);
+            _turnIn -= deltaTime;
+            Vector2 toWaypoint = _waypoint - _anchor;
+            if (_turnIn <= 0f || toWaypoint.magnitude < 0.05f)
+            {
+                PickWaypoint();
+                toWaypoint = _waypoint - _anchor;
+            }
+
+            // Steers towards the waypoint, so a change of waypoint bends the path instead of jumping.
+            Vector2 wanted = toWaypoint.normalized * (TargetSpeed * _speedFactor);
+            _anchorVelocity += (wanted - _anchorVelocity) * Mathf.Min(1f, Steering * deltaTime);
+            _anchor += _anchorVelocity * deltaTime;
+            _anchor = new Vector2(Mathf.Clamp(_anchor.x, -RangeX, RangeX), Mathf.Clamp(_anchor.y, -RangeY, RangeY));
+            Target = _anchor + Wobble(Time);
+        }
+
+        private void PickWaypoint()
+        {
+            _waypoint = new Vector2(Next(-RangeX, RangeX), Next(-RangeY, RangeY));
+            _speedFactor = Next(0.45f, 1.3f);
+            _turnIn = Next(MinTurnTime, MaxTurnTime);
+        }
+
+        /// <summary>A small sway and a fast shake on top of the wandering point.</summary>
+        private Vector2 Wobble(float time)
+        {
+            float x = 0.05f * Mathf.Sin(2.3f * time + _phase) + Jitter * Mathf.Sin(time * 17f);
+            float y = 0.04f * Mathf.Sin(1.7f * time + 2f * _phase) + Jitter * Mathf.Sin(time * 23f + 1f);
             return new Vector2(x, y);
         }
+
+        private float Next(float min, float max) => min + (float)_random.NextDouble() * (max - min);
     }
 }
