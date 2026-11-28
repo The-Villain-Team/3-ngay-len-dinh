@@ -197,7 +197,9 @@ namespace CongQuaExpress.Tests.EditMode
             int linesBefore = _view.Lines.Count;
             Choose(Accept);
             AdvanceToEnd();
-            Assert.That(_view.Lines.Skip(linesBefore).Select(l => l.Speaker + ": " + l.Text), Is.EqualTo(new[] { "NVC: " + Accept }));
+            // DL-516: the option reads "Để mình giúp", the spoken line stays the long one.
+            Assert.That(_view.Lines.Skip(linesBefore).Select(l => l.Speaker + ": " + l.Text),
+                Is.EqualTo(new[] { "NVC: Mình chụp cho, mình hay được khen là thợ chụp đại tài đấy" }));
         }
 
         [Test]
@@ -323,33 +325,72 @@ namespace CongQuaExpress.Tests.EditMode
         }
 
         [Test]
-        public void Align_ReticleHasInertia_AndAShotIsSharpOnlyWhenAligned()
+        public void Align_ReticleFollowsTheMouse_WithASmallLag()
         {
+            // DL-516: shot 3 is played with the mouse.
             var align = new PhotoAlignModel(9);
             Assert.That(align.IsAligned, Is.False, "the player's circle starts away from the target");
 
-            align.Advance(0.1f, Vector2.right);
-            Vector2 moved = align.Reticle;
-            align.Advance(0.1f, Vector2.zero);
-            Assert.That(align.Reticle.x, Is.GreaterThan(moved.x), "it keeps sliding after the key is released");
+            var aim = new Vector2(0.3f, 0.2f);
+            Vector2 start = align.Reticle;
+            align.Advance(0.01f, aim);
+            Assert.That(Vector2.Distance(align.Reticle, aim), Is.LessThan(Vector2.Distance(start, aim)), "it moves towards the mouse");
+            Assert.That(align.Reticle, Is.Not.EqualTo(aim), "not instantly");
+            for (int i = 0; i < 100; i++)
+            {
+                align.Advance(0.01f, aim);
+            }
+
+            Assert.That(Vector2.Distance(align.Reticle, aim), Is.LessThan(0.01f), "it catches up");
+            align.Advance(0.01f, new Vector2(5f, -5f));
+            Assert.That(align.Reticle.x, Is.InRange(-1f, 1f));
+            Assert.That(align.Reticle.y, Is.InRange(-1f, 1f));
+        }
+
+        [Test]
+        public void Align_TargetWanders_InsideTheBox_AndChangesDirection()
+        {
+            // DL-516: the focus point moves less predictably than a plain sway.
+            var align = new PhotoAlignModel(4);
+            Vector2 previous = align.Target;
+            Vector2 lastStep = Vector2.zero;
+            int turns = 0;
             for (int i = 0; i < 1000; i++)
             {
                 align.Advance(0.01f, Vector2.zero);
+                Assert.That(Mathf.Abs(align.Target.x), Is.LessThanOrEqualTo(0.9f));
+                Assert.That(Mathf.Abs(align.Target.y), Is.LessThanOrEqualTo(0.7f));
+                if (i % 50 == 49)
+                {
+                    Vector2 step = align.Target - previous;
+                    if (lastStep != Vector2.zero && Vector2.Angle(step, lastStep) > 45f)
+                    {
+                        turns++;
+                    }
+
+                    lastStep = step;
+                    previous = align.Target;
+                }
             }
 
-            Assert.That(align.Velocity.magnitude, Is.LessThan(0.05f), "drag stops it in the end");
+            Assert.That(turns, Is.GreaterThanOrEqualTo(3), "it changes direction several times in 10 s");
+            var same = new PhotoAlignModel(4);
+            for (int i = 0; i < 1000; i++)
+            {
+                same.Advance(0.01f, Vector2.zero);
+            }
+
+            Assert.That(same.Target, Is.EqualTo(align.Target), "same seed, same steps: same path");
         }
 
         [Test]
         public void Align_SharpWhenTheCentresMatch()
         {
             var align = new PhotoAlignModel(11);
-            // Steer towards the target like a careful player until aligned.
+            // A player who keeps the mouse on the target.
             for (int i = 0; i < 5000 && !align.IsAligned; i++)
             {
-                Vector2 toTarget = align.Target - align.Reticle;
-                Vector2 steer = toTarget * 6f - align.Velocity * 2f;
-                align.Advance(0.01f, Vector2.ClampMagnitude(steer, 1f));
+                align.Advance(0.01f, align.Target);
             }
 
             Assert.That(align.IsAligned, Is.True, "a careful player can line the circles up");
@@ -388,13 +429,13 @@ namespace CongQuaExpress.Tests.EditMode
             Choose("Cố lên nhé");
             AdvanceToEnd();
             Assert.That(_view.Lines.Skip(linesBefore).Select(l => l.Speaker + ": " + l.Text),
-                Is.EqualTo(new[] { "NVC: Vậy à, vậy cậu cố lên nhé ^^", "Quỳnh Anh: ..." }));
+                Is.EqualTo(new[] { "NVC: Vậy à, vậy cậu cố lên nhé ^^", "Quỳnh Anh: ...", "NVC: ...", "Quỳnh Anh: ...Ờm, mình cảm ơn nhé" }));
             _director.Tick();
             Assert.That(_photoView.Model, Is.Null);
             Assert.That(_story.Get(StoryFlags.PhotoDone), Is.False);
         }
 
-        private const string Accept = "Mình chụp cho, mình hay được khen là thợ chụp đại tài đấy";
+        private const string Accept = "Để mình giúp";
 
         private void Start()
         {

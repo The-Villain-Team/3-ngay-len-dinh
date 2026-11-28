@@ -8,11 +8,11 @@ namespace CongQuaExpress.Systems
         /// <summary>Shot 1: click while the shaking camera is in focus (<see cref="PhotoFocusModel"/>, DL-507).</summary>
         Focus,
 
-        /// <summary>Shot 2: keep her icon inside the frame (hold one button to rise, release to fall) until the bar is full
-        /// (<see cref="PhotoTrackModel"/>).</summary>
+        /// <summary>Shot 2: keep her icon inside the frame (hold the left mouse button to rise, release to fall, DL-516) until the
+        /// bar is full (<see cref="PhotoTrackModel"/>).</summary>
         Track,
 
-        /// <summary>Shot 3: steer the reticle onto the swaying focus point and click (<see cref="PhotoAlignModel"/>).</summary>
+        /// <summary>Shot 3: move the mouse to put the reticle on the wandering focus point and click (<see cref="PhotoAlignModel"/>).</summary>
         Align,
     }
 
@@ -46,15 +46,15 @@ namespace CongQuaExpress.Systems
         /// <summary>The kind of the shot being played now (the last one once finished).</summary>
         public PhotoShotKind CurrentKind => (PhotoShotKind)Mathf.Min(ShotsTaken, ShotCount - 1);
 
-        /// <summary>A click / Space takes the shot (shots 1 and 3); shot 2 ends by itself.</summary>
+        /// <summary>A left click takes the shot (shots 1 and 3); shot 2 ends by itself.</summary>
         public bool CanShoot => !IsFinished && CurrentKind != PhotoShotKind.Track;
 
         /// <summary>
-        /// Moves the current shot by one step. <paramref name="move"/> is the W/A/S/D input (each axis −1 … 1; shot 2 reads only
-        /// "y &gt; 0" as its one button held). Returns true when the
-        /// step ended the shot by itself (shot 2), with the result in <paramref name="sharp"/>.
+        /// Moves the current shot by one step. <paramref name="input"/>: on shot 2, "y &gt; 0" means the mouse button is held; on
+        /// shot 3, it is where the mouse points (−1 … 1 box, DL-516); shot 1 ignores it. Returns true when the step ended the shot by
+        /// itself (shot 2), with the result in <paramref name="sharp"/>.
         /// </summary>
-        public bool Advance(float deltaTime, Vector2 move, out bool sharp)
+        public bool Advance(float deltaTime, Vector2 input, out bool sharp)
         {
             sharp = false;
             if (IsFinished)
@@ -68,7 +68,7 @@ namespace CongQuaExpress.Systems
                     Focus.Advance(deltaTime);
                     return false;
                 case PhotoShotKind.Track:
-                    Track.Advance(deltaTime, move.y > 0f);
+                    Track.Advance(deltaTime, input.y > 0f);
                     if (!Track.IsDone)
                     {
                         return false;
@@ -78,7 +78,7 @@ namespace CongQuaExpress.Systems
                     Record(sharp);
                     return true;
                 default:
-                    Align.Advance(deltaTime, move);
+                    Align.Advance(deltaTime, input);
                     return false;
             }
         }

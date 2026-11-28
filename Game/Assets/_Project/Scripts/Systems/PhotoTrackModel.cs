@@ -6,7 +6,7 @@ namespace CongQuaExpress.Systems
     /// Second shot of the photo mini game (DL-514, DL-515; values PROPOSED). Plain C#.
     /// <list type="bullet">
     /// <item>A small icon of the girl moves up and down by itself (<see cref="IconY"/>, −1 … 1).</item>
-    /// <item>The player has <b>one button</b> (DL-515, user 2026-11-26): holding it pushes the blurry frame up (<see cref="Lift"/>);
+    /// <item>The player has <b>one button</b> (DL-515; the left mouse button since DL-516): holding it pushes the blurry frame up (<see cref="Lift"/>);
     /// released, the frame falls (<see cref="Gravity"/>). Its speed is capped at <see cref="MaxSpeed"/> and stops at the edges.</item>
     /// <item>While the icon is inside the frame, <see cref="Fill"/> grows; it fills in <see cref="FillTime"/> seconds in total.
     /// It does not drop while the icon is outside.</item>

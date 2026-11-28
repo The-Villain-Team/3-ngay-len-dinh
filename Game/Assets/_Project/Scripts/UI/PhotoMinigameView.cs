@@ -13,24 +13,23 @@ namespace CongQuaExpress.UI
     /// RectTransform it sits on (a full-screen child of a Screen Space canvas), so the scene needs no extra set-up.
     /// <list type="bullet">
     /// <item>Shot 1 (<see cref="PhotoShotKind.Focus"/>): the blur of <see cref="PhotoFocusModel"/> is drawn as ghost copies of her
-    /// picture plus a shake; the focus frame turns green while sharp. Click / Space shoots.</item>
-    /// <item>Shot 2 (<see cref="PhotoShotKind.Track"/>): her icon moves up and down; holding W / ↑ / Space lifts the blurry frame,
-    /// releasing lets it fall (DL-515); the bar fills while
-    /// she is inside; full bar = sharp, time out = blurry.</item>
-    /// <item>Shot 3 (<see cref="PhotoShotKind.Align"/>): two faint white circles; W / A / S / D steer the player's circle (with inertia)
-    /// onto the swaying one; click / Space shoots.</item>
+    /// picture plus a shake; the focus frame turns green while sharp. A left click shoots.</item>
+    /// <item>Shot 2 (<see cref="PhotoShotKind.Track"/>): her icon moves up and down; holding the left mouse button lifts the blurry
+    /// frame, releasing lets it fall (DL-515, DL-516); the bar fills while she is inside; full bar = sharp, time out = blurry.</item>
+    /// <item>Shot 3 (<see cref="PhotoShotKind.Align"/>): two faint white circles; the player's circle follows the mouse onto the
+    /// wandering one; a left click shoots.</item>
     /// <item>After each shot: a white flash and "NÉT!" / "NHÒE..."; after the last one the score, then the screen closes.</item>
     /// <item><see cref="ShowSelfie"/>: the photo of the player and her, framed like a post on a photo-sharing app; a click closes it.</item>
     /// </list>
-    /// Input: New Input System devices (<see cref="Keyboard.current"/>, <see cref="Mouse.current"/>), read only while the screen is open.
+    /// Input: mouse only (DL-516, user 2026-11-27), New Input System <see cref="Mouse.current"/>, read only while the screen is open.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class PhotoMinigameView : MonoBehaviour, IPhotoMinigameView
     {
         private const string Title = "Chụp ảnh giúp Quỳnh Anh";
-        private const string FocusHint = "Ảnh 1: Tàu rung làm máy mất nét. Click chuột (hoặc Space) đúng lúc khung chuyển XANH để chụp!";
-        private const string TrackHint = "Ảnh 2: Giữ W (hoặc Space) để khung bay lên, thả ra thì khung rơi xuống. Giữ Quỳnh Anh trong khung cho tới khi thanh đầy!";
-        private const string AlignHint = "Ảnh 3: Dùng W A S D đưa vòng tròn của bạn khớp vào tâm đang rung, rồi click (hoặc Space) để chụp!";
+        private const string FocusHint = "Ảnh 1: Tàu rung làm máy mất nét. Click chuột trái đúng lúc khung chuyển XANH để chụp!";
+        private const string TrackHint = "Ảnh 2: Giữ chuột trái để khung bay lên, thả ra thì khung rơi xuống. Giữ Quỳnh Anh trong khung cho tới khi thanh đầy!";
+        private const string AlignHint = "Ảnh 3: Rê chuột đưa vòng tròn của bạn khớp vào tâm đang di chuyển, rồi click chuột trái để chụp!";
         private const string SelfieName = "Quỳnh Anh";
         private const string SelfieTime = "vừa xong";
         private const string SelfieCaption = "thợ chụp đại tài";
@@ -90,6 +89,7 @@ namespace CongQuaExpress.UI
         // Shot 3.
         private GameObject _alignScene;
         private GameObject _alignHud;
+        private RectTransform _alignArea;
         private RectTransform _target;
         private RectTransform _reticle;
         private readonly List<Image> _alignMarks = new List<Image>();
@@ -176,7 +176,7 @@ namespace CongQuaExpress.UI
             }
         }
 
-        /// <summary>Same as a click / Space on shots 1 and 3; for tools and tests.</summary>
+        /// <summary>Same as a left click on shots 1 and 3; for tools and tests.</summary>
         public void Shoot()
         {
             if (_session == null || _closing || _pause > 0f || _intro > 0f || !_session.CanShoot)
@@ -258,7 +258,7 @@ namespace CongQuaExpress.UI
                 _big.text = _intro > 0f ? "Chuẩn bị..." : string.Empty;
                 _big.color = Color.white;
             }
-            else if (_session.Advance(dt, _shownKind == PhotoShotKind.Track ? new Vector2(0f, HoldUp() ? 1f : 0f) : ReadMove(), out bool sharp))
+            else if (_session.Advance(dt, _shownKind == PhotoShotKind.Track ? new Vector2(0f, HoldUp() ? 1f : 0f) : ReadAim(), out bool sharp))
             {
                 OnShot(_session.ShotsTaken - 1, sharp);
             }
@@ -274,30 +274,34 @@ namespace CongQuaExpress.UI
         private static bool ShootPressed()
         {
             Mouse mouse = Mouse.current;
-            Keyboard keyboard = Keyboard.current;
-            return (mouse != null && mouse.leftButton.wasPressedThisFrame) || (keyboard != null && keyboard.spaceKey.wasPressedThisFrame);
+            return mouse != null && mouse.leftButton.wasPressedThisFrame;
         }
 
-        /// <summary>Shot 2's one button (DL-515): W, ↑ or Space held.</summary>
+        /// <summary>Shot 2's one button (DL-515, DL-516): the left mouse button held.</summary>
         private static bool HoldUp()
         {
-            Keyboard keyboard = Keyboard.current;
-            return keyboard != null && (keyboard.wKey.isPressed || keyboard.upArrowKey.isPressed || keyboard.spaceKey.isPressed);
+            Mouse mouse = Mouse.current;
+            return mouse != null && mouse.leftButton.isPressed;
         }
 
-        private static Vector2 ReadMove()
+        /// <summary>Shot 3 (DL-516): where the mouse points, in the align model's −1 … 1 box; the reticle stays put without a mouse.</summary>
+        private Vector2 ReadAim()
         {
-            Keyboard keyboard = Keyboard.current;
-            if (keyboard == null)
+            Mouse mouse = Mouse.current;
+            if (mouse == null || _alignArea == null)
             {
-                return Vector2.zero;
+                return _session.Align.Reticle;
             }
 
-            float x = (keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed ? 1f : 0f)
-                - (keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed ? 1f : 0f);
-            float y = (keyboard.wKey.isPressed || keyboard.upArrowKey.isPressed ? 1f : 0f)
-                - (keyboard.sKey.isPressed || keyboard.downArrowKey.isPressed ? 1f : 0f);
-            return new Vector2(x, y);
+            Canvas canvas = GetComponentInParent<Canvas>();
+            Camera eventCamera = canvas == null || canvas.rootCanvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.rootCanvas.worldCamera;
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(_alignArea, mouse.position.ReadValue(), eventCamera, out Vector2 local))
+            {
+                return _session.Align.Reticle;
+            }
+
+            Vector2 centre = _alignArea.rect.center;
+            return new Vector2((local.x - centre.x) / AlignHalfWidth, (local.y - centre.y) / AlignHalfHeight);
         }
 
         private void OnShot(int index, bool sharp)
@@ -589,6 +593,7 @@ namespace CongQuaExpress.UI
         {
             RectTransform scene = Stretch(NewRect("AlignScene", finder));
             _alignScene = scene.gameObject;
+            _alignArea = scene;
             _target = Center(NewRect("Target", scene), Vector2.zero, new Vector2(120f, 120f));
             _reticle = Center(NewRect("Reticle", scene), Vector2.zero, new Vector2(120f, 120f));
             foreach (RectTransform circle in new[] { _target, _reticle })
