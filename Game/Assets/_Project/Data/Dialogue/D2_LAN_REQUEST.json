@@ -1,0 +1,79 @@
+{
+  "dialogueId": "D2_LAN_REQUEST",
+  "nodes": [
+    {
+      "id": "request",
+      "speaker": "Cô Lan",
+      "text": "(Cô cười hiền, túi trái cây đung đưa theo nhịp tàu.)",
+      "choices": [
+        {
+          "text": "Được",
+          "effects": [
+            {
+              "type": "Command",
+              "command": "LAN_GIVE_SEAT"
+            }
+          ],
+          "next": "give_nvc"
+        },
+        {
+          "text": "Không",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D2_LAN_REFUSED",
+              "value": "true"
+            },
+            {
+              "type": "AwardMerit",
+              "awardId": "D2_MERIT_LAN_REFUSED"
+            },
+            {
+              "type": "Command",
+              "command": "LAN_LEAVE"
+            }
+          ],
+          "next": "refuse_nvc"
+        },
+        {
+          "text": "Trái cây?",
+          "next": "fruit_nvc"
+        }
+      ]
+    },
+    {
+      "id": "give_nvc",
+      "speaker": "NVC",
+      "text": "Dạ, cô ngồi đi cô.",
+      "next": "give_lan"
+    },
+    {
+      "id": "give_lan",
+      "speaker": "Cô Lan",
+      "text": "Cháu ngoan quá. Cảm ơn cháu nha."
+    },
+    {
+      "id": "refuse_nvc",
+      "speaker": "NVC",
+      "text": "Cháu xin lỗi, cháu cũng đang mệt cô ạ.",
+      "next": "refuse_lan"
+    },
+    {
+      "id": "refuse_lan",
+      "speaker": "Cô Lan",
+      "text": "Ừ, không sao đâu cháu."
+    },
+    {
+      "id": "fruit_nvc",
+      "speaker": "NVC",
+      "text": "Cô mua trái cây đi thăm ai hả cô?",
+      "next": "fruit_lan"
+    },
+    {
+      "id": "fruit_lan",
+      "speaker": "Cô Lan",
+      "text": "Cô đi thăm đứa cháu ngoại. Nó thích ăn xoài lắm.",
+      "next": "request"
+    }
+  ]
+}

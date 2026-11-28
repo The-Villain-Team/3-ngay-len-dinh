@@ -41,6 +41,9 @@ namespace CongQuaExpress.Tests.EditMode
                 "D3_SUN_ON_DRAWING", "D3_BI_BADGE_GIFT", "D3_DUNG_BADGE_SEEN", "D3_DUNG_IS_BI_FATHER", "D3_DUNG_CONVINCED", // DL-512
                 "D3_HUY_BANDAGE_MISMATCH", "D3_HUY_TATTOO", "D3_BAO_TATTOO", "D3_BAO_WALLET", "D3_WALLET_IS_AN", "D3_THIEVES_LINKED", // DL-513
                 "D3_THIEVES_ACCUSED", "D3_AN_HELPED", "D3_THIEN_AN_REFERRAL_OK",
+                "D2_HANH_SEAT_GIVEN", "D2_HANH_REFUSED", "D2_NGUYEN_SEAT_GIVEN", "D2_NGUYEN_REFUSED", "D2_CHU_BAY_HELPED", // DL-517
+                "D2_LAN_SEAT_GIVEN", "D2_LAN_REFUSED", "D2_KHANG_EXPOSED", "D2_CHU_TRAN_TALKED", "D2_HUNG_CLOCK_FIXED",
+                "D3_ANH_DUONG_NOTEBOOK_PICKED",
             };
 
             Assert.That(_state.Definitions.Select(d => d.Id.Value), Is.EquivalentTo(expected));

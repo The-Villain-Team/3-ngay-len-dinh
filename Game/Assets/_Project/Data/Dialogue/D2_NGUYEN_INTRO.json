@@ -1,0 +1,16 @@
+{
+  "dialogueId": "D2_NGUYEN_INTRO",
+  "nodes": [
+    {
+      "id": "think",
+      "speaker": "NVC (nghĩ)",
+      "text": "Một anh mặc sơ mi phẳng phiu, đeo kính, ôm một hộp quyên góp. Chiếc đồng hồ trên tay trông đắt tiền.",
+      "next": "line1"
+    },
+    {
+      "id": "line1",
+      "speaker": "Nguyên",
+      "text": "Chào em. Anh đi quyên góp cho các em nhỏ vùng cao từ sáng tới giờ, chân mỏi quá. Em nhường anh ngồi một lát được không?"
+    }
+  ]
+}

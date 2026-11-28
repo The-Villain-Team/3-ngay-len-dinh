@@ -23,5 +23,12 @@ namespace CongQuaExpress.Systems
 
         /// <summary>Anh công nhân's dynamic seat request (GDD §6.1 / §8.4 "Event ID: D1-E03"; DL-501).</summary>
         public const string WorkerSeatRequest = "D1-E03";
+
+        // Day 2 seat requests (DL-517, PROPOSED IDs), in order. Cô Hạnh opens the day at the first departure (station index 1, like
+        // Báo); each next one boards at a later station than the one where the previous request ended, only while the player sits.
+        public const string HanhSeatRequest = "D2-E01";
+        public const string NguyenSeatRequest = "D2-E02";
+        public const string ChuBaySeatRequest = "D2-E03";
+        public const string LanSeatRequest = "D2-E04";
     }
 }

@@ -1,10 +1,156 @@
 {
   "dialogueId": "D2_KHANG",
+  "firstNode": "open_first",
   "nodes": [
     {
-      "id": "n0",
+      "id": "start",
+      "speaker": "Khang",
+      "text": "Cậu kia, có việc gì? Tôi đang làm việc, đừng có đứng đây cản trở.",
+      "choices": [
+        {
+          "text": "Có chuyện gì vậy?",
+          "next": "what_nvc"
+        },
+        {
+          "text": "Cho em xem thẻ nhân viên",
+          "next": "badge_nvc"
+        },
+        {
+          "text": "Mã nhân viên ở đây phải là LC chứ?",
+          "condition": "D1_CHUONG_LC_KNOWLEDGE",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D2_KHANG_EXPOSED",
+              "value": "true"
+            },
+            {
+              "type": "AwardMerit",
+              "awardId": "D2_MERIT_KHANG_EXPOSED"
+            },
+            {
+              "type": "Command",
+              "command": "KHANG_FLEE"
+            }
+          ],
+          "next": "expose_nvc"
+        },
+        {
+          "text": "Thôi, em không xen vào.",
+          "next": "bye_khang"
+        }
+      ],
+      "clickOutsideToLeave": true
+    },
+    {
+      "id": "open_first",
       "speaker": "NVC (nghĩ)",
-      "text": "[PLACEHOLDER] Người này bụng béo, trông mệt như vừa hết ca. Thẻ nhân viên ghi BL-10."
+      "text": "Một anh bụng to mặc đồng phục nhân viên đang nói lớn với một cô gái cầm ly trà sữa. Cả toa quay ra nhìn.",
+      "next": "start"
+    },
+    {
+      "id": "menu",
+      "speaker": "Khang",
+      "text": "(Anh ta khoanh tay, liếc nhìn bạn đầy khó chịu.)",
+      "choices": [
+        {
+          "text": "Có chuyện gì vậy?",
+          "next": "what_nvc"
+        },
+        {
+          "text": "Cho em xem thẻ nhân viên",
+          "next": "badge_nvc"
+        },
+        {
+          "text": "Mã nhân viên ở đây phải là LC chứ?",
+          "condition": "D1_CHUONG_LC_KNOWLEDGE",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D2_KHANG_EXPOSED",
+              "value": "true"
+            },
+            {
+              "type": "AwardMerit",
+              "awardId": "D2_MERIT_KHANG_EXPOSED"
+            },
+            {
+              "type": "Command",
+              "command": "KHANG_FLEE"
+            }
+          ],
+          "next": "expose_nvc"
+        },
+        {
+          "text": "Thôi, em không xen vào.",
+          "next": "bye_khang"
+        }
+      ],
+      "clickOutsideToLeave": true
+    },
+    {
+      "id": "what_nvc",
+      "speaker": "NVC",
+      "text": "Cô ấy làm gì sai mà anh phạt vậy anh?",
+      "next": "what_khang"
+    },
+    {
+      "id": "what_khang",
+      "speaker": "Khang",
+      "text": "Mang đồ uống lên tàu! Quy định rõ ràng, phạt năm trăm nghìn. Nộp tại chỗ cho nhanh.",
+      "next": "what_girl"
+    },
+    {
+      "id": "what_girl",
+      "speaker": "Cô gái",
+      "text": "Ly còn nguyên nắp mà anh, em đâu có uống trên tàu đâu...",
+      "next": "menu"
+    },
+    {
+      "id": "badge_nvc",
+      "speaker": "NVC",
+      "text": "Anh cho em xem thẻ nhân viên được không?",
+      "next": "badge_khang"
+    },
+    {
+      "id": "badge_khang",
+      "speaker": "Khang",
+      "text": "Đây, nhìn cho rõ. Thẻ thật đàng hoàng, BL-10. Vừa lòng chưa?",
+      "next": "badge_think"
+    },
+    {
+      "id": "badge_think",
+      "speaker": "NVC (nghĩ)",
+      "text": "BL-10... \"BL\" là viết tắt của cái gì nhỉ?",
+      "next": "menu"
+    },
+    {
+      "id": "expose_nvc",
+      "speaker": "NVC",
+      "text": "Nhân viên metro ở đây ai cũng mã LC hết. Sao thẻ anh lại là BL?",
+      "next": "expose_khang_1"
+    },
+    {
+      "id": "expose_khang_1",
+      "speaker": "Khang",
+      "text": "Hả? À... thì... BL là... bộ phận... lưu động!",
+      "next": "expose_girl"
+    },
+    {
+      "id": "expose_girl",
+      "speaker": "Cô gái",
+      "text": "Vậy anh đâu phải nhân viên thật! Anh định lừa tiền em hả?",
+      "next": "expose_khang_2"
+    },
+    {
+      "id": "expose_khang_2",
+      "speaker": "Khang",
+      "text": "Thôi... thôi tôi còn ca khác! Tới giờ đổi ca rồi!"
+    },
+    {
+      "id": "bye_khang",
+      "speaker": "Khang",
+      "text": "Biết điều vậy là tốt."
     }
   ]
 }

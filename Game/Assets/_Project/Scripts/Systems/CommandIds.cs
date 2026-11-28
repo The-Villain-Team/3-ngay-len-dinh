@@ -41,5 +41,20 @@ namespace CongQuaExpress.Systems
 
         /// <summary>The long-haired girl's photo mini game (DL-507, PROPOSED ID): runs after the dialogue ends. Argument: none.</summary>
         public const string StartPhotoMinigame = "START_PHOTO_MINIGAME";
+
+        // Day 2 (DL-517, PROPOSED IDs). Seat requesters: "<NPC>_GIVE_SEAT" gives the seat, "<NPC>_LEAVE" sends him/her away. Argument: none.
+        public const string HanhGiveSeat = "HANH_GIVE_SEAT";
+        public const string HanhLeave = "HANH_LEAVE";
+        public const string NguyenGiveSeat = "NGUYEN_GIVE_SEAT";
+        public const string NguyenLeave = "NGUYEN_LEAVE";
+        public const string ChuBayLeave = "CHU_BAY_LEAVE";
+        public const string LanGiveSeat = "LAN_GIVE_SEAT";
+        public const string LanLeave = "LAN_LEAVE";
+
+        /// <summary>Khang is exposed and slips away to the next car (DL-517). Argument: none.</summary>
+        public const string KhangFlee = "KHANG_FLEE";
+
+        /// <summary>Anh Hưng's clock mini game (DL-517): runs after the dialogue ends. Argument: none.</summary>
+        public const string StartClockMinigame = "START_CLOCK_MINIGAME";
     }
 }

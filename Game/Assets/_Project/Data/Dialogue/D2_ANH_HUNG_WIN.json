@@ -1,0 +1,22 @@
+{
+  "dialogueId": "D2_ANH_HUNG_WIN",
+  "nodes": [
+    {
+      "id": "win_1",
+      "speaker": "Anh Hưng",
+      "text": "Trời, chuẩn từng phút luôn! Em khéo tay ghê.",
+      "next": "win_2"
+    },
+    {
+      "id": "win_2",
+      "speaker": "Anh Hưng",
+      "text": "Nè, anh tặng em cái đồng hồ này. Anh tự sửa đó, chạy ngon lắm.",
+      "next": "win_3"
+    },
+    {
+      "id": "win_3",
+      "speaker": "NVC (nghĩ)",
+      "text": "Nhận được một chiếc đồng hồ. Thành tựu mở khóa: \"Thợ chỉnh giờ\"."
+    }
+  ]
+}

@@ -66,6 +66,22 @@ namespace CongQuaExpress.Systems
 
         public bool HasAwarded(MeritAwardId award) => _awarded.Contains(award);
 
+        /// <summary>
+        /// Carries the totals of the earlier days into a new ledger (scene reload between days, DL-517). Only for a ledger that has
+        /// recorded nothing yet; raises no event. Returns false (and changes nothing) otherwise or for negative totals.
+        /// </summary>
+        public bool RestoreTotals(int earned, int lost)
+        {
+            if (_breakdown.Count > 0 || TotalEarned != 0 || TotalLost != 0 || earned < 0 || lost < 0)
+            {
+                return false;
+            }
+
+            TotalEarned = earned;
+            TotalLost = lost;
+            return true;
+        }
+
         public MeritAwardResult Award(MeritAwardId award)
         {
             if (!_values.TryGetValue(award, out int value))

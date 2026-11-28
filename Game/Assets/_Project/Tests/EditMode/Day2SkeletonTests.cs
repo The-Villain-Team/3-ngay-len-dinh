@@ -27,14 +27,15 @@ namespace CongQuaExpress.Tests.EditMode
         public void TearDown() => Object.DestroyImmediate(_host);
 
         [Test]
-        public void TheDayStartsAtOne_AndNewDayCountsUp_StoppingAtThree()
+        public void TheDayStartsAtOne_AndNewDayCountsUp_StoppingAtThree_WhileDayFourIsLocked()
         {
+            // DL-517: day 4 is secret (Chú Trần + Ánh Dương's notebook); without them day 3 is the last day.
             Assert.That(_story.CurrentDay, Is.EqualTo(1));
             _story.BeginNewDay();
             Assert.That(_story.CurrentDay, Is.EqualTo(2));
             _story.BeginNewDay();
             _story.BeginNewDay();
-            Assert.That(_story.CurrentDay, Is.EqualTo(StorySystemsHost.LastDay));
+            Assert.That(_story.CurrentDay, Is.EqualTo(DayRules.LastRegularDay));
         }
 
         [Test]
@@ -48,7 +49,7 @@ namespace CongQuaExpress.Tests.EditMode
             _story.SetDay(99);
             _story.SetDay(-4);
 
-            Assert.That(seen, Is.EqualTo(new[] { 2, 3, 1 }));
+            Assert.That(seen, Is.EqualTo(new[] { 2, StorySystemsHost.LastDay, 1 }), "the direct setter may reach day 4 (dev tools)");
         }
 
         [Test]
@@ -59,7 +60,7 @@ namespace CongQuaExpress.Tests.EditMode
         }
 
         [Test]
-        public void EveryDay2Npc_HasAPlaceholderDialogueThatLoads()
+        public void EveryDay2Npc_HasAClickDialogueThatLoads()
         {
             string[] files = { "D2_NGUYEN", "D2_KHANG", "D2_CHU_BAY", "D2_CO_HANH", "D2_CO_LAN", "D2_CHU_TRAN", "D2_ANH_HUNG" };
             TuningConfig tuning = AssetDatabase.LoadAssetAtPath<TuningConfig>("Assets/_Project/Data/TuningConfig.asset");
@@ -72,8 +73,7 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(issues, Is.Empty, string.Join("\n", issues));
             foreach (string file in files)
             {
-                Assert.That(library.TryGet(new DialogueId(file), out _), Is.True, file);
-                Assert.That(assets[System.Array.IndexOf(files, file)].text, Does.Contain("[PLACEHOLDER]"), file);
+                Assert.That(library.TryGet(new DialogueId(file), out _), Is.True, file); // DL-517: real text replaces the placeholders
             }
         }
     }

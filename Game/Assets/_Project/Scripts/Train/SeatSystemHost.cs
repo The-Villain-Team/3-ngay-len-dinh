@@ -15,6 +15,8 @@ namespace CongQuaExpress.Train
     {
         [SerializeField] private TrainLayout _train;
         [SerializeField] private SeatSetupConfig _setup;
+        [Tooltip("Optional per-day seating (element 0 = day 1, DL-517). An empty element or a missing day uses the default setup above.")]
+        [SerializeField] private SeatSetupConfig[] _setupsByDay = new SeatSetupConfig[0];
 
         private readonly Dictionary<SeatId, Seat> _components = new Dictionary<SeatId, Seat>();
         private readonly HashSet<NpcId> _background = new HashSet<NpcId>();
@@ -123,15 +125,23 @@ namespace CongQuaExpress.Train
             }
         }
 
+        /// <summary>The setup of the day the scene is loading for (<see cref="DayCarryOver.PendingDay"/>), else the default.</summary>
+        private SeatSetupConfig SetupForDay()
+        {
+            int index = DayCarryOver.PendingDay - 1;
+            return index >= 0 && index < _setupsByDay.Length && _setupsByDay[index] != null ? _setupsByDay[index] : _setup;
+        }
+
         private void ApplySetup()
         {
-            if (_setup == null)
+            SeatSetupConfig setup = SetupForDay();
+            if (setup == null)
             {
                 Debug.LogError("[SeatSystemHost] SeatSetupConfig is not assigned; every seat starts Free.", this);
                 return;
             }
 
-            foreach (SeatSetupEntry entry in _setup.Entries)
+            foreach (SeatSetupEntry entry in setup.Entries)
             {
                 if (!entry.Npc.IsValid)
                 {
@@ -153,13 +163,13 @@ namespace CongQuaExpress.Train
                 }
             }
 
-            if (_setup.PlayerStartSeat.IsValid)
+            if (setup.PlayerStartSeat.IsValid)
             {
                 SeatRequestResult result = _registry.PlaceInitial(
-                    _setup.PlayerStartSeat, SeatOccupant.Player, _setup.InitialSeatCountsAsPlayerFirstSit.Value);
+                    setup.PlayerStartSeat, SeatOccupant.Player, setup.InitialSeatCountsAsPlayerFirstSit.Value);
                 if (result != SeatRequestResult.Accepted)
                 {
-                    Debug.LogError($"[SeatSystemHost] Player start seat {_setup.PlayerStartSeat}: {result}.", this);
+                    Debug.LogError($"[SeatSystemHost] Player start seat {setup.PlayerStartSeat}: {result}.", this);
                 }
             }
         }

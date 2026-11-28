@@ -1,0 +1,79 @@
+{
+  "dialogueId": "D2_HANH_REQUEST",
+  "nodes": [
+    {
+      "id": "request",
+      "speaker": "Cô Hạnh",
+      "text": "(Cô đổi tay ôm túi, cố giữ cho nó không bị nghiêng.)",
+      "choices": [
+        {
+          "text": "Được",
+          "effects": [
+            {
+              "type": "Command",
+              "command": "HANH_GIVE_SEAT"
+            }
+          ],
+          "next": "give_nvc"
+        },
+        {
+          "text": "Không",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D2_HANH_REFUSED",
+              "value": "true"
+            },
+            {
+              "type": "AwardMerit",
+              "awardId": "D2_MERIT_HANH_REFUSED"
+            },
+            {
+              "type": "Command",
+              "command": "HANH_LEAVE"
+            }
+          ],
+          "next": "refuse_nvc"
+        },
+        {
+          "text": "Túi đồ?",
+          "next": "bag_nvc"
+        }
+      ]
+    },
+    {
+      "id": "give_nvc",
+      "speaker": "NVC",
+      "text": "Dạ, cô ngồi đi ạ.",
+      "next": "give_hanh"
+    },
+    {
+      "id": "give_hanh",
+      "speaker": "Cô Hạnh",
+      "text": "Cảm ơn cháu nhiều nha. Đồ ăn mà để nghiêng là đổ hết."
+    },
+    {
+      "id": "refuse_nvc",
+      "speaker": "NVC",
+      "text": "Cháu cũng mệt lắm cô ơi, cô tìm chỗ khác giúp cháu nhé.",
+      "next": "refuse_hanh"
+    },
+    {
+      "id": "refuse_hanh",
+      "speaker": "Cô Hạnh",
+      "text": "Ừ... không sao, để cô ra kia đứng."
+    },
+    {
+      "id": "bag_nvc",
+      "speaker": "NVC",
+      "text": "Túi gì mà cô bọc kỹ thế ạ?",
+      "next": "bag_hanh"
+    },
+    {
+      "id": "bag_hanh",
+      "speaker": "Cô Hạnh",
+      "text": "À... đồ nhà thôi cháu. Bọc kỹ cho khỏi đổ.",
+      "next": "request"
+    }
+  ]
+}

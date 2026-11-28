@@ -1,0 +1,16 @@
+{
+  "dialogueId": "D2_CHU_BAY_INTRO",
+  "nodes": [
+    {
+      "id": "think",
+      "speaker": "NVC (nghĩ)",
+      "text": "Một chú mặc áo shipper, một tay quấn băng, tay kia xách thùng nước bình to. Chú đứng lựng khựng ngay cạnh mình.",
+      "next": "line1"
+    },
+    {
+      "id": "line1",
+      "speaker": "Chú Bảy",
+      "text": "Ui da... xin lỗi con nha, chú vướng cái thùng nước."
+    }
+  ]
+}

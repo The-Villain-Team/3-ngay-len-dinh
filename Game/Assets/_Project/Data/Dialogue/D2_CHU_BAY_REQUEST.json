@@ -1,0 +1,94 @@
+{
+  "dialogueId": "D2_CHU_BAY_REQUEST",
+  "nodes": [
+    {
+      "id": "request",
+      "speaker": "Chú Bảy",
+      "text": "(Chú đặt thùng nước xuống sàn, xoa xoa bàn tay bị thương.)",
+      "choices": [
+        {
+          "text": "Mời chú ngồi",
+          "next": "offer_nvc"
+        },
+        {
+          "text": "Để con xách giúp chú",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D2_CHU_BAY_HELPED",
+              "value": "true"
+            },
+            {
+              "type": "AwardMerit",
+              "awardId": "D2_MERIT_CHU_BAY_HELPED"
+            },
+            {
+              "type": "Command",
+              "command": "SPEND_STATIONS",
+              "args": "1:D2_CHU_BAY_HELP"
+            },
+            {
+              "type": "Command",
+              "command": "CHU_BAY_LEAVE"
+            }
+          ],
+          "next": "help_nvc"
+        },
+        {
+          "text": "Tay chú bị sao vậy?",
+          "next": "hand_nvc"
+        },
+        {
+          "text": "Dạ, chú đi cẩn thận.",
+          "effects": [
+            {
+              "type": "Command",
+              "command": "CHU_BAY_LEAVE"
+            }
+          ],
+          "next": "bye_bay"
+        }
+      ]
+    },
+    {
+      "id": "offer_nvc",
+      "speaker": "NVC",
+      "text": "Chú ngồi chỗ con đi chú.",
+      "next": "offer_bay"
+    },
+    {
+      "id": "offer_bay",
+      "speaker": "Chú Bảy",
+      "text": "Thôi thôi, chú cảm ơn. Ga tới là chú xuống rồi, ngồi xuống rồi đứng lên cực lắm.",
+      "next": "request"
+    },
+    {
+      "id": "hand_nvc",
+      "speaker": "NVC",
+      "text": "Tay chú bị làm sao vậy chú?",
+      "next": "hand_bay"
+    },
+    {
+      "id": "hand_bay",
+      "speaker": "Chú Bảy",
+      "text": "Hôm qua giao hàng bị té xe, trầy chút thôi. Mà nay nhà khách đặt nước, chú vẫn phải đi.",
+      "next": "request"
+    },
+    {
+      "id": "help_nvc",
+      "speaker": "NVC",
+      "text": "Tới ga chú xuống, con xách thùng nước xuống giúp chú nha.",
+      "next": "help_bay"
+    },
+    {
+      "id": "help_bay",
+      "speaker": "Chú Bảy",
+      "text": "Trời, vậy thì quý quá. Cảm ơn con nhiều nghen!"
+    },
+    {
+      "id": "bye_bay",
+      "speaker": "Chú Bảy",
+      "text": "Ừ, con ngồi đi, chú tự lo được."
+    }
+  ]
+}
