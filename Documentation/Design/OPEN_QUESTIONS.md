@@ -25,6 +25,7 @@ Ordered by how much downstream work each question blocks.
 | 11 | [TA-14](#ta-14) | Remaining item: does Stamina pause during Cutscene? (other items resolved/deferred, DL-433 – DL-440). Implemented as a TBD config switch (2026-11-20); kept TBD (DL-465) | P1-15 |
 | 9 | [ST-16](#st-16) | Day 2 follow-up (seat layout, Day 1 NPCs on Day 2, Investigate, requests, mini-game) | Day 2 content |
 | 9 | [ST-17](#st-17) | Day 3 follow-up (final text, Tân, Thiên Ân threshold, Merit values, seat layout, Gia Huy arrival) | Day 3 content |
+| 9 | [ST-19](#st-19) | Day 2 follow-up (DL-517): wording, Merit values, positions, Investigate spots, Day 3 notebook event, +30 s, Achievements | Day 2 content |
 | 9 | [ST-18](#st-18) | Photo mini game feel (shot 2 / 3 values, DL-516 mouse controls), selfie caption and layout, girlfriend follow-up flags (DL-514) | Day 1 content |
 | – | [TA-12](#ta-12), [TA-13](#ta-13), [GD-15](#gd-15), [ST-07](#st-07), [ST-08](#st-08), [GD-07](#gd-07), [GD-14](#gd-14), [ST-03](#st-03), [ST-04](#st-04), [ST-05](#st-05), [CFG-01](#cfg-01), [CFG-06](#cfg-06), [TA-09](#ta-09), [SRC-03](#src-03) – [SRC-05](#src-05) | narrower impact | see sections |
 
@@ -363,6 +364,18 @@ Day 3 NPCs exist as placeholders; stories "Xuân – Bi – Dũng" (Phase C) and
 4. Gia Huy's seat request = trap (giving the seat lets him near a new target); exact consequences TBD with the user.
 5. Day Merit is computed in the host (snapshot at day start), not in `IMeritLedger`.
 - **Affects:** Day 3 content.
+
+<a id="st-19"></a>
+### ST-19: Day 2 story follow-up (DL-517) — **Open (new, 2026-11-28)**
+
+PROPOSED (Claude), please confirm or change:
+1. All Day 2 dialogue text (Cô Hạnh, Nguyên, Chú Bảy, Cô Lan, Khang, the milk tea girl, Chú Trần, Anh Hưng) and the "Ngày N" screen text.
+2. Merit: Hạnh +2 / −1, Nguyên +1 / 0 (he is a fake charity collector), Chú Bảy help +2 (costs 1 station), Lan +2 / −1, Khang exposed +2. Refusing costs 1 station (as Báo).
+3. Positions: Khang + the girl in car 2 (x 45 / 46.4), Anh Hưng car 3 (x 90), Chú Trần car 4 (x 115); Day 2 seating = Day 1 with the day 1 story NPCs replaced by background passengers.
+4. Not built yet: Investigate spots (Nguyên's box / watch, Chú Trần's notebook, Khang's badge, Cô Hạnh's bag) and the "Investigate" menu entry for Day 2; Nguyên's exposure; the Day 3 event that sets `D3_ANH_DUONG_NOTEBOOK_PICKED` (and the guard hand-over); day 4 content.
+5. Anh Hưng: +30 s today and next day needs the Timer (P1-39 – P1-41); the Achievement is only a thought line (no Achievement system). Clock: tolerance ±2 min, six possible times.
+6. Does the Day 1 photo girl / Chương etc. ever return on later days with another look/role (user: "có thể có người cũ")?
+- **Affects:** Day 2 / 3 / 4 content, P1-39 – P1-41.
 
 ### ST-18: Photo mini game and girlfriend menu follow-up (DL-514) — **Open (new, 2026-11-26)**
 

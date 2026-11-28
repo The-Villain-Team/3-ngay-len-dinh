@@ -140,10 +140,11 @@ namespace CongQuaExpress.Tests.PlayMode
         [UnityTest]
         public IEnumerator Day2Npcs_AreHiddenOnDay1_AndShownOnDay2()
         {
+            // DL-517: the seat requesters are placed by their events, so only the NPCs on the day 2 roster are shown at once.
             yield return StartScene();
-            NpcActor[] day2 = NpcIds.Day2.Select(id => Object.FindObjectsByType<NpcActor>(FindObjectsInactive.Include)
+            NpcActor[] day2 = DayRoster.VisibleAtStart(2).Where(id => id != NpcIds.AnhDuong).Select(id => Object.FindObjectsByType<NpcActor>(FindObjectsInactive.Include)
                 .SingleOrDefault(a => a.Npc == new NpcId(id))).ToArray();
-            Assert.That(day2, Has.None.Null, "all seven Day 2 NPCs are in the scene");
+            Assert.That(day2, Has.None.Null, "every Day 2 roster NPC is in the scene");
 
             yield return Frames(2);
             Assert.That(day2.Select(a => a.gameObject.activeInHierarchy), Has.All.False, "hidden on day 1");

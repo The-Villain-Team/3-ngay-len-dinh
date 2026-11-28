@@ -18,8 +18,8 @@ namespace CongQuaExpress.DevTools
     /// In-game developer panel (user request 2026-11-25, DL-509; layout and tools PROPOSED). Test only: it exists in the Editor and in
     /// development builds, never in a release build. F1 or the small "DEV" button opens/closes it. Builds its own canvas in code.
     /// <list type="bullet">
-    /// <item><b>Ngày:</b> previous / next day buttons are placeholders (only day 1 exists); "Hồi lượt Investigate" calls the host's
-    /// day-transition hook (same as F9).</item>
+    /// <item><b>Ngày:</b> previous / next day = a real day change with the "Ngày N" screen (<c>StorySystemsHost.TransitionToDay</c>,
+    /// DL-517; day 4 reachable here even while locked); "Hồi lượt Investigate" refills the day's budget.</item>
     /// <item><b>Tàu:</b> move to the next station (<see cref="TrainJourney.AdvanceTo"/>, not counted as time spent; station events
     /// trigger as usual).</item>
     /// <item><b>Di chuyển:</b> stand up, jump to a car, or jump next to an NPC and click him/her (the normal click path).</item>
@@ -98,12 +98,49 @@ namespace CongQuaExpress.DevTools
 
         // ---------- Actions ----------
 
-        private void DayPlaceholder(string which) => Say($"{which}: chưa có chức năng (hiện mới làm Ngày 1).");
+        /// <summary>DL-517: a real day change (black "Ngày N" screen, scene reload; flags and Merit carry over). The dev panel may jump
+        /// to day 4 without its two conditions.</summary>
+        private void ChangeDay(int delta)
+        {
+            int day = _story.CurrentDay + delta;
+            if (day < 1 || day > StorySystemsHost.LastDay)
+            {
+                Say(delta < 0 ? "Đang ở ngày đầu tiên." : "Đang ở ngày cuối.");
+                return;
+            }
+
+            if (_story.Runner.IsRunning)
+            {
+                _story.Runner.Abort();
+            }
+
+            bool secretLocked = day == DayRules.SecretDay && !DayRules.SecretDayUnlocked(_story.StoryState);
+            Say(_story.TransitionToDay(day)
+                ? $"Chuyển sang ngày {day}{(secretLocked ? " (ngày 4 bí mật CHƯA mở khóa: chỉ để test)" : string.Empty)}..."
+                : "Đang chuyển ngày, chờ chút.");
+        }
 
         private void RefillInvestigate()
         {
-            _story.BeginNewDay();
-            Say("Đã hồi lượt Investigate (hook ngày mới, như F9).");
+            _story.InvestigateBudget.StartNewDay();
+            Say("Đã hồi lượt Investigate.");
+        }
+
+        private void StartClockGame()
+        {
+            if (_story.ClockMinigame == null)
+            {
+                Say("Scene không có anh Hưng.");
+                return;
+            }
+
+            if (_story.Runner.IsRunning)
+            {
+                Say("Đang có hội thoại: đóng hội thoại trước.");
+                return;
+            }
+
+            Say(_story.ClockMinigame.StartForDebug() ? "Mini game đồng hồ: bắt đầu." : "Mini game đồng hồ đang mở.");
         }
 
         private void NextStation()
@@ -210,6 +247,7 @@ namespace CongQuaExpress.DevTools
         private void Restart()
         {
             Time.timeScale = 1f;
+            DayCarryOver.Clear(); // a full restart begins at day 1
             Scene scene = SceneManager.GetActiveScene();
 #if UNITY_EDITOR
             UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(scene.path, new LoadSceneParameters(LoadSceneMode.Single));
@@ -270,7 +308,8 @@ namespace CongQuaExpress.DevTools
             }
 
             TrainJourney journey = _story.Journey;
-            _status.text = $"Ngày 1 · Ga {journey.CurrentStationIndex + 1}/{journey.FinalStationIndex + 1}: {journey.CurrentStationName}\n" +
+            string secret = DayRules.SecretDayUnlocked(_story.StoryState) ? "mở" : "khóa";
+            _status.text = $"Ngày {_story.CurrentDay} (ngày 4: {secret}) · Ga {journey.CurrentStationIndex + 1}/{journey.FinalStationIndex + 1}: {journey.CurrentStationName}\n" +
                            $"Investigate: {_story.InvestigateBudget.Remaining}/{_story.InvestigateBudget.Limit} · Merit hôm nay: {_story.Merit.DailyMerit}";
             foreach ((StoryFlagId flag, Image background, TMP_Text label) in _flagRows)
             {
@@ -399,7 +438,7 @@ namespace CongQuaExpress.DevTools
             _message = Label("Chọn một chức năng.", 20f, new Color(0.7f, 0.9f, 1f), 52f);
 
             Header("Ngày");
-            Row(("< Ngày trước", () => DayPlaceholder("Ngày trước")), ("Ngày sau >", () => DayPlaceholder("Ngày sau")));
+            Row(("< Ngày trước", () => ChangeDay(-1)), ("Ngày sau >", () => ChangeDay(1)));
             Row(("Hồi lượt Investigate", RefillInvestigate));
 
             Header("Tàu");
@@ -446,7 +485,7 @@ namespace CongQuaExpress.DevTools
 
             Header("Hội thoại / mini game");
             Row(("Đóng hội thoại", AbortDialogue), ("Chơi chụp ảnh", StartPhotoGame));
-            Row(("Reset chụp ảnh", ResetPhotoGame));
+            Row(("Reset chụp ảnh", ResetPhotoGame), ("Chơi đồng hồ (anh Hưng)", StartClockGame));
 
             Header("Tốc độ game");
             RectTransform speedRow = Row(("×1", () => SetSpeed(1f)), ("×2", () => SetSpeed(2f)), ("×4", () => SetSpeed(4f)));

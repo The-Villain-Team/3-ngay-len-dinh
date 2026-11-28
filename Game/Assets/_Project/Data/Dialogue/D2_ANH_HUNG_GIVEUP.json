@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D2_ANH_HUNG_GIVEUP",
+  "nodes": [
+    {
+      "id": "giveup",
+      "speaker": "Anh Hưng",
+      "text": "Khó quá hả? Không sao, lúc nào rảnh em thử lại nha."
+    }
+  ]
+}

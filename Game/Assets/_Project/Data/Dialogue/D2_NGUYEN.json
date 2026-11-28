@@ -2,9 +2,21 @@
   "dialogueId": "D2_NGUYEN",
   "nodes": [
     {
-      "id": "n0",
-      "speaker": "NVC (nghĩ)",
-      "text": "[PLACEHOLDER] Anh này trông tri thức, đáng tin, đeo đồng hồ sang. Đang quyên góp từ thiện."
+      "id": "start",
+      "speaker": "Nguyên",
+      "text": "Em có muốn góp chút gì cho các em nhỏ không? Không bắt buộc đâu.",
+      "choices": [
+        {
+          "text": "Để em suy nghĩ đã.",
+          "next": "bye"
+        }
+      ],
+      "clickOutsideToLeave": true
+    },
+    {
+      "id": "bye",
+      "speaker": "Nguyên",
+      "text": "Ừ, em cứ từ từ."
     }
   ]
 }

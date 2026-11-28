@@ -41,13 +41,16 @@ namespace CongQuaExpress.Tests.EditMode
                     MeritAwards.WorkerSeatGiven, MeritAwards.WorkerRefused, // DL-501
                     MeritAwards.DungConvinced, // DL-512
                     MeritAwards.ThievesAccused, MeritAwards.AnHelped, // DL-513
+                    MeritAwards.HanhSeatGiven, MeritAwards.HanhRefused, MeritAwards.NguyenSeatGiven, MeritAwards.ChuBayHelped, // DL-517
+                    MeritAwards.LanSeatGiven, MeritAwards.LanRefused, MeritAwards.KhangExposed,
                 }));
 
             // DL-213: the values are BASELINE FOR TESTING, not final balance. GDD §11.2: giving Quân the seat loses 2, warning the girl earns 3.
             foreach (MeritAwardDefinition definition in merit.Awards)
             {
                 Assert.That(definition.Status, Is.EqualTo(ConfigValueStatus.BaselineForTesting), definition.ToString());
-                if (definition.Award == MeritAwards.QuanSeatGiven || definition.Award == MeritAwards.WorkerRefused)
+                if (definition.Award == MeritAwards.QuanSeatGiven || definition.Award == MeritAwards.WorkerRefused
+                    || definition.Award == MeritAwards.HanhRefused || definition.Award == MeritAwards.LanRefused)
                 {
                     Assert.That(definition.Value, Is.LessThan(0), definition.ToString());
                 }

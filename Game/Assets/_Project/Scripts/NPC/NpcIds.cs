@@ -32,6 +32,9 @@ namespace CongQuaExpress.NPC
         /// <summary>The seven Day 2 NPCs, in the user's list order.</summary>
         public static readonly string[] Day2 = { Nguyen, Khang, ChuBay, CoHanh, CoLan, ChuTran, AnhHung };
 
+        /// <summary>Day 2: the passenger Khang tries to fine for carrying a sealed milk tea (DL-517, PROPOSED; user: a trivial "offence").</summary>
+        public const string MilkTeaGirl = "NPC_D2_MILK_TEA_GIRL";
+
         // Day 3 characters (user list 2026-11-25). The strings are PROPOSED; placeholder click dialogue only.
         public const string GiaHuy = "NPC_GIA_HUY";
         public const string ThienBao = "NPC_THIEN_BAO";

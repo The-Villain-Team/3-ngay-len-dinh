@@ -2,13 +2,12 @@
 
 > Concise snapshot (target ≤ 4 KB) for a fresh Claude Code session. Replace outdated content; no history (that lives in Git,
 > DECISION_LOG and `Documentation/Archive/`). Details: ARCHITECTURE §1, TASK_INDEX, DECISION_LOG, OPEN_QUESTIONS.
-> **Last updated:** 2026-11-25
+> **Last updated:** 2026-11-28
 
 ## Repository state
 
-- **Branch:** `feature/hud-merit-stamina` (local, from `main` `fa38690`). No PR yet. **Uncommitted:** DL-504, DL-505 (below) + art plan.
-- **Branch `feature/day3`, uncommitted:** Phase A of `Planning/Prototype1/PLAN_DAY3.md` (DL-511): six placeholder Day 3 NPCs under `Day3NPCs`, decisions D1–D8 answered; Phase C (Xuân – Bi – Dũng, DL-512) implemented, EditMode 475/475, not played in Play Mode; Phase D (Móc túi, DL-513) implemented, EditMode 484/484, not played in Play Mode; follow-ups in ST-17.
-- **Branch `feature/devpanel-day2`, uncommitted:** Dev Panel (Phase A of `Planning/Prototype1/PLAN_DEVPANEL_DAY2.md`, F1; F5/F9 removed). Phase B done (DL-510): day counter 1–3, 7 placeholder Day 2 NPCs under `Day2NPCs` (shown only on day 2), Day 1 events start only on day 1; follow-ups in ST-16.
+- **Branch:** `feature/day2-story` (local, from `main` `0326a74`; earlier branches are merged into `main`). **Uncommitted:** DL-517 (below).
+- Day 3 (DL-511 – DL-513, follow-ups ST-17) and the dev panel / Day 2 skeleton (DL-509, DL-510) are on `main`.
 - Unity `6000.6.9f1`, controlled through Unity MCP. Test scene: `Game/Assets/_Project/Scenes/Test/BaoEvent_Test.unity` (whole Day 1 slice).
 
 ## Current work: Day 1 playable story slice
@@ -22,19 +21,21 @@
 | **DL-505 (new, playtest feedback):** stamina removed; Báo / Chương lines; girl named Nhi; seat requests only in a full car; Nhi stands beside Quân; ≥ 2 topics in a talk = +1 station; Investigate as an icon | Implemented; EditMode + PlayMode pass; icon look not checked in Play Mode; details PROPOSED (ST-15) |
 | **DL-507 (new):** girlfriend wording, click dialogues always open with a thought, photo mini game NPC (Linh) | Done: Linh placed in `BaoEvent_Test` and wired; EditMode 476/476 pass; Play Mode (scripted) checked. DL-508: the "Cầu vồng" menu cannot be left by a click outside; Linh moved to car 2, x 55.35 (user) |
 | **DL-514 (new, 2026-11-26):** girlfriend follow-up menu loops with "Vậy thôi.."; photo girl = Quỳnh Anh (new lines, blonde greybox); shots 2 (track, hold to rise) and 3 (align); Locket-style selfie after 3 sharp shots; dev panel "Reset chụp ảnh". **DL-516 (2026-11-27):** photo game mouse only (shot 3 circle follows the mouse, target wanders unpredictably); Quỳnh Anh / girlfriend line edits | DL-514/515: EditMode 510/510. DL-516: code done, **tests not yet run**, not played in Play Mode; values PROPOSED (ST-18) |
-| **DL-509 (new):** in-game dev panel (`BaoEvent_Test`, F1) | Done; Play Mode checked (all buttons); day buttons are placeholders |
+| **DL-509:** in-game dev panel (`BaoEvent_Test`, F1) | Done; day buttons now do real day changes (DL-517) |
+| **DL-517 (new, 2026-11-28):** "Ngày N" day-change screen + scene reload (flags / Merit carried); 4 days, secret day 4 (Chú Trần + notebook); Day 2: seat requests Cô Hạnh → Nguyên → Chú Bảy → Cô Lan, Khang's fake fine (exposed with Chương's LC clue), Chú Trần, Anh Hưng's clock mini game | Done; EditMode 524/524; PlayMode suite pass; scripted Play Mode check (day 1 → 2 → 3 screen, Day 2 roster and seats, Cô Hạnh arrives, clock screen). **Not yet played by the user**; text/values PROPOSED (ST-19) |
 | Timer, Day End, An Phú events, endings (P1-36 – P1-41), Main-scene integration (P1-45) | Not implemented |
 
 **Art plan (PROPOSED):** `Documentation/Design/ART_PLAN_FLAT_VECTOR.md` (Flat Vector 2D; decisions listed in its §6).
 
-## Latest test results (2026-11-22)
+## Latest test results (2026-11-28)
 
-- **EditMode (2026-11-25):** 467 / 467 (incl. `Day2SkeletonTests`, Báo `StartAllowed`).
-- **PlayMode (2026-11-25):** 8 passed (incl. Day 2 NPC visibility), 2 skipped (Input System package tests), 0 failed.
+- **EditMode:** 524 / 524 (incl. `Day2StoryTests`).
+- **PlayMode:** 8 passed (incl. Day 2 roster visibility), 2 skipped (Input System package tests), 0 failed.
 - **Not tested:** the user's playthrough; how the Investigate icon looks; talk time in the scene.
 
 ## Needs the user's decision (see OPEN_QUESTIONS)
 
+- **ST-19 / DL-517 (new):** Day 2 wording, Merit values, NPC positions; Investigate spots, Day 3 notebook event, +30 s Timer, Achievements.
 - **ST-15 / DL-505:** talk-time topic rule, which seats are filled, Nhi's position, pronouns, icon. **ST-14:** flirt wording, HUD layout. **Art plan §6:** outline, PNG vs SVG, animation, sorting layers.
 - **DL-503:** approve the thought wording; may SHARED_INTERFACES §5 list the new optional dialogue fields `firstNode` / `openings`?
 - **ST-13:** thought wording, passenger look (item 3 answered by DL-503).

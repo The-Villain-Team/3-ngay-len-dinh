@@ -1,0 +1,45 @@
+{
+  "dialogueId": "D2_MILK_TEA_GIRL",
+  "openings": [
+    {
+      "condition": "D2_KHANG_EXPOSED",
+      "node": "thanks"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "Cô gái",
+      "text": "Anh ơi... anh nhân viên kia đòi phạt em năm trăm nghìn vì cầm ly trà sữa. Có quy định đó thật hả anh?",
+      "choices": [
+        {
+          "text": "Để anh xem sao.",
+          "next": "bye"
+        }
+      ],
+      "clickOutsideToLeave": true
+    },
+    {
+      "id": "bye",
+      "speaker": "Cô gái",
+      "text": "Dạ..."
+    },
+    {
+      "id": "thanks",
+      "speaker": "Cô gái",
+      "text": "Cảm ơn anh nhiều nha! Suýt nữa em mất toi năm trăm nghìn rồi.",
+      "choices": [
+        {
+          "text": "Không có gì đâu.",
+          "next": "thanks_bye"
+        }
+      ],
+      "clickOutsideToLeave": true
+    },
+    {
+      "id": "thanks_bye",
+      "speaker": "Cô gái",
+      "text": "Lần sau gặp ai đòi phạt kiểu đó em cũng hỏi mã nhân viên trước!"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "dialogueId": "D2_HANH_INTRO",
+  "nodes": [
+    {
+      "id": "think",
+      "speaker": "NVC (nghĩ)",
+      "text": "Một cô đeo khẩu trang kín mít, áo khoác trùm tới cổ, ôm khư khư cái túi to bọc mấy lớp ni lông... Trông hơi đáng ngờ.",
+      "next": "line1"
+    },
+    {
+      "id": "line1",
+      "speaker": "Cô Hạnh",
+      "text": "Cháu ơi... cho cô ngồi nhờ một lát được không? Cái túi này nặng quá, cô xách không nổi nữa."
+    }
+  ]
+}
