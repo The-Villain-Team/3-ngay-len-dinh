@@ -54,8 +54,18 @@ namespace CongQuaExpress.Systems
         [SerializeField] private TunedFloat _girlStandOffsetX =
             new TunedFloat(DefaultGirlStandOffsetX, ConfigValueStatus.Proposed, "DL-505: Nhi stands beside Quân (offset PROPOSED)");
 
+        [Header("Day 2: Khang and Hoa Mai")]
+        [Tooltip("The scene between Khang and Hoa Mai starts when the player comes this close on x to either of them (world units). PROPOSED.")]
+        [SerializeField] private TunedFloat _khangSceneRangeX =
+            new TunedFloat(DefaultKhangSceneRangeX, ConfigValueStatus.Proposed, "User 2026-11-29: walking into Khang and Hoa Mai's area starts their scene (range PROPOSED)");
+
         /// <summary>Used when no configuration is given.</summary>
         public const float DefaultGirlStandOffsetX = -0.8f;
+
+        /// <summary>Used when no configuration is given.</summary>
+        public const float DefaultKhangSceneRangeX = 2.5f;
+
+        public TunedFloat KhangSceneRangeX => _khangSceneRangeX;
 
         public TunedFloat StationStubDelaySeconds => _stationStubDelaySeconds;
 

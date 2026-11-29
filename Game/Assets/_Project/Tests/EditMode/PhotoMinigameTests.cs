@@ -95,7 +95,7 @@ namespace CongQuaExpress.Tests.EditMode
         {
             Start();
             Assert.That(_view.Lines[0].Speaker, Is.EqualTo("NVC (nghĩ)"));
-            Assert.That(_view.Lines[0].Text, Is.EqualTo("(Một cô gái xinh xắn nhỏ nhắn với chiếc máy ảnh màu hồng)"));
+            Assert.That(_view.Lines[0].Text, Is.EqualTo("(Cô gái nhỏ nhắn cầm máy ảnh hồng.)"));
             Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Bạn đang chụp hình à", "Chào bạn..." }));
             Assert.That(_runner.RequestLeave(), Is.True, "a click outside leaves");
         }
@@ -409,7 +409,7 @@ namespace CongQuaExpress.Tests.EditMode
             AdvanceToEnd();
 
             Start();
-            Assert.That(_view.Lines.Last().Text, Is.EqualTo("(Cô gái với chiếc máy ảnh màu hồng nhờ mình chụp ảnh lúc nãy.)"));
+            Assert.That(_view.Lines.Last().Text, Is.EqualTo("(Cô gái nhờ mình chụp ảnh lúc nãy.)"));
             Assert.That(_view.Choices.Last().Contains("Bạn đang chụp hình à"), Is.False, "played once per run (user)");
             Assert.That(_runner.RequestLeave(), Is.True);
 

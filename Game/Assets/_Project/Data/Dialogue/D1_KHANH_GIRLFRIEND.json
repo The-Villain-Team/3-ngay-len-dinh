@@ -6,7 +6,7 @@
     {
       "id": "open_first",
       "speaker": "NVC (nghĩ)",
-      "text": "(Một cô gái cứ nhìn mãi ra cửa sổ, trông như đang nặng lòng chuyện gì đó.)",
+      "text": "(Cô gái cứ nhìn ra cửa sổ, trông nặng lòng.)",
       "choices": [
         { "text": "Chào bạn...", "next": "hello_nvc" },
         {

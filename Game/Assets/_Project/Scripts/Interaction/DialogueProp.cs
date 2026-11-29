@@ -1,0 +1,31 @@
+using CongQuaExpress.Core;
+using UnityEngine;
+
+namespace CongQuaExpress.Interaction
+{
+    /// <summary>
+    /// A clickable object that is not an NPC or a seat (<see cref="InteractableKind.Prop"/>), for example the metro rules sign on a car
+    /// wall (user 2026-11-29). A click inside the normal interaction range opens <see cref="DialogueId"/> through
+    /// <c>Dialogue/PropDialogueHandler</c>. Needs a 2D collider on the "Interactable" layer to be picked.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class DialogueProp : MonoBehaviour, IInteractable
+    {
+        [Tooltip("Dialogue opened by a click (must be listed in the story host's dialogue files).")]
+        [SerializeField] private string _dialogueId = "D0_METRO_RULES";
+
+        [SerializeField] private bool _interactable = true;
+
+        public InteractableKind Kind => InteractableKind.Prop;
+
+        public bool IsInteractable => _interactable && isActiveAndEnabled;
+
+        public NpcId Npc => default;
+
+        public SeatId Seat => default;
+
+        public Vector2 Position => transform.position;
+
+        public string DialogueId => _dialogueId ?? string.Empty;
+    }
+}

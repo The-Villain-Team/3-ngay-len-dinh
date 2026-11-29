@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D0_METRO_RULES",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "Nội quy Metro",
+      "text": "- Không được ăn uống trên tàu\n- Không được đem đồ nặng cồng kềnh\n- Không được skip leg day\n- Không lớn tiếng ồn ào"
+    }
+  ]
+}
