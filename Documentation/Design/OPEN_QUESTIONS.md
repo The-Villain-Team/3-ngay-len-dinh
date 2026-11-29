@@ -152,7 +152,8 @@ Source files are never edited. For Prototype 1, explicit user decisions take pre
 - **Affects:** P1-08, P1-19 (must not be pickable). **Blocks:** no (art/staging).
 
 <a id="gd-17"></a>
-### GD-17: Station time (DL-488) vs the GDD's real-time Timer and Day End — **Open (new, 2026-11-21)**
+### GD-17: Station time (DL-488) vs the GDD's real-time Timer and Day End — **Partly answered (DL-519, 2026-11-29): items 1 – 2**
+- **Answered (DL-519):** station time only, no real-time Timer; Day End when the train reaches Bến xe Suối Tiên. Items 3 – 4 stay open, plus: how the train always reaches the final station, the day result display, what follows the last day.
 - **Situation:** the integrated slice charges **station time** for completed actions (1 station = 1 time unit, DL-488). The GDD (§2.3, §12.2)
   describes a **real-time Timer** (3 – 5 min) that runs in parallel with the journey (DL-210) and ends Day 1 at Bến xe Suối Tiên (DL-212).
 - **Questions:**
@@ -375,6 +376,7 @@ PROPOSED (Claude), please confirm or change:
 4. Not built yet: Investigate spots (Nguyên's box / watch, Chú Trần's notebook, Khang's badge, Cô Hạnh's bag) and the "Investigate" menu entry for Day 2; Nguyên's exposure; the Day 3 event that sets `D3_ANH_DUONG_NOTEBOOK_PICKED` (and the guard hand-over); day 4 content.
 5. Anh Hưng: +30 s today and next day needs the Timer (P1-39 – P1-41); the Achievement is only a thought line (no Achievement system). Clock: tolerance ±2 min, six possible times.
 6. Does the Day 1 photo girl / Chương etc. ever return on later days with another look/role (user: "có thể có người cũ")?
+7. DL-518: Khang scene range 2.5 units; Hoa Mai's crying thought "Cô ấy cứ khóc mãi, chẳng nói được gì."; adjusted exposing lines ("Nhân viên metro ở đây ai cũng có mã LC hết. Anh cho em xem thẻ nhân viên được không?", "mã của tôi là BL... bộ phận... lưu động!") and Hoa Mai's thanks ("Suýt nữa em bị phạt oan rồi."); after the milk tea talk without the LC knowledge only "Thôi, em không xen vào." is offered; rules sign: greybox yellow "NỘI QUY" board, 0.55 × 0.8, left of the first door in every car; Cô Hạnh's second thought was shortened too ("Hóa ra là hộp cơm... Mình đoán sai rồi."), confirm.
 - **Affects:** Day 2 / 3 / 4 content, P1-39 – P1-41.
 
 ### ST-18: Photo mini game and girlfriend menu follow-up (DL-514) — **Open (new, 2026-11-26)**

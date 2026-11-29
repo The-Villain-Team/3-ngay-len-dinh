@@ -6,7 +6,7 @@
     {
       "id": "open_first",
       "speaker": "NVC (nghĩ)",
-      "text": "(Một anh chàng đẹp trai với bó hoa to đùng bên cạnh)",
+      "text": "(Anh đẹp trai ôm bó hoa to đùng.)",
       "choices": [
         { "text": "Không được đem hoa lên tàu.", "next": "a_nvc" },
         { "text": "Sao anh lại đem hoa lên tàu vậy", "next": "b_nvc" },

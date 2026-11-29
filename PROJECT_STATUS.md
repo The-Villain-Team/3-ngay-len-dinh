@@ -2,12 +2,11 @@
 
 > Concise snapshot (target ≤ 4 KB) for a fresh Claude Code session. Replace outdated content; no history (that lives in Git,
 > DECISION_LOG and `Documentation/Archive/`). Details: ARCHITECTURE §1, TASK_INDEX, DECISION_LOG, OPEN_QUESTIONS.
-> **Last updated:** 2026-11-28
+> **Last updated:** 2026-11-29
 
 ## Repository state
 
-- **Branch:** `feature/day2-story` (local, from `main` `0326a74`; earlier branches are merged into `main`). **Uncommitted:** DL-517 (below).
-- Day 3 (DL-511 – DL-513, follow-ups ST-17) and the dev panel / Day 2 skeleton (DL-509, DL-510) are on `main`.
+- **Branch:** `feature/day2-khang-hoa-mai` (local, from `main` `e3ce603`; DL-517 and everything earlier are on `main`). **Uncommitted:** DL-518, DL-519 docs (below).
 - Unity `6000.6.9f1`, controlled through Unity MCP. Test scene: `Game/Assets/_Project/Scenes/Test/BaoEvent_Test.unity` (whole Day 1 slice).
 
 ## Current work: Day 1 playable story slice
@@ -23,19 +22,21 @@
 | **DL-514 (new, 2026-11-26):** girlfriend follow-up menu loops with "Vậy thôi.."; photo girl = Quỳnh Anh (new lines, blonde greybox); shots 2 (track, hold to rise) and 3 (align); Locket-style selfie after 3 sharp shots; dev panel "Reset chụp ảnh". **DL-516 (2026-11-27):** photo game mouse only (shot 3 circle follows the mouse, target wanders unpredictably); Quỳnh Anh / girlfriend line edits | DL-514/515: EditMode 510/510. DL-516: code done, **tests not yet run**, not played in Play Mode; values PROPOSED (ST-18) |
 | **DL-509:** in-game dev panel (`BaoEvent_Test`, F1) | Done; day buttons now do real day changes (DL-517) |
 | **DL-517 (new, 2026-11-28):** "Ngày N" day-change screen + scene reload (flags / Merit carried); 4 days, secret day 4 (Chú Trần + notebook); Day 2: seat requests Cô Hạnh → Nguyên → Chú Bảy → Cô Lan, Khang's fake fine (exposed with Chương's LC clue), Chú Trần, Anh Hưng's clock mini game | Done; EditMode 524/524; PlayMode suite pass; scripted Play Mode check (day 1 → 2 → 3 screen, Day 2 roster and seats, Cô Hạnh arrives, clock screen). **Not yet played by the user**; text/values PROPOSED (ST-19) |
-| Timer, Day End, An Phú events, endings (P1-36 – P1-41), Main-scene integration (P1-45) | Not implemented |
+| **DL-518 (new, 2026-11-29):** Khang / Hoa Mai scene (walk-in argument, new menu, LC choice after the milk tea talk), clickable metro rules sign in every car, shorter thoughts | Done; EditMode 529/529; PlayMode suite pass; scripted Play Mode check (scene triggers in range only, both NPCs clickable after it, Khang menu, Hoa Mai thought, sign opens the rules). **Not yet played by the user**; wording/range/sign look PROPOSED (ST-19 item 7) |
+| **DL-519:** Day End = final station, station time only (no Timer) | Decided, **not implemented** (user: keep code as is for now) |
+| Timer (dropped by DL-519), Day End, An Phú events, endings (P1-36 – P1-41), Main-scene integration (P1-45) | Not implemented |
 
 **Art plan (PROPOSED):** `Documentation/Design/ART_PLAN_FLAT_VECTOR.md` (Flat Vector 2D; decisions listed in its §6).
 
-## Latest test results (2026-11-28)
+## Latest test results (2026-11-29)
 
-- **EditMode:** 524 / 524 (incl. `Day2StoryTests`).
+- **EditMode:** 529 / 529 (incl. `Day2StoryTests`, `InteractionTests`).
 - **PlayMode:** 8 passed (incl. Day 2 roster visibility), 2 skipped (Input System package tests), 0 failed.
 - **Not tested:** the user's playthrough; how the Investigate icon looks; talk time in the scene.
 
 ## Needs the user's decision (see OPEN_QUESTIONS)
 
-- **ST-19 / DL-517 (new):** Day 2 wording, Merit values, NPC positions; Investigate spots, Day 3 notebook event, +30 s Timer, Achievements.
+- **ST-19 / DL-517, DL-518 (new):** Day 2 wording, Merit values, NPC positions; Investigate spots, Day 3 notebook event, +30 s Timer, Achievements.
 - **ST-15 / DL-505:** talk-time topic rule, which seats are filled, Nhi's position, pronouns, icon. **ST-14:** flirt wording, HUD layout. **Art plan §6:** outline, PNG vs SVG, animation, sorting layers.
 - **DL-503:** approve the thought wording; may SHARED_INTERFACES §5 list the new optional dialogue fields `firstNode` / `openings`?
 - **ST-13:** thought wording, passenger look (item 3 answered by DL-503).

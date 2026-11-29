@@ -21,7 +21,7 @@
     {
       "id": "open_first",
       "speaker": "NVC (nghĩ)",
-      "text": "Cô vẫn ôm chặt cái túi trong lòng.",
+      "text": "Cô vẫn ôm chặt cái túi.",
       "next": "start"
     },
     {
@@ -45,7 +45,7 @@
     {
       "id": "think",
       "speaker": "NVC (nghĩ)",
-      "text": "Hóa ra là hộp cơm... Nhìn thấy chưa chắc đã hiểu đúng.",
+      "text": "Hóa ra là hộp cơm... Mình đoán sai rồi.",
       "next": "start"
     },
     {

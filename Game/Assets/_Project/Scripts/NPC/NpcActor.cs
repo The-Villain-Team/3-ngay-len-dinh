@@ -20,6 +20,9 @@ namespace CongQuaExpress.NPC
 
         public bool IsInteractable => _interactable && isActiveAndEnabled;
 
+        /// <summary>The interactable switch alone, also while the GameObject is hidden (a day-only NPC before the roster shows it).</summary>
+        public bool InteractableSetting => _interactable;
+
         /// <summary>Runtime switch, e.g. Quân becomes clickable while the girl's confrontation waits for the player (DL-502).</summary>
         public void SetInteractable(bool value) => _interactable = value;
 

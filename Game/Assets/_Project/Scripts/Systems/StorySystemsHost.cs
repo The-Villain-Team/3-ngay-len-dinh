@@ -51,8 +51,13 @@ namespace CongQuaExpress.Systems
 
         private bool _built;
         private NpcDialogueHandler _npcHandler;
+        private PropDialogueHandler _propHandler;
         private NpcActor _quanActor;
         private bool _quanInteractable;
+        private NpcActor _khangActor;
+        private bool _khangInteractable;
+        private NpcActor _hoaMaiActor;
+        private bool _hoaMaiInteractable;
         private SpriteRenderer _crowdTemplate;
         private readonly List<GameObject> _crowd = new List<GameObject>();
 
@@ -339,6 +344,7 @@ namespace CongQuaExpress.Systems
                 }
 
                 _npcHandler = new NpcDialogueHandler(_router.Router, Runner, map, Investigate);
+                _propHandler = new PropDialogueHandler(_router.Router, Runner); // clickable props such as the metro rules sign
             }
 
             // The seat the player starts the day on ("ghế ban đầu", GDD §6.4).
@@ -437,9 +443,18 @@ namespace CongQuaExpress.Systems
                 _day2Requests.Add(flow);
             }
 
-            if (FindActor(KhangScamFlow.Khang) != null)
+            _khangActor = FindActor(KhangScamFlow.Khang);
+            if (_khangActor != null)
             {
-                KhangScam = new KhangScamFlow(Director, _npcs.Mover, NearestConnectorToX);
+                // The argument plays on its own when the player walks up (user 2026-11-29); until then neither NPC can be clicked.
+                KhangScam = new KhangScamFlow(Director, _npcs.Mover, NearestConnectorToX, Runner,
+                    () => IsDayTwo() && !IsChangingDay && !Investigate.IsActive && _gameStateHost.GameState.CurrentMode == GameMode.Gameplay
+                          && !_gameStateHost.GameState.InputLock.IsLocked,
+                    () => _player != null ? (Vector2?)_player.transform.position : null,
+                    _tuning.Events != null ? _tuning.Events.KhangSceneRangeX.Value : EventConfig.DefaultKhangSceneRangeX);
+                _khangInteractable = _khangActor.InteractableSetting; // Khang is still hidden here
+                _hoaMaiActor = FindActor(KhangScamFlow.HoaMai);
+                _hoaMaiInteractable = _hoaMaiActor != null && _hoaMaiActor.InteractableSetting;
             }
 
             if (FindActor(ClockMinigameFlow.Hung) != null && _dialogueView != null)
@@ -467,6 +482,16 @@ namespace CongQuaExpress.Systems
             }
 
             WorkerEvent?.Tick(Time.deltaTime);
+            if (KhangScam != null)
+            {
+                KhangScam.Tick();
+                _khangActor.SetInteractable(_khangInteractable && KhangScam.IntroDone);
+                if (_hoaMaiActor != null)
+                {
+                    _hoaMaiActor.SetInteractable(_hoaMaiInteractable && KhangScam.IntroDone);
+                }
+            }
+
             foreach (Day2SeatRequestFlow request in _day2Requests)
             {
                 request.Tick(Time.deltaTime);
@@ -500,6 +525,7 @@ namespace CongQuaExpress.Systems
             PhotoMinigame?.Dispose();
             Investigate.Exit();
             _npcHandler?.Dispose();
+            _propHandler?.Dispose();
             WorkerEvent?.Dispose();
             if (GirlSeatChange != null)
             {

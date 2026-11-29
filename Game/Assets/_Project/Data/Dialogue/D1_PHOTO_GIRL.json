@@ -5,7 +5,7 @@
     {
       "id": "open_first",
       "speaker": "NVC (nghĩ)",
-      "text": "(Một cô gái xinh xắn nhỏ nhắn với chiếc máy ảnh màu hồng)",
+      "text": "(Cô gái nhỏ nhắn cầm máy ảnh hồng.)",
       "choices": [
         { "text": "Bạn đang chụp hình à", "condition": "!D1_PHOTO_DONE", "next": "ask_nvc" },
         { "text": "Chào bạn...", "next": "hello_nvc" }
@@ -15,7 +15,7 @@
     {
       "id": "open_known",
       "speaker": "NVC (nghĩ)",
-      "text": "(Cô gái với chiếc máy ảnh màu hồng nhờ mình chụp ảnh lúc nãy.)",
+      "text": "(Cô gái nhờ mình chụp ảnh lúc nãy.)",
       "choices": [
         { "text": "Mấy tấm ảnh ổn không bạn?", "next": "after_nvc" },
         { "text": "Chào bạn...", "next": "hello_nvc" }

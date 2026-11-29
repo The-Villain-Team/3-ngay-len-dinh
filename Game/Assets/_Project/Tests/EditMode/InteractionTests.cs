@@ -140,6 +140,34 @@ namespace CongQuaExpress.Tests.EditMode
         }
 
         [Test]
+        public void PropClick_OpensThePropsDialogue_NpcClickDoesNot()
+        {
+            var go = new GameObject("RulesSign");
+            try
+            {
+                go.transform.position = new Vector3(10.5f, 0f, 0f);
+                DialogueProp prop = go.AddComponent<DialogueProp>();
+                var runner = new FakeRunner();
+                using (var handler = new PropDialogueHandler(_router, runner))
+                {
+                    _router.TryInteract(FakeTarget.ForNpc("NPC_A", 10f));
+                    Assert.That(runner.Started.IsValid, Is.False);
+
+                    Assert.That(prop.Kind, Is.EqualTo(InteractableKind.Prop));
+                    Assert.That(_router.TryInteract(prop), Is.EqualTo(InteractionResult.Accepted));
+                    Assert.That(handler.LastResult, Is.EqualTo(DialogueStartResult.Started));
+                }
+
+                Assert.That(runner.Started, Is.EqualTo(new DialogueId("D0_METRO_RULES")));
+                Assert.That(runner.Context.Source, Is.EqualTo(DialogueStartSource.PlayerInteraction));
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
+        }
+
+        [Test]
         public void PickPriority_NpcBeforeSeat_EvenWhenTheSeatIsCloser()
         {
             var seat = FakeTarget.ForSeat("T1-05", 11.75f);

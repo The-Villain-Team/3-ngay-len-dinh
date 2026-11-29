@@ -287,17 +287,44 @@ namespace CongQuaExpress.Tests.EditMode
         // ---------- Khang, Chú Trần, data ----------
 
         [Test]
-        public void Khang_ExposingChoice_OnlyWithChuongsLcKnowledge()
+        public void Khang_FirstStart_IsTheArgumentWithHoaMai_ThenTheNewMenu()
         {
             _player.FinishStandUp();
-            Assert.That(_runner.StartDialogue(new DialogueId("D2_KHANG"), new DialogueContext(KhangScamFlow.Khang, DialogueStartSource.PlayerInteraction)),
-                Is.EqualTo(DialogueStartResult.Started));
-            Advance(); // first-look thought
+            StartKhang();
+            Assert.That(_view.Lines.Select(l => l.Speaker), Is.EqualTo(new[] { "Khang", "Hoa Mai", "Khang", "NVC (nghĩ)", "NVC (nghĩ)" }));
+            Assert.That(_runner.IsRunning, Is.False, "the argument ends on the second thought");
+
+            StartKhang();
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Hỏi chuyện...", "Cản đường...", "Thôi, em không xen vào." }));
+        }
+
+        [Test]
+        public void Khang_BlockTheWay_AnswersThenOffersTheTwoChoices()
+        {
+            _player.FinishStandUp();
+            StartKhang(); // the argument
+            StartKhang();
+            Choose("Cản đường...");
+            Advance();
+            Assert.That(_view.Lines.Last(), Is.EqualTo(("Khang", "À, ừm...")));
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Hỏi chuyện...", "Thôi, em không xen vào." }));
+        }
+
+        [Test]
+        public void Khang_ExposingChoice_OnlyAfterTheMilkTeaTalk_AndWithChuongsLcKnowledge()
+        {
+            _player.FinishStandUp();
+            StartKhang(); // the argument
+            StartKhang();
             Assert.That(_view.Choices.Last(), Has.None.Contains("LC"));
+            AskAboutTheMilkTea();
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Thôi, em không xen vào." }));
             _runner.Abort();
 
             _story.Set(StoryFlags.ChuongLcKnowledge, true);
-            _runner.StartDialogue(new DialogueId("D2_KHANG"), new DialogueContext(KhangScamFlow.Khang, DialogueStartSource.PlayerInteraction));
+            StartKhang();
+            Assert.That(_view.Choices.Last(), Has.None.Contains("LC"), "not in the first menu");
+            AskAboutTheMilkTea();
             Choose("Mã nhân viên ở đây phải là LC chứ?");
             Advance();
             Advance();
@@ -305,6 +332,63 @@ namespace CongQuaExpress.Tests.EditMode
             Advance();
             Assert.That(_story.Get(StoryFlags.KhangExposed), Is.True);
             Assert.That(_merit.DailyMerit, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void HoaMai_Click_OnlyShowsThatSheIsCrying_UntilKhangIsExposed()
+        {
+            _player.FinishStandUp();
+            _runner.StartDialogue(new DialogueId("D2_MILK_TEA_GIRL"), new DialogueContext(KhangScamFlow.HoaMai, DialogueStartSource.PlayerInteraction));
+            Assert.That(_view.Lines.Last().Speaker, Is.EqualTo("NVC (nghĩ)"));
+            Assert.That(_view.Choices, Is.Empty);
+            Advance();
+            Assert.That(_runner.IsRunning, Is.False);
+
+            _story.Set(StoryFlags.KhangExposed, true);
+            _runner.StartDialogue(new DialogueId("D2_MILK_TEA_GIRL"), new DialogueContext(KhangScamFlow.HoaMai, DialogueStartSource.PlayerInteraction));
+            Assert.That(_view.Lines.Last().Speaker, Is.EqualTo("Hoa Mai"));
+        }
+
+        [Test]
+        public void KhangScene_StartsOnceWhenThePlayerWalksIntoRange_AndOnlyWhenAllowed()
+        {
+            _player.FinishStandUp();
+            _mover.Register(KhangScamFlow.Khang, new Vector2(60f, 0f), true);
+            _mover.Register(KhangScamFlow.HoaMai, new Vector2(61f, 0f), true);
+            Vector2 player = new Vector2(50f, 0f);
+            bool allowed = false;
+            var flow = new KhangScamFlow(_director, _mover, _ => null, _runner, () => allowed, () => player, 2.5f);
+            try
+            {
+                flow.Tick();
+                Assert.That(_runner.IsRunning, Is.False, "too far away");
+
+                player = new Vector2(63f, 0f);
+                flow.Tick();
+                Assert.That(_runner.IsRunning, Is.False, "not allowed (another day, Investigate, a lock)");
+
+                allowed = true;
+                flow.Tick();
+                Assert.That(_runner.IsRunning, Is.True, "within range of Hoa Mai");
+                Assert.That(flow.IntroDone, Is.False);
+                Assert.That(_view.Lines.Last(), Is.EqualTo(("Khang",
+                    "Này cô, sao cô cứ khóc quài vậy, tôi đã nói chỉ cần nộp phạt là tôi sẽ không làm khó cô nữa mà.")));
+                for (int i = 0; i < 5; i++)
+                {
+                    Advance();
+                }
+
+                Assert.That(_runner.IsRunning, Is.False);
+                Assert.That(flow.IntroDone, Is.True);
+                int lines = _view.Lines.Count;
+                flow.Tick();
+                Assert.That(_runner.IsRunning, Is.False, "the scene plays once");
+                Assert.That(_view.Lines.Count, Is.EqualTo(lines));
+            }
+            finally
+            {
+                flow.Dispose();
+            }
         }
 
         [Test]
@@ -432,6 +516,35 @@ namespace CongQuaExpress.Tests.EditMode
         }
 
         private void Advance() => _view.RaiseAdvance();
+
+        /// <summary>Starts Khang's click dialogue; the first start in a run is the argument, played to its end here.</summary>
+        private void StartKhang()
+        {
+            bool first = _view.Lines.All(l => l.Text != "Chắc mình nên hỏi thử ai đó xem.");
+            Assert.That(_runner.StartDialogue(KhangScamFlow.Dialogue, new DialogueContext(KhangScamFlow.Khang, DialogueStartSource.PlayerInteraction)),
+                Is.EqualTo(DialogueStartResult.Started));
+            if (first)
+            {
+                for (int i = 0; i < 5; i++)
+                {
+                    Advance();
+                }
+            }
+        }
+
+        private void AskAboutTheMilkTea()
+        {
+            Choose("Hỏi chuyện...");
+            Advance();
+            Advance();
+            Advance();
+            Choose("Đồ ăn?");
+            Advance();
+            Advance();
+            Advance();
+            Advance();
+            Assert.That(_view.Lines.Last().Speaker, Is.EqualTo("NVC (nghĩ)"));
+        }
 
         private void Choose(string text)
         {
