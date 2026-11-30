@@ -24,7 +24,7 @@ namespace CongQuaExpress.NPC
 
         private static readonly string[] Day3Visible =
         {
-            NpcIds.GiaHuy, NpcIds.ThienBao, NpcIds.ThienAn, NpcIds.ChiXuan, NpcIds.BeBi, NpcIds.AnhDung, NpcIds.AnhDuong,
+            NpcIds.GiaHuy, NpcIds.ThienBao, NpcIds.ThienAn, NpcIds.ChiXuan, NpcIds.BeBi, NpcIds.AnhDung, NpcIds.GamerKid, NpcIds.AnhDuong,
         };
 
         private static readonly string[] Day4Visible = { NpcIds.AnhDuong };

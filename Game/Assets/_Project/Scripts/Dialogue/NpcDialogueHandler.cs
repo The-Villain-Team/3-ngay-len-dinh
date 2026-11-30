@@ -11,7 +11,9 @@ namespace CongQuaExpress.Dialogue
     /// <c>StartDialogue(dialogueId, new DialogueContext(npc, PlayerInteraction))</c>. The NPC → dialogue mapping is data passed in
     /// by the owner. An NPC without a mapping only logs a warning (its content belongs to a later task).
     /// <para>DL-501: when an Investigate session is given, leaving Investigate on a mapped NPC opens that NPC's dialogue again, so the
-    /// options a clue unlocks are offered at once (Báo, Quân and the worker re-open their own requests).</para>
+    /// options a clue unlocks are offered at once (Báo, Quân and the worker re-open their own requests).
+    /// DL-520: only when Investigate was opened from that click dialogue; one opened from another dialogue (e.g. Cô Hạnh's seat
+    /// request) is left to the event that owns it, so the click dialogue does not jump in before the request.</para>
     /// </summary>
     public sealed class NpcDialogueHandler : IDisposable
     {
@@ -19,6 +21,8 @@ namespace CongQuaExpress.Dialogue
         private readonly IDialogueRunner _runner;
         private readonly IReadOnlyDictionary<NpcId, DialogueId> _dialogues;
         private readonly IInvestigateSession _investigate;
+        private DialogueId? _lastEnded;
+        private DialogueId? _openedFrom;
 
         public NpcDialogueHandler(IInteractionRouter router, IDialogueRunner runner, IReadOnlyDictionary<NpcId, DialogueId> dialogues,
             IInvestigateSession investigate = null)
@@ -31,6 +35,8 @@ namespace CongQuaExpress.Dialogue
             if (_investigate != null)
             {
                 _investigate.Exited += OnInvestigateExited;
+                _investigate.Started += OnInvestigateStarted;
+                _runner.DialogueEnded += OnDialogueEnded;
             }
         }
 
@@ -45,12 +51,21 @@ namespace CongQuaExpress.Dialogue
             if (_investigate != null)
             {
                 _investigate.Exited -= OnInvestigateExited;
+                _investigate.Started -= OnInvestigateStarted;
+                _runner.DialogueEnded -= OnDialogueEnded;
             }
         }
 
+        private void OnDialogueEnded(DialogueEndedArgs args) => _lastEnded = args.Dialogue;
+
+        // The OPEN_INVESTIGATE command runs after the dialogue with that choice ended, so the last ended dialogue is the opener.
+        private void OnInvestigateStarted(NpcId npc) => _openedFrom = _lastEnded;
+
         private void OnInvestigateExited(NpcId npc)
         {
-            if (!_runner.IsRunning && _dialogues.TryGetValue(npc, out DialogueId dialogue))
+            DialogueId? openedFrom = _openedFrom;
+            _openedFrom = null;
+            if (!_runner.IsRunning && _dialogues.TryGetValue(npc, out DialogueId dialogue) && (!openedFrom.HasValue || openedFrom.Value == dialogue))
             {
                 LastResult = _runner.StartDialogue(dialogue, new DialogueContext(npc, DialogueStartSource.PlayerInteraction));
             }

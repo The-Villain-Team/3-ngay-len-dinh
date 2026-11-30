@@ -11,8 +11,10 @@ namespace CongQuaExpress.Interaction
     /// </summary>
     public sealed class SpotDefinition
     {
-        public SpotDefinition(string id, Rect region, bool isClue, string infoText, string thoughtText, IReadOnlyList<DialogueEffect> effects)
+        public SpotDefinition(string id, Rect region, bool isClue, string infoText, string thoughtText, IReadOnlyList<DialogueEffect> effects,
+            string image = null)
         {
+            Image = string.IsNullOrWhiteSpace(image) ? null : image.Trim();
             if (string.IsNullOrEmpty(id))
             {
                 throw new ArgumentException("Spot ID must not be empty.", nameof(id));
@@ -25,6 +27,9 @@ namespace CongQuaExpress.Interaction
             ThoughtText = thoughtText ?? string.Empty;
             Effects = effects ?? Array.Empty<DialogueEffect>();
         }
+
+        /// <summary>Picture key shown with the thought after the spot is completed (DL-520), or null.</summary>
+        public string Image { get; }
 
         /// <summary>Unique within its set.</summary>
         public string Id { get; }

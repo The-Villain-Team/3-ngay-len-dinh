@@ -102,12 +102,22 @@ namespace CongQuaExpress.Systems
         public static readonly StoryFlagId ChuTranTalked = new StoryFlagId("D2_CHU_TRAN_TALKED");
         public static readonly StoryFlagId HungClockFixed = new StoryFlagId("D2_HUNG_CLOCK_FIXED");
 
+        // Day 2 Investigate clues (user 2026-11-30, PROPOSED IDs): Khang's staff badge (with D1_CHUONG_LC_KNOWLEDGE it opens the "LC"
+        // exposing choice); Cô Hạnh's bag (opens "Túi đồ?" in her seat request).
+        public static readonly StoryFlagId KhangBadgeFound = new StoryFlagId("D2_KHANG_BADGE_FOUND");
+        public static readonly StoryFlagId HanhBagFound = new StoryFlagId("D2_HANH_BAG_FOUND");
+
         // Day 3 (user 2026-11-28): the player picked up Ánh Dương's notebook at the second-to-last station. The Day 3 event that sets it
         // is not built yet; it is the second day 4 condition (DayRules).
         public static readonly StoryFlagId AnhDuongNotebookPicked = new StoryFlagId("D3_ANH_DUONG_NOTEBOOK_PICKED");
 
-        /// <summary>A new list with the 57 flag definitions (the 46 below up to the photo flags, the 10 Day 2 flags and the Day 3
-        /// notebook flag, DL-517). Earlier: 46 flag definitions (14 of Prototype 1, the 5 Quân / girl flags, DL-489, the 5 worker / Chương flags, DL-501, the flirt flag, DL-504, the 3 girlfriend follow-up flags, DL-514, the 4 photo flags, DL-507, the 5 Day 3 Xuân – Bi – Dũng flags, DL-512, and the 9 Day 3 Móc túi flags, DL-513).</summary>
+        // Day 3, the kid's phone game (user 2026-11-30, DL-521; IDs PROPOSED). WON = he will introduce his sister at the station (a later
+        // scene / ending reads it); LOST = he called the player "gà" (his later greeting).
+        public static readonly StoryFlagId GamerKidWon = new StoryFlagId("D3_GAMER_KID_WON");
+        public static readonly StoryFlagId GamerKidLost = new StoryFlagId("D3_GAMER_KID_LOST");
+
+        /// <summary>A new list with the 59 flag definitions (the 46 below up to the photo flags, the 10 Day 2 flags and the Day 3
+        /// notebook flag, DL-517, and the 2 Day 2 Investigate clue flags, DL-520). Earlier: 46 flag definitions (14 of Prototype 1, the 5 Quân / girl flags, DL-489, the 5 worker / Chương flags, DL-501, the flirt flag, DL-504, the 3 girlfriend follow-up flags, DL-514, the 4 photo flags, DL-507, the 5 Day 3 Xuân – Bi – Dũng flags, DL-512, and the 9 Day 3 Móc túi flags, DL-513).</summary>
         public static IReadOnlyList<StoryFlagDefinition> CreatePrototype1Catalog() => new[]
         {
             StoryFlagDefinition.Stored(BaoSeatGiven, StoryFlagCategory.EventOutcome),
@@ -175,7 +185,11 @@ namespace CongQuaExpress.Systems
             StoryFlagDefinition.Stored(KhangExposed, StoryFlagCategory.EventOutcome),
             StoryFlagDefinition.Stored(ChuTranTalked, StoryFlagCategory.Discovery),
             StoryFlagDefinition.Stored(HungClockFixed, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(KhangBadgeFound, StoryFlagCategory.Discovery),
+            StoryFlagDefinition.Stored(HanhBagFound, StoryFlagCategory.Discovery),
             StoryFlagDefinition.Stored(AnhDuongNotebookPicked, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(GamerKidWon, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(GamerKidLost, StoryFlagCategory.EventOutcome),
         };
     }
 }

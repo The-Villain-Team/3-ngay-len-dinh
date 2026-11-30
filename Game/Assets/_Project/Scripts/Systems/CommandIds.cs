@@ -56,5 +56,8 @@ namespace CongQuaExpress.Systems
 
         /// <summary>Anh Hưng's clock mini game (DL-517): runs after the dialogue ends. Argument: none.</summary>
         public const string StartClockMinigame = "START_CLOCK_MINIGAME";
+
+        /// <summary>The kid's phone game on day 3 (DL-521): runs after the dialogue ends. Argument: none.</summary>
+        public const string StartPhoneGame = "START_PHONE_GAME";
     }
 }

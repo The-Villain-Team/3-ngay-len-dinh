@@ -1,0 +1,7 @@
+{
+  "dialogueId": "D3_GAMER_KID_LOSE",
+  "nodes": [
+    { "id": "lose_1", "speaker": "Cậu nhóc", "text": "Trời ơi, anh gà quá à! Còn thua nhanh hơn em nữa.", "next": "lose_2" },
+    { "id": "lose_2", "speaker": "NVC (nghĩ)", "text": "Danh hiệu thợ chơi game đại tài... coi như xong." }
+  ]
+}

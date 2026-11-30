@@ -37,7 +37,18 @@
         },
         {
           "text": "Túi đồ?",
-          "next": "bag_nvc"
+          "next": "bag_nvc",
+          "condition": "D2_HANH_BAG_FOUND"
+        },
+        {
+          "text": "Investigate",
+          "effects": [
+            {
+              "type": "Command",
+              "command": "OPEN_INVESTIGATE",
+              "args": "NPC_CO_HANH"
+            }
+          ]
         }
       ]
     },

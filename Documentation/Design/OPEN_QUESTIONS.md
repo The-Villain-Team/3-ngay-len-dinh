@@ -26,6 +26,7 @@ Ordered by how much downstream work each question blocks.
 | 9 | [ST-16](#st-16) | Day 2 follow-up (seat layout, Day 1 NPCs on Day 2, Investigate, requests, mini-game) | Day 2 content |
 | 9 | [ST-17](#st-17) | Day 3 follow-up (final text, Tân, Thiên Ân threshold, Merit values, seat layout, Gia Huy arrival) | Day 3 content |
 | 9 | [ST-19](#st-19) | Day 2 follow-up (DL-517): wording, Merit values, positions, Investigate spots, Day 3 notebook event, +30 s, Achievements | Day 2 content |
+| 9 | [ST-20](#st-20) | Day 3 gamer kid / phone sword game (DL-521): wording, numbers, position, sister follow-up | Day 3 content |
 | 9 | [ST-18](#st-18) | Photo mini game feel (shot 2 / 3 values, DL-516 mouse controls), selfie caption and layout, girlfriend follow-up flags (DL-514) | Day 1 content |
 | – | [TA-12](#ta-12), [TA-13](#ta-13), [GD-15](#gd-15), [ST-07](#st-07), [ST-08](#st-08), [GD-07](#gd-07), [GD-14](#gd-14), [ST-03](#st-03), [ST-04](#st-04), [ST-05](#st-05), [CFG-01](#cfg-01), [CFG-06](#cfg-06), [TA-09](#ta-09), [SRC-03](#src-03) – [SRC-05](#src-05) | narrower impact | see sections |
 
@@ -373,11 +374,21 @@ PROPOSED (Claude), please confirm or change:
 1. All Day 2 dialogue text (Cô Hạnh, Nguyên, Chú Bảy, Cô Lan, Khang, the milk tea girl, Chú Trần, Anh Hưng) and the "Ngày N" screen text.
 2. Merit: Hạnh +2 / −1, Nguyên +1 / 0 (he is a fake charity collector), Chú Bảy help +2 (costs 1 station), Lan +2 / −1, Khang exposed +2. Refusing costs 1 station (as Báo).
 3. Positions: Khang + the girl in car 2 (x 45 / 46.4), Anh Hưng car 3 (x 90), Chú Trần car 4 (x 115); Day 2 seating = Day 1 with the day 1 story NPCs replaced by background passengers.
-4. Not built yet: Investigate spots (Nguyên's box / watch, Chú Trần's notebook, Khang's badge, Cô Hạnh's bag) and the "Investigate" menu entry for Day 2; Nguyên's exposure; the Day 3 event that sets `D3_ANH_DUONG_NOTEBOOK_PICKED` (and the guard hand-over); day 4 content.
+4. Not built yet: Investigate spots (Nguyên's box / watch, Chú Trần's notebook; Khang's badge and Cô Hạnh's bag done in DL-520) and the "Investigate" menu entry for Day 2; Nguyên's exposure; the Day 3 event that sets `D3_ANH_DUONG_NOTEBOOK_PICKED` (and the guard hand-over); day 4 content.
 5. Anh Hưng: +30 s today and next day needs the Timer (P1-39 – P1-41); the Achievement is only a thought line (no Achievement system). Clock: tolerance ±2 min, six possible times.
 6. Does the Day 1 photo girl / Chương etc. ever return on later days with another look/role (user: "có thể có người cũ")?
 7. DL-518: Khang scene range 2.5 units; Hoa Mai's crying thought "Cô ấy cứ khóc mãi, chẳng nói được gì."; adjusted exposing lines ("Nhân viên metro ở đây ai cũng có mã LC hết. Anh cho em xem thẻ nhân viên được không?", "mã của tôi là BL... bộ phận... lưu động!") and Hoa Mai's thanks ("Suýt nữa em bị phạt oan rồi."); after the milk tea talk without the LC knowledge only "Thôi, em không xen vào." is offered; rules sign: greybox yellow "NỘI QUY" board, 0.55 × 0.8, left of the first door in every car; Cô Hạnh's second thought was shortened too ("Hóa ra là hộp cơm... Mình đoán sai rồi."), confirm.
+8. DL-520: worker seated delay 15 s; Chú Trần's "Hỏi chuyện" lines (Claude's text: the IT quarrel, two days without daring to visit, the protagonist encourages him); Khang badge thought "Thẻ nhân viên ghi mã BL-10."; Cô Hạnh spot thoughts ("Khẩu trang kín mít.", "Áo chống nắng trùm kín người.", "Túi bọc kỹ, còn hơi ấm."), intro thought "Cô này che kín mít, ôm khư khư túi đồ.", second thought "Hóa ra là cơm nhà."; Anh Hưng's first menu box "(Anh ấy đang chăm chú vặn một chiếc đồng hồ cũ.)" with "Em bận rồi anh ơi." kept as the leave choice; Chú Trần's first box "Hửm? Con gọi chú hả?"; spot regions; the code-drawn notebook (replace with real art later). Day 2 seat requests (Nguyên, Chú Bảy, Cô Lan) still wait for a later station, like the old worker rule: apply the same delay there?
 - **Affects:** Day 2 / 3 / 4 content, P1-39 – P1-41.
+
+### ST-20: Day 3 gamer kid and phone sword game (DL-521) — **Open (new, 2026-11-30)**
+
+PROPOSED (Claude), please confirm or change:
+1. Wording: the kid's lines (bump, "sorry" reply, menu, retry "Cho anh phục thù!", win thanks, "gà" line, later greetings) and the two protagonist thoughts after win / lose; speaker name "Cậu nhóc" (does he have a name?).
+2. Game rules in `PhoneSwordGame` constants: fireballs can be cut, rocks cannot (dodge only); the sword cuts only while it moves (tip ≥ 4 units/s); 1 s invulnerability after a hit; fireball interval 1.3 / 0.75 / 0.45 s and speed 5 / 7 / 9.5; rock interval 2 / 1.15 / 0.65 s and speed 6 / 8 / 10.5 (easy / hard / quỷ dữ); in quỷ dữ 35 % of fireballs come as a spread of three; 2.5 s "Sẵn sàng" countdown; "Bỏ cuộc" counts as a loss.
+3. Bump range 1.2 units (`EventConfig`); kid's position (car 3, x 65) and greybox look; phone screen look (code-drawn greybox).
+4. The sister: who she is, at which station, and what meeting her gives (needs Day End, DL-519).
+- **Affects:** Day 3 content.
 
 ### ST-18: Photo mini game and girlfriend menu follow-up (DL-514) — **Open (new, 2026-11-26)**
 

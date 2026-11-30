@@ -1,0 +1,70 @@
+{
+  "dialogueId": "D3_GAMER_KID",
+  "firstNode": "bump_1",
+  "openings": [
+    { "condition": "D3_GAMER_KID_WON", "node": "after_win" },
+    { "condition": "D3_GAMER_KID_LOST", "node": "after_lose" },
+    { "condition": "", "node": "menu" }
+  ],
+  "nodes": [
+    { "id": "bump_1", "speaker": "Cậu nhóc", "text": "Á! Anh đụng trúng em rồi kìa!", "next": "bump_2" },
+    { "id": "bump_2", "speaker": "Cậu nhóc", "text": "Thua rồi! Khổ cực lắm em mới đi được tới màn này đó, anh biết không hả?!", "next": "bump_choice" },
+    {
+      "id": "bump_choice",
+      "speaker": "Cậu nhóc",
+      "text": "(Cậu nhóc giơ cái điện thoại lên, mặt hậm hực.)",
+      "choices": [
+        { "text": "Xin lỗi em nha.", "next": "sorry_nvc" },
+        {
+          "text": "Đâu, để anh chơi cho.",
+          "effects": [ { "type": "Command", "command": "START_PHONE_GAME" } ],
+          "next": "play_nvc"
+        }
+      ]
+    },
+    { "id": "sorry_nvc", "speaker": "NVC", "text": "Anh xin lỗi em nha, anh không để ý.", "next": "sorry_kid" },
+    { "id": "sorry_kid", "speaker": "Cậu nhóc", "text": "Hừ... Giờ phải chơi lại từ đầu rồi." },
+    { "id": "play_nvc", "speaker": "NVC", "text": "Đâu, để anh chơi cho. Hồi nhỏ anh hay được gọi là thợ chơi game đại tài đấy.", "next": "play_kid" },
+    { "id": "play_kid", "speaker": "Cậu nhóc", "text": "Thật hông đó? Con boss này ném lửa với đá liên tục. Anh trụ được 20 giây là qua màn!" },
+    {
+      "id": "menu",
+      "speaker": "Cậu nhóc",
+      "text": "(Cậu nhóc vẫn dán mắt vào điện thoại, mặt còn hậm hực.)",
+      "choices": [
+        {
+          "text": "Đâu, để anh chơi cho.",
+          "effects": [ { "type": "Command", "command": "START_PHONE_GAME" } ],
+          "next": "play_nvc"
+        },
+        { "text": "Thôi, không phiền em nữa.", "next": "menu_bye" }
+      ],
+      "clickOutsideToLeave": true
+    },
+    { "id": "menu_bye", "speaker": "Cậu nhóc", "text": "Ừa." },
+    {
+      "id": "after_lose",
+      "speaker": "Cậu nhóc",
+      "text": "Lại là anh \"thợ chơi game đại tài\" hả? Muốn thử lại hông?",
+      "choices": [
+        {
+          "text": "Cho anh phục thù!",
+          "effects": [ { "type": "Command", "command": "START_PHONE_GAME" } ],
+          "next": "retry_nvc"
+        },
+        { "text": "Thôi...", "next": "retry_no" }
+      ],
+      "clickOutsideToLeave": true
+    },
+    { "id": "retry_nvc", "speaker": "NVC", "text": "Cho anh phục thù! Lần này anh nghiêm túc rồi.", "next": "retry_kid" },
+    { "id": "retry_kid", "speaker": "Cậu nhóc", "text": "Lần này mà thua nữa là em hết tin anh luôn á." },
+    { "id": "retry_no", "speaker": "Cậu nhóc", "text": "Biết ngay mà. Gà." },
+    {
+      "id": "after_win",
+      "speaker": "Cậu nhóc",
+      "text": "Anh đỉnh thật đó! Xuống ga nhớ đợi em, em giới thiệu chị em cho.",
+      "choices": [ { "text": "Ừ, anh nhớ rồi.", "next": "after_win_bye" } ],
+      "clickOutsideToLeave": true
+    },
+    { "id": "after_win_bye", "speaker": "Cậu nhóc", "text": "Hứa rồi đó nha!" }
+  ]
+}

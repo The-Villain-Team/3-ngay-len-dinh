@@ -1,0 +1,246 @@
+using System;
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace CongQuaExpress.UI
+{
+    /// <summary>
+    /// Picture shown above the dialogue box or a thought (user 2026-11-30, DL-520; PROPOSED): a dialogue node's <c>image</c> key, or an
+    /// Investigate spot's <c>image</c> key while its thought is on screen. Built in code on the UI canvas like
+    /// <see cref="ClockMinigameView"/>; nothing in it takes clicks. Each frame it reads the key given by <c>currentKey</c> (null = none).
+    /// <para>Pictures are placeholders drawn in code until real art exists: <c>CHU_TRAN_NOTEBOOK</c> = a notebook page on which
+    /// Chú Trần practises writing his daughter's name; <c>HANH_BAG</c> = Cô Hạnh's bag, taped-up parcels that look suspicious.
+    /// An unknown key logs one warning and shows nothing.</para>
+    /// </summary>
+    public sealed class DialogueImageView : MonoBehaviour
+    {
+        public const string ChuTranNotebook = "CHU_TRAN_NOTEBOOK";
+        public const string HanhBag = "HANH_BAG";
+
+        private readonly Dictionary<string, RectTransform> _pictures = new Dictionary<string, RectTransform>(StringComparer.Ordinal);
+        private readonly HashSet<string> _warned = new HashSet<string>(StringComparer.Ordinal);
+        private Func<string> _currentKey;
+        private string _shown;
+
+        public static DialogueImageView Create(Transform parent, Func<string> currentKey)
+        {
+            var go = new GameObject("DialogueImageView", typeof(RectTransform));
+            go.layer = parent.gameObject.layer;
+            var rect = (RectTransform)go.transform;
+            rect.SetParent(parent, false);
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+            rect.SetAsLastSibling();
+            DialogueImageView view = go.AddComponent<DialogueImageView>();
+            view._currentKey = currentKey;
+            return view;
+        }
+
+        /// <summary>The key of the picture on screen, or null.</summary>
+        public string Shown => _shown;
+
+        private void Update()
+        {
+            string key = _currentKey != null ? _currentKey() : null;
+            if (key == _shown)
+            {
+                return;
+            }
+
+            if (_shown != null && _pictures.TryGetValue(_shown, out RectTransform old))
+            {
+                old.gameObject.SetActive(false);
+            }
+
+            _shown = null;
+            if (key == null)
+            {
+                return;
+            }
+
+            RectTransform picture = Picture(key);
+            if (picture == null)
+            {
+                if (_warned.Add(key))
+                {
+                    Debug.LogWarning($"[DialogueImageView] Unknown picture '{key}'; nothing is shown.");
+                }
+
+                return;
+            }
+
+            transform.SetAsLastSibling();
+            picture.gameObject.SetActive(true);
+            _shown = key;
+        }
+
+        private RectTransform Picture(string key)
+        {
+            if (_pictures.TryGetValue(key, out RectTransform picture))
+            {
+                return picture;
+            }
+
+            picture = key == ChuTranNotebook ? BuildNotebook() : key == HanhBag ? BuildBag() : null;
+            if (picture != null)
+            {
+                _pictures.Add(key, picture);
+            }
+
+            return picture;
+        }
+
+        // ---------- Placeholder drawings ----------
+
+        private RectTransform BuildNotebook()
+        {
+            Canvas canvas = GetComponentInParent<Canvas>();
+            TMP_Text fontSource = canvas != null ? canvas.rootCanvas.GetComponentInChildren<TMP_Text>(true) : null;
+
+            const float width = 560f;
+            const float height = 600f;
+            RectTransform root = Place(NewRect("Notebook", transform), new Vector2(0f, 170f), new Vector2(width + 40f, height + 30f));
+            root.localEulerAngles = new Vector3(0f, 0f, 2.5f);
+
+            AddImage(Place(NewRect("Shadow", root), new Vector2(10f, -12f), new Vector2(width + 30f, height + 20f)), new Color(0f, 0f, 0f, 0.35f));
+            AddImage(Place(NewRect("Cover", root), Vector2.zero, new Vector2(width + 30f, height + 20f)), new Color(0.36f, 0.24f, 0.16f));
+            RectTransform page = Place(NewRect("Page", root), new Vector2(8f, 0f), new Vector2(width, height));
+            AddImage(page, new Color(0.97f, 0.94f, 0.84f));
+
+            // Spiral rings on the left edge.
+            for (int i = 0; i < 12; i++)
+            {
+                AddImage(Place(NewRect("Ring", root), new Vector2(-width / 2f - 6f, height / 2f - 30f - i * 49f), new Vector2(26f, 10f)),
+                    new Color(0.55f, 0.55f, 0.58f));
+            }
+
+            const float lineGap = 46f;
+            float top = height / 2f - 70f;
+            for (int i = 0; i < 12; i++)
+            {
+                AddImage(Place(NewRect("Rule", page), new Vector2(0f, top - i * lineGap - 20f), new Vector2(width - 20f, 2f)),
+                    new Color(0.55f, 0.7f, 0.9f, 0.7f));
+            }
+
+            AddImage(Place(NewRect("Margin", page), new Vector2(-width / 2f + 70f, 0f), new Vector2(2f, height)), new Color(0.85f, 0.35f, 0.35f, 0.8f));
+
+            // The name written again and again: shaky at first, neater further down.
+            var random = new System.Random(7);
+            Color ink = new Color(0.12f, 0.18f, 0.45f);
+            for (int i = 0; i < 11; i++)
+            {
+                float shake = Mathf.Lerp(5f, 0.8f, i / 10f);
+                for (int j = 0; j < 2; j++)
+                {
+                    float x = -width / 2f + 190f + j * 230f + (float)(random.NextDouble() - 0.5) * shake * 3f;
+                    float y = top - i * lineGap + (float)(random.NextDouble() - 0.5) * shake;
+                    TMP_Text word = AddText(Place(NewRect("Name", page), new Vector2(x, y), new Vector2(220f, 44f)), fontSource, "Ánh Dương",
+                        Mathf.Lerp(30f, 33f, i / 10f), ink);
+                    word.fontStyle = FontStyles.Italic;
+                    word.rectTransform.localEulerAngles = new Vector3(0f, 0f, (float)(random.NextDouble() - 0.5) * shake * 1.6f);
+                }
+            }
+
+            root.gameObject.SetActive(false);
+            return root;
+        }
+
+        private RectTransform BuildBag()
+        {
+            Canvas canvas = GetComponentInParent<Canvas>();
+            TMP_Text fontSource = canvas != null ? canvas.rootCanvas.GetComponentInChildren<TMP_Text>(true) : null;
+
+            RectTransform root = Place(NewRect("Bag", transform), new Vector2(0f, 150f), new Vector2(620f, 460f));
+            AddImage(Place(NewRect("Frame", root), Vector2.zero, new Vector2(620f, 460f)), new Color(0.12f, 0.12f, 0.14f, 0.92f));
+
+            // The open bag: a woven plastic bag seen from above.
+            AddImage(Place(NewRect("BagBody", root), new Vector2(0f, -20f), new Vector2(520f, 360f)), new Color(0.62f, 0.2f, 0.22f));
+            AddImage(Place(NewRect("BagInside", root), new Vector2(0f, -10f), new Vector2(480f, 320f)), new Color(0.25f, 0.08f, 0.1f));
+
+            // Bundles wrapped in black plastic and criss-crossed with brown tape.
+            Bundle(root, new Vector2(-120f, 40f), new Vector2(190f, 120f), -8f);
+            Bundle(root, new Vector2(110f, 50f), new Vector2(170f, 110f), 6f);
+            Bundle(root, new Vector2(-20f, -90f), new Vector2(230f, 120f), 3f);
+
+            // Small clear bags of white powder, half hidden between the bundles.
+            for (int i = 0; i < 3; i++)
+            {
+                RectTransform pouch = Place(NewRect("Pouch", root), new Vector2(150f + i * 18f, -95f + i * 34f), new Vector2(80f, 56f));
+                pouch.localEulerAngles = new Vector3(0f, 0f, -15f + i * 14f);
+                AddImage(pouch, new Color(0.85f, 0.9f, 0.95f, 0.55f));
+                AddImage(Place(NewRect("Powder", pouch), new Vector2(0f, -6f), new Vector2(64f, 34f)), new Color(0.97f, 0.97f, 0.97f, 0.95f));
+                AddImage(Place(NewRect("Zip", pouch), new Vector2(0f, 22f), new Vector2(80f, 5f)), new Color(0.75f, 0.2f, 0.2f));
+            }
+
+            TMP_Text label = AddText(Place(NewRect("Tag", root), new Vector2(-170f, -175f), new Vector2(200f, 40f)), fontSource, "???", 28f,
+                new Color(1f, 0.85f, 0.3f));
+            label.fontStyle = FontStyles.Bold;
+
+            root.gameObject.SetActive(false);
+            return root;
+        }
+
+        private static void Bundle(RectTransform parent, Vector2 position, Vector2 size, float angle)
+        {
+            RectTransform bundle = Place(NewRect("Bundle", parent), position, size);
+            bundle.localEulerAngles = new Vector3(0f, 0f, angle);
+            AddImage(bundle, new Color(0.08f, 0.08f, 0.09f));
+            AddImage(Place(NewRect("Shine", bundle), new Vector2(-size.x * 0.2f, size.y * 0.25f), new Vector2(size.x * 0.35f, 6f)),
+                new Color(1f, 1f, 1f, 0.18f));
+            Color tape = new Color(0.72f, 0.55f, 0.3f);
+            AddImage(Place(NewRect("TapeH", bundle), Vector2.zero, new Vector2(size.x, 16f)), tape);
+            AddImage(Place(NewRect("TapeV", bundle), Vector2.zero, new Vector2(16f, size.y)), tape);
+            RectTransform diagonal = Place(NewRect("TapeD", bundle), Vector2.zero, new Vector2(size.x * 1.05f, 12f));
+            diagonal.localEulerAngles = new Vector3(0f, 0f, 30f);
+            AddImage(diagonal, tape);
+        }
+
+        private static RectTransform NewRect(string name, Transform parent)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            go.layer = parent.gameObject.layer;
+            var rect = (RectTransform)go.transform;
+            rect.SetParent(parent, false);
+            return rect;
+        }
+
+        private static RectTransform Place(RectTransform rect, Vector2 position, Vector2 size)
+        {
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = position;
+            rect.sizeDelta = size;
+            return rect;
+        }
+
+        private static Image AddImage(RectTransform rect, Color color)
+        {
+            Image image = rect.gameObject.AddComponent<Image>();
+            image.color = color;
+            image.raycastTarget = false;
+            return image;
+        }
+
+        private static TMP_Text AddText(RectTransform rect, TMP_Text fontSource, string text, float size, Color color)
+        {
+            TextMeshProUGUI label = rect.gameObject.AddComponent<TextMeshProUGUI>();
+            if (fontSource != null && fontSource.font != null)
+            {
+                label.font = fontSource.font;
+            }
+
+            UiText.ShowLiterally(label);
+            label.text = text;
+            label.fontSize = size;
+            label.color = color;
+            label.alignment = TextAlignmentOptions.Center;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.raycastTarget = false;
+            return label;
+        }
+    }
+}
