@@ -19,6 +19,8 @@
 
 ## 2. Hướng dẫn phong cách (style guide)
 
+> **[Ghi chú 2026-11-26]** Phong cách chuẩn là `ARTGUIDE.md` (DL-517). Mục này không còn áp dụng; giữ để tham khảo.
+
 - **Hình khối:** khối phẳng, góc bo, ít chi tiết. Mỗi khối chỉ có 1 tông chính và **1 tông bóng** (không gradient,
   hoặc gradient rất nhẹ cho bầu trời).
 - **Viền:** chọn một trong hai và dùng nhất quán **[Cần quyết định]**: (a) không viền, tách khối bằng màu (gọn, hiện đại),
@@ -43,6 +45,9 @@
      nhưng là package preview và cần sửa `Packages/manifest.json` (cần team duyệt).
 3. **Import settings (PNG):** Sprite (2D and UI), Pixels Per Unit **370** cho bản @2x (≈ 185 @1x, khớp khung 5.85 unit),
    Filter Bilinear, Compression High Quality hoặc None, tắt Mip Maps, pivot **Bottom Center** cho nhân vật (chân chạm sàn).
+> **[Ghi chú 2026-11-26]** Mục 2 (định dạng) đã chốt ở DL-514; mục 4 (thư mục, tên file) được thay bằng
+> `FRONTEND_GUIDE.md` (DL-515). Phần dưới giữ để tham khảo.
+
 4. **Cấu trúc thư mục** (đề xuất): `Art/Characters/<NPC_ID>/`, `Art/Train/`, `Art/Backgrounds/`, `Art/Investigate/`,
    `Art/UI/`. Tên file: `<NPC_ID>_<pose>.png` (ví dụ `NPC_KHANH_stand.png`, `NPC_KHANH_sit.png`).
 5. **Sprite Atlas** theo khu vực (nhân vật, toa tàu, UI) để giảm draw call.

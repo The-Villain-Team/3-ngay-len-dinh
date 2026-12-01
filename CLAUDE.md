@@ -26,6 +26,7 @@ Read `PROJECT_STATUS.md` first, then only the **sections** you need (the big fil
 | Tasks: index / verbatim definitions / order | `Documentation/Planning/Prototype1/TASK_INDEX.md`, `TASK_REFERENCE.md`, `EXECUTION_ROADMAP.md` |
 | Decisions / unresolved questions | `Documentation/Design/DECISION_LOG.md`, `OPEN_QUESTIONS.md` |
 | GDD (dialogue, flags, QA IDs), Rev B layouts | `Documentation/Source/` (subject to DECISION_LOG) |
+| Frontend (art, UI, fonts, animation, lighting): folders, naming, pipeline | `Documentation/Design/FRONTEND_GUIDE.md` + skills `.claude/skills/fe-*` (read `fe-common` first) |
 | Project overview | `Documentation/Project/PROJECT_BRIEF.md` |
 | History (not read by default) | `Documentation/Archive/` |
 
