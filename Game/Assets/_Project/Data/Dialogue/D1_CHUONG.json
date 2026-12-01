@@ -28,7 +28,7 @@
     {
       "id": "open_again",
       "speaker": "NVC (nghĩ)",
-      "text": "(Chú nhân viên ga tàu vẫn đứng đó, mỉm cười chờ mình nói tiếp.)",
+      "text": "(Chú nhân viên vẫn mỉm cười chờ mình.)",
       "choices": [
         { "text": "Công việc?", "next": "job_nvc" },
         {

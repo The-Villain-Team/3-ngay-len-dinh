@@ -1,0 +1,75 @@
+{
+  "dialogueId": "D2_NGUYEN_REQUEST",
+  "nodes": [
+    {
+      "id": "request",
+      "speaker": "Nguyên",
+      "text": "(Anh mỉm cười lịch sự, chìa hộp quyên góp về phía bạn một chút.)",
+      "choices": [
+        {
+          "text": "Được",
+          "effects": [
+            {
+              "type": "Command",
+              "command": "NGUYEN_GIVE_SEAT"
+            }
+          ],
+          "next": "give_nvc"
+        },
+        {
+          "text": "Không",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D2_NGUYEN_REFUSED",
+              "value": "true"
+            },
+            {
+              "type": "Command",
+              "command": "NGUYEN_LEAVE"
+            }
+          ],
+          "next": "refuse_nvc"
+        },
+        {
+          "text": "Quyên góp gì?",
+          "next": "box_nvc"
+        }
+      ]
+    },
+    {
+      "id": "give_nvc",
+      "speaker": "NVC",
+      "text": "Dạ, anh ngồi đi.",
+      "next": "give_nguyen"
+    },
+    {
+      "id": "give_nguyen",
+      "speaker": "Nguyên",
+      "text": "Cảm ơn em. Người tốt như em giờ hiếm lắm."
+    },
+    {
+      "id": "refuse_nvc",
+      "speaker": "NVC",
+      "text": "Em cũng đang mỏi chân, anh thông cảm nha.",
+      "next": "refuse_nguyen"
+    },
+    {
+      "id": "refuse_nguyen",
+      "speaker": "Nguyên",
+      "text": "À... không sao, không sao."
+    },
+    {
+      "id": "box_nvc",
+      "speaker": "NVC",
+      "text": "Anh quyên góp cho tổ chức nào vậy ạ?",
+      "next": "box_nguyen"
+    },
+    {
+      "id": "box_nguyen",
+      "speaker": "Nguyên",
+      "text": "Một quỹ nhỏ thôi em, giúp các em ở vùng cao có áo ấm. Ai góp bao nhiêu cũng quý.",
+      "next": "request"
+    }
+  ]
+}

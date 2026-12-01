@@ -1,0 +1,33 @@
+{
+  "dialogueId": "D2_MILK_TEA_GIRL",
+  "openings": [
+    {
+      "condition": "D2_KHANG_EXPOSED",
+      "node": "thanks"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "Cô ấy cứ khóc mãi, chẳng nói được gì."
+    },
+    {
+      "id": "thanks",
+      "speaker": "Hoa Mai",
+      "text": "Cảm ơn anh nhiều nha! Suýt nữa em bị phạt oan rồi.",
+      "choices": [
+        {
+          "text": "Không có gì đâu.",
+          "next": "thanks_bye"
+        }
+      ],
+      "clickOutsideToLeave": true
+    },
+    {
+      "id": "thanks_bye",
+      "speaker": "Hoa Mai",
+      "text": "Lần sau gặp ai đòi phạt kiểu đó em cũng hỏi mã nhân viên trước!"
+    }
+  ]
+}

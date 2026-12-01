@@ -1,0 +1,150 @@
+using System;
+using CongQuaExpress.Core;
+using CongQuaExpress.Dialogue;
+using CongQuaExpress.NPC;
+using UnityEngine;
+
+namespace CongQuaExpress.Systems
+{
+    /// <summary>
+    /// Khang, the fake station employee (user 2026-11-28, DL-517): no longer a seat requester but a scene in another car, where he
+    /// argues with Hoa Mai, a passenger he wants to fine for carrying a sealed cup of milk tea.
+    /// <list type="bullet">
+    /// <item><b>Opening scene (user 2026-11-29):</b> the first time the player walks within <c>sceneRangeX</c> of Khang or Hoa Mai while
+    /// nothing else runs, <c>D2_KHANG</c> starts on its own; its <c>firstNode</c> is the argument plus the protagonist's two thoughts.
+    /// Until that scene has ended, <see cref="IntroDone"/> is false and the host keeps both NPCs non-interactive. It plays once (the
+    /// runner shows a <c>firstNode</c> only on the first start).</item>
+    /// <item><b>Talk:</b> later clicks open the <c>D2_KHANG</c> menu ("Hỏi chuyện...", "Cản đường...", "Thôi, em không xen vào."). Only a
+    /// player who learned on day 1 that real staff codes start with "LC" (<c>D1_CHUONG_LC_KNOWLEDGE</c>) gets the exposing choice after
+    /// the milk tea talk; it sets <c>D2_KHANG_EXPOSED</c> and the Merit in the dialogue data and runs <see cref="CommandIds.KhangFlee"/>:
+    /// he walks off to the nearest car connector and leaves the train.</item>
+    /// </list>
+    /// Plain C#; the host calls <see cref="Tick"/> every frame.
+    /// </summary>
+    public sealed class KhangScamFlow : IDisposable
+    {
+        public static readonly NpcId Khang = NpcIds.Of(NpcIds.Khang);
+        public static readonly NpcId HoaMai = NpcIds.Of(NpcIds.MilkTeaGirl);
+        public static readonly DialogueId Dialogue = new DialogueId("D2_KHANG");
+
+        private readonly INpcMover _mover;
+        private readonly Func<float, float?> _exitX;
+        private readonly IDialogueRunner _runner;
+        private readonly Func<bool> _canStartScene;
+        private readonly Func<Vector2?> _playerPosition;
+        private readonly float _sceneRangeX;
+        private bool _leaving;
+        private bool _sceneRunning;
+
+        /// <param name="runner">Null = no opening scene (<see cref="IntroDone"/> is true from the start).</param>
+        /// <param name="canStartScene">Extra start gate (the day, no Investigate, Gameplay mode, no input lock). Null = always.</param>
+        /// <param name="playerPosition">The player's position; null result = unknown (no start).</param>
+        public KhangScamFlow(EventDirector director, INpcMover mover, Func<float, float?> exitXFrom, IDialogueRunner runner = null,
+            Func<bool> canStartScene = null, Func<Vector2?> playerPosition = null, float sceneRangeX = EventConfig.DefaultKhangSceneRangeX)
+        {
+            if (director == null) throw new ArgumentNullException(nameof(director));
+            _mover = mover ?? throw new ArgumentNullException(nameof(mover));
+            _exitX = exitXFrom ?? (_ => null);
+            _runner = runner;
+            _canStartScene = canStartScene ?? (() => true);
+            _playerPosition = playerPosition ?? (() => null);
+            _sceneRangeX = Mathf.Max(0f, sceneRangeX);
+            IntroDone = runner == null;
+            director.RegisterDeferredCommand(new CommandId(CommandIds.KhangFlee), _ => Flee(), true);
+            _mover.Arrived += OnArrived;
+            if (_runner != null)
+            {
+                _runner.DialogueEnded += OnDialogueEnded;
+            }
+        }
+
+        /// <summary>True once he has left the train.</summary>
+        public bool HasFled { get; private set; }
+
+        /// <summary>True once the opening scene has ended; until then Khang and Hoa Mai cannot be clicked.</summary>
+        public bool IntroDone { get; private set; }
+
+        public void Dispose()
+        {
+            _mover.Arrived -= OnArrived;
+            if (_runner != null)
+            {
+                _runner.DialogueEnded -= OnDialogueEnded;
+            }
+        }
+
+        /// <summary>Starts the opening scene once the player is in range and nothing else runs.</summary>
+        public void Tick()
+        {
+            if (IntroDone || _sceneRunning || _runner.IsRunning || !_canStartScene() || !PlayerInRange())
+            {
+                return;
+            }
+
+            if (_runner.StartDialogue(Dialogue, new DialogueContext(Khang, DialogueStartSource.EventDirector)) == DialogueStartResult.Started)
+            {
+                _sceneRunning = true;
+                Debug.Log("[KhangScam] The player walked into Khang and Hoa Mai's argument.");
+            }
+        }
+
+        private bool PlayerInRange()
+        {
+            Vector2? player = _playerPosition();
+            if (!player.HasValue)
+            {
+                return false;
+            }
+
+            return InRange(Khang, player.Value.x) || InRange(HoaMai, player.Value.x);
+        }
+
+        private bool InRange(NpcId npc, float playerX) =>
+            _mover.TryGetPosition(npc, out Vector2 at) && Mathf.Abs(at.x - playerX) <= _sceneRangeX;
+
+        private void OnDialogueEnded(DialogueEndedArgs args)
+        {
+            if (!_sceneRunning || args.Dialogue != Dialogue)
+            {
+                return;
+            }
+
+            _sceneRunning = false;
+            IntroDone = true;
+        }
+
+        private void Flee()
+        {
+            if (!_mover.TryGetPosition(Khang, out Vector2 at))
+            {
+                HasFled = true;
+                return;
+            }
+
+            float? exit = _exitX(at.x);
+            if (exit.HasValue && _mover.MoveTo(Khang, exit.Value))
+            {
+                _leaving = true;
+                return;
+            }
+
+            Leave();
+        }
+
+        private void OnArrived(NpcId npc)
+        {
+            if (_leaving && npc == Khang)
+            {
+                Leave();
+            }
+        }
+
+        private void Leave()
+        {
+            _leaving = false;
+            _mover.Remove(Khang);
+            HasFled = true;
+            Debug.Log("[KhangScam] Khang was exposed and left the train.");
+        }
+    }
+}

@@ -18,7 +18,7 @@ namespace CongQuaExpress.NPC
         public const string Quan = "NPC_QUAN"; // PROPOSED (integrated slice, DL-489)
         public const string Worker = "NPC_WORKER"; // PROPOSED (DL-501)
         public const string AnhDuong = "NPC_ANH_DUONG"; // PROPOSED (DL-501), cameo only
-        public const string PhotoGirl = "NPC_PHOTO_GIRL"; // PROPOSED (DL-507): the long-haired girl who asks for a photo
+        public const string PhotoGirl = "NPC_PHOTO_GIRL"; // PROPOSED (DL-507, DL-514): Quỳnh Anh, the girl who lets the player take her photo
 
         // Day 2 characters (user list 2026-11-25). The strings are PROPOSED; placeholder click dialogue only.
         public const string Nguyen = "NPC_NGUYEN";
@@ -31,6 +31,9 @@ namespace CongQuaExpress.NPC
 
         /// <summary>The seven Day 2 NPCs, in the user's list order.</summary>
         public static readonly string[] Day2 = { Nguyen, Khang, ChuBay, CoHanh, CoLan, ChuTran, AnhHung };
+
+        /// <summary>Day 2: the passenger Khang tries to fine for carrying a sealed milk tea (DL-517, PROPOSED; user: a trivial "offence").</summary>
+        public const string MilkTeaGirl = "NPC_D2_MILK_TEA_GIRL";
 
         // Day 3 characters (user list 2026-11-25). The strings are PROPOSED; placeholder click dialogue only.
         public const string GiaHuy = "NPC_GIA_HUY";

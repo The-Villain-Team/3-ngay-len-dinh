@@ -1,10 +1,195 @@
 {
   "dialogueId": "D2_KHANG",
+  "firstNode": "intro_1",
   "nodes": [
     {
-      "id": "n0",
+      "id": "start",
+      "speaker": "Khang",
+      "text": "(Anh ta khoanh tay, liếc nhìn bạn đầy khó chịu.)",
+      "choices": [
+        {
+          "text": "Hỏi chuyện...",
+          "next": "ask_nvc"
+        },
+        {
+          "text": "Cản đường...",
+          "next": "block_nvc"
+        },
+        {
+          "text": "Thôi, em không xen vào.",
+          "next": "bye_khang"
+        }
+      ],
+      "clickOutsideToLeave": true
+    },
+    {
+      "id": "intro_1",
+      "speaker": "Khang",
+      "text": "Này cô, sao cô cứ khóc quài vậy, tôi đã nói chỉ cần nộp phạt là tôi sẽ không làm khó cô nữa mà.",
+      "next": "intro_2"
+    },
+    {
+      "id": "intro_2",
+      "speaker": "Hoa Mai",
+      "text": "Hức... hức, nhưng mà em có làm gì đâu.",
+      "next": "intro_3"
+    },
+    {
+      "id": "intro_3",
+      "speaker": "Khang",
+      "text": "Tôi không cần biết, tôi chỉ làm theo luật thôi.",
+      "next": "intro_think_1"
+    },
+    {
+      "id": "intro_think_1",
       "speaker": "NVC (nghĩ)",
-      "text": "[PLACEHOLDER] Người này bụng béo, trông mệt như vừa hết ca. Thẻ nhân viên ghi BL-10."
+      "text": "Có chuyện gì vậy ta, mình vẫn chưa biết cô gái kia đã làm gì.",
+      "next": "intro_think_2"
+    },
+    {
+      "id": "intro_think_2",
+      "speaker": "NVC (nghĩ)",
+      "text": "Chắc mình nên hỏi thử ai đó xem."
+    },
+    {
+      "id": "block_nvc",
+      "speaker": "NVC",
+      "text": "Anh ơi, anh bự quá, anh có thể xích vào tí cho em qua không ạ?",
+      "next": "block_khang"
+    },
+    {
+      "id": "block_khang",
+      "speaker": "Khang",
+      "text": "À, ừm...",
+      "choices": [
+        {
+          "text": "Hỏi chuyện...",
+          "next": "ask_nvc"
+        },
+        {
+          "text": "Thôi, em không xen vào.",
+          "next": "bye_khang"
+        }
+      ],
+      "clickOutsideToLeave": true
+    },
+    {
+      "id": "ask_nvc",
+      "speaker": "NVC",
+      "text": "Có chuyện gì vậy anh? Sao cô ấy khóc to thế ạ?",
+      "next": "ask_khang_1"
+    },
+    {
+      "id": "ask_khang_1",
+      "speaker": "Khang",
+      "text": "Haiz, cậu xem, tôi cũng đâu có muốn làm khó cô ấy.",
+      "next": "ask_khang_2"
+    },
+    {
+      "id": "ask_khang_2",
+      "speaker": "Khang",
+      "text": "Nhưng mà luật trên tàu đã ghi rất rõ ràng rồi, không được đem đồ ăn lên tàu.",
+      "next": "ask_khang_3"
+    },
+    {
+      "id": "ask_khang_3",
+      "speaker": "Khang",
+      "text": "Giấy trắng mực đen như thế thì tôi làm theo luật thôi.",
+      "choices": [
+        {
+          "text": "Đồ ăn?",
+          "next": "food_nvc"
+        },
+        {
+          "text": "Thôi, em không xen vào.",
+          "next": "bye_khang"
+        }
+      ],
+      "clickOutsideToLeave": true
+    },
+    {
+      "id": "food_nvc",
+      "speaker": "NVC",
+      "text": "Dạ em hiểu rồi, thế cổ đem cái gì lên tàu vậy ạ?",
+      "next": "food_khang_1"
+    },
+    {
+      "id": "food_khang_1",
+      "speaker": "Khang",
+      "text": "Đây cậu nhìn đi, cô ấy đem trà sữa lên tàu này.",
+      "next": "food_girl"
+    },
+    {
+      "id": "food_girl",
+      "speaker": "Hoa Mai",
+      "text": "Nhưng mà em còn chưa mở nắp mà, huhu T-T",
+      "next": "food_khang_2"
+    },
+    {
+      "id": "food_khang_2",
+      "speaker": "Khang",
+      "text": "Thôi cô đừng có cãi nữa, giờ một là cô đưa tiền phạt. Hai là tôi khoá thẻ metro của cô, từ sau không cho cô đi nữa.",
+      "next": "food_think"
+    },
+    {
+      "id": "food_think",
+      "speaker": "NVC (nghĩ)",
+      "text": "Trời, chỉ là đem trà sữa à. Vậy mà nãy mình tưởng cổ đem vũ khí lên tàu luôn đấy.",
+      "choices": [
+        {
+          "text": "Mã nhân viên ở đây phải là LC chứ?",
+          "condition": "D1_CHUONG_LC_KNOWLEDGE",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D2_KHANG_EXPOSED",
+              "value": "true"
+            },
+            {
+              "type": "AwardMerit",
+              "awardId": "D2_MERIT_KHANG_EXPOSED"
+            },
+            {
+              "type": "Command",
+              "command": "KHANG_FLEE"
+            }
+          ],
+          "next": "expose_nvc"
+        },
+        {
+          "text": "Thôi, em không xen vào.",
+          "next": "bye_khang"
+        }
+      ],
+      "clickOutsideToLeave": true
+    },
+    {
+      "id": "expose_nvc",
+      "speaker": "NVC",
+      "text": "Nhân viên metro ở đây ai cũng có mã LC hết. Anh cho em xem thẻ nhân viên được không?",
+      "next": "expose_khang_1"
+    },
+    {
+      "id": "expose_khang_1",
+      "speaker": "Khang",
+      "text": "Hả? À... thì... mã của tôi là BL... bộ phận... lưu động!",
+      "next": "expose_girl"
+    },
+    {
+      "id": "expose_girl",
+      "speaker": "Hoa Mai",
+      "text": "Vậy anh đâu phải nhân viên thật! Anh định lừa tiền em hả?",
+      "next": "expose_khang_2"
+    },
+    {
+      "id": "expose_khang_2",
+      "speaker": "Khang",
+      "text": "Thôi... thôi tôi còn ca khác! Tới giờ đổi ca rồi!"
+    },
+    {
+      "id": "bye_khang",
+      "speaker": "Khang",
+      "text": "Biết điều vậy là tốt."
     }
   ]
 }

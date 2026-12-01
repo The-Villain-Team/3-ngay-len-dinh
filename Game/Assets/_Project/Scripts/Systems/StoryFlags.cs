@@ -43,6 +43,12 @@ namespace CongQuaExpress.Systems
         // Set when the girlfriend turns down the "tình yêu sét đánh" line; a repeat then shows only a thought (DL-504, PROPOSED ID).
         public static readonly StoryFlagId GfFlirtRejected = new StoryFlagId("D1_GF_FLIRT_REJECTED");
 
+        // Girlfriend's follow-up menu (DL-514, PROPOSED IDs): which of the three follow-ups was already picked, so the menu offers only
+        // the remaining ones (plus "Vậy thôi..").
+        public static readonly StoryFlagId GfAskedTalked = new StoryFlagId("D1_GF_ASKED_TALKED");
+        public static readonly StoryFlagId GfAskedBreakup = new StoryFlagId("D1_GF_ASKED_BREAKUP");
+        public static readonly StoryFlagId GfRainbowSaid = new StoryFlagId("D1_GF_RAINBOW_SAID");
+
         // Connection (DL-215; what sets it is TBD, ST-01).
         public static readonly StoryFlagId KhanhConnected = new StoryFlagId("D1_KHANH_CONNECTED");
 
@@ -82,7 +88,26 @@ namespace CongQuaExpress.Systems
         public static readonly StoryFlagId PhotoSharp2 = new StoryFlagId("D1_PHOTO_SHARP_2");
         public static readonly StoryFlagId PhotoSharp3 = new StoryFlagId("D1_PHOTO_SHARP_3");
 
-        /// <summary>A new list with the 43 flag definitions (14 of Prototype 1, the 5 Quân / girl flags, DL-489, the 5 worker / Chương flags, DL-501, the flirt flag, DL-504, the 4 photo flags, DL-507, the 5 Day 3 Xuân – Bi – Dũng flags, DL-512, and the 9 Day 3 Móc túi flags, DL-513).</summary>
+        // Day 2 (DL-517, PROPOSED IDs; user 2026-11-28). Seat requests: Cô Hạnh, Nguyên, Cô Lan (given / refused), Chú Bảy (helped with
+        // his water jug); Khang exposed (needs D1_CHUONG_LC_KNOWLEDGE); talked to Chú Trần (one of the two day 4 conditions); Anh Hưng's
+        // clock mini game won (watch, Achievement and +30 s once the Timer exists).
+        public static readonly StoryFlagId HanhSeatGiven = new StoryFlagId("D2_HANH_SEAT_GIVEN");
+        public static readonly StoryFlagId HanhRefused = new StoryFlagId("D2_HANH_REFUSED");
+        public static readonly StoryFlagId NguyenSeatGiven = new StoryFlagId("D2_NGUYEN_SEAT_GIVEN");
+        public static readonly StoryFlagId NguyenRefused = new StoryFlagId("D2_NGUYEN_REFUSED");
+        public static readonly StoryFlagId ChuBayHelped = new StoryFlagId("D2_CHU_BAY_HELPED");
+        public static readonly StoryFlagId LanSeatGiven = new StoryFlagId("D2_LAN_SEAT_GIVEN");
+        public static readonly StoryFlagId LanRefused = new StoryFlagId("D2_LAN_REFUSED");
+        public static readonly StoryFlagId KhangExposed = new StoryFlagId("D2_KHANG_EXPOSED");
+        public static readonly StoryFlagId ChuTranTalked = new StoryFlagId("D2_CHU_TRAN_TALKED");
+        public static readonly StoryFlagId HungClockFixed = new StoryFlagId("D2_HUNG_CLOCK_FIXED");
+
+        // Day 3 (user 2026-11-28): the player picked up Ánh Dương's notebook at the second-to-last station. The Day 3 event that sets it
+        // is not built yet; it is the second day 4 condition (DayRules).
+        public static readonly StoryFlagId AnhDuongNotebookPicked = new StoryFlagId("D3_ANH_DUONG_NOTEBOOK_PICKED");
+
+        /// <summary>A new list with the 57 flag definitions (the 46 below up to the photo flags, the 10 Day 2 flags and the Day 3
+        /// notebook flag, DL-517). Earlier: 46 flag definitions (14 of Prototype 1, the 5 Quân / girl flags, DL-489, the 5 worker / Chương flags, DL-501, the flirt flag, DL-504, the 3 girlfriend follow-up flags, DL-514, the 4 photo flags, DL-507, the 5 Day 3 Xuân – Bi – Dũng flags, DL-512, and the 9 Day 3 Móc túi flags, DL-513).</summary>
         public static IReadOnlyList<StoryFlagDefinition> CreatePrototype1Catalog() => new[]
         {
             StoryFlagDefinition.Stored(BaoSeatGiven, StoryFlagCategory.EventOutcome),
@@ -105,6 +130,9 @@ namespace CongQuaExpress.Systems
             StoryFlagDefinition.Stored(GfBreakupIntent, StoryFlagCategory.Discovery),
             StoryFlagDefinition.CompositeAnyOf(GfStoryDiscovered, StoryFlagCategory.Discovery, GfMeetingInfo, GfStudyAbroad, GfBreakupIntent),
             StoryFlagDefinition.Stored(GfFlirtRejected, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(GfAskedTalked, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(GfAskedBreakup, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(GfRainbowSaid, StoryFlagCategory.EventOutcome),
 
             StoryFlagDefinition.Stored(KhanhConnected, StoryFlagCategory.Connection),
 
@@ -136,6 +164,18 @@ namespace CongQuaExpress.Systems
             StoryFlagDefinition.Stored(PhotoSharp1, StoryFlagCategory.EventOutcome),
             StoryFlagDefinition.Stored(PhotoSharp2, StoryFlagCategory.EventOutcome),
             StoryFlagDefinition.Stored(PhotoSharp3, StoryFlagCategory.EventOutcome),
+
+            StoryFlagDefinition.Stored(HanhSeatGiven, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(HanhRefused, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(NguyenSeatGiven, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(NguyenRefused, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(ChuBayHelped, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(LanSeatGiven, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(LanRefused, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(KhangExposed, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(ChuTranTalked, StoryFlagCategory.Discovery),
+            StoryFlagDefinition.Stored(HungClockFixed, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(AnhDuongNotebookPicked, StoryFlagCategory.EventOutcome),
         };
     }
 }

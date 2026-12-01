@@ -6,7 +6,9 @@ using CongQuaExpress.NPC;
 using CongQuaExpress.Player;
 using CongQuaExpress.Train;
 using CongQuaExpress.UI;
+using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace CongQuaExpress.Systems
 {
@@ -49,8 +51,13 @@ namespace CongQuaExpress.Systems
 
         private bool _built;
         private NpcDialogueHandler _npcHandler;
+        private PropDialogueHandler _propHandler;
         private NpcActor _quanActor;
         private bool _quanInteractable;
+        private NpcActor _khangActor;
+        private bool _khangInteractable;
+        private NpcActor _hoaMaiActor;
+        private bool _hoaMaiInteractable;
         private SpriteRenderer _crowdTemplate;
         private readonly List<GameObject> _crowd = new List<GameObject>();
 
@@ -93,6 +100,22 @@ namespace CongQuaExpress.Systems
         /// <summary>Null when no confirmation prompt is assigned.</summary>
         public SeatChangeConfirmation SeatChange { get; private set; }
 
+        /// <summary>The Day 2 seat requests in order (DL-517); only those whose NPC is in the scene.</summary>
+        public IReadOnlyList<Day2SeatRequestFlow> Day2Requests => _day2Requests;
+
+        /// <summary>Null when the scene has no Khang (DL-517).</summary>
+        public KhangScamFlow KhangScam { get; private set; }
+
+        /// <summary>Null when the scene has no Anh Hưng (DL-517).</summary>
+        public ClockMinigameFlow ClockMinigame { get; private set; }
+
+        /// <summary>True from the start of a day change until the new scene has loaded.</summary>
+        public bool IsChangingDay { get; private set; }
+
+        private readonly List<Day2SeatRequestFlow> _day2Requests = new List<Day2SeatRequestFlow>();
+        private DayTransitionView _dayView;
+        private InputLockHandle _transitionLock;
+
         /// <summary>
         /// A scripted station arrival that is not a player action (DL-209): the opening departure reported by the temporary stub
         /// (DL-474). The journey moves there (never backwards) and reports every station it passes to the EventDirector.
@@ -105,8 +128,9 @@ namespace CongQuaExpress.Systems
             }
         }
 
-        /// <summary>Highest day of the game (3 days).</summary>
-        public const int LastDay = 3;
+        /// <summary>Highest day of the game: the secret day 4 (user 2026-11-28; it opens only under <see cref="DayRules"/>).
+        /// Flags and Merit carry over the scene reload through <see cref="DayCarryOver"/> (DL-517).</summary>
+        public const int LastDay = DayRules.SecretDay;
 
         /// <summary>The current in-game day, 1 – <see cref="LastDay"/> (PROPOSED, Phase B B1). Story flags persist across days.</summary>
         public int CurrentDay { get; private set; } = 1;
@@ -115,8 +139,9 @@ namespace CongQuaExpress.Systems
         public event System.Action<int> DayChanged;
 
         /// <summary>
-        /// The day transition hook (DL-495): a new in-game day restores the daily Investigate budget and moves to the next day (at most
-        /// <see cref="LastDay"/>). Day End (P1-41) does not exist yet; until then only the Dev Panel calls this. It changes nothing else.
+        /// In-place day hook (DL-495; tests): restores the daily Investigate budget and moves to the next day by <see cref="DayRules"/>
+        /// (day 3 → 4 only when the secret day is unlocked). Seats, stations and the player stay as they are; a real day change uses
+        /// <see cref="TransitionToDay"/>.
         /// </summary>
         public void BeginNewDay()
         {
@@ -125,7 +150,76 @@ namespace CongQuaExpress.Systems
                 InvestigateBudget.StartNewDay();
             }
 
-            SetDay(Mathf.Min(CurrentDay + 1, LastDay));
+            SetDay(DayRules.NextDay(CurrentDay, StoryState));
+        }
+
+        /// <summary>Changes to the next day by <see cref="DayRules"/>; false (nothing happens) when there is none.</summary>
+        public bool GoToNextDay()
+        {
+            int next = DayRules.NextDay(CurrentDay, StoryState);
+            return next != CurrentDay && TransitionToDay(next);
+        }
+
+        /// <summary>
+        /// A real day change (user 2026-11-28, option A, DL-517): the "Ngày N" screen fades in, the set flags, the Merit totals and the
+        /// new day are stored in <see cref="DayCarryOver"/>, and the scene reloads, so the day starts fresh at the first station with
+        /// that day's seats and NPCs. Does not check the day 4 rule (the dev panel may jump anywhere); false while a change runs.
+        /// </summary>
+        public bool TransitionToDay(int day)
+        {
+            if (!_built || IsChangingDay)
+            {
+                return false;
+            }
+
+            int target = Mathf.Clamp(day, 1, LastDay);
+            IsChangingDay = true;
+            ReleaseTransitionLock();
+            _transitionLock = _gameStateHost.GameState.InputLock.Acquire(InputLockReason.Transition, this);
+            var flags = new List<string>();
+            foreach (StoryFlagDefinition definition in StoryState.Definitions)
+            {
+                if (!definition.IsComposite && StoryState.Get(definition.Id))
+                {
+                    flags.Add(definition.Id.Value);
+                }
+            }
+
+            DayCarryOver.Store(target, flags, Merit.TotalEarned, Merit.TotalLost);
+            Debug.Log($"[StorySystemsHost] Day {CurrentDay} -> day {target}: {flags.Count} flags and Merit {Merit.DailyMerit} carried over.");
+            DayView().FadeIn(DayRules.Title(target), DayRules.Subtitle(target), ReloadScene);
+            return true;
+        }
+
+        private static void ReloadScene()
+        {
+            Time.timeScale = 1f;
+            Scene scene = SceneManager.GetActiveScene();
+#if UNITY_EDITOR
+            UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(scene.path, new LoadSceneParameters(LoadSceneMode.Single));
+#else
+            SceneManager.LoadScene(scene.buildIndex);
+#endif
+        }
+
+        private DayTransitionView DayView()
+        {
+            if (_dayView == null)
+            {
+                TMP_Text any = FindAnyObjectByType<TMP_Text>(FindObjectsInactive.Include);
+                _dayView = DayTransitionView.Create(transform, any != null ? any.font : null);
+            }
+
+            return _dayView;
+        }
+
+        private void ReleaseTransitionLock()
+        {
+            if (_transitionLock != null)
+            {
+                _gameStateHost.GameState.InputLock.Release(_transitionLock);
+                _transitionLock = null;
+            }
         }
 
         /// <summary>Sets the day directly (clamped to 1 – <see cref="LastDay"/>); does not reset the Investigate budget or any flag.</summary>
@@ -141,6 +235,7 @@ namespace CongQuaExpress.Systems
             if (_built)
             {
                 _meritAtDayStart = Merit.DailyMerit;
+                ApplyDayRoster();
                 Day3Rules.Evaluate();
             }
 
@@ -157,11 +252,52 @@ namespace CongQuaExpress.Systems
         /// <summary>The Day 1 story events (Báo, Quân, the girl, the worker) start only on day 1.</summary>
         private bool IsDayOne() => CurrentDay == 1;
 
+        private bool IsDayTwo() => CurrentDay == 2;
+
+        /// <summary>Shows only the NPCs of the current day (<see cref="DayRoster"/>, DL-517), through the mover.</summary>
+        private void ApplyDayRoster()
+        {
+            if (_npcs == null)
+            {
+                return;
+            }
+
+            foreach (NpcActor actor in FindObjectsByType<NpcActor>(FindObjectsInactive.Include))
+            {
+                string id = actor.Npc.ToString();
+                if (!DayRoster.Managed(id))
+                {
+                    continue;
+                }
+
+                if (DayRoster.IsVisibleAtStart(CurrentDay, id))
+                {
+                    _npcs.Mover.Place(actor.Npc, actor.transform.position);
+                }
+                else
+                {
+                    _npcs.Mover.Remove(actor.Npc);
+                }
+            }
+        }
+
         private void Start()
         {
             // Start, not Awake: the Seat System and the player have finished their own set-up by now.
             StoryState = new StoryState();
             Merit = new MeritLedger(_tuning.Merit);
+            DayCarryOver.Snapshot carried = DayCarryOver.Take();
+            if (carried != null)
+            {
+                foreach (string flag in carried.SetFlags)
+                {
+                    StoryState.Set(new StoryFlagId(flag), true);
+                }
+
+                Merit.RestoreTotals(carried.MeritEarned, carried.MeritLost);
+                CurrentDay = Mathf.Clamp(carried.Day, 1, LastDay);
+            }
+
             _meritAtDayStart = Merit.DailyMerit;
             Day3Rules = new Day3StoryRules(StoryState, () => DayMerit, _tuning.Merit.ThienAnReferralThreshold);
             Merit.DailyMeritChanged += OnMeritChangedForRules;
@@ -181,6 +317,8 @@ namespace CongQuaExpress.Systems
             {
                 BaoEventFlow.RequestDialogue, QuanEventFlow.RequestDialogue, WorkerEventFlow.RequestDialogue,
                 PhotoMinigameFlow.RequestDialogue, // the photo request costs no time (user, DL-507)
+                new DialogueId("D2_HANH_REQUEST"), new DialogueId("D2_NGUYEN_REQUEST"), new DialogueId("D2_CHU_BAY_REQUEST"),
+                new DialogueId("D2_LAN_REQUEST"), // Day 2 seat requests (DL-517)
             });
 
             IReadOnlyList<InvestigateSet> sets = SpotSetLoader.CreateDefault().LoadAll(_spotFiles, out IReadOnlyList<DialogueIssue> spotIssues);
@@ -206,6 +344,7 @@ namespace CongQuaExpress.Systems
                 }
 
                 _npcHandler = new NpcDialogueHandler(_router.Router, Runner, map, Investigate);
+                _propHandler = new PropDialogueHandler(_router.Router, Runner); // clickable props such as the metro rules sign
             }
 
             // The seat the player starts the day on ("ghế ban đầu", GDD §6.4).
@@ -271,12 +410,59 @@ namespace CongQuaExpress.Systems
                 _player.SitConfirmation = SeatChange.Intercept;
             }
 
+            BuildDayTwo();
+
             if (BaoEvent != null) { BaoEvent.StartAllowed = IsDayOne; }
             if (QuanEvent != null) { QuanEvent.StartAllowed = IsDayOne; }
             if (GirlSeatChange != null) { GirlSeatChange.StartAllowed = IsDayOne; }
             if (WorkerEvent != null) { WorkerEvent.StartAllowed = IsDayOne; }
 
             _built = true;
+            ApplyDayRoster();
+            if (carried != null)
+            {
+                _transitionLock = _gameStateHost.GameState.InputLock.Acquire(InputLockReason.Transition, this);
+                DayView().ShowThenFadeOut(DayRules.Title(CurrentDay), DayRules.Subtitle(CurrentDay), ReleaseTransitionLock);
+            }
+        }
+
+        /// <summary>Day 2 (DL-517): the four seat requests, Khang's scene and Anh Hưng's clock game, each when its NPC is in the scene.</summary>
+        private void BuildDayTwo()
+        {
+            foreach (SeatRequestSpec spec in SeatRequestSpec.Day2())
+            {
+                NpcActor actor = FindActor(spec.Npc);
+                if (actor == null)
+                {
+                    continue;
+                }
+
+                var flow = new Day2SeatRequestFlow(spec, Director, Runner, StoryState, Merit, _seatSystem.Registry, _player, _npcs.Mover,
+                    Investigate, _gameStateHost.GameState, _tuning.Events, Journey, NearestDoorX, NearestConnectorX, actor.transform.position.y);
+                flow.StartAllowed = IsDayTwo;
+                _day2Requests.Add(flow);
+            }
+
+            _khangActor = FindActor(KhangScamFlow.Khang);
+            if (_khangActor != null)
+            {
+                // The argument plays on its own when the player walks up (user 2026-11-29); until then neither NPC can be clicked.
+                KhangScam = new KhangScamFlow(Director, _npcs.Mover, NearestConnectorToX, Runner,
+                    () => IsDayTwo() && !IsChangingDay && !Investigate.IsActive && _gameStateHost.GameState.CurrentMode == GameMode.Gameplay
+                          && !_gameStateHost.GameState.InputLock.IsLocked,
+                    () => _player != null ? (Vector2?)_player.transform.position : null,
+                    _tuning.Events != null ? _tuning.Events.KhangSceneRangeX.Value : EventConfig.DefaultKhangSceneRangeX);
+                _khangInteractable = _khangActor.InteractableSetting; // Khang is still hidden here
+                _hoaMaiActor = FindActor(KhangScamFlow.HoaMai);
+                _hoaMaiInteractable = _hoaMaiActor != null && _hoaMaiActor.InteractableSetting;
+            }
+
+            if (FindActor(ClockMinigameFlow.Hung) != null && _dialogueView != null)
+            {
+                Canvas canvas = _dialogueView.GetComponentInParent<Canvas>(true);
+                ClockMinigameView view = ClockMinigameView.Create(canvas != null ? canvas.rootCanvas.transform : _dialogueView.transform.parent);
+                ClockMinigame = new ClockMinigameFlow(Director, Runner, StoryState, _gameStateHost.GameState, view);
+            }
         }
 
         private void Update()
@@ -296,6 +482,21 @@ namespace CongQuaExpress.Systems
             }
 
             WorkerEvent?.Tick(Time.deltaTime);
+            if (KhangScam != null)
+            {
+                KhangScam.Tick();
+                _khangActor.SetInteractable(_khangInteractable && KhangScam.IntroDone);
+                if (_hoaMaiActor != null)
+                {
+                    _hoaMaiActor.SetInteractable(_hoaMaiInteractable && KhangScam.IntroDone);
+                }
+            }
+
+            foreach (Day2SeatRequestFlow request in _day2Requests)
+            {
+                request.Tick(Time.deltaTime);
+            }
+
             Investigate.Tick(Time.deltaTime);
         }
 
@@ -312,9 +513,19 @@ namespace CongQuaExpress.Systems
             }
 
             SeatChange?.Dispose();
+            ReleaseTransitionLock();
+            ClockMinigame?.Dispose();
+            KhangScam?.Dispose();
+            foreach (Day2SeatRequestFlow request in _day2Requests)
+            {
+                request.Dispose();
+            }
+
+            _day2Requests.Clear();
             PhotoMinigame?.Dispose();
             Investigate.Exit();
             _npcHandler?.Dispose();
+            _propHandler?.Dispose();
             WorkerEvent?.Dispose();
             if (GirlSeatChange != null)
             {
@@ -336,6 +547,34 @@ namespace CongQuaExpress.Systems
         private float? NearestDoorX(SeatId seat) => NearestAnchorX(seat, CarriageAnchorKind.Door);
 
         private float? NearestConnectorX(SeatId seat) => NearestAnchorX(seat, CarriageAnchorKind.Connector);
+
+        /// <summary>The car connector nearest to <paramref name="x"/> in any car (Khang's way out, DL-517).</summary>
+        private float? NearestConnectorToX(float x)
+        {
+            if (_train == null)
+            {
+                return null;
+            }
+
+            float? best = null;
+            foreach (Carriage carriage in _train.Carriages)
+            {
+                if (carriage == null)
+                {
+                    continue;
+                }
+
+                foreach (CarriageAnchor anchor in carriage.GetAnchors())
+                {
+                    if (anchor.Kind == CarriageAnchorKind.Connector && (!best.HasValue || Mathf.Abs(anchor.Position.x - x) < Mathf.Abs(best.Value - x)))
+                    {
+                        best = anchor.Position.x;
+                    }
+                }
+            }
+
+            return best;
+        }
 
         /// <summary>The anchor of that kind in the seat's car that is nearest to the seat (DL-482 (2), (5)).</summary>
         private float? NearestAnchorX(SeatId seat, CarriageAnchorKind kind)

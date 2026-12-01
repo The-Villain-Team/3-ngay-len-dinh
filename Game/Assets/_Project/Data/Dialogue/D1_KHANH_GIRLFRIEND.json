@@ -6,7 +6,7 @@
     {
       "id": "open_first",
       "speaker": "NVC (nghĩ)",
-      "text": "(Một cô gái cứ nhìn mãi ra cửa sổ, trông như đang nặng lòng chuyện gì đó.)",
+      "text": "(Cô gái cứ nhìn ra cửa sổ, trông nặng lòng.)",
       "choices": [
         { "text": "Chào bạn...", "next": "hello_nvc" },
         {
@@ -141,16 +141,16 @@
     { "id": "think_nvc_3", "speaker": "NVC", "text": "Ồ, vậy là chuyện tốt mà?", "next": "think_gf_3" },
     { "id": "think_gf_3", "speaker": "Bạn gái", "text": "Ừ, nhưng mình đã quen bạn trai được 2 năm rồi. Mình không biết phải nói với anh ấy như thế nào.", "next": "think_nvc_4" },
     { "id": "think_nvc_4", "speaker": "NVC", "text": "Bạn định nói gì với anh ấy?", "next": "think_gf_4" },
-    { "id": "think_gf_4", "speaker": "Bạn gái", "text": "Mình đang nghĩ có lẽ nên chia tay trước khi đi. Mình không muốn anh ấy phải chờ đợi hay bị ràng buộc vì mình.", "next": "think_nvc_5" },
-    { "id": "think_nvc_5", "speaker": "NVC", "text": "Hai người chưa thử nói chuyện về chuyện đó sao?", "next": "think_gf_5" },
+    { "id": "think_gf_4", "speaker": "Bạn gái", "text": "Mình đang nghĩ có lẽ nên chia tay trước khi đi. Mình không muốn anh ấy phải chờ đợi hay bị ràng buộc vì mình.", "next": "think_gf_5" },
     {
       "id": "think_gf_5",
       "speaker": "Bạn gái",
       "text": "Mình vẫn chưa biết nên bắt đầu từ đâu. Mình sợ nếu nói ra thì mọi chuyện sẽ thay đổi.",
       "choices": [
-        { "text": "Bạn đã nói chuyện này với anh ấy chưa?", "next": "follow_talked_nvc" },
-        { "text": "Bạn có thật sự muốn chia tay không?", "next": "follow_breakup_nvc" },
-        { "text": "Cầu vồng", "next": "rainbow_nvc_1" },
+        { "text": "Bạn đã nói chuyện này với anh ấy chưa?", "condition": "!D1_GF_ASKED_TALKED", "effects": [ { "type": "SetFlag", "flag": "D1_GF_ASKED_TALKED", "value": "true" } ], "next": "follow_talked_nvc" },
+        { "text": "Bạn có thật sự muốn chia tay không?", "condition": "!D1_GF_ASKED_BREAKUP", "effects": [ { "type": "SetFlag", "flag": "D1_GF_ASKED_BREAKUP", "value": "true" } ], "next": "follow_breakup_nvc" },
+        { "text": "Cầu vồng", "condition": "!D1_GF_RAINBOW_SAID", "effects": [ { "type": "SetFlag", "flag": "D1_GF_RAINBOW_SAID", "value": "true" } ], "next": "rainbow_nvc_1" },
+        { "text": "Vậy thôi.." },
         {
           "text": "Investigate",
           "effects": [ { "type": "Command", "command": "OPEN_INVESTIGATE", "args": "NPC_KHANH_GIRLFRIEND" } ]
@@ -164,8 +164,10 @@
       "speaker": "Bạn gái",
       "text": "Mình... cảm ơn nhé",
       "choices": [
-        { "text": "Bạn đã nói chuyện này với anh ấy chưa?", "next": "follow_talked_nvc" },
-        { "text": "Bạn có thật sự muốn chia tay không?", "next": "follow_breakup_nvc" },
+        { "text": "Bạn đã nói chuyện này với anh ấy chưa?", "condition": "!D1_GF_ASKED_TALKED", "effects": [ { "type": "SetFlag", "flag": "D1_GF_ASKED_TALKED", "value": "true" } ], "next": "follow_talked_nvc" },
+        { "text": "Bạn có thật sự muốn chia tay không?", "condition": "!D1_GF_ASKED_BREAKUP", "effects": [ { "type": "SetFlag", "flag": "D1_GF_ASKED_BREAKUP", "value": "true" } ], "next": "follow_breakup_nvc" },
+        { "text": "Cầu vồng", "condition": "!D1_GF_RAINBOW_SAID", "effects": [ { "type": "SetFlag", "flag": "D1_GF_RAINBOW_SAID", "value": "true" } ], "next": "rainbow_nvc_1" },
+        { "text": "Vậy thôi.." },
         {
           "text": "Investigate",
           "effects": [ { "type": "Command", "command": "OPEN_INVESTIGATE", "args": "NPC_KHANH_GIRLFRIEND" } ]
@@ -174,8 +176,38 @@
       "clickOutsideToLeave": true
     },
     { "id": "follow_talked_nvc", "speaker": "NVC", "text": "Bạn đã nói chuyện này với anh ấy chưa?", "next": "follow_talked" },
-    { "id": "follow_talked", "speaker": "Bạn gái", "text": "Chưa. Mình cứ định nói rồi lại thôi. Mỗi lần gặp anh ấy, mình lại không nỡ.", "next": "menu" },
+    {
+      "id": "follow_talked",
+      "speaker": "Bạn gái",
+      "text": "Chưa. Mình cứ định nói rồi lại thôi. Mỗi lần gặp anh ấy, mình lại không nỡ.",
+      "choices": [
+        { "text": "Bạn đã nói chuyện này với anh ấy chưa?", "condition": "!D1_GF_ASKED_TALKED", "effects": [ { "type": "SetFlag", "flag": "D1_GF_ASKED_TALKED", "value": "true" } ], "next": "follow_talked_nvc" },
+        { "text": "Bạn có thật sự muốn chia tay không?", "condition": "!D1_GF_ASKED_BREAKUP", "effects": [ { "type": "SetFlag", "flag": "D1_GF_ASKED_BREAKUP", "value": "true" } ], "next": "follow_breakup_nvc" },
+        { "text": "Cầu vồng", "condition": "!D1_GF_RAINBOW_SAID", "effects": [ { "type": "SetFlag", "flag": "D1_GF_RAINBOW_SAID", "value": "true" } ], "next": "rainbow_nvc_1" },
+        { "text": "Vậy thôi.." },
+        {
+          "text": "Investigate",
+          "effects": [ { "type": "Command", "command": "OPEN_INVESTIGATE", "args": "NPC_KHANH_GIRLFRIEND" } ]
+        }
+      ],
+      "clickOutsideToLeave": true
+    },
     { "id": "follow_breakup_nvc", "speaker": "NVC", "text": "Bạn có thật sự muốn chia tay không?", "next": "follow_breakup" },
-    { "id": "follow_breakup", "speaker": "Bạn gái", "text": "Mình không biết nữa. Mình chỉ sợ yêu xa sẽ khiến cả hai mệt mỏi. Mình không muốn đến lúc phải trách móc nhau vì những chuyện như vậy.", "next": "menu" }
+    {
+      "id": "follow_breakup",
+      "speaker": "Bạn gái",
+      "text": "Mình không biết nữa. Mình chỉ sợ yêu xa sẽ khiến cả hai mệt mỏi. Mình không muốn đến lúc phải trách móc nhau vì những chuyện như vậy.",
+      "choices": [
+        { "text": "Bạn đã nói chuyện này với anh ấy chưa?", "condition": "!D1_GF_ASKED_TALKED", "effects": [ { "type": "SetFlag", "flag": "D1_GF_ASKED_TALKED", "value": "true" } ], "next": "follow_talked_nvc" },
+        { "text": "Bạn có thật sự muốn chia tay không?", "condition": "!D1_GF_ASKED_BREAKUP", "effects": [ { "type": "SetFlag", "flag": "D1_GF_ASKED_BREAKUP", "value": "true" } ], "next": "follow_breakup_nvc" },
+        { "text": "Cầu vồng", "condition": "!D1_GF_RAINBOW_SAID", "effects": [ { "type": "SetFlag", "flag": "D1_GF_RAINBOW_SAID", "value": "true" } ], "next": "rainbow_nvc_1" },
+        { "text": "Vậy thôi.." },
+        {
+          "text": "Investigate",
+          "effects": [ { "type": "Command", "command": "OPEN_INVESTIGATE", "args": "NPC_KHANH_GIRLFRIEND" } ]
+        }
+      ],
+      "clickOutsideToLeave": true
+    }
   ]
 }

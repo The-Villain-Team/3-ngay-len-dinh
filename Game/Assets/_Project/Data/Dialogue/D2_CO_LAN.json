@@ -2,9 +2,21 @@
   "dialogueId": "D2_CO_LAN",
   "nodes": [
     {
-      "id": "n0",
-      "speaker": "NVC (nghĩ)",
-      "text": "[PLACEHOLDER] Cô tóc bạc, mang túi trái cây. Trông là người tốt bụng bình thường."
+      "id": "start",
+      "speaker": "Cô Lan",
+      "text": "Cháu ăn miếng xoài không? Ngọt lắm đó.",
+      "choices": [
+        {
+          "text": "Dạ thôi, cô để dành cho cháu cô.",
+          "next": "bye"
+        }
+      ],
+      "clickOutsideToLeave": true
+    },
+    {
+      "id": "bye",
+      "speaker": "Cô Lan",
+      "text": "Ừ, cháu ngoan quá."
     }
   ]
 }

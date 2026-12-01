@@ -5,9 +5,9 @@
     {
       "id": "open_first",
       "speaker": "NVC (nghĩ)",
-      "text": "(Một cô gái tóc dài xinh xắn cứ giơ điện thoại lên rồi lại hạ xuống. Hình như muốn chụp ảnh mà không ai chụp giúp.)",
+      "text": "(Cô gái nhỏ nhắn cầm máy ảnh hồng.)",
       "choices": [
-        { "text": "Bạn cần mình chụp giúp không?", "condition": "!D1_PHOTO_DONE", "next": "ask_nvc" },
+        { "text": "Bạn đang chụp hình à", "condition": "!D1_PHOTO_DONE", "next": "ask_nvc" },
         { "text": "Chào bạn...", "next": "hello_nvc" }
       ],
       "clickOutsideToLeave": true
@@ -15,7 +15,7 @@
     {
       "id": "open_known",
       "speaker": "NVC (nghĩ)",
-      "text": "(Cô gái tóc dài nhờ mình chụp ảnh lúc nãy.)",
+      "text": "(Cô gái nhờ mình chụp ảnh lúc nãy.)",
       "choices": [
         { "text": "Mấy tấm ảnh ổn không bạn?", "next": "after_nvc" },
         { "text": "Chào bạn...", "next": "hello_nvc" }
@@ -25,34 +25,35 @@
     { "id": "hello_nvc", "speaker": "NVC", "text": "Chào bạn.", "next": "hello_girl" },
     {
       "id": "hello_girl",
-      "speaker": "Linh",
+      "speaker": "Quỳnh Anh",
       "text": "Chào cậu! Hôm nay trời đẹp ghê, nhìn qua cửa sổ tàu thích thật.",
       "choices": [
-        { "text": "Bạn cần mình chụp giúp không?", "condition": "!D1_PHOTO_DONE", "next": "ask_nvc" },
+        { "text": "Bạn đang chụp hình à", "condition": "!D1_PHOTO_DONE", "next": "ask_nvc" },
         { "text": "Mấy tấm ảnh ổn không bạn?", "condition": "D1_PHOTO_DONE", "next": "after_nvc" }
       ],
       "clickOutsideToLeave": true
     },
-    { "id": "ask_nvc", "speaker": "NVC", "text": "Bạn muốn chụp ảnh à? Để mình chụp giúp cho.", "next": "ask_girl_1" },
-    { "id": "ask_girl_1", "speaker": "Linh", "text": "Thật hả? Cảm ơn cậu nhiều! Tàu rung quá, mình tự chụp tấm nào cũng bị nhòe.", "next": "ask_girl_2" },
+    { "id": "ask_nvc", "speaker": "NVC", "text": "Bạn đang chụp hình à", "next": "ask_girl" },
     {
-      "id": "ask_girl_2",
-      "speaker": "Linh",
-      "text": "Cậu chụp giúp mình 3 tấm nhé. Nhớ canh lúc máy lấy nét rõ rồi hãy bấm đó!",
+      "id": "ask_girl",
+      "speaker": "Quỳnh Anh",
+      "text": "Đúng rùi, mình thích cảnh trên tàu lắm, mà mình tự chụp cứ bị nhòe quài à.",
       "choices": [
         {
-          "text": "Được, để mình chụp",
+          "text": "Để mình giúp",
           "effects": [ { "type": "Command", "command": "START_PHOTO_MINIGAME" } ],
           "next": "ready_nvc"
         },
-        { "text": "Thôi, để lúc khác nhé", "next": "later_nvc" }
+        { "text": "Cố lên nhé", "next": "later_nvc" }
       ],
       "clickOutsideToLeave": true
     },
-    { "id": "ready_nvc", "speaker": "NVC", "text": "Ok, cười lên nào!" },
-    { "id": "later_nvc", "speaker": "NVC", "text": "Giờ mình hơi bận, để lúc khác nhé.", "next": "later_girl" },
-    { "id": "later_girl", "speaker": "Linh", "text": "Ừm, vậy lúc nào rảnh cậu giúp mình nha." },
+    { "id": "ready_nvc", "speaker": "NVC", "text": "Mình chụp cho, mình hay được khen là thợ chụp đại tài đấy" },
+    { "id": "later_nvc", "speaker": "NVC", "text": "Vậy à, vậy cậu cố lên nhé ^^", "next": "later_girl" },
+    { "id": "later_girl", "speaker": "Quỳnh Anh", "text": "...", "next": "later_nvc_2" },
+    { "id": "later_nvc_2", "speaker": "NVC", "text": "...", "next": "later_girl_2" },
+    { "id": "later_girl_2", "speaker": "Quỳnh Anh", "text": "...Ờm, mình cảm ơn nhé" },
     { "id": "after_nvc", "speaker": "NVC", "text": "Mấy tấm ảnh lúc nãy ổn không bạn?", "next": "after_girl" },
-    { "id": "after_girl", "speaker": "Linh", "text": "Ổn mà! Cảm ơn cậu lần nữa nha." }
+    { "id": "after_girl", "speaker": "Quỳnh Anh", "text": "Ổn mà! Cảm ơn cậu lần nữa nha." }
   ]
 }

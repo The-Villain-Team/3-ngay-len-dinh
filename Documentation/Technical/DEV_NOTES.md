@@ -47,6 +47,7 @@ Pattern used by `BaoEventFlow`, `QuanEventFlow`, `GirlSeatChangeFlow`, `WorkerEv
   (`command`, `args`, e.g. `OPEN_INVESTIGATE` + NPC id). A choice without `next` ends the dialogue.
 - `DialogueRunner.StartDialogue(id, new DialogueContext(npc, DialogueStartSource.X))` → `Started` / `RejectedAlreadyRunning` / …;
   `DialogueEnded(args)` with `args.Dialogue`, `args.Reason` (`Aborted` = not completed); `Abort()`.
+- The loader's "cannot be reached" check starts from **`nodes[0]`** (plus `firstNode` / openings): keep the `start` node first in the file, or every node after a `firstNode` chain warns (and `EveryDay2Dialogue_LoadsWithoutIssues` fails).
 - Openings (DL-503, optional file fields): `firstNode` = node shown the first time the dialogue starts in a run (the runner
   remembers started IDs; not saved); `openings[]` = `{ "condition", "node" }`, later starts use the first that holds, else `nodes[0]`.
   Used for first-impression / "I know who you are" thoughts (speaker `NVC (nghĩ)`), each copying the start node's choices.
@@ -73,7 +74,7 @@ events `Started`, `SpotCompleted`, `Exited(npc)`. Spots: `Data/Investigate/<NPC>
 (Free / Reserved / OccupiedByNpc / player), `GetOccupant`, `TryGetSeatOf(occupant)`, `TryGetPlayerSeat`, `TryGetAnchorPosition`.
 Changes: `TryOccupy`, `PlaceInitial(seat, who, false)` (no first-sit event), `Reserve`, `Release`, `BeginTransfer`/`CompleteTransfer`/`CancelTransfer`
 (NPC takes the player's seat). Occupants: `SeatOccupant.ForNpc(npcId)`. An NPC holds one seat at most; never leave a seat Reserved.
-Initial seating: `Data/SeatSetup_Day1.asset` (car 1 full, cars 2–4 one free seat, DL-505).
+Initial seating: `Data/SeatSetup_Day1.asset` (car 1 full, cars 2–4 one free seat, DL-505); per day via `SeatSystemHost._setupsByDay` (day 2 = `SeatSetup_Day2`, DL-517), chosen by `DayCarryOver.PendingDay` in `Awake`.
 Seat requests (Báo, Quân, worker) require `SeatRequestRule.PlayerCarIsFull(seats)` (DL-505). Nhi stands beside Quân (no seat).
 
 ## Player
@@ -107,7 +108,7 @@ Don't set TMP outline/underlay from code: it edits the shared font material asse
 | Add | Code | Data / Editor |
 |---|---|---|
 | NPC | `NpcIds` const | GameObject + `NpcActor` in the scene, listed in `NpcMoverHost` |
-| Day-only NPC | – | put under a parent with `DayVisibility` (children shown only on that day); `Story.CurrentDay` / `SetDay` / `BeginNewDay` (1–3); Day 1 flows have `StartAllowed` (DL-510) |
+| Day-only NPC | list it in `NPC/DayRoster` (visible at the day start, or event-only) | GameObject + `NpcActor`, **also in `NpcMoverHost._npcs`** (presence goes through the mover). Real day change = `Story.TransitionToDay(n)` (black screen, scene reload, flags + Merit carried by `Core/DayCarryOver`); `SetDay` / `BeginNewDay` = in place (tests). Day order / secret day 4: `Systems/DayRules`. Flows gate on the day with `StartAllowed` (DL-510, DL-517) |
 | Click dialogue | – | JSON in `Data/Dialogue`, add to host `_dialogueFiles` and `_npcDialogues` (Editor) |
 | Investigate spots | – | JSON in `Data/Investigate`, add to host `_spotFiles` (Editor) |
 | Flag / Merit / command / event | `StoryFlags`, `MeritAwards` (+ `MeritConfig.asset`), `CommandIds`, `EventIds` | update `StoryStateTests` / `MeritConfigTests` counts |
@@ -119,6 +120,9 @@ Don't set TMP outline/underlay from code: it edits the shared font material asse
 - Run: see [Tooling](#tooling).
 
 ## Tooling
+- Day 2 seat requests (DL-517): one `Day2SeatRequestFlow` per `SeatRequestSpec.Day2()` entry (chained by the previous event). Play Mode driven from the CLI freezes when the Editor is unfocused: `unity command editor.playmode set_run_in_background --enabled true` (then `false`).
+- Khang's scene (DL-518): `KhangScamFlow.Tick` starts `D2_KHANG` (its `firstNode` = the argument) when the player is within `EventConfig.KhangSceneRangeX` of Khang or Hoa Mai; the host keeps both non-interactive until `IntroDone`. Day-only NPCs are hidden at `Start`, so read `NpcActor.InteractableSetting`, not `IsInteractable`, when you store their default.
+- Clickable props (DL-518): `Interaction/DialogueProp` (kind Prop, collider on the "Interactable" layer, optional `HoverHighlight`) opens its `_dialogueId` via `Dialogue/PropDialogueHandler`; list the JSON in the story host's `_dialogueFiles`. Range is x-only, so wall props work. Example: `RulesSign` in every carriage.
 - In-game dev panel (DL-509): `DevTools/DevPanel` in `BaoEvent_Test`, F1 or the DEV button. Builds its own canvas in code; Editor and
   development builds only. Add a tool = one `Row(("label", Action))` call in `Build()`; use public system APIs only.
 - Python is `py` (no `python` on this machine); Node is available. Set `PYTHONIOENCODING=utf-8` before printing Vietnamese

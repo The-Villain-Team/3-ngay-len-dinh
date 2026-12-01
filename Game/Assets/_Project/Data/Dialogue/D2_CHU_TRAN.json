@@ -1,10 +1,129 @@
 {
   "dialogueId": "D2_CHU_TRAN",
+  "firstNode": "open_first",
   "nodes": [
     {
-      "id": "n0",
+      "id": "start",
+      "speaker": "Chú Trần",
+      "text": "Hả? À... con hỏi chú hả?",
+      "choices": [
+        {
+          "text": "Chú lên Sài Gòn làm gì vậy?",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D2_CHU_TRAN_TALKED",
+              "value": "true"
+            }
+          ],
+          "next": "why_nvc"
+        },
+        {
+          "text": "Sao chú chưa dám gặp?",
+          "condition": "D2_CHU_TRAN_TALKED",
+          "next": "afraid_nvc"
+        },
+        {
+          "text": "Chú đang viết gì vậy?",
+          "next": "note_nvc"
+        },
+        {
+          "text": "Dạ, con không làm phiền chú nữa.",
+          "next": "bye_tran"
+        }
+      ],
+      "clickOutsideToLeave": true
+    },
+    {
+      "id": "open_first",
       "speaker": "NVC (nghĩ)",
-      "text": "[PLACEHOLDER] Chú từ quê lên Sài Gòn, cầm một cuốn sổ và cây bút."
+      "text": "Chú da sạm nắng, cặm cụi viết vào cuốn sổ nhỏ.",
+      "next": "start"
+    },
+    {
+      "id": "menu",
+      "speaker": "Chú Trần",
+      "text": "(Chú gấp cuốn sổ lại, kẹp cây bút vào giữa.)",
+      "choices": [
+        {
+          "text": "Chú lên Sài Gòn làm gì vậy?",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D2_CHU_TRAN_TALKED",
+              "value": "true"
+            }
+          ],
+          "next": "why_nvc"
+        },
+        {
+          "text": "Sao chú chưa dám gặp?",
+          "condition": "D2_CHU_TRAN_TALKED",
+          "next": "afraid_nvc"
+        },
+        {
+          "text": "Chú đang viết gì vậy?",
+          "next": "note_nvc"
+        },
+        {
+          "text": "Dạ, con không làm phiền chú nữa.",
+          "next": "bye_tran"
+        }
+      ],
+      "clickOutsideToLeave": true
+    },
+    {
+      "id": "why_nvc",
+      "speaker": "NVC",
+      "text": "Chú từ quê lên Sài Gòn chơi hả chú?",
+      "next": "why_tran_1"
+    },
+    {
+      "id": "why_tran_1",
+      "speaker": "Chú Trần",
+      "text": "Chú lên thăm con gái. Nó học rồi đi làm trên này mấy năm nay.",
+      "next": "why_tran_2"
+    },
+    {
+      "id": "why_tran_2",
+      "speaker": "Chú Trần",
+      "text": "Mà chú lên được hai hôm rồi... vẫn chưa dám tới gặp nó.",
+      "next": "menu"
+    },
+    {
+      "id": "afraid_nvc",
+      "speaker": "NVC",
+      "text": "Sao chú lên tới nơi rồi mà chưa dám gặp ạ?",
+      "next": "afraid_tran_1"
+    },
+    {
+      "id": "afraid_tran_1",
+      "speaker": "Chú Trần",
+      "text": "Hồi đó chú ép nó học cái ngành IT. Chú nghĩ học cái đó sau này dễ kiếm việc. Nó không thích, mà chú không chịu nghe.",
+      "next": "afraid_tran_2"
+    },
+    {
+      "id": "afraid_tran_2",
+      "speaker": "Chú Trần",
+      "text": "Giờ nó vẫn còn giận nhà mình. Chú sợ tới gặp nó lại không muốn nhìn mặt chú.",
+      "next": "menu"
+    },
+    {
+      "id": "note_nvc",
+      "speaker": "NVC",
+      "text": "Chú viết gì mà chăm chú vậy chú?",
+      "next": "note_tran"
+    },
+    {
+      "id": "note_tran",
+      "speaker": "Chú Trần",
+      "text": "À... không có gì đâu. Chú tập viết chữ cho đẹp thôi.",
+      "next": "menu"
+    },
+    {
+      "id": "bye_tran",
+      "speaker": "Chú Trần",
+      "text": "Ừ, con đi đi."
     }
   ]
 }

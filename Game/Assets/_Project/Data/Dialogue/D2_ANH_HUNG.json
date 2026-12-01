@@ -1,10 +1,115 @@
 {
   "dialogueId": "D2_ANH_HUNG",
+  "firstNode": "open_first",
+  "openings": [
+    {
+      "condition": "D2_HUNG_CLOCK_FIXED",
+      "node": "after"
+    }
+  ],
   "nodes": [
     {
-      "id": "n0",
+      "id": "start",
+      "speaker": "Anh Hưng",
+      "text": "Em ơi, rảnh không? Anh sửa xong cái đồng hồ rồi mà mắt mỏi quá, chỉnh giờ hoài không trúng. Em chỉnh giúp anh nha?",
+      "choices": [
+        {
+          "text": "Để em thử",
+          "effects": [
+            {
+              "type": "Command",
+              "command": "START_CLOCK_MINIGAME"
+            }
+          ],
+          "next": "try_nvc"
+        },
+        {
+          "text": "Đồng hồ bị sao vậy anh?",
+          "next": "what_nvc"
+        },
+        {
+          "text": "Em bận rồi anh ơi.",
+          "next": "bye_hung"
+        }
+      ],
+      "clickOutsideToLeave": true
+    },
+    {
+      "id": "open_first",
       "speaker": "NVC (nghĩ)",
-      "text": "[PLACEHOLDER] Anh là thợ sửa đồng hồ, đang cầm theo một chiếc đồng hồ đang sửa."
+      "text": "Một anh đeo kính lúp, đang xoay một chiếc đồng hồ cũ.",
+      "next": "start"
+    },
+    {
+      "id": "menu",
+      "speaker": "Anh Hưng",
+      "text": "(Anh chìa chiếc đồng hồ về phía bạn.)",
+      "choices": [
+        {
+          "text": "Để em thử",
+          "effects": [
+            {
+              "type": "Command",
+              "command": "START_CLOCK_MINIGAME"
+            }
+          ],
+          "next": "try_nvc"
+        },
+        {
+          "text": "Đồng hồ bị sao vậy anh?",
+          "next": "what_nvc"
+        },
+        {
+          "text": "Em bận rồi anh ơi.",
+          "next": "bye_hung"
+        }
+      ],
+      "clickOutsideToLeave": true
+    },
+    {
+      "id": "try_nvc",
+      "speaker": "NVC",
+      "text": "Để em thử xem sao.",
+      "next": "try_hung"
+    },
+    {
+      "id": "try_hung",
+      "speaker": "Anh Hưng",
+      "text": "Hai cây kim nó dính nhau, kéo cây này thì cây kia chạy theo. Từ từ thôi nha."
+    },
+    {
+      "id": "what_nvc",
+      "speaker": "NVC",
+      "text": "Đồng hồ này bị sao vậy anh?",
+      "next": "what_hung"
+    },
+    {
+      "id": "what_hung",
+      "speaker": "Anh Hưng",
+      "text": "Bánh răng cũ rồi nên hơi cứng. Kéo kim phút thì kim giờ nhích theo, kéo kim giờ thì kim phút quay vèo vèo.",
+      "next": "menu"
+    },
+    {
+      "id": "bye_hung",
+      "speaker": "Anh Hưng",
+      "text": "Ừ, không sao."
+    },
+    {
+      "id": "after",
+      "speaker": "Anh Hưng",
+      "text": "Cái đồng hồ đeo vừa không em? Nhớ giữ cẩn thận nha.",
+      "choices": [
+        {
+          "text": "Dạ, em cảm ơn anh.",
+          "next": "after_bye"
+        }
+      ],
+      "clickOutsideToLeave": true
+    },
+    {
+      "id": "after_bye",
+      "speaker": "Anh Hưng",
+      "text": "Có gì đâu, em giúp anh trước mà."
     }
   ]
 }
