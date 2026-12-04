@@ -36,6 +36,12 @@ Pattern used by `BaoEventFlow`, `QuanEventFlow`, `GirlSeatChangeFlow`, `WorkerEv
    then `journey.Spend(EventConfig.Stations(...), reason, EventIds.Xxx)`.
 8. Wire it in `StorySystemsHost.Build()` + `Update()` + `OnDestroy()`; add a test in `Tests/EditMode/JourneySliceTests.cs`.
 
+Mini games (`ClockMinigameFlow`, `GamerKidFlow`): a plain-C# model + an `IXxxView` built in code on the UI canvas; a dialogue
+`Command` effect starts it after the dialogue (mode Cutscene), the view calls back once, the flow sets a flag and starts the result
+dialogue. Walk-in scenes (`KhangScamFlow`, `GamerKidFlow`): `Tick()` starts the dialogue whose `firstNode` is the scene when the
+player is within an `EventConfig` x range; the host keeps the NPC non-interactive until `IntroDone`. Phone game numbers:
+`PhoneSwordGame` constants; dev panel (F1) "Game điện thoại (nhóc)".
+
 ## EventDirector
 `Systems/EventDirector.cs`. `Register`, `Trigger(id)`, `Complete(id, outcome)`, `GetState(id)` (NotRun/Running/Done),
 `NotifyStationArrived(i)`, `Tick()`. **Events are not exclusive:** several can be Running; each `CanStart` must exclude conflicts
@@ -51,6 +57,9 @@ Pattern used by `BaoEventFlow`, `QuanEventFlow`, `GirlSeatChangeFlow`, `WorkerEv
 - Openings (DL-503, optional file fields): `firstNode` = node shown the first time the dialogue starts in a run (the runner
   remembers started IDs; not saved); `openings[]` = `{ "condition", "node" }`, later starts use the first that holds, else `nodes[0]`.
   Used for first-impression / "I know who you are" thoughts (speaker `NVC (nghĩ)`), each copying the start node's choices.
+- Pictures (DL-526): a node may have `"image": "<KEY>"`; `UI/DialogueImageView` (created by the story host, reads `Runner.CurrentNode`)
+  shows it above the box while that node is on screen. Keys are drawn in code (placeholder): `CHU_TRAN_NOTEBOOK`. Add a key = a new
+  `Build…()` in the view (or a sprite once real art exists).
 - Rules (DL-501): every interactive NPC menu offers "Investigate"; topics return to the menu. Leaving (DL-506): no "Mà thôi."
   choice; a node with `"clickOutsideToLeave": true` ends the dialogue (Completed) on a click on the overlay outside the choices
   (`DialogueBoxView.ClickOverlay` → `IDialogueLeaveSource.LeaveRequested` → `DialogueRunner.RequestLeave()`; tests call `RequestLeave()`).
@@ -93,7 +102,8 @@ No seated pose yet.
 - Merit: `Systems/MeritAwards.cs` IDs + values in `Data/MeritConfig.asset`; `MeritLedger.Award(id)`, `DailyMerit`.
 - Time = stations, not seconds (DL-488): `TrainJourney.Spend(stations, reason, onceKey)`, `CurrentStationIndex`, `StationArrived`.
   Costs live in `Data/EventConfig.asset` (`EventConfig.Stations(config, c => c.X, default)`). Worker (DL-503): triggered at
-  construction, starts at a later station than Quân's end, only while the player is seated and not at the final station; no cameo.
+  construction, starts at a later station than Quân's end **or** after `EventConfig.WorkerSeatedDelaySeconds` of free seated
+  gameplay (DL-526: without a Timer no station may ever pass), only while the player is seated and not at the final station; no cameo.
 
 ## Camera, thought, modes
 `CameraRig.Overrides` (`ICameraOverride.Push`, dispose to pop); `ThoughtView.ShowThought(text)` (`IThoughtView`, `Closed`);
@@ -126,6 +136,7 @@ Don't set TMP outline/underlay from code: it edits the shared font material asse
 - Clock repair (DL-520 – DL-522): `ClockMinigameFlow` runs a `ClockRepairSession` (`GearPuzzle.LevelCount` = 2 levels → `OilPuzzle` → `ClockPuzzle`, all plain C#; level 3 data kept unused, DL-524). `GearPuzzle` is geometric and live: gears mesh when radii add up to the shaft distance (±`MeshTolerance`), overlap = jam; `Report` (incl. per-output state) is re-evaluated on every Place / Remove / Clear. Level coordinates in `CreateLevel` came from a solver; if you move a shaft, `ClockRepairTests.Gears_EveryLevel_HasExactlyOneWorkingSetOfGears` re-checks uniqueness. `OilPuzzle.Tick(dt, pouring, spout)` drives the oiling. Tunables: `ClockRepairSettings` (`Oil`, stage 3 countdown, hand ratios + hour tolerance). Hands (DL-525): `ClockPuzzle` keeps the hour hand in `Minutes` plus a private minute-hand offset; the default ratios are a real clock (offset stays 0, old behaviour), ratios whose product is 1 throw; tests solve the 2 × 2 linkage in `ClockRepairTests.SolveHands`. View: `ClockMinigameView` + `ClockGearStage` / `ClockOilStage` (code-built, sprites and the round case `AddClockCase` in `ClockRepairUi`, sounds synthesised in `ClockRepairSounds`). DL-523: the view's phases are Opening (screws) → Intro → Playing → Cleared → Flipping (oil → hands) → Closing; feedback goes through `Stamp(text, color)`; oil jolts / sneeze / cuckoo live in `ClockOilStage` (view-only, not in `OilPuzzle`); if you move an oil wheel, `Oil_DefaultWheels_MeshLikeAGearTrain_AndStayOnThePlate` checks the meshing. Dev Panel "Chơi đồng hồ" starts at gear level 1; `StartForDebug(stage)` starts at any stage.
 - In-game dev panel (DL-509): `DevTools/DevPanel` in `BaoEvent_Test`, F1 or the DEV button. Builds its own canvas in code; Editor and
   development builds only. Add a tool = one `Row(("label", Action))` call in `Build()`; use public system APIs only.
+- Unity control = the `unity` CLI (`unity status` from `Game/`), not the `unity-mcp` MCP server (that one finds no Editor).
 - Python is `py` (no `python` on this machine); Node is available. Set `PYTHONIOENCODING=utf-8` before printing Vietnamese
   (the console default is cp1252 and crashes on Vietnamese text). Read and write files with `encoding="utf-8"`, `newline=""`.
 - Unity CLI from `Game/`: `unity status` (connection check), **`unity recompile` before running tests** (otherwise tests run old code),

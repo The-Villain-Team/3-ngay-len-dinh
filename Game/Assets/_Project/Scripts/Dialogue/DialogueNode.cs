@@ -6,9 +6,10 @@ namespace CongQuaExpress.Dialogue
     public sealed class DialogueNode
     {
         internal DialogueNode(string id, string speaker, string text, string next, IReadOnlyList<DialogueChoice> choices,
-            bool clickOutsideToLeave = false)
+            bool clickOutsideToLeave = false, string image = null)
         {
             ClickOutsideToLeave = clickOutsideToLeave;
+            Image = string.IsNullOrWhiteSpace(image) ? null : image.Trim();
             Id = id;
             Speaker = speaker;
             Text = text;
@@ -34,6 +35,9 @@ namespace CongQuaExpress.Dialogue
 
         /// <summary>A click outside the shown choices ends the dialogue (Completed), see <see cref="DialogueRunner.RequestLeave"/>.</summary>
         public bool ClickOutsideToLeave { get; }
+
+        /// <summary>Key of the picture shown with this node (DL-526), or null.</summary>
+        public string Image { get; }
 
         /// <summary>True when the dialogue ends after this node.</summary>
         public bool IsEnd => Next == null && Choices.Count == 0;

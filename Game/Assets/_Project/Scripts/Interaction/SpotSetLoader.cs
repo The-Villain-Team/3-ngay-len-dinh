@@ -243,7 +243,7 @@ namespace CongQuaExpress.Interaction
                 }
             }
 
-            return valid ? new SpotDefinition(data.id, region, isClue, data.info, data.thought, effects) : null;
+            return valid ? new SpotDefinition(data.id, region, isClue, data.info, data.thought, effects, data.image) : null;
         }
 
         private bool TryBuildEffect(DialogueEffectData data, string path, Action<string, string> error, Action<string, string> warning,

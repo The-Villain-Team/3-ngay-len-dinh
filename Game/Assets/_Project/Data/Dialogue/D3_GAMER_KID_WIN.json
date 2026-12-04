@@ -1,0 +1,8 @@
+{
+  "dialogueId": "D3_GAMER_KID_WIN",
+  "nodes": [
+    { "id": "win_1", "speaker": "Cậu nhóc", "text": "Ơ... qua thật rồi! Anh đúng là thợ chơi game đại tài luôn!", "next": "win_2" },
+    { "id": "win_2", "speaker": "Cậu nhóc", "text": "Cảm ơn anh nhiều nha! Lát xuống ga chị em đang đợi, em giới thiệu chị em cho anh làm quen.", "next": "win_3" },
+    { "id": "win_3", "speaker": "NVC (nghĩ)", "text": "Danh hiệu thợ chơi game đại tài, vẫn còn nguyên." }
+  ]
+}

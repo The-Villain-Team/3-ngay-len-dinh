@@ -8,6 +8,7 @@ using CongQuaExpress.NPC;
 using CongQuaExpress.Player;
 using CongQuaExpress.Systems;
 using CongQuaExpress.Train;
+using CongQuaExpress.UI;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -191,15 +192,16 @@ namespace CongQuaExpress.Tests.EditMode
         [Test]
         public void CoHanh_OpensTheDay_GiveSeat_FlagAndMerit_ThenNoMoreRequestsWhileStanding()
         {
+            _story.Set(StoryFlags.HanhBagFound, true); // "Túi đồ?" needs the bag Investigate spot (DL-526)
             ArriveAtFirstStation();
             Assert.That(_flows[0].Step, Is.EqualTo(WorkerEventStep.Approaching));
             ReachChoices();
-            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Được", "Không", "Túi đồ?" }));
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Được", "Không", "Túi đồ?", "Investigate" }));
 
             Choose("Túi đồ?");
             Advance();
             Advance();
-            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Được", "Không", "Túi đồ?" }), "the topic returns to the request");
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Được", "Không", "Túi đồ?", "Investigate" }), "the topic returns to the request");
 
             Choose("Được");
             Advance();
@@ -295,7 +297,7 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(_runner.IsRunning, Is.False, "the argument ends on the second thought");
 
             StartKhang();
-            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Hỏi chuyện...", "Cản đường...", "Thôi, em không xen vào." }));
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Hỏi chuyện...", "Cản đường...", "Thôi, em không xen vào.", "Investigate" }));
         }
 
         [Test]
@@ -307,23 +309,30 @@ namespace CongQuaExpress.Tests.EditMode
             Choose("Cản đường...");
             Advance();
             Assert.That(_view.Lines.Last(), Is.EqualTo(("Khang", "À, ừm...")));
-            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Hỏi chuyện...", "Thôi, em không xen vào." }));
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Hỏi chuyện...", "Thôi, em không xen vào.", "Investigate" }));
         }
 
         [Test]
-        public void Khang_ExposingChoice_OnlyAfterTheMilkTeaTalk_AndWithChuongsLcKnowledge()
+        public void Khang_ExposingChoice_NeedsTheBadgeSpot_AndChuongsLcKnowledge()
         {
             _player.FinishStandUp();
             StartKhang(); // the argument
             StartKhang();
             Assert.That(_view.Choices.Last(), Has.None.Contains("LC"));
             AskAboutTheMilkTea();
-            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Thôi, em không xen vào." }));
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Thôi, em không xen vào.", "Investigate" }));
             _runner.Abort();
 
             _story.Set(StoryFlags.ChuongLcKnowledge, true);
             StartKhang();
-            Assert.That(_view.Choices.Last(), Has.None.Contains("LC"), "not in the first menu");
+            Assert.That(_view.Choices.Last(), Has.None.Contains("LC"), "Chương's clue alone is not enough");
+            AskAboutTheMilkTea();
+            Assert.That(_view.Choices.Last(), Has.None.Contains("LC"));
+            _runner.Abort();
+
+            _story.Set(StoryFlags.KhangBadgeFound, true);
+            StartKhang();
+            Assert.That(_view.Choices.Last(), Has.Some.EqualTo("Mã nhân viên ở đây phải là LC chứ?"), "after the badge spot it is in the menu");
             AskAboutTheMilkTea();
             Choose("Mã nhân viên ở đây phải là LC chứ?");
             Advance();
@@ -392,18 +401,87 @@ namespace CongQuaExpress.Tests.EditMode
         }
 
         [Test]
-        public void ChuTran_FirstTopic_SetsTheDayFourCondition()
+        public void ChuTran_Notebook_DaughterTopic_SetsTheDayFourCondition()
         {
             _player.FinishStandUp();
-            _runner.StartDialogue(new DialogueId("D2_CHU_TRAN"), new DialogueContext(new NpcId(NpcIds.ChuTran), DialogueStartSource.PlayerInteraction));
+            StartChuTran();
+            Assert.That(_view.Lines.Last(), Is.EqualTo(("NVC (nghĩ)", "Một chú lớn tuổi đang cặm cụi viết gì đó.")));
             Advance(); // first-look thought
-            Assert.That(_view.Choices.Last(), Has.None.EqualTo("Sao chú chưa dám gặp?"));
-            Choose("Chú lên Sài Gòn làm gì vậy?");
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Dạ thôi", "Hỏi thăm" }));
+            Choose("Hỏi thăm");
+            Advance();
+            Advance();
+            Assert.That(_runner.CurrentNode.Image, Is.EqualTo(DialogueImageView.ChuTranNotebook), "the notebook picture (DL-526)");
+            Advance();
+            Assert.That(_runner.CurrentNode.Image, Is.Null);
+            Advance();
+
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Con gái chú?", "Ánh Dương?" }));
+            Choose("Ánh Dương?");
+            Assert.That(_view.Lines.Last(), Is.EqualTo(("NVC", "Tên của bạn là Ánh Dương hả chú?")));
+            Advance();
+            Advance();
+            Advance();
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Con gái chú?" }), "back to the daughter question");
+            Assert.That(_story.Get(StoryFlags.ChuTranTalked), Is.False);
+            Choose("Con gái chú?");
             Assert.That(_story.Get(StoryFlags.ChuTranTalked), Is.True);
             Advance();
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Dạ thôi", "Hỏi chuyện" }));
+            Choose("Hỏi chuyện");
+            for (int i = 0; i < 5; i++)
+            {
+                Advance();
+            }
+
+            Assert.That(_view.Lines.Last(), Is.EqualTo(("Chú Trần", "Ùm chú cảm ơn con. Chú sẽ tìm cách gặp lại nó.")));
+            Advance();
+            Assert.That(_runner.IsRunning, Is.False);
+        }
+
+        [Test]
+        public void ChuTran_DaThoi_EndsWithTheCompliment()
+        {
+            _player.FinishStandUp();
+            StartChuTran();
+            Advance();
+            Choose("Dạ thôi");
+            Assert.That(_view.Lines.Last(), Is.EqualTo(("NVC", "Con thấy chữ chú đẹp lắm ạ. Chú cố lên nha.")));
+            Advance();
+            Assert.That(_runner.IsRunning, Is.False);
+            Assert.That(_story.Get(StoryFlags.ChuTranTalked), Is.False);
+        }
+
+        [Test]
+        public void AnhHung_NoOpeningThought_AskThenAgree_StartsTheClockGame()
+        {
+            _player.FinishStandUp();
+            Assert.That(_runner.StartDialogue(new DialogueId("D2_ANH_HUNG"), new DialogueContext(ClockMinigameFlow.Hung, DialogueStartSource.PlayerInteraction)),
+                Is.EqualTo(DialogueStartResult.Started));
+            Assert.That(_view.Lines.Last().Speaker, Is.EqualTo("Anh Hưng"), "no thought first (user 2026-11-30)");
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Anh đang làm gì vậy", "Em bận rồi anh ơi." }));
+            Choose("Anh đang làm gì vậy");
+            Assert.That(_view.Lines.Last(), Is.EqualTo(("NVC", "Anh ơi, anh đang làm gì vậy?")));
             Advance();
             Advance();
-            Assert.That(_view.Choices.Last(), Has.Some.EqualTo("Sao chú chưa dám gặp?"));
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Đồng ý", "Từ chối" }));
+            Choose("Từ chối");
+            Assert.That(_view.Lines.Last(), Is.EqualTo(("NVC", "Dạ thôi.")));
+            Advance();
+            Assert.That(_runner.IsRunning, Is.False);
+        }
+
+        [Test]
+        public void Day2SpotData_KhangBadge_And_HanhBag_SetTheirClueFlags()
+        {
+            TextAsset[] assets = new[] { "KHANG", "CO_HANH" }.Select(f => AssetDatabase.LoadAssetAtPath<TextAsset>($"Assets/_Project/Data/Investigate/{f}.json")).ToArray();
+            Assert.That(assets, Has.None.Null);
+            IReadOnlyList<InvestigateSet> sets = SpotSetLoader.CreateDefault().LoadAll(assets, out IReadOnlyList<DialogueIssue> issues);
+            Assert.That(issues, Is.Empty, string.Join("\n", issues));
+            Assert.That(sets.Count, Is.EqualTo(2));
+            Assert.That(assets[0].text, Does.Contain("Bụng ông này bự thật.").And.Contain("D2_KHANG_BADGE_FOUND"));
+            Assert.That(assets[1].text, Does.Contain("D2_HANH_BAG_FOUND").And.Contain("Mấy món đồ nhìn có vẻ khả nghi."));
+            Assert.That(sets[1].Spots.Single(s => s.Id == "HANH_BAG").Image, Is.EqualTo(DialogueImageView.HanhBag), "DL-526: the bag picture");
         }
 
         [Test]
@@ -531,6 +609,10 @@ namespace CongQuaExpress.Tests.EditMode
                 }
             }
         }
+
+        private void StartChuTran() =>
+            Assert.That(_runner.StartDialogue(new DialogueId("D2_CHU_TRAN"), new DialogueContext(new NpcId(NpcIds.ChuTran), DialogueStartSource.PlayerInteraction)),
+                Is.EqualTo(DialogueStartResult.Started));
 
         private void AskAboutTheMilkTea()
         {

@@ -1,0 +1,47 @@
+{
+  "npcId": "NPC_CO_HANH",
+  "spots": [
+    {
+      "id": "HANH_MASK",
+      "region": {
+        "x": -0.15,
+        "y": 2.2,
+        "width": 0.35,
+        "height": 0.25
+      },
+      "clue": "false",
+      "thought": "Khẩu trang kín mít."
+    },
+    {
+      "id": "HANH_JACKET",
+      "region": {
+        "x": -0.4,
+        "y": 1.3,
+        "width": 0.7,
+        "height": 0.8
+      },
+      "clue": "false",
+      "thought": "Áo chống nắng trùm kín người."
+    },
+    {
+      "id": "HANH_BAG",
+      "region": {
+        "x": 0.3,
+        "y": 0.8,
+        "width": 0.5,
+        "height": 0.5
+      },
+      "clue": "true",
+      "info": "Túi đồ gói kín nhiều lớp, quấn băng keo.",
+      "thought": "Mấy món đồ nhìn có vẻ khả nghi.",
+      "effects": [
+        {
+          "type": "SetFlag",
+          "flag": "D2_HANH_BAG_FOUND",
+          "value": "true"
+        }
+      ],
+      "image": "HANH_BAG"
+    }
+  ]
+}
