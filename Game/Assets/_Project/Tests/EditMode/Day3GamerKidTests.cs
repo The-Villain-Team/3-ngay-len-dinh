@@ -12,7 +12,7 @@ using UnityEngine;
 namespace CongQuaExpress.Tests.EditMode
 {
     /// <summary>
-    /// Day 3 kid with the phone game (user 2026-11-30, DL-521): the walk-past bump scene, the two choices, the game's rules (3 lives,
+    /// Day 3 kid with the phone game (user 2026-11-30, DL-527): the walk-past bump scene, the two choices, the game's rules (3 lives,
     /// 20 s with 5 / 10 / 5 s phases, cut fireballs with a swing, dodge rocks) and the win / lose dialogues and retry.
     /// </summary>
     public sealed class Day3GamerKidTests

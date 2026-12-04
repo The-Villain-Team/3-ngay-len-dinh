@@ -111,7 +111,7 @@ namespace CongQuaExpress.Systems
         /// <summary>Null when the scene has no Anh Hưng (DL-517).</summary>
         public ClockMinigameFlow ClockMinigame { get; private set; }
 
-        /// <summary>Null when the scene has no gamer kid (DL-521).</summary>
+        /// <summary>Null when the scene has no gamer kid (DL-527).</summary>
         public GamerKidFlow GamerKid { get; private set; }
 
         /// <summary>True from the start of a day change until the new scene has loaded.</summary>
@@ -437,7 +437,7 @@ namespace CongQuaExpress.Systems
         }
 
         /// <summary>
-        /// DL-520: pictures above the dialogue box: the running dialogue node's <c>image</c>, else the <c>image</c> of the Investigate spot
+        /// DL-526: pictures above the dialogue box: the running dialogue node's <c>image</c>, else the <c>image</c> of the Investigate spot
         /// just completed while its thought is on screen (e.g. Chú Trần's notebook, Cô Hạnh's bag).
         /// </summary>
         private void BuildPictures(IReadOnlyList<InvestigateSet> sets)
@@ -521,7 +521,7 @@ namespace CongQuaExpress.Systems
             }
         }
 
-        /// <summary>Day 3 (DL-521): the kid with the phone game, when he is in the scene.</summary>
+        /// <summary>Day 3 (DL-527): the kid with the phone game, when he is in the scene.</summary>
         private void BuildDayThree()
         {
             _gamerKidActor = FindActor(GamerKidFlow.Kid);

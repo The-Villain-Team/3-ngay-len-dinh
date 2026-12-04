@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace CongQuaExpress.Systems
 {
-    /// <summary>Screen of the phone game (DL-521). Presentation and input only.</summary>
+    /// <summary>Screen of the phone game (DL-527). Presentation and input only.</summary>
     public interface IPhoneGameView
     {
         /// <summary>Shows the phone and runs <paramref name="game"/>; calls <paramref name="finished"/> once, after the screen closed:
@@ -18,7 +18,7 @@ namespace CongQuaExpress.Systems
     }
 
     /// <summary>
-    /// Day 3: the kid playing a game on his phone (user 2026-11-30, DL-521). Plain C#, same shape as <see cref="ClockMinigameFlow"/> plus
+    /// Day 3: the kid playing a game on his phone (user 2026-11-30, DL-527). Plain C#, same shape as <see cref="ClockMinigameFlow"/> plus
     /// the walk-in start of <see cref="KhangScamFlow"/>.
     /// <list type="bullet">
     /// <item><b>Bump:</b> the first time the player walks within range of the kid while nothing else runs, <c>D3_GAMER_KID</c> starts on

@@ -24,7 +24,7 @@ namespace CongQuaExpress.Dialogue
         public bool clickOutsideToLeave;
 
         /// <summary>
-        /// Optional: key of a picture shown above the dialogue box while this node is on screen (user 2026-11-30, DL-520; e.g.
+        /// Optional: key of a picture shown above the dialogue box while this node is on screen (user 2026-11-30, DL-526; e.g.
         /// <c>CHU_TRAN_NOTEBOOK</c>). Drawn by <c>UI/DialogueImageView</c>; an unknown key shows nothing.
         /// </summary>
         public string image;

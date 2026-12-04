@@ -63,7 +63,7 @@ namespace CongQuaExpress.Systems
         public const float DefaultGirlStandOffsetX = -0.8f;
 
         [Header("Day 3: the kid with the phone game")]
-        [Tooltip("The kid's bump scene starts when the player comes this close on x to him (world units). PROPOSED, DL-521.")]
+        [Tooltip("The kid's bump scene starts when the player comes this close on x to him (world units). PROPOSED, DL-527.")]
         [SerializeField] private TunedFloat _gamerKidRangeX =
             new TunedFloat(DefaultGamerKidRangeX, ConfigValueStatus.Proposed, "User 2026-11-30: walking past the kid bumps him (range PROPOSED)");
 

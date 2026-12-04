@@ -111,13 +111,13 @@ namespace CongQuaExpress.Systems
         // is not built yet; it is the second day 4 condition (DayRules).
         public static readonly StoryFlagId AnhDuongNotebookPicked = new StoryFlagId("D3_ANH_DUONG_NOTEBOOK_PICKED");
 
-        // Day 3, the kid's phone game (user 2026-11-30, DL-521; IDs PROPOSED). WON = he will introduce his sister at the station (a later
+        // Day 3, the kid's phone game (user 2026-11-30, DL-527; IDs PROPOSED). WON = he will introduce his sister at the station (a later
         // scene / ending reads it); LOST = he called the player "gà" (his later greeting).
         public static readonly StoryFlagId GamerKidWon = new StoryFlagId("D3_GAMER_KID_WON");
         public static readonly StoryFlagId GamerKidLost = new StoryFlagId("D3_GAMER_KID_LOST");
 
         /// <summary>A new list with the 59 flag definitions (the 46 below up to the photo flags, the 10 Day 2 flags and the Day 3
-        /// notebook flag, DL-517, and the 2 Day 2 Investigate clue flags, DL-520). Earlier: 46 flag definitions (14 of Prototype 1, the 5 Quân / girl flags, DL-489, the 5 worker / Chương flags, DL-501, the flirt flag, DL-504, the 3 girlfriend follow-up flags, DL-514, the 4 photo flags, DL-507, the 5 Day 3 Xuân – Bi – Dũng flags, DL-512, and the 9 Day 3 Móc túi flags, DL-513).</summary>
+        /// notebook flag, DL-517, and the 2 Day 2 Investigate clue flags, DL-526). Earlier: 46 flag definitions (14 of Prototype 1, the 5 Quân / girl flags, DL-489, the 5 worker / Chương flags, DL-501, the flirt flag, DL-504, the 3 girlfriend follow-up flags, DL-514, the 4 photo flags, DL-507, the 5 Day 3 Xuân – Bi – Dũng flags, DL-512, and the 9 Day 3 Móc túi flags, DL-513).</summary>
         public static IReadOnlyList<StoryFlagDefinition> CreatePrototype1Catalog() => new[]
         {
             StoryFlagDefinition.Stored(BaoSeatGiven, StoryFlagCategory.EventOutcome),

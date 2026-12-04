@@ -13,7 +13,7 @@ namespace CongQuaExpress.Interaction
         public string info;
         public string thought;
 
-        /// <summary>Optional picture key shown with the thought (DL-520, e.g. <c>HANH_BAG</c>); see <c>UI/DialogueImageView</c>.</summary>
+        /// <summary>Optional picture key shown with the thought (DL-526, e.g. <c>HANH_BAG</c>); see <c>UI/DialogueImageView</c>.</summary>
         public string image;
         public DialogueEffectData[] effects;
     }

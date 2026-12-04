@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace CongQuaExpress.Systems
 {
-    /// <summary>What flies at the hero in the phone game (DL-521).</summary>
+    /// <summary>What flies at the hero in the phone game (DL-527).</summary>
     public enum PhoneGameObjectKind
     {
         /// <summary>The monster's fireball, aimed at the hero. A swinging sword cuts it.</summary>
@@ -43,7 +43,7 @@ namespace CongQuaExpress.Systems
     }
 
     /// <summary>
-    /// The game on the kid's phone (Day 3, user 2026-11-30, DL-521). Plain C# so it can be tested; <c>UI/PhoneGameView</c> draws it and
+    /// The game on the kid's phone (Day 3, user 2026-11-30, DL-527). Plain C# so it can be tested; <c>UI/PhoneGameView</c> draws it and
     /// feeds the input. The field is <see cref="FieldWidth"/> × <see cref="FieldHeight"/> units, origin bottom-left. The hero stands on
     /// the ground and moves left / right (A / D); the sword hand points from <see cref="SwordPivot"/> toward the mouse. A monster at the
     /// top throws fireballs (cut them with a swing) and drops rocks (dodge them). Three lives (user), a short invulnerability after a hit;

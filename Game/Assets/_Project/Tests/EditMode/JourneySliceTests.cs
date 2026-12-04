@@ -915,7 +915,7 @@ namespace CongQuaExpress.Tests.EditMode
             int station = _journey.CurrentStationIndex;
             Tick();
             Tick();
-            Assert.That(_worker.Step, Is.EqualTo(WorkerEventStep.Approaching), "DL-520: Báo → Quân → worker, no station needed");
+            Assert.That(_worker.Step, Is.EqualTo(WorkerEventStep.Approaching), "DL-526: Báo → Quân → worker, no station needed");
             Assert.That(_journey.CurrentStationIndex, Is.EqualTo(station));
         }
 
@@ -952,14 +952,14 @@ namespace CongQuaExpress.Tests.EditMode
             _seats.Release(StandSeat, SeatOccupant.ForNpc(new NpcId("BG_T1_09")));
             Tick();
             Tick();
-            Assert.That(_worker.Step, Is.EqualTo(WorkerEventStep.Approaching), "DL-520: the full-car rule no longer applies to him");
+            Assert.That(_worker.Step, Is.EqualTo(WorkerEventStep.Approaching), "DL-526: the full-car rule no longer applies to him");
         }
 
         [Test]
         public void Worker_NeverComesAtTheFinalStation()
         {
             RefuseQuanAfterFindingTheGallery();
-            _player.FinishStandUp(); // DL-520: a seated player would get him at once; stand until the final station
+            _player.FinishStandUp(); // DL-526: a seated player would get him at once; stand until the final station
             Tick();
             _journey.AdvanceTo(_journey.FinalStationIndex, "test");
             Assert.That(_player.Sit(PlayerSeat), Is.EqualTo(SeatRequestResult.Accepted));
@@ -1036,7 +1036,7 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(_quan.Outcome, Is.EqualTo("refused"));
         }
 
-        /// <summary>DL-520: the worker now comes right after Quân while the player is seated; tests about the girl alone keep him out.</summary>
+        /// <summary>DL-526: the worker now comes right after Quân while the player is seated; tests about the girl alone keep him out.</summary>
         private void KeepTheWorkerAway() => _worker.StartAllowed = () => false;
 
         private void WarnTheGirl()

@@ -14,7 +14,7 @@ namespace CongQuaExpress.Systems
     /// <see cref="StorySystemsHost"/>. Same rules as Báo's and Quân's events (transitions only after <c>DialogueEnded</c> = Completed,
     /// recovery without retry, outcome written only after an accepted transfer).
     /// <list type="number">
-    /// <item><b>Trigger (DL-520, user 2026-11-30; replaces DL-503's "later station" and DL-505's full car for him):</b> the chain is
+    /// <item><b>Trigger (DL-526, user 2026-11-30; replaces DL-503's "later station" and DL-505's full car for him):</b> the chain is
     /// Báo → Quân → worker. He comes as soon as Báo's and Quân's events are both Done and the player is <b>seated</b> (any seat, any car),
     /// whatever the player chose, and not at the final station. While the player stands he does not appear (no cameo); he comes as soon
     /// as the player sits again.
@@ -161,7 +161,7 @@ namespace CongQuaExpress.Systems
         /// <summary>Never at the final station (no station left for his request).</summary>
         private bool StationLeft() => _journey == null || !_journey.IsAtFinalStation;
 
-        // DL-520: any seat; the full-car rule (DL-505) no longer applies to him.
+        // DL-526: any seat; the full-car rule (DL-505) no longer applies to him.
         private bool PlayerSeated() => _player.CurrentSeat.HasValue && _seats.TryGetPlayerSeat(out _);
 
         private bool Done(string eventId) => !_director.IsRegistered(eventId) || _director.GetState(eventId) == EventRunState.Done;

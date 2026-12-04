@@ -192,7 +192,7 @@ namespace CongQuaExpress.Tests.EditMode
         [Test]
         public void CoHanh_OpensTheDay_GiveSeat_FlagAndMerit_ThenNoMoreRequestsWhileStanding()
         {
-            _story.Set(StoryFlags.HanhBagFound, true); // "Túi đồ?" needs the bag Investigate spot (DL-520)
+            _story.Set(StoryFlags.HanhBagFound, true); // "Túi đồ?" needs the bag Investigate spot (DL-526)
             ArriveAtFirstStation();
             Assert.That(_flows[0].Step, Is.EqualTo(WorkerEventStep.Approaching));
             ReachChoices();
@@ -411,7 +411,7 @@ namespace CongQuaExpress.Tests.EditMode
             Choose("Hỏi thăm");
             Advance();
             Advance();
-            Assert.That(_runner.CurrentNode.Image, Is.EqualTo(DialogueImageView.ChuTranNotebook), "the notebook picture (DL-520)");
+            Assert.That(_runner.CurrentNode.Image, Is.EqualTo(DialogueImageView.ChuTranNotebook), "the notebook picture (DL-526)");
             Advance();
             Assert.That(_runner.CurrentNode.Image, Is.Null);
             Advance();
@@ -481,7 +481,7 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(sets.Count, Is.EqualTo(2));
             Assert.That(assets[0].text, Does.Contain("Bụng ông này bự thật.").And.Contain("D2_KHANG_BADGE_FOUND"));
             Assert.That(assets[1].text, Does.Contain("D2_HANH_BAG_FOUND").And.Contain("Mấy món đồ nhìn có vẻ khả nghi."));
-            Assert.That(sets[1].Spots.Single(s => s.Id == "HANH_BAG").Image, Is.EqualTo(DialogueImageView.HanhBag), "DL-520: the bag picture");
+            Assert.That(sets[1].Spots.Single(s => s.Id == "HANH_BAG").Image, Is.EqualTo(DialogueImageView.HanhBag), "DL-526: the bag picture");
         }
 
         [Test]

@@ -28,7 +28,7 @@ namespace CongQuaExpress.Interaction
             Effects = effects ?? Array.Empty<DialogueEffect>();
         }
 
-        /// <summary>Picture key shown with the thought after the spot is completed (DL-520), or null.</summary>
+        /// <summary>Picture key shown with the thought after the spot is completed (DL-526), or null.</summary>
         public string Image { get; }
 
         /// <summary>Unique within its set.</summary>

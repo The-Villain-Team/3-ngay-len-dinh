@@ -9,7 +9,7 @@ using UnityEngine.UI;
 namespace CongQuaExpress.UI
 {
     /// <summary>
-    /// Screen of the kid's phone game (Day 3, DL-521; greybox look PROPOSED). Built in code on the UI canvas like
+    /// Screen of the kid's phone game (Day 3, DL-527; greybox look PROPOSED). Built in code on the UI canvas like
     /// <see cref="ClockMinigameView"/>: a phone held sideways, with <see cref="PhoneSwordGame"/> drawn in its screen. Input (New Input
     /// System): A / D or the arrow keys move the hero; the mouse points the sword hand. A short "Sẵn sàng" countdown first; at the end
     /// a win / lose banner, then the screen closes. "Bỏ cuộc" ends it as a loss.

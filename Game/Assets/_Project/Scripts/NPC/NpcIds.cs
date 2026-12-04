@@ -43,7 +43,7 @@ namespace CongQuaExpress.NPC
         public const string BeBi = "NPC_BE_BI";
         public const string AnhDung = "NPC_ANH_DUNG";
 
-        /// <summary>Day 3: the kid playing a sword game on his phone (user 2026-11-30, DL-521; ID PROPOSED).</summary>
+        /// <summary>Day 3: the kid playing a sword game on his phone (user 2026-11-30, DL-527; ID PROPOSED).</summary>
         public const string GamerKid = "NPC_GAMER_KID";
 
         /// <summary>The six Day 3 NPCs, in the user's list order.</summary>

@@ -36,7 +36,7 @@ namespace CongQuaExpress.Dialogue
         /// <summary>A click outside the shown choices ends the dialogue (Completed), see <see cref="DialogueRunner.RequestLeave"/>.</summary>
         public bool ClickOutsideToLeave { get; }
 
-        /// <summary>Key of the picture shown with this node (DL-520), or null.</summary>
+        /// <summary>Key of the picture shown with this node (DL-526), or null.</summary>
         public string Image { get; }
 
         /// <summary>True when the dialogue ends after this node.</summary>

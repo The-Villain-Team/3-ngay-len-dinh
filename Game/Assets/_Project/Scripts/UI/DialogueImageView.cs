@@ -7,7 +7,7 @@ using UnityEngine.UI;
 namespace CongQuaExpress.UI
 {
     /// <summary>
-    /// Picture shown above the dialogue box or a thought (user 2026-11-30, DL-520; PROPOSED): a dialogue node's <c>image</c> key, or an
+    /// Picture shown above the dialogue box or a thought (user 2026-11-30, DL-526; PROPOSED): a dialogue node's <c>image</c> key, or an
     /// Investigate spot's <c>image</c> key while its thought is on screen. Built in code on the UI canvas like
     /// <see cref="ClockMinigameView"/>; nothing in it takes clicks. Each frame it reads the key given by <c>currentKey</c> (null = none).
     /// <para>Pictures are placeholders drawn in code until real art exists: <c>CHU_TRAN_NOTEBOOK</c> = a notebook page on which

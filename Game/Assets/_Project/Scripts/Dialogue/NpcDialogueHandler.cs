@@ -12,7 +12,7 @@ namespace CongQuaExpress.Dialogue
     /// by the owner. An NPC without a mapping only logs a warning (its content belongs to a later task).
     /// <para>DL-501: when an Investigate session is given, leaving Investigate on a mapped NPC opens that NPC's dialogue again, so the
     /// options a clue unlocks are offered at once (Báo, Quân and the worker re-open their own requests).
-    /// DL-520: only when Investigate was opened from that click dialogue; one opened from another dialogue (e.g. Cô Hạnh's seat
+    /// DL-526: only when Investigate was opened from that click dialogue; one opened from another dialogue (e.g. Cô Hạnh's seat
     /// request) is left to the event that owns it, so the click dialogue does not jump in before the request.</para>
     /// </summary>
     public sealed class NpcDialogueHandler : IDisposable
