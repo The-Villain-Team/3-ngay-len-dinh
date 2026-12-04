@@ -6,7 +6,7 @@
 
 ## Repository state
 
-- **Branch:** `feature/day2-khang-hoa-mai` (local, from `main` `e3ce603`; DL-517 and everything earlier are on `main`). **Uncommitted:** DL-518, DL-519 docs (below).
+- **Branch:** `feature/hung-clock-3-stages` (local, from `main` `a006c23`; DL-519 and everything earlier are on `main`). **Uncommitted:** DL-520 – DL-525 (below).
 - Unity `6000.6.9f1`, controlled through Unity MCP. Test scene: `Game/Assets/_Project/Scenes/Test/BaoEvent_Test.unity` (whole Day 1 slice).
 
 ## Current work: Day 1 playable story slice
@@ -23,14 +23,15 @@
 | **DL-509:** in-game dev panel (`BaoEvent_Test`, F1) | Done; day buttons now do real day changes (DL-517) |
 | **DL-517 (new, 2026-11-28):** "Ngày N" day-change screen + scene reload (flags / Merit carried); 4 days, secret day 4 (Chú Trần + notebook); Day 2: seat requests Cô Hạnh → Nguyên → Chú Bảy → Cô Lan, Khang's fake fine (exposed with Chương's LC clue), Chú Trần, Anh Hưng's clock mini game | Done; EditMode 524/524; PlayMode suite pass; scripted Play Mode check (day 1 → 2 → 3 screen, Day 2 roster and seats, Cô Hạnh arrives, clock screen). **Not yet played by the user**; text/values PROPOSED (ST-19) |
 | **DL-518 (new, 2026-11-29):** Khang / Hoa Mai scene (walk-in argument, new menu, LC choice after the milk tea talk), clickable metro rules sign in every car, shorter thoughts | Done; EditMode 529/529; PlayMode suite pass; scripted Play Mode check (scene triggers in range only, both NPCs clickable after it, Khang menu, Hoa Mai thought, sign opens the rules). **Not yet played by the user**; wording/range/sign look PROPOSED (ST-19 item 7) |
+| **DL-520 – DL-525 (2026-11-29 – 30):** Anh Hưng's clock repair: a real round clock (4 screws open the back, flips to the face for stage 3), little text + big stamps, train visible behind (88 % dark); gears (2 solver-made levels), oiling (5 holes, 3 on a meshed wheel train, tube gauges, train jolts, sneeze / cuckoo jokes), hands (exact minute, no numbers, 60 s; DL-525 skewed linkage 1/3 · −2×, hour hand ±6°); synthesised sounds | Done; EditMode 555/555. DL-523 / DL-524 look **not checked in Play Mode** (only compiled + tests); user to play. Values/texts PROPOSED (ST-19 item 8) |
 | **DL-519:** Day End = final station, station time only (no Timer) | Decided, **not implemented** (user: keep code as is for now) |
 | Timer (dropped by DL-519), Day End, An Phú events, endings (P1-36 – P1-41), Main-scene integration (P1-45) | Not implemented |
 
 **Art plan (PROPOSED):** `Documentation/Design/ART_PLAN_FLAT_VECTOR.md` (Flat Vector 2D; decisions listed in its §6).
 
-## Latest test results (2026-11-29)
+## Latest test results (2026-11-30, DL-525)
 
-- **EditMode:** 529 / 529 (incl. `Day2StoryTests`, `InteractionTests`).
+- **EditMode:** 555 / 555 (incl. `ClockRepairTests`, `Day2StoryTests`).
 - **PlayMode:** 8 passed (incl. Day 2 roster visibility), 2 skipped (Input System package tests), 0 failed.
 - **Not tested:** the user's playthrough; how the Investigate icon looks; talk time in the scene.
 
