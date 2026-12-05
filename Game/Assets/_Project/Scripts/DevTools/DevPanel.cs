@@ -33,6 +33,7 @@ namespace CongQuaExpress.DevTools
     {
         private const float PanelWidth = 560f;
         private const float RowHeight = 46f;
+        private const float ScrollbarWidth = 14f;
         private const float NpcSideOffset = 1.1f;
 
         [SerializeField] private StorySystemsHost _story;
@@ -141,6 +142,23 @@ namespace CongQuaExpress.DevTools
             }
 
             Say(_story.ClockMinigame.StartForDebug() ? "Mini game đồng hồ: bắt đầu." : "Mini game đồng hồ đang mở.");
+        }
+
+        private void StartPhoneGame()
+        {
+            if (_story.GamerKid == null)
+            {
+                Say("Scene không có thằng nhóc chơi game.");
+                return;
+            }
+
+            if (_story.Runner.IsRunning)
+            {
+                Say("Đang có hội thoại: đóng hội thoại trước.");
+                return;
+            }
+
+            Say(_story.GamerKid.StartForDebug() ? "Game điện thoại: bắt đầu." : "Game điện thoại đang mở.");
         }
 
         private void NextStation()
@@ -410,7 +428,7 @@ namespace CongQuaExpress.DevTools
             viewport.anchorMin = Vector2.zero;
             viewport.anchorMax = Vector2.one;
             viewport.offsetMin = new Vector2(12f, 12f);
-            viewport.offsetMax = new Vector2(-12f, -12f);
+            viewport.offsetMax = new Vector2(-12f - ScrollbarWidth - 6f, -12f); // room for the scrollbar
             viewport.gameObject.AddComponent<RectMask2D>();
             viewport.gameObject.AddComponent<Image>().color = Color.clear;
 
@@ -432,6 +450,8 @@ namespace CongQuaExpress.DevTools
             scroll.horizontal = false;
             scroll.scrollSensitivity = 30f;
             scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.verticalScrollbar = BuildScrollbar();
+            scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.Permanent;
 
             Label("DEV PANEL (F1)", 30f, HeaderColor, 40f);
             _status = Label(string.Empty, 22f, Color.white, 60f);
@@ -486,6 +506,7 @@ namespace CongQuaExpress.DevTools
             Header("Hội thoại / mini game");
             Row(("Đóng hội thoại", AbortDialogue), ("Chơi chụp ảnh", StartPhotoGame));
             Row(("Reset chụp ảnh", ResetPhotoGame), ("Chơi đồng hồ (anh Hưng)", StartClockGame));
+            Row(("Game điện thoại (nhóc)", StartPhoneGame));
 
             Header("Tốc độ game");
             RectTransform speedRow = Row(("×1", () => SetSpeed(1f)), ("×2", () => SetSpeed(2f)), ("×4", () => SetSpeed(4f)));
@@ -522,6 +543,36 @@ namespace CongQuaExpress.DevTools
         {
             GameObject floor = GameObject.Find($"Train/Carriage_T{car}/Geometry/Floor");
             return floor != null ? floor.transform : null;
+        }
+
+        /// <summary>A draggable bar on the panel's right edge (the mouse wheel also scrolls).</summary>
+        private Scrollbar BuildScrollbar()
+        {
+            RectTransform track = NewRect("Scrollbar", _panel);
+            track.anchorMin = new Vector2(1f, 0f);
+            track.anchorMax = new Vector2(1f, 1f);
+            track.pivot = new Vector2(1f, 0.5f);
+            track.offsetMin = new Vector2(-12f - ScrollbarWidth, 12f);
+            track.offsetMax = new Vector2(-12f, -12f);
+            track.gameObject.AddComponent<Image>().color = new Color(1f, 1f, 1f, 0.08f);
+
+            RectTransform area = NewRect("SlidingArea", track);
+            area.anchorMin = Vector2.zero;
+            area.anchorMax = Vector2.one;
+            area.offsetMin = Vector2.zero;
+            area.offsetMax = Vector2.zero;
+
+            RectTransform handle = NewRect("Handle", area);
+            handle.offsetMin = Vector2.zero;
+            handle.offsetMax = Vector2.zero;
+            Image handleImage = handle.gameObject.AddComponent<Image>();
+            handleImage.color = new Color(1f, 1f, 1f, 0.45f);
+
+            Scrollbar bar = track.gameObject.AddComponent<Scrollbar>();
+            bar.direction = Scrollbar.Direction.BottomToTop;
+            bar.handleRect = handle;
+            bar.targetGraphic = handleImage;
+            return bar;
         }
 
         private void Header(string text) => Label(text, 24f, HeaderColor, 36f);

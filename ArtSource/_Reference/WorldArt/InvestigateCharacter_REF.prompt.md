@@ -1,6 +1,6 @@
 # InvestigateCharacter_REF: Báo ở đồ họa B (ảnh mốc phong cách Investigate Character)
 
-- **Trạng thái:** user (team) duyệt 2026-12-05 làm **ảnh mốc** cho đồ họa B (ink graphic novel, semi-realistic) của mọi nhân vật ở màn investigate (DL-524).
+- **Trạng thái:** user (team) duyệt 2026-12-05 làm **ảnh mốc** cho đồ họa B (ink graphic novel, semi-realistic) của mọi nhân vật ở màn investigate (DL-536).
   Đồng thời là thiết kế B đã duyệt của Báo (`NPC_BAO`).
 - **Ảnh:** `InvestigateCharacter_REF.png` (ChatGPT, 1024×1536, nền xám phẳng, chưa hậu kỳ). Nháp: `fe-experiment\work\investigate_style\InvestigateChar_Result2.png`.
 - **Quy tắc và khung prompt cho nhân vật khác:** `.claude/skills/fe-world-art/INVESTIGATE_CHARACTER_STYLE.md`.

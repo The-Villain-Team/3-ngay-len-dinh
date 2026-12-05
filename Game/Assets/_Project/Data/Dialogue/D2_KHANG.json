@@ -16,8 +16,38 @@
           "next": "block_nvc"
         },
         {
+          "text": "Mã nhân viên ở đây phải là LC chứ?",
+          "condition": "D2_KHANG_BADGE_FOUND && D1_CHUONG_LC_KNOWLEDGE",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D2_KHANG_EXPOSED",
+              "value": "true"
+            },
+            {
+              "type": "AwardMerit",
+              "awardId": "D2_MERIT_KHANG_EXPOSED"
+            },
+            {
+              "type": "Command",
+              "command": "KHANG_FLEE"
+            }
+          ],
+          "next": "expose_nvc"
+        },
+        {
           "text": "Thôi, em không xen vào.",
           "next": "bye_khang"
+        },
+        {
+          "text": "Investigate",
+          "effects": [
+            {
+              "type": "Command",
+              "command": "OPEN_INVESTIGATE",
+              "args": "NPC_KHANG"
+            }
+          ]
         }
       ],
       "clickOutsideToLeave": true
@@ -69,6 +99,16 @@
         {
           "text": "Thôi, em không xen vào.",
           "next": "bye_khang"
+        },
+        {
+          "text": "Investigate",
+          "effects": [
+            {
+              "type": "Command",
+              "command": "OPEN_INVESTIGATE",
+              "args": "NPC_KHANG"
+            }
+          ]
         }
       ],
       "clickOutsideToLeave": true
@@ -103,6 +143,16 @@
         {
           "text": "Thôi, em không xen vào.",
           "next": "bye_khang"
+        },
+        {
+          "text": "Investigate",
+          "effects": [
+            {
+              "type": "Command",
+              "command": "OPEN_INVESTIGATE",
+              "args": "NPC_KHANG"
+            }
+          ]
         }
       ],
       "clickOutsideToLeave": true
@@ -138,7 +188,7 @@
       "choices": [
         {
           "text": "Mã nhân viên ở đây phải là LC chứ?",
-          "condition": "D1_CHUONG_LC_KNOWLEDGE",
+          "condition": "D2_KHANG_BADGE_FOUND && D1_CHUONG_LC_KNOWLEDGE",
           "effects": [
             {
               "type": "SetFlag",
@@ -159,6 +209,16 @@
         {
           "text": "Thôi, em không xen vào.",
           "next": "bye_khang"
+        },
+        {
+          "text": "Investigate",
+          "effects": [
+            {
+              "type": "Command",
+              "command": "OPEN_INVESTIGATE",
+              "args": "NPC_KHANG"
+            }
+          ]
         }
       ],
       "clickOutsideToLeave": true

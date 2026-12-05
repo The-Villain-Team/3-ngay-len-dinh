@@ -5,7 +5,7 @@ description: Shared rules for all Frontend work (Art, UI, typography, animation,
 
 # Frontend: quy tắc chung
 
-> Trạng thái: **workflow ChatGPT (DL-520, 2026-12-03).** Các skill riêng (`fe-world-art`, `fe-ui`, `fe-typography`, `fe-animation`,
+> Trạng thái: **workflow ChatGPT (DL-532, 2026-12-03).** Các skill riêng (`fe-world-art`, `fe-ui`, `fe-typography`, `fe-animation`,
 > `fe-lighting-fx`) đọc file này trước, rồi bổ sung phần đặc thù của loại mình.
 
 ## Vai trò của Claude trong Frontend
@@ -20,7 +20,7 @@ Với mỗi asset, tra `FRONTEND_GUIDE.md` §1.1 xem ai làm:
 Cách làm từng bước (công thức prompt, gói prompt, khối dùng lại, đánh giá KT1–KT8 và PC1–PC6, prompt sửa, hậu kỳ, lưu file, Sổ bẫy ChatGPT):
 **`PROMPT_GUIDE.md` (cùng thư mục)**. Ba prompt đã cho kết quả đúng vibe REF (chuẩn so sánh): **`PROMPT_EXAMPLES.md`**. Đọc cả hai trước khi soạn prompt hay đánh giá ảnh.
 
-## Đầu vào từ user: template (DL-523, user 2026-12-03)
+## Đầu vào từ user: template (DL-535, user 2026-12-03)
 
 Workflow: **user điền template → Claude soạn prompt → ChatGPT vẽ → user + Claude đánh giá/phản hồi → chốt hoặc sửa.**
 Template là phiếu mô tả **bằng cảm nhận** (không số đo, không kỹ thuật); phần kỹ thuật, thông số, tiếng Anh do Claude (và ChatGPT) chịu trách nhiệm.
@@ -63,16 +63,16 @@ Thêm loại mới → tạo template cùng cấu trúc (phần cho user: A cái
 ## Nguồn sự thật
 - `Documentation/Design/FRONTEND_GUIDE.md` — phạm vi và ai làm (§1, §1.1), thư mục (§2), tên (§3), workflow 9 bước và lưu file (§4),
   quy định (§5), chưa chốt (§7). **Đọc mục liên quan trước khi làm.**
-- `Documentation/Design/DECISION_LOG.md` § 24–25 (DL-514 – DL-517, DL-520 – DL-522) và các DL về UI/art (DL-104, DL-218, DL-411, DL-454, DL-504, DL-505).
-- **Phong cách:** ảnh mẫu **`ArtSource/_Reference/REF.png`** (tài liệu cũ gọi là `REF1.png`) là phần chính của art bible; `ARTGUIDE.md` là phần chữ (DL-517).
-  **Khi soạn prompt và chấm ảnh, REF thắng chữ ARTGUIDE** nếu hai bên khác nhau (DL-521). Không theo style phẳng của ART_PLAN §2. Tóm tắt ở mục "Phong cách" bên dưới.
-- Frontend làm song song với Backend; DL-104/DL-218 không chặn việc làm art/UI thật (DL-517).
+- `Documentation/Design/DECISION_LOG.md` § 24–25 (DL-528 – DL-531, DL-532 – DL-534) và các DL về UI/art (DL-104, DL-218, DL-411, DL-454, DL-504, DL-505).
+- **Phong cách:** ảnh mẫu **`ArtSource/_Reference/REF.png`** (tài liệu cũ gọi là `REF1.png`) là phần chính của art bible; `ARTGUIDE.md` là phần chữ (DL-531).
+  **Khi soạn prompt và chấm ảnh, REF thắng chữ ARTGUIDE** nếu hai bên khác nhau (DL-533). Không theo style phẳng của ART_PLAN §2. Tóm tắt ở mục "Phong cách" bên dưới.
+- Frontend làm song song với Backend; DL-104/DL-218 không chặn việc làm art/UI thật (DL-531).
 - Mâu thuẫn giữa skill này và FRONTEND_GUIDE → FRONTEND_GUIDE thắng; báo user để sửa skill.
 
 ## Quy tắc bắt buộc
 1. **5 nhóm, 2 cây thư mục giống nhau:** file gốc ở `ArtSource/<Nhóm>/<Loại>/`, file game ở
    `Game/Assets/_Project/Frontend/<Nhóm>/<Loại>/`. Không đặt asset Frontend ở chỗ khác; không đặt `.cs` trong `Frontend/`.
-2. **Định dạng (DL-520):** loại ChatGPT vẽ → file gốc là **PNG ChatGPT đã duyệt + `<Tên>.prompt.md`**; loại Claude làm → file gốc **SVG** (DL-514).
+2. **Định dạng (DL-532):** loại ChatGPT vẽ → file gốc là **PNG ChatGPT đã duyệt + `<Tên>.prompt.md`**; loại Claude làm → file gốc **SVG** (DL-528).
    File game là PNG nền trong suốt (trừ cảnh nền tràn khung và ảnh cận cảnh Focus View), đã hậu kỳ theo thang game (PPU 370). Không dùng package Vector Graphics.
    Nháp và các vòng sửa để **ngoài repo** (`fe-experiment\work\<asset>\`).
 3. **Tên file** theo FRONTEND_GUIDE §3: ASCII, `PascalCase`, tiền tố theo loại; file gốc và PNG cùng tên; nhân vật dùng ID trong `NpcIds.cs`.
@@ -92,7 +92,7 @@ Thêm loại mới → tạo template cùng cấu trúc (phần cho user: A cái
 > Dùng để **hiểu tinh thần** và chọn **màu nội dung** (HEX) khi soạn prompt. **Không dán đoạn này vào prompt**: phong cách đi bằng ảnh REF + thuộc tính
 > quan sát được (`PROMPT_GUIDE.md` §0, §2.1). Cập nhật 2026-12-03 theo kết quả thử ChatGPT (`PROMPT_EXAMPLES.md`).
 
-**REF khác chữ ARTGUIDE ở đâu (theo REF khi soạn prompt, DL-521):**
+**REF khác chữ ARTGUIDE ở đâu (theo REF khi soạn prompt, DL-533):**
 
 | Điểm | ARTGUIDE (chữ) | REF + kết quả thử (ảnh) |
 |---|---|---|

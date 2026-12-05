@@ -74,5 +74,5 @@ Việc nên làm đầu tiên: chốt Q1 (đế cột ở đâu) với Art Lead,
 
 | Ngày | Thay đổi |
 |---|---|
-| 2026-12-03 | Theo user (DL-522): gỡ phần vẽ SVG dự phòng khỏi `FOREGROUND_STYLE.md` (§2.2 bước 1–6, §2.3, cổng IoU/ΔE/onion/điểm tổng ở §2.4, §1.12 `data-part`, `data-light`, comment SVG, mask REF, tham chiếu E22–E30/E27). Giữ quy tắc thiết kế, FE1–FE20, FK1–FK3, đề xuất Q1–Q10. Thêm cổng chấm ảnh ChatGPT (KT/PC, GB). LOG bỏ tên công cụ đo; số đo REF giữ nguyên. Bản cũ trong lịch sử Git |
+| 2026-12-03 | Theo user (DL-534): gỡ phần vẽ SVG dự phòng khỏi `FOREGROUND_STYLE.md` (§2.2 bước 1–6, §2.3, cổng IoU/ΔE/onion/điểm tổng ở §2.4, §1.12 `data-part`, `data-light`, comment SVG, mask REF, tham chiếu E22–E30/E27). Giữ quy tắc thiết kế, FE1–FE20, FK1–FK3, đề xuất Q1–Q10. Thêm cổng chấm ảnh ChatGPT (KT/PC, GB). LOG bỏ tên công cụ đo; số đo REF giữ nguyên. Bản cũ trong lịch sử Git |
 | 2026-11-30 | Tạo `FOREGROUND_STYLE.md` và `FOREGROUND_LOG.md` từ bản nháp `FOREGROUND_SKILL_DRAFT.md`, kế thừa `ENVIRONMENT_COMMON.md` (tách từ `TRAIN_STYLE.md` cùng lúc). Đo thô lại REF1: thân cột mảnh hơn bản nháp ghi, đế thấp hơn đế giày ~0.47 unit, cột tiền cảnh cùng màu cột sau. Mọi đề xuất mặc định ở Phần 3 chờ Art Lead duyệt |

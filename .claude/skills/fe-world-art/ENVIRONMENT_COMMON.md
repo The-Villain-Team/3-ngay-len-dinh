@@ -3,9 +3,9 @@
 > File phụ của `fe-world-art/SKILL.md`. Trạng thái: **PROPOSED, chưa thử trên sản phẩm** (2026-11-30). Tách ra từ `TRAIN_STYLE.md` khi có thành phần môi trường thứ ba
 > (Foreground), theo ghi chú trong `SKILL.md`. Nội dung giữ nguyên ý, chỉ viết lại cho dùng chung; **mã lỗi E22–E30 và bài test K1, K4, K5, K6 giữ nguyên số** để các file khác không phải đánh số lại.
 >
-> **Cập nhật 2026-12-03 (DL-520, DL-521, DL-522):** ChatGPT vẽ môi trường từ prompt Claude viết (`fe-common/PROMPT_GUIDE.md`); Claude chấm ảnh PNG
+> **Cập nhật 2026-12-03 (DL-532, DL-533, DL-534):** ChatGPT vẽ môi trường từ prompt Claude viết (`fe-common/PROMPT_GUIDE.md`); Claude chấm ảnh PNG
 > (mã KT1–KT8 / PC1–PC6 ở `PROMPT_GUIDE.md` §4, bẫy GB1–GB12 ở §8), yêu cầu sửa, hậu xử lý và gắn Unity. Mọi quy tắc ở đây dùng để **viết prompt hoặc chấm bằng mắt**.
-> Phần dự phòng vẽ SVG đã bỏ theo user (DL-522), còn trong lịch sử Git: §1.5 (quy ước `data-part`), Phần 2 (công cụ đo chung, §2.1),
+> Phần dự phòng vẽ SVG đã bỏ theo user (DL-534), còn trong lịch sử Git: §1.5 (quy ước `data-part`), Phần 2 (công cụ đo chung, §2.1),
 > giá trị blur, ghi chú "comment SVG". Số mục và mã còn lại giữ nguyên, nên có chỗ trống.
 > Môi trường trong toa **chưa có mẫu prompt đã thử**; khối mô tả đề xuất ở `PROMPT_GUIDE.md` §2.1 "Môi trường trong toa" (dạng B: một mô-đun một ảnh, nền xám nhạt).
 > REF: `ArtSource/_Reference/REF.png`.
@@ -35,7 +35,7 @@
 
 ## Nguyên tắc nền chung
 
-1. **REF là khuôn phong cách (DL-521); số đo REF1 không phải quy tắc.** REF1 chỉ lộ một góc nhỏ của cảnh (khoảng 1/3 một toa), ở một thời điểm, một góc máy. Số đo và mô tả REF1 nằm ở file `*_LOG.md` của từng thành phần, không dùng làm quy tắc.
+1. **REF là khuôn phong cách (DL-533); số đo REF1 không phải quy tắc.** REF1 chỉ lộ một góc nhỏ của cảnh (khoảng 1/3 một toa), ở một thời điểm, một góc máy. Số đo và mô tả REF1 nằm ở file `*_LOG.md` của từng thành phần, không dùng làm quy tắc.
 2. **Hai nguồn sự thật:**
    - REF quyết định **hình dáng và màu**.
    - Game (prefab, scene, code) quyết định **lưới, vị trí, số lượng, ID, collider, layer**.
@@ -54,7 +54,7 @@
 
 ## 1.1 Ngôn ngữ vẽ chung (đồng bộ với nhân vật)
 
-**Nhìn từ REF (DL-521: REF thắng chữ khi lệch).** Môi trường trong REF **mềm, hơi "painterly"** hơn nhân vật: mảng màu lớn có chuyển sắc rất nhẹ, góc bo tròn to,
+**Nhìn từ REF (DL-533: REF thắng chữ khi lệch).** Môi trường trong REF **mềm, hơi "painterly"** hơn nhân vật: mảng màu lớn có chuyển sắc rất nhẹ, góc bo tròn to,
 nét viền mảnh cùng tông (không đen), ít chi tiết nhỏ. Nhân vật thì phẳng hơn (cel-shading mềm). Bảng màu toa: tường tím nhạt (lavender-periwinkle), khung cửa
 tím chàm đậm bo tròn, đệm ghế đỏ san hô với gối tựa be ấm, cột vịn xám tím nhạt.
 

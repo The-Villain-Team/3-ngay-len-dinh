@@ -5,10 +5,10 @@ description: UI skinning for "3 Ngày lên đỉnh" — 9-slice UI kit, HUD, dia
 
 # Frontend: UI
 
-> Trạng thái: **KHUNG — chưa thử.** Vai trò theo workflow ChatGPT (DL-520) đã có; thông số chi tiết xây khi thử nghiệm.
+> Trạng thái: **KHUNG — chưa thử.** Vai trò theo workflow ChatGPT (DL-532) đã có; thông số chi tiết xây khi thử nghiệm.
 > Trước khi làm: đọc `.claude/skills/fe-common/SKILL.md`, `fe-common/PROMPT_GUIDE.md` và `Documentation/Design/FRONTEND_GUIDE.md` §1.1, §2–§4.
 
-## Đầu vào từ user (DL-523)
+## Đầu vào từ user (DL-535)
 Trước khi làm, **hỏi user template** (quy tắc: `fe-common/SKILL.md` mục "Đầu vào từ user"):
 - Màn hình / khối UI (mockup, 9-slice, bố cục HUD, hội thoại, suy nghĩ, toast, xác nhận, khung Focus View, PhotoMinigame, WorldText): `templates/UI_SCREEN_TEMPLATE.md`
 - Icon (minh họa và chức năng): `templates/UI_ICON_TEMPLATE.md`

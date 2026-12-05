@@ -1,9 +1,9 @@
 # Prompt, đánh giá, sửa, hậu kỳ (dùng chung mọi `fe-*`)
 
-> Workflow và phân vai: `Documentation/Design/FRONTEND_GUIDE.md` §1.1 (ai làm loại nào) và §4 (9 bước), DL-520.
+> Workflow và phân vai: `Documentation/Design/FRONTEND_GUIDE.md` §1.1 (ai làm loại nào) và §4 (9 bước), DL-532.
 > File này là **cách làm** từng bước Claude phụ trách: soạn gói prompt (bước 2), đánh giá (bước 4), prompt sửa, hậu kỳ (bước 6), ghi nhận (bước 9).
 > **Chuẩn so sánh:** `PROMPT_EXAMPLES.md` (3 prompt đã cho kết quả đúng vibe `REF.png`: nhân vật, cận cảnh đồ vật, cảnh nền). Cập nhật 2026-12-03 theo
-> các mẫu đó (DL-521). Mẫu nào **chưa thử** thì ghi rõ "chưa thử"; sau lần thử đầu sửa lại theo kết quả.
+> các mẫu đó (DL-533). Mẫu nào **chưa thử** thì ghi rõ "chưa thử"; sau lần thử đầu sửa lại theo kết quả.
 > Skill riêng (`fe-world-art`, `fe-ui`…) thêm phần đặc thù của loại mình (nội dung prompt, tiêu chí riêng, cách gắn).
 
 ## Mục lục
@@ -42,7 +42,7 @@
   Không viết lại cả prompt: prompt đang giữ được phong cách REF là tài sản. Quy tắc mới nhắc rõ "change ONLY … do not change anything else".
 
 **Điều không làm:** không dán khối phong cách chung từ ARTGUIDE (bảng 11 màu, "welcoming atmosphere"); không nhắc Unity/sprite; không giải thích cốt truyện.
-Khi ARTGUIDE (chữ) và `REF.png` (ảnh) khác nhau, prompt theo **REF** (DL-521; ví dụ tỉ lệ đầu, mặt không mũi/miệng — `fe-common` mục Phong cách).
+Khi ARTGUIDE (chữ) và `REF.png` (ảnh) khác nhau, prompt theo **REF** (DL-533; ví dụ tỉ lệ đầu, mặt không mũi/miệng — `fe-common` mục Phong cách).
 
 ---
 
@@ -154,7 +154,7 @@ TASK: The same character as in image 2, exactly the same design, colors and prop
 sitting on a bench seen from the side>, <góc nhìn: three-quarter view facing the viewer's LEFT>, on a plain flat light-grey background,
 portrait 2:3, with empty margin on all sides. Nothing cut off. No floor, no bench (draw only the character), no props, labels or swatches.
 ```
-Góc nhìn dùng trong game: **3/4 như cô gái REF** (PROVISIONAL, user 2026-12-03, DL-522; chỉnh khi làm sprite thật). Dáng ngồi: tham khảo cậu trai ngồi trong REF.
+Góc nhìn dùng trong game: **3/4 như cô gái REF** (PROVISIONAL, user 2026-12-03, DL-534; chỉnh khi làm sprite thật). Dáng ngồi: tham khảo cậu trai ngồi trong REF.
 
 **B. Mô-đun toa / ghế / tiền cảnh** (**chưa thử**):
 ```text
@@ -224,9 +224,9 @@ Thứ tự số không quan trọng, nhưng mỗi quy tắc nên nằm riêng m�
   ảnh cắt đã dùng trong prompt đạt → `ArtSource/_Reference/WorldArt/` (dòng dưới).
 - **Ảnh 3 (tuỳ chọn) = ảnh vật thật cần đúng kiểu dáng** (vd. vòng đeo tay, M4): câu đầu prompt nói "used ONLY as the shape reference"; xem "Viết để ChatGPT không phải đoán" (§0).
 - **Chuỗi tham chiếu:** REF → bảng thiết kế nhân vật đã duyệt → sprite các dáng, ảnh cận cảnh đồ vật của nhân vật đó. Không bỏ qua mắt xích đã duyệt.
-- Ảnh tham chiếu trong repo (DL-522): `ArtSource/_Reference/REF.png`; ảnh cắt từ REF để ở **`ArtSource/_Reference/WorldArt/`** (hiện có `Character_REF.png`:
+- Ảnh tham chiếu trong repo (DL-534): `ArtSource/_Reference/REF.png`; ảnh cắt từ REF để ở **`ArtSource/_Reference/WorldArt/`** (hiện có `Character_REF.png`:
   2 nhân vật cắt từ REF, nền tối). Ảnh cắt mới (toa, ghế…) đã dùng trong prompt đạt cũng lưu vào đây.
-- Kết quả thử (`fe-experiment\result\scene_d1_bao\chatgpt\Character_Result.png`, bảng Báo…) **chỉ là thử nghiệm, không phải bản chính thức** (DL-522); chỉ dùng
+- Kết quả thử (`fe-experiment\result\scene_d1_bao\chatgpt\Character_Result.png`, bảng Báo…) **chỉ là thử nghiệm, không phải bản chính thức** (DL-534); chỉ dùng
   để học cách viết prompt, không dùng làm ảnh 2 cho asset thật.
 
 ## 4. Đánh giá (bước 4)

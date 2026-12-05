@@ -1,7 +1,7 @@
 # CÔNG QUẢ EXPRESS — ART DIRECTION GUIDE
 
 > Chuyển từ `ARTGUIDE.docx` (2026-11-26), giữ nguyên nội dung. **Đây là bản chính** (`.docx` đã xoá); là **chuẩn phong cách** của
-> Frontend (DL-517). Ảnh tham chiếu "cảnh Ánh Dương đã duyệt" = `REF1.png`. Tóm tắt quy tắc cho Claude: `.claude/skills/fe-common/SKILL.md`.
+> Frontend (DL-531). Ảnh tham chiếu "cảnh Ánh Dương đã duyệt" = `REF1.png`. Tóm tắt quy tắc cho Claude: `.claude/skills/fe-common/SKILL.md`.
 
 **Version:** 1.0
 **Visual Direction:** Soft Cel-Shaded 2D — Stylized Realistic

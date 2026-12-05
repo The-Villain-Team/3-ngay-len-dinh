@@ -14,9 +14,10 @@ namespace CongQuaExpress.Systems
     /// <see cref="StorySystemsHost"/>. Same rules as Báo's and Quân's events (transitions only after <c>DialogueEnded</c> = Completed,
     /// recovery without retry, outcome written only after an accepted transfer).
     /// <list type="number">
-    /// <item><b>Trigger (DL-503, no fixed station):</b> he boards at any station after the one where Báo's and Quân's events were both
-    /// Done, but only while the player is <b>seated</b> and the train is not at the final station (there is still a station left
-    /// for his request). While the player stands he does not appear at all (no cameo); he comes as soon as the player sits again.
+    /// <item><b>Trigger (DL-526, user 2026-11-30; replaces DL-503's "later station" and DL-505's full car for him):</b> the chain is
+    /// Báo → Quân → worker. He comes as soon as Báo's and Quân's events are both Done and the player is <b>seated</b> (any seat, any car),
+    /// whatever the player chose, and not at the final station. While the player stands he does not appear (no cameo); he comes as soon
+    /// as the player sits again.
     /// Also: the girl's seat change is not running, the mode is Gameplay, nothing is locked, no dialogue runs, Investigate is closed.</item>
     /// <item>He enters the player's car at the nearest door and walks up to the player's seat.</item>
     /// <item><b>Request:</b> <c>D1_WORKER_INTRO</c>, then <c>D1_WORKER_REQUEST</c> ("Được", "Không", "Vết thương", "Băng gạc..." after
@@ -56,7 +57,6 @@ namespace CongQuaExpress.Systems
         private DialogueId? _nextDialogue;
         private DialogueId? _ourDialogue;
         private float _timer;
-        private int? _boardFromStation;
 
         public WorkerEventFlow(EventDirector director, IDialogueRunner runner, IStoryState story, IMeritLedger merit, SeatRegistry seats,
             IPlayer player, INpcMover mover, IInvestigateSession investigate, IGameState gameState, EventConfig config, TrainJourney journey,
@@ -101,11 +101,6 @@ namespace CongQuaExpress.Systems
 
         public void Tick(float deltaTime)
         {
-            if (!_boardFromStation.HasValue && Done(EventIds.QuanSeatRequest) && Done(EventIds.BaoSeatRequest))
-            {
-                _boardFromStation = (_journey != null ? _journey.CurrentStationIndex : 0) + 1;
-            }
-
             if (_nextDialogue.HasValue && !_runner.IsRunning && !_investigate.IsActive)
             {
                 DialogueId dialogue = _nextDialogue.Value;
@@ -163,13 +158,11 @@ namespace CongQuaExpress.Systems
             && (!_director.IsRegistered(EventIds.GirlSeatChange) || _director.GetState(EventIds.GirlSeatChange) != EventRunState.Running)
             && _gameState.CurrentMode == GameMode.Gameplay && !_gameState.InputLock.IsLocked && !_runner.IsRunning && !_investigate.IsActive;
 
-        /// <summary>DL-503: he boards only at a later station than the one where Quân's event ended, and never at the final station.</summary>
-        private bool StationLeft() =>
-            _boardFromStation.HasValue
-            && (_journey == null || (_journey.CurrentStationIndex >= _boardFromStation.Value && !_journey.IsAtFinalStation));
+        /// <summary>Never at the final station (no station left for his request).</summary>
+        private bool StationLeft() => _journey == null || !_journey.IsAtFinalStation;
 
-        // DL-505: he asks only when the player's car has no other free seat.
-        private bool PlayerSeated() => _player.CurrentSeat.HasValue && _seats.TryGetPlayerSeat(out _) && SeatRequestRule.PlayerCarIsFull(_seats);
+        // DL-526: any seat; the full-car rule (DL-505) no longer applies to him.
+        private bool PlayerSeated() => _player.CurrentSeat.HasValue && _seats.TryGetPlayerSeat(out _);
 
         private bool Done(string eventId) => !_director.IsRegistered(eventId) || _director.GetState(eventId) == EventRunState.Done;
 

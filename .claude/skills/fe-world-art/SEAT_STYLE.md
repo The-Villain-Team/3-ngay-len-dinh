@@ -6,12 +6,12 @@
 > Số liệu game (12 ghế, bước 1.0 unit, collider 0.9 × 1.95…) là **BASELINE FOR TESTING** lấy từ code/prefab; luôn đọc lại prefab trước khi làm (§2.1).
 > **Đã chốt (Art Lead, 2026-11-30):** Q1 băng liền · Q2 art ở object riêng, `Body` giữ collider và tắt hiển thị · Q10 giữ khung hover hiện tại · Q11 `y = 0` là đường chân người, đo ghế từ đáy ghế (Phần 3). Vẫn chưa thử trên sản phẩm.
 >
-> **Cập nhật 2026-12-03 (DL-520, DL-521):** ghế nay do **ChatGPT vẽ** từ prompt Claude viết. **Chưa có mẫu prompt đã thử cho ghế.** Cách làm: công thức
+> **Cập nhật 2026-12-03 (DL-532, DL-533):** ghế nay do **ChatGPT vẽ** từ prompt Claude viết. **Chưa có mẫu prompt đã thử cho ghế.** Cách làm: công thức
 > `fe-common/PROMPT_GUIDE.md` §0, khối "Môi trường trong toa" (§2.1: đệm đỏ san hô, gối tựa be ấm), định dạng B (nền xám nhạt), dòng ánh sáng §2.3;
 > "Look ONLY at the seats in image 1", không người ngồi, không bóng đổ. Băng liền (Q1): xin băng 2 chỗ và băng 4 chỗ **trong cùng một ảnh** (hai vật tách rời) để giống nhau, Claude cắt ra (`SKILL.md` §4.3).
 > Các quyết định Q1/Q2/Q10/Q11, số đo game và lỗi SE1–SE20 (chấm bằng mắt) giữ nguyên. Chấm ảnh ChatGPT: mã KT1–KT8 / PC1–PC6 (`PROMPT_GUIDE.md` §4), bẫy GB1–GB12 (§8).
 >
-> **Gỡ 2026-12-03 (theo user, DL-522):** phần vẽ SVG dự phòng (quy trình vẽ §2.2 bước 1–6, công cụ đo §2.3, cổng IoU/ΔE/onion/lượng bóng/điểm tổng ở §2.4, quy ước `data-part` §1.10, `data-light`, comment SVG, mask REF). Bản cũ nằm trong lịch sử Git. Số mục và mã lỗi **không đánh lại**; mục đã gỡ để trống số.
+> **Gỡ 2026-12-03 (theo user, DL-534):** phần vẽ SVG dự phòng (quy trình vẽ §2.2 bước 1–6, công cụ đo §2.3, cổng IoU/ΔE/onion/lượng bóng/điểm tổng ở §2.4, quy ước `data-part` §1.10, `data-light`, comment SVG, mask REF). Bản cũ nằm trong lịch sử Git. Số mục và mã lỗi **không đánh lại**; mục đã gỡ để trống số.
 
 ## Bản đồ file
 
@@ -301,7 +301,7 @@ Nên bắt đầu bằng **một cụm mẫu chung với toa**: băng ghế 4 ch
 ### Bước 0. Kiểm kê
 
 Lập bảng theo DANH MỤC CHUNG, ghi vào brief của mô-đun. Mỗi dòng: **tên loại cụ thể** + chi tiết nhỏ + ghi chú. Điểm xuất phát: `SEAT_LOG.md` §1 (phải đo lại).
-**Đầu vào user (DL-523):** template `templates/SEAT_TEMPLATE.md` đã điền (hỏi user trước); ý trong mục C/D của template chạm câu hỏi mở Phần 3 → vẫn hỏi chốt. Dùng bảng này để viết prompt và để chấm ảnh (đủ bộ phận chưa).
+**Đầu vào user (DL-535):** template `templates/SEAT_TEMPLATE.md` đã điền (hỏi user trước); ý trong mục C/D của template chạm câu hỏi mở Phần 3 → vẫn hỏi chốt. Dùng bảng này để viết prompt và để chấm ảnh (đủ bộ phận chưa).
 
 **Hồ sơ mô-đun** (đầu bảng):
 - tên mô-đun, tiền tố file (`SEAT_`…), loại (băng 2 chỗ / băng 4 chỗ / ghế trang trí / bóng hành khách / gối tựa hoặc vách chắn nếu tách riêng)

@@ -1,6 +1,6 @@
 # Investigate Character (đồ họa B): phong cách, quy trình, khung prompt, cổng kiểm tra
 
-> File phụ của `fe-world-art/SKILL.md` (Phần 7). Trạng thái 2026-12-05 (DL-524):
+> File phụ của `fe-world-art/SKILL.md` (Phần 7). Trạng thái 2026-12-05 (DL-536):
 > - **Đồ họa B = ink graphic novel, mức semi-realistic** (team duyệt, CONFIRMED). Ảnh mốc: `ArtSource/_Reference/WorldArt/InvestigateCharacter_REF.png`
 >   (Báo, đồ họa B, user duyệt 2026-12-05); prompt đã đạt + đầu vào mẫu: `InvestigateCharacter_REF.prompt.md` cùng thư mục.
 > - **Bảng đầu vào riêng cho từng nhân vật** (`templates/INVESTIGATE_CHARACTER_TEMPLATE.md`): CONFIRMED (user); các ô là bản đầu (PROPOSED).

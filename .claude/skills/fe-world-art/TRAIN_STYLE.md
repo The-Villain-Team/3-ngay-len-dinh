@@ -5,9 +5,9 @@
 > Các ngưỡng là điểm khởi đầu; Art Lead chốt sau khi thử một cụm mẫu (§2.2).
 > Số liệu game (32 đơn vị, 12 ghế…) là **BASELINE FOR TESTING** lấy từ code/prefab; luôn đọc lại prefab trước khi làm (§2.1).
 >
-> **Cập nhật 2026-12-03 (DL-520, DL-521, DL-522):** mô-đun toa nay do **ChatGPT vẽ** từ prompt Claude viết; Claude chấm (mã KT1–KT8 / PC1–PC6 ở
+> **Cập nhật 2026-12-03 (DL-532, DL-533, DL-534):** mô-đun toa nay do **ChatGPT vẽ** từ prompt Claude viết; Claude chấm (mã KT1–KT8 / PC1–PC6 ở
 > `fe-common/PROMPT_GUIDE.md` §4, bẫy GB1–GB12 ở §8), yêu cầu sửa, hậu xử lý PNG và gắn Unity. **Chưa có mẫu prompt đã thử cho toa.** Cách viết prompt: §2.2 bước 4.
-> Phần dự phòng vẽ SVG đã bỏ theo user (DL-522), còn trong lịch sử Git: §1.10 (quy ước `data-part`), §2.2 bước 2 (mask REF) và bước 3 (đo màu bằng script),
+> Phần dự phòng vẽ SVG đã bỏ theo user (DL-534), còn trong lịch sử Git: §1.10 (quy ước `data-part`), §2.2 bước 2 (mask REF) và bước 3 (đo màu bằng script),
 > §2.3 (công cụ đo), các cổng IoU/ΔE/onion/lượng bóng/điểm tổng ở §2.4. Số mục và mã còn lại giữ nguyên, nên có chỗ trống.
 
 ## Bản đồ file
@@ -275,7 +275,7 @@ Nên bắt đầu bằng **một cụm mẫu**: một cửa sổ + một đoạn
 ### Bước 0. Kiểm kê (trước khi viết prompt)
 
 Lập bảng theo DANH MỤC CHUNG, ghi vào brief của mô-đun. Mỗi dòng: **tên loại cụ thể** + chi tiết nhỏ + ghi chú. Điểm xuất phát: `TRAIN_LOG.md` §1 (chỉ tham khảo).
-**Đầu vào user (DL-523):** template `templates/TRAIN_TEMPLATE.md` đã điền (hỏi user trước); mô tả cảm nhận trong đó quyết định màu/vật liệu/kiểu dáng, Claude quy ra các dòng kiểm kê.
+**Đầu vào user (DL-535):** template `templates/TRAIN_TEMPLATE.md` đã điền (hỏi user trước); mô tả cảm nhận trong đó quyết định màu/vật liệu/kiểu dáng, Claude quy ra các dòng kiểm kê.
 
 **Hồ sơ mô-đun** (đầu bảng):
 - tên mô-đun, tiền tố file (`TRN_`…), loại (tile/đơn)

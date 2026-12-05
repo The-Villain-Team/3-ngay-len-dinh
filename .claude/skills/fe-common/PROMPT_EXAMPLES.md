@@ -1,10 +1,10 @@
 # Prompt mẫu đã chứng minh (thử nghiệm ChatGPT, trước 2026-12-03)
 
-> Ba prompt dưới đây do user dùng (soạn cùng Claude Desktop) để thử ChatGPT; kết quả đạt vibe của `REF.png` và là lý do chọn workflow ChatGPT (DL-520).
+> Ba prompt dưới đây do user dùng (soạn cùng Claude Desktop) để thử ChatGPT; kết quả đạt vibe của `REF.png` và là lý do chọn workflow ChatGPT (DL-532).
 > **Đây là chuẩn để so:** prompt mới cho cùng loại asset phải giữ cấu trúc và các câu then chốt của mẫu tương ứng (`PROMPT_GUIDE.md` §0, §2).
 > Ảnh nằm ngoài repo: `D:\Project\3ngaylendinh\fe-experiment\result\scene_d1_bao\chatgpt\` (gọi tắt `chatgpt\`).
 > Prompt giữ **nguyên văn** (kể cả tên "REF1" = `REF.png`). Không sửa mẫu; muốn cải tiến thì thêm mẫu mới có kết quả kèm theo.
-> **Kết quả thử chỉ là thử nghiệm, không phải thiết kế chính thức (DL-522):** bảng Báo ở M1 chưa được duyệt; trong M2 nó đóng vai "thiết kế đã duyệt" chỉ để thử.
+> **Kết quả thử chỉ là thử nghiệm, không phải thiết kế chính thức (DL-534):** bảng Báo ở M1 chưa được duyệt; trong M2 nó đóng vai "thiết kế đã duyệt" chỉ để thử.
 > Với asset thật, ảnh 2 phải là thiết kế **user đã duyệt**; mỗi thành phần sẽ còn tinh chỉnh khi làm thật.
 > **Thêm 2026-12-03: M4** = bản làm thật đầu tiên của nhân vật (Báo, 5 vòng, user duyệt tạm), có khối quy tắc bắt buộc, tuổi, đồng bộ/thực tế 3 góc. **Nhân vật mới dùng M4 làm mẫu chuẩn** (M1 là bản gốc để hiểu lịch sử).
 
@@ -13,7 +13,7 @@
 | M1 | Nhân vật: bảng thiết kế (character sheet) | `chatgpt\REF.png` + `chatgpt\Character_REF.png` (2 nhân vật cắt từ REF) | `chatgpt\Character_Result.png` | 1536×1024, RGB không alpha, nền xám nhạt phẳng |
 | M2 | Ảnh cận cảnh đồ vật điều tra | `chatgpt\REF.png` + `chatgpt\Character_Result.png` (bảng thiết kế Báo) | `chatgpt\Investigate_Result.png` | 1254×1254, RGB, tràn khung |
 | M3 | Cảnh ngoài cửa sổ (panorama) | `chatgpt\REF.png` | `chatgpt\Background_Result.png` | 1536×1024, RGB, tràn khung |
-| M5 | Nhân vật ở **đồ họa B** (màn investigate: ink graphic novel, semi-realistic), toàn thân — Báo v3, **user duyệt 2026-12-05** (DL-524) | `ArtSource\WorldArt\Characters\NPC_BAO_Sheet.png` + ảnh thử S3_L2 | `ArtSource\_Reference\WorldArt\InvestigateCharacter_REF.png`; prompt nguyên văn ở `.prompt.md` cùng tên (không chép lại ở đây) | 1024×1536, RGB, nền xám nhạt phẳng |
+| M5 | Nhân vật ở **đồ họa B** (màn investigate: ink graphic novel, semi-realistic), toàn thân — Báo v3, **user duyệt 2026-12-05** (DL-536) | `ArtSource\WorldArt\Characters\NPC_BAO_Sheet.png` + ảnh thử S3_L2 | `ArtSource\_Reference\WorldArt\InvestigateCharacter_REF.png`; prompt nguyên văn ở `.prompt.md` cùng tên (không chép lại ở đây) | 1024×1536, RGB, nền xám nhạt phẳng |
 | M4 | Nhân vật: bảng thiết kế **chặt** (quy tắc bắt buộc, tuổi, đồng bộ/thực tế 3 góc) — Báo vòng 5, **user duyệt tạm 2026-12-03** | `ArtSource\_Reference\REF.png` + `ArtSource\_Reference\WorldArt\Character_REF.png` + ảnh vật mẫu (vòng đeo tay) | `fe-experiment\work\char_bao\GPT_05.png` | 1536×1024, RGB, nền xám nhạt phẳng |
 
 ---

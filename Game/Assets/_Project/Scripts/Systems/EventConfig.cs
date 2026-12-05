@@ -62,8 +62,18 @@ namespace CongQuaExpress.Systems
         /// <summary>Used when no configuration is given.</summary>
         public const float DefaultGirlStandOffsetX = -0.8f;
 
+        [Header("Day 3: the kid with the phone game")]
+        [Tooltip("The kid's bump scene starts when the player comes this close on x to him (world units). PROPOSED, DL-527.")]
+        [SerializeField] private TunedFloat _gamerKidRangeX =
+            new TunedFloat(DefaultGamerKidRangeX, ConfigValueStatus.Proposed, "User 2026-11-30: walking past the kid bumps him (range PROPOSED)");
+
         /// <summary>Used when no configuration is given.</summary>
         public const float DefaultKhangSceneRangeX = 2.5f;
+
+        /// <summary>Used when no configuration is given.</summary>
+        public const float DefaultGamerKidRangeX = 1.2f;
+
+        public TunedFloat GamerKidRangeX => _gamerKidRangeX;
 
         public TunedFloat KhangSceneRangeX => _khangSceneRangeX;
 

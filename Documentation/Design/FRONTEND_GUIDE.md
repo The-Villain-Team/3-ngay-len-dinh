@@ -1,12 +1,12 @@
 # Frontend Guide (Art, UI, phần hiển thị)
 
-> Nguồn tham chiếu chung cho cả team Frontend. Quyết định: **DL-514 – DL-517** (`DECISION_LOG.md` § 24) và **DL-520 – DL-522** (§ 25).
-> **Phong cách chuẩn: `Documentation/Design/ARTGUIDE.md`** (ảnh mẫu `ArtSource/_Reference/REF.png`, tài liệu cũ gọi `REF1.png` = cảnh Ánh Dương đã duyệt), DL-517. Khi chữ và ảnh khác nhau ở cái nhìn thấy được, **REF thắng** (DL-521).
+> Nguồn tham chiếu chung cho cả team Frontend. Quyết định: **DL-528 – DL-531** (`DECISION_LOG.md` § 24) và **DL-532 – DL-534** (§ 25).
+> **Phong cách chuẩn: `Documentation/Design/ARTGUIDE.md`** (ảnh mẫu `ArtSource/_Reference/REF.png`, tài liệu cũ gọi `REF1.png` = cảnh Ánh Dương đã duyệt), DL-531. Khi chữ và ảnh khác nhau ở cái nhìn thấy được, **REF thắng** (DL-533).
 > Frontend làm **song song** với Backend; DL-104 (greybox) và DL-218 (UI chức năng) chỉ áp dụng cho phần Backend Prototype 1.
 > Người chốt: user (Art Lead). Mục nào ghi PROPOSED / TBD là chưa chốt, cần hỏi Art Lead trước khi đổi.
 > Skill đi kèm: `.claude/skills/fe-*` (đọc `fe-common` trước).
-> **Từ 2026-12-03 (DL-520): ChatGPT là người vẽ chính, Claude Code soạn prompt, đánh giá, hậu kỳ và đưa vào game** (§1.1, §4).
-> Các skill `fe-*` và file `.md` phụ trợ đã chuyển theo workflow này (2026-12-03); phần vẽ SVG dự phòng của WorldArt đã bỏ (DL-522). SVG chỉ còn cho loại Claude tự làm (**C**, **GPT→C**, ví dụ UI Kit, icon chức năng). Chỗ nào còn nói "Claude vẽ SVG" như cách chính thì §1.1 và §4 thắng.
+> **Từ 2026-12-03 (DL-532): ChatGPT là người vẽ chính, Claude Code soạn prompt, đánh giá, hậu kỳ và đưa vào game** (§1.1, §4).
+> Các skill `fe-*` và file `.md` phụ trợ đã chuyển theo workflow này (2026-12-03); phần vẽ SVG dự phòng của WorldArt đã bỏ (DL-534). SVG chỉ còn cho loại Claude tự làm (**C**, **GPT→C**, ví dụ UI Kit, icon chức năng). Chỗ nào còn nói "Claude vẽ SVG" như cách chính thì §1.1 và §4 thắng.
 
 ## Mục lục
 1. [Phạm vi: 5 nhóm Frontend](#1-phạm-vi-5-nhóm-frontend) (§1.1 ai làm loại nào) · 2. [Cấu trúc thư mục](#2-cấu-trúc-thư-mục) ·
@@ -31,14 +31,14 @@ Không thuộc Frontend: âm thanh; nội dung chữ (`Data/Dialogue/*.json`); l
 
 ### 1.1 Ai làm loại nào (ChatGPT hay Claude Code)
 
-CONFIRMED (user, 2026-12-03, DL-520), có thể chỉnh khi làm thực tế. Dòng ghi **TBD** chưa chốt (§7).
+CONFIRMED (user, 2026-12-03, DL-532), có thể chỉnh khi làm thực tế. Dòng ghi **TBD** chưa chốt (§7).
 **GPT** = ChatGPT vẽ, Claude hậu kỳ + gắn · **GPT→C** = ChatGPT vẽ mẫu/thiết kế, Claude dựng bản dùng trong game ·
 **C** = Claude làm hết · Ảnh "chỉ tham chiếu" không gắn vào game.
 
 | Nhóm | Loại FE | Ai | Lưu ý khi đưa vào Unity |
 |---|---|---|---|
 | WorldArt | Concept cảnh / key art (như REF) | GPT | Chỉ tham chiếu |
-| WorldArt | Characters `Stand`, `Sit` | GPT | Claude scale theo chiều cao nhân vật (thang người lớn 3.3 hay ~2.47 unit: **TBD**, §7); góc 3/4 (PROVISIONAL, DL-522); nếu sau này lật ngang (`flipX`, chưa quyết) thì chi tiết lệch một bên sẽ đổi bên; `Sit` đính ảnh `Stand` đã duyệt làm tham chiếu; dáng ngồi cần sửa code nhỏ |
+| WorldArt | Characters `Stand`, `Sit` | GPT | Claude scale theo chiều cao nhân vật (thang người lớn 3.3 hay ~2.47 unit: **TBD**, §7); góc 3/4 (PROVISIONAL, DL-534); nếu sau này lật ngang (`flipX`, chưa quyết) thì chi tiết lệch một bên sẽ đổi bên; `Sit` đính ảnh `Stand` đã duyệt làm tham chiếu; dáng ngồi cần sửa code nhỏ |
 | WorldArt | Characters nhiều khung (đi, cử chỉ) | **TBD** (§7) | Hướng user nghiêng: frame-by-frame do ChatGPT vẽ |
 | WorldArt | NPC đám đông | GPT | Đang tạo bằng code (§4.1) |
 | WorldArt | Train: tường, cửa sổ, cửa, khớp nối (mô-đun) | GPT | Claude cắt, scale đúng prefab, khoét lỗ cửa sổ, ghép liền mép |
@@ -47,7 +47,7 @@ CONFIRMED (user, 2026-12-03, DL-520), có thể chỉnh khi làm thực tế. D�
 | WorldArt | Foreground | GPT | Không che nhân vật/vùng click |
 | WorldArt | Backgrounds (lớp parallax) | GPT | Ảnh GPT nhỏ hơn màn hình → ghép/phóng to; cuộn cần mép lặp liền |
 | WorldArt | InvestigateSpots | GPT | Khớp `region` JSON (Claude đo, không sửa JSON); cùng độ nổi |
-| WorldArt | Investigate: nhân vật ở **đồ họa B** (ink graphic novel, semi-realistic; DL-524) | GPT | Ảnh riêng, không phải sprite A; cách hiển thị trong Focus View và ô `region` trên ảnh B cần sửa code/UI (**TBD**, §7) |
+| WorldArt | Investigate: nhân vật ở **đồ họa B** (ink graphic novel, semi-realistic; DL-536) | GPT | Ảnh riêng, không phải sprite A; cách hiển thị trong Focus View và ô `region` trên ảnh B cần sửa code/UI (**TBD**, §7) |
 | WorldArt | Investigate: nền đồ họa B, cận cảnh đồ họa B | GPT | **TBD** (§7): nền riêng từng nhân vật hay dùng chung đang thử |
 | UI | Mockup màn hình UI | GPT | Chỉ tham chiếu |
 | UI | UI Kit 9-slice (panel, nút, khung, ô phím) | GPT→C | Claude vẽ SVG chính xác theo mockup (viền đều, nền trong suốt sạch) |
@@ -71,7 +71,7 @@ Có **hai cây giống hệt nhau**: một cây cho file dùng trong game, một
 ```
 3-ngay-len-dinh/                         (gốc repo)
 ├── ArtSource/                           ← FILE GỐC (.png ChatGPT + .prompt.md, .svg…), Unity KHÔNG đọc, chia sẻ qua Git
-│   ├── _Reference/                      MỌI ảnh reference (DL-522): REF.png (khuôn phong cách) + thư mục con theo nhóm
+│   ├── _Reference/                      MỌI ảnh reference (DL-534): REF.png (khuôn phong cách) + thư mục con theo nhóm
 │   │   └── WorldArt/ (Character_REF.png…), UI/… ảnh cắt từ REF / ảnh tham chiếu dùng trong prompt. Thêm reference mới: bỏ vào đây,
 │   │                                    tên mô tả rõ (ngoại lệ, không theo quy tắc tên §3); ghi một dòng trong _Reference/README.md
 │   └── (cùng cấu trúc với Frontend/ bên dưới)
@@ -111,7 +111,7 @@ Có **hai cây giống hệt nhau**: một cây cho file dùng trong game, một
 Quy định về cấu trúc:
 - **Code (`.cs`) không nằm trong `Frontend/`**, vẫn ở `Scripts/`. **Prefab logic** vẫn ở `Prefabs/` (chỉ đổi ảnh bên trong).
 - File cũ (`Art/Placeholder/WhiteSquare.png` = hình greybox, `UI/Fonts/LiberationSans-Vietnamese SDF.asset` = font đang dùng)
-  **giữ nguyên chỗ**. Hai thư mục trống `Art/Characters`, `Art/Environments` đã xoá (DL-516). Nếu muốn dời vào `Frontend/` thì dời **trong Unity Editor** (không vỡ liên kết), một lần, có báo trước.
+  **giữ nguyên chỗ**. Hai thư mục trống `Art/Characters`, `Art/Environments` đã xoá (DL-530). Nếu muốn dời vào `Frontend/` thì dời **trong Unity Editor** (không vỡ liên kết), một lần, có báo trước.
 - Thư mục trống có file `.gitkeep` để Git giữ lại. Khi đã có file thật thì có thể để nguyên `.gitkeep`.
 - Thêm loại FE mới: Art Lead báo → cập nhật tài liệu này + tạo thư mục ở **cả hai cây**.
 
@@ -152,7 +152,7 @@ NPC đám đông: `CROWD_<Kiểu>_<Biến thể>` (TBD).
 
 ## 4. Quy trình đưa asset vào game
 
-CONFIRMED (user, 2026-12-03, DL-520). Workflow tổng quát. **Khi làm từng loại FE / từng thành phần chắc chắn sẽ phát sinh điều cần tinh chỉnh** (DL-522):
+CONFIRMED (user, 2026-12-03, DL-532). Workflow tổng quát. **Khi làm từng loại FE / từng thành phần chắc chắn sẽ phát sinh điều cần tinh chỉnh** (DL-534):
 chỉnh workflow/prompt cho loại đó, ghi điều mới vào skill hoặc file phụ của nó (và `PROMPT_EXAMPLES.md` nếu có prompt đạt mới), quyết định lớn thì hỏi user.
 
 **Phân vai:**
@@ -175,11 +175,11 @@ chỉnh workflow/prompt cho loại đó, ghi điều mới vào skill hoặc fil
 9. Claude  GHI NHẬN   lưu prompt đạt; bẫy mới vào file .md phụ trợ của skill tương ứng
 ```
 
-**Template đầu vào (bước 0, DL-523):** mỗi loại / thành phần FE có một template ở `.claude/skills/fe-*/templates/` (mục lục + quy tắc: `fe-common/SKILL.md`
+**Template đầu vào (bước 0, DL-535):** mỗi loại / thành phần FE có một template ở `.claude/skills/fe-*/templates/` (mục lục + quy tắc: `fe-common/SKILL.md`
 mục "Đầu vào từ user"). Template có thể thêm/sửa ô khi làm thật.
 
 **Gói prompt (bước 2)** gồm: prompt chính tiếng Anh + tóm tắt tiếng Việt 2–3 dòng · bảng "Từ template → prompt" · danh sách ảnh tham chiếu cần đính kèm (tên file) · tiêu chí đạt.
-Prompt viết theo **công thức rút từ 3 lần thử đạt** (DL-521): phong cách đi bằng **ảnh** (REF + ảnh cắt/asset đã duyệt cùng loại) + danh sách thuộc tính
+Prompt viết theo **công thức rút từ 3 lần thử đạt** (DL-533): phong cách đi bằng **ảnh** (REF + ảnh cắt/asset đã duyệt cùng loại) + danh sách thuộc tính
 nhìn thấy được, không dán chữ art bible; nội dung khoá bằng thẻ (màu tên + HEX, trái/phải); định dạng giao (vật lẻ: **nền xám nhạt phẳng**, Claude tách nền);
 ánh sáng trung tính; cấm chữ. Chi tiết: `.claude/skills/fe-common/PROMPT_GUIDE.md`; prompt mẫu nguyên văn: `PROMPT_EXAMPLES.md` (M1 nhân vật, M2 cận cảnh, M3 cảnh ngoài).
 
@@ -189,13 +189,13 @@ nhìn thấy được, không dán chữ art bible; nội dung khoá bằng th�
 - *Phong cách*: đúng art bible/REF, cùng kiểu vẽ với asset đã duyệt, không bịa chi tiết ngoài GDD. Claude chấm trước, **user quyết**.
 - Prompt sửa nêu cụ thể chỗ sai và yêu cầu giữ nguyên phần còn lại.
 
-**Lưu file** (DL-520):
+**Lưu file** (DL-532):
 
 | Thứ | Ở đâu |
 |---|---|
 | Ảnh nháp, các vòng sửa | ngoài repo: `fe-experiment\work\<asset>\` |
 | Ảnh gốc ChatGPT **đã duyệt** + prompt đạt (`<cùng tên>.prompt.md`) | `ArtSource/<Nhóm>/<Loại>/` (Git) |
-| File gốc SVG của loại Claude tự vẽ (**C**, **GPT→C**) | `ArtSource/<Nhóm>/<Loại>/` (DL-514 vẫn áp dụng cho các loại này) |
+| File gốc SVG của loại Claude tự vẽ (**C**, **GPT→C**) | `ArtSource/<Nhóm>/<Loại>/` (DL-528 vẫn áp dụng cho các loại này) |
 | PNG đã hậu kỳ dùng trong game | `Game/Assets/_Project/Frontend/<Nhóm>/<Loại>/` |
 
 Ảnh gốc ChatGPT và PNG game cùng tên theo §3, khác thư mục: ảnh gốc là bản tải về (chưa hậu kỳ), PNG game là bản đã hậu kỳ.
@@ -225,7 +225,7 @@ Thông số riêng từng loại (kích thước, prompt mẫu, cách hậu kỳ
 ### 4.1 Hình do code vẽ (không thay được chỉ bằng đổi ảnh)
 
 Các chỗ dưới đây tạo hình/màu **bằng code**, không lấy từ prefab. Làm tới loại nào thì **xin user duyệt sửa code nhỏ**
-(thêm ô gắn sprite / màu / font trên component) trước khi thay art. Danh sách kiểm tra ngày 2026-11-26 (DL-516).
+(thêm ô gắn sprite / màu / font trên component) trước khi thay art. Danh sách kiểm tra ngày 2026-11-26 (DL-530).
 
 | Loại FE | Script | Hiện tại |
 |---|---|---|
@@ -236,7 +236,7 @@ Các chỗ dưới đây tạo hình/màu **bằng code**, không lấy từ pre
 | WorldArt/Characters (đám đông) | `Scripts/Systems/StorySystemsHost.cs` | NPC đám đông tạo bằng code, màu xám viết cứng |
 
 Không cần sửa (với đồ họa A): `Scripts/UI/InvestigateStage.cs` chỉ sao chép sprite của NPC nên tự đổi theo art mới.
-Nếu dùng **đồ họa B** ở màn investigate (DL-524), cách này không còn đủ: cần hiển thị ảnh B riêng và đặt ô `region` theo ảnh B (§7, cần duyệt sửa code).
+Nếu dùng **đồ họa B** ở màn investigate (DL-536), cách này không còn đủ: cần hiển thị ảnh B riêng và đặt ô `region` theo ảnh B (§7, cần duyệt sửa code).
 Không thuộc Frontend: `Scripts/DevTools/DevPanel.cs` (công cụ test).
 
 ## 5. Quy định chung
@@ -253,7 +253,7 @@ Không thuộc Frontend: `Scripts/DevTools/DevPanel.cs` (công cụ test).
 ## 6. Làm song song trong team
 
 CONFIRMED (user, 2026-11-26): **chưa có thứ tự làm chung**; mỗi người làm song song phần được Art Lead giao.
-**Hiện tại Art Lead là người duy nhất làm Frontend** (DL-517); khi có phân công sẽ thêm bảng "ai giữ thư mục nào" vào mục này.
+**Hiện tại Art Lead là người duy nhất làm Frontend** (DL-531); khi có phân công sẽ thêm bảng "ai giữ thư mục nào" vào mục này.
 
 Để làm song song không đụng nhau (PROPOSED):
 - Mỗi người **sở hữu thư mục con** được giao (ví dụ A: `WorldArt/Characters`, B: `UI/Kit`).
@@ -271,12 +271,12 @@ Danh sách chưa chốt của Frontend nằm **ở mục này** (chưa chép san
   không vẽ sẵn ánh sáng vào ảnh tĩnh, vì ánh sáng ảnh hưởng nhiều loại FE. Cần thử xem Unity có tái tạo được ánh sáng của art bible không.
   Tạm thời: prompt ChatGPT dùng dòng ánh sáng trung tính (`PROMPT_GUIDE.md` §2.3): sáng đều, mềm, không bóng đổ, không vệt nắng, không phản chiếu.
   Vì vậy ảnh ra phẳng và trời tươi hơn REF (REF có lớp nắng/bloom): phần đó chờ `fe-lighting-fx`.
-- **Độ phân giải cảnh ngoài** (1536 px ≈ thiếu 2.5 lần cho @2x): phóng to / chấp nhận mềm / ghép nhiều ảnh — quyết khi làm thật (DL-522).
+- **Độ phân giải cảnh ngoài** (1536 px ≈ thiếu 2.5 lần cho @2x): phóng to / chấp nhận mềm / ghép nhiều ảnh — quyết khi làm thật (DL-534).
 - Tên file bảng thiết kế nhân vật: đề xuất `<NPC_ID>_Sheet.png` (PROPOSED).
-- Đã trả lời (DL-522): kết quả thử ChatGPT chỉ là thử nghiệm · sprite nhân vật góc **3/4** như REF (PROVISIONAL) · ảnh cắt tham chiếu ở `ArtSource/_Reference/WorldArt/`.
+- Đã trả lời (DL-534): kết quả thử ChatGPT chỉ là thử nghiệm · sprite nhân vật góc **3/4** như REF (PROVISIONAL) · ảnh cắt tham chiếu ở `ArtSource/_Reference/WorldArt/`.
 - **Animation (TBD, thử khi xây `fe-animation`):** user nghiêng về **frame-by-frame do ChatGPT vẽ** (không rigging). Còn mở: số khung/giây,
   số khung mỗi chuyển động, có dùng chung "khuôn chuyển động" cho mọi nhân vật được không.
-- **Investigate đồ họa B (DL-524):** (1) nền màn investigate: riêng từng nhân vật hay một nền chung (đang thử); (2) cận cảnh đồ họa B (chưa có prompt);
+- **Investigate đồ họa B (DL-536):** (1) nền màn investigate: riêng từng nhân vật hay một nền chung (đang thử); (2) cận cảnh đồ họa B (chưa có prompt);
   (3) hiển thị ảnh B và ô `region` trên ảnh B trong Focus View (cần sửa code/UI); (4) pose, animation, juice, chuyển A ↔ B; (5) tên file (đề xuất `<NPC_ID>_Investigate.png`, PROPOSED).
   Chi tiết: `fe-world-art/INVESTIGATE_CHARACTER_STYLE.md` Phần 3.
 - Đổi font Liberation Sans (DL-454) sang Nunito.

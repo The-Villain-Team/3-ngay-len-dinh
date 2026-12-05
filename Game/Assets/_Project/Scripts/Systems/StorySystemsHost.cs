@@ -57,6 +57,8 @@ namespace CongQuaExpress.Systems
         private NpcActor _khangActor;
         private bool _khangInteractable;
         private NpcActor _hoaMaiActor;
+        private NpcActor _gamerKidActor;
+        private bool _gamerKidInteractable;
         private bool _hoaMaiInteractable;
         private SpriteRenderer _crowdTemplate;
         private readonly List<GameObject> _crowd = new List<GameObject>();
@@ -108,6 +110,9 @@ namespace CongQuaExpress.Systems
 
         /// <summary>Null when the scene has no Anh Hưng (DL-517).</summary>
         public ClockMinigameFlow ClockMinigame { get; private set; }
+
+        /// <summary>Null when the scene has no gamer kid (DL-527).</summary>
+        public GamerKidFlow GamerKid { get; private set; }
 
         /// <summary>True from the start of a day change until the new scene has loaded.</summary>
         public bool IsChangingDay { get; private set; }
@@ -254,6 +259,8 @@ namespace CongQuaExpress.Systems
 
         private bool IsDayTwo() => CurrentDay == 2;
 
+        private bool IsDayThree() => CurrentDay == 3;
+
         /// <summary>Shows only the NPCs of the current day (<see cref="DayRoster"/>, DL-517), through the mover.</summary>
         private void ApplyDayRoster()
         {
@@ -331,6 +338,8 @@ namespace CongQuaExpress.Systems
             {
                 _focusView.Bind(Investigate, sets, _investigateStage, _thoughtView);
             }
+
+            BuildPictures(sets);
 
             if (_router != null)
             {
@@ -411,6 +420,7 @@ namespace CongQuaExpress.Systems
             }
 
             BuildDayTwo();
+            BuildDayThree();
 
             if (BaoEvent != null) { BaoEvent.StartAllowed = IsDayOne; }
             if (QuanEvent != null) { QuanEvent.StartAllowed = IsDayOne; }
@@ -424,6 +434,52 @@ namespace CongQuaExpress.Systems
                 _transitionLock = _gameStateHost.GameState.InputLock.Acquire(InputLockReason.Transition, this);
                 DayView().ShowThenFadeOut(DayRules.Title(CurrentDay), DayRules.Subtitle(CurrentDay), ReleaseTransitionLock);
             }
+        }
+
+        /// <summary>
+        /// DL-526: pictures above the dialogue box: the running dialogue node's <c>image</c>, else the <c>image</c> of the Investigate spot
+        /// just completed while its thought is on screen (e.g. Chú Trần's notebook, Cô Hạnh's bag).
+        /// </summary>
+        private void BuildPictures(IReadOnlyList<InvestigateSet> sets)
+        {
+            if (_dialogueView == null)
+            {
+                return;
+            }
+
+            var spotImages = new Dictionary<string, string>();
+            foreach (InvestigateSet set in sets)
+            {
+                foreach (SpotDefinition spot in set.Spots)
+                {
+                    if (spot.Image != null)
+                    {
+                        spotImages[set.Npc + "/" + spot.Id] = spot.Image;
+                    }
+                }
+            }
+
+            string spotImage = null;
+            NpcId? investigated = null;
+            Investigate.Started += npc => investigated = npc;
+            Investigate.SpotCompleted += result =>
+                spotImage = investigated.HasValue && spotImages.TryGetValue(investigated.Value + "/" + result.SpotId, out string key) ? key : null;
+            Investigate.Exited += _ => spotImage = null;
+            if (_thoughtView != null)
+            {
+                _thoughtView.Closed += () => spotImage = null;
+            }
+
+            Canvas canvas = _dialogueView.GetComponentInParent<Canvas>(true);
+            DialogueImageView.Create(canvas != null ? canvas.rootCanvas.transform : _dialogueView.transform.parent, () =>
+            {
+                if (Runner != null && Runner.IsRunning)
+                {
+                    return Runner.CurrentNode != null ? Runner.CurrentNode.Image : null;
+                }
+
+                return spotImage != null && _thoughtView != null && _thoughtView.IsShowing ? spotImage : null;
+            });
         }
 
         /// <summary>Day 2 (DL-517): the four seat requests, Khang's scene and Anh Hưng's clock game, each when its NPC is in the scene.</summary>
@@ -465,6 +521,26 @@ namespace CongQuaExpress.Systems
             }
         }
 
+        /// <summary>Day 3 (DL-527): the kid with the phone game, when he is in the scene.</summary>
+        private void BuildDayThree()
+        {
+            _gamerKidActor = FindActor(GamerKidFlow.Kid);
+            if (_gamerKidActor == null || _dialogueView == null)
+            {
+                return;
+            }
+
+            Canvas canvas = _dialogueView.GetComponentInParent<Canvas>(true);
+            PhoneGameView view = PhoneGameView.Create(canvas != null ? canvas.rootCanvas.transform : _dialogueView.transform.parent);
+            // Walking past him plays the bump once (user 2026-11-30); until it ended he cannot be clicked.
+            GamerKid = new GamerKidFlow(Director, Runner, StoryState, _gameStateHost.GameState, view, _npcs.Mover,
+                () => IsDayThree() && !IsChangingDay && !Investigate.IsActive && _gameStateHost.GameState.CurrentMode == GameMode.Gameplay
+                      && !_gameStateHost.GameState.InputLock.IsLocked,
+                () => _player != null ? (Vector2?)_player.transform.position : null,
+                _tuning.Events != null ? _tuning.Events.GamerKidRangeX.Value : EventConfig.DefaultGamerKidRangeX);
+            _gamerKidInteractable = _gamerKidActor.InteractableSetting;
+        }
+
         private void Update()
         {
             if (!_built)
@@ -497,6 +573,12 @@ namespace CongQuaExpress.Systems
                 request.Tick(Time.deltaTime);
             }
 
+            if (GamerKid != null)
+            {
+                GamerKid.Tick();
+                _gamerKidActor.SetInteractable(_gamerKidInteractable && GamerKid.IntroDone);
+            }
+
             Investigate.Tick(Time.deltaTime);
         }
 
@@ -515,6 +597,7 @@ namespace CongQuaExpress.Systems
             SeatChange?.Dispose();
             ReleaseTransitionLock();
             ClockMinigame?.Dispose();
+            GamerKid?.Dispose();
             KhangScam?.Dispose();
             foreach (Day2SeatRequestFlow request in _day2Requests)
             {

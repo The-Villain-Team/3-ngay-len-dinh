@@ -7,7 +7,7 @@
 >
 > **Độ tin cậy:** mô tả và số px trong §1 lấy từ bản nháp `TRAIN_SKILL_DRAFT.md`, là **INFERRED** (ước lượng bằng mắt). Chỗ ghi **MEASURED (thô)** ở §2 là đo bằng quét pixel, sai số ~±5 px, chỉ tham khảo. Kích thước dùng trong game lấy từ prefab.
 >
-> **2026-12-03 (DL-522):** bỏ phần chi tiết công cụ của nhánh SVG cũ (§4 cũ); còn trong lịch sử Git.
+> **2026-12-03 (DL-534):** bỏ phần chi tiết công cụ của nhánh SVG cũ (§4 cũ); còn trong lịch sử Git.
 >
 > **Cách dùng:** mở khi bắt đầu kiểm kê một mô-đun, hoặc khi hiệu chỉnh mốc/ngưỡng, hoặc khi thêm kết quả thử mới (ghi vào §6). Không chép số ở đây vào quy tắc chung.
 
@@ -90,6 +90,6 @@ Việc nên làm đầu tiên: một cụm mẫu (cửa sổ + đoạn băng gh�
 
 | Ngày | Thay đổi |
 |---|---|
-| 2026-12-03 | ChatGPT vẽ, Claude chấm (DL-520–DL-522): bỏ nhánh SVG dự phòng khỏi `TRAIN_STYLE.md` (§1.10, §2.2 bước 2–3, §2.3, cổng IoU/ΔE/onion ở §2.4; bước 4 thành "Prompt ChatGPT") và `ENVIRONMENT_COMMON.md` (§1.5, Phần 2); bỏ §4 "Giá trị đặc thù công cụ" ở file này. Số đo REF giữ nguyên |
+| 2026-12-03 | ChatGPT vẽ, Claude chấm (DL-532–DL-534): bỏ nhánh SVG dự phòng khỏi `TRAIN_STYLE.md` (§1.10, §2.2 bước 2–3, §2.3, cổng IoU/ΔE/onion ở §2.4; bước 4 thành "Prompt ChatGPT") và `ENVIRONMENT_COMMON.md` (§1.5, Phần 2); bỏ §4 "Giá trị đặc thù công cụ" ở file này. Số đo REF giữ nguyên |
 | 2026-11-30 (lần 2) | Áp dụng quyết định chung `y = 0` là đường chân người (từ Seats Q11) vào `TRAIN_STYLE.md` §1.2 |
 | 2026-11-30 | Tạo `TRAIN_STYLE.md` và `TRAIN_LOG.md` từ bản nháp `TRAIN_SKILL_DRAFT.md`, kế thừa cấu trúc Characters. Đo thô lại vài mốc trên REF1, phát hiện bản nháp ghi sai độ rộng cửa sổ thứ hai |

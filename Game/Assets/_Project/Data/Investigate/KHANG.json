@@ -1,0 +1,35 @@
+{
+  "npcId": "NPC_KHANG",
+  "spots": [
+    {
+      "id": "KHANG_BELLY",
+      "region": {
+        "x": -0.4,
+        "y": 1.1,
+        "width": 0.8,
+        "height": 0.7
+      },
+      "clue": "false",
+      "thought": "Bụng ông này bự thật."
+    },
+    {
+      "id": "KHANG_BADGE",
+      "region": {
+        "x": 0.05,
+        "y": 2.0,
+        "width": 0.3,
+        "height": 0.3
+      },
+      "clue": "true",
+      "info": "Thẻ nhân viên. Mã BL-10.",
+      "thought": "Thẻ nhân viên ghi mã BL-10.",
+      "effects": [
+        {
+          "type": "SetFlag",
+          "flag": "D2_KHANG_BADGE_FOUND",
+          "value": "true"
+        }
+      ]
+    }
+  ]
+}

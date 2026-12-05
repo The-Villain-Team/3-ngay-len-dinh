@@ -240,7 +240,7 @@ namespace CongQuaExpress.Dialogue
             }
 
             return IsMissing(data.id) ? null : new DialogueNode(data.id, data.speaker, data.text, next, choices,
-                data.clickOutsideToLeave);
+                data.clickOutsideToLeave, data.image);
         }
 
         private DialogueChoice BuildChoice(DialogueChoiceData data, string path, HashSet<string> nodeIds, Context context)

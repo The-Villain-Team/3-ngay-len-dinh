@@ -6,11 +6,12 @@ using UnityEngine;
 
 namespace CongQuaExpress.Systems
 {
-    /// <summary>Screen of Anh Hưng's clock mini game (DL-517). Presentation and mouse input only.</summary>
+    /// <summary>Screen of Anh Hưng's clock mini game (DL-517; three stages since 2026-11-29). Presentation and mouse input only.</summary>
     public interface IClockMinigameView
     {
-        /// <summary>Shows the clock; calls <paramref name="finished"/> once, after the screen closed: true = solved, false = gave up.</summary>
-        void Play(ClockPuzzle puzzle, Action<bool> finished);
+        /// <summary>Plays the session from its current stage; calls <paramref name="finished"/> once, after the screen closed:
+        /// true = all stages solved, false = gave up or the stage 3 countdown ran out.</summary>
+        void Play(ClockRepairSession session, Action<bool> finished);
 
         /// <summary>Closes the screen at once without calling any callback.</summary>
         void Stop();
@@ -25,6 +26,9 @@ namespace CongQuaExpress.Systems
     /// line). The +30 s play time (today and the next day) needs the Timer (P1-39 – P1-41), which does not exist yet: the flag is what
     /// it will read (OPEN_QUESTIONS ST-19). Gave up: <see cref="GiveUpDialogue"/>; it can be tried again. No Merit, no station cost
     /// (PROPOSED).</item>
+    /// <item>Since 2026-11-29 (user) it is a three-stage repair (<see cref="ClockRepairSession"/>): gears (3 levels) → oiling → hands (60 s
+    /// countdown). A lost or abandoned run keeps the stages / gear levels already solved for the next try in this scene (PROPOSED);
+    /// a reload or a win starts again from the first gear level.</item>
     /// </list>
     /// </summary>
     public sealed class ClockMinigameFlow : IDisposable
@@ -38,10 +42,13 @@ namespace CongQuaExpress.Systems
         private readonly IGameState _gameState;
         private readonly IClockMinigameView _view;
         private readonly Func<int> _seed;
+        private readonly ClockRepairSettings _settings;
         private GameModeHandle _mode;
+        private ClockRepairStage _resumeStage = ClockRepairStage.Gears;
+        private int _resumeGearLevel;
 
         public ClockMinigameFlow(EventDirector director, IDialogueRunner runner, IStoryState story, IGameState gameState,
-            IClockMinigameView view, Func<int> seed = null)
+            IClockMinigameView view, Func<int> seed = null, ClockRepairSettings settings = null)
         {
             if (director == null) throw new ArgumentNullException(nameof(director));
             _runner = runner ?? throw new ArgumentNullException(nameof(runner));
@@ -49,11 +56,18 @@ namespace CongQuaExpress.Systems
             _gameState = gameState ?? throw new ArgumentNullException(nameof(gameState));
             _view = view ?? throw new ArgumentNullException(nameof(view));
             _seed = seed ?? (() => Environment.TickCount);
+            _settings = settings ?? new ClockRepairSettings();
             director.RegisterDeferredCommand(new CommandId(CommandIds.StartClockMinigame), _ => Begin(), false);
         }
 
-        /// <summary>The running puzzle, or null.</summary>
-        public ClockPuzzle Current { get; private set; }
+        /// <summary>The running repair, or null.</summary>
+        public ClockRepairSession Current { get; private set; }
+
+        /// <summary>The stage the next try starts at.</summary>
+        public ClockRepairStage ResumeStage => _resumeStage;
+
+        /// <summary>The gear level the next try starts at (when it starts at the gears).</summary>
+        public int ResumeGearLevel => _resumeGearLevel;
 
         public bool IsPlaying => Current != null;
 
@@ -68,14 +82,16 @@ namespace CongQuaExpress.Systems
             ReleaseMode();
         }
 
-        /// <summary>Dev tools: starts the game now (also after a win, for testing). False when it is already open.</summary>
-        public bool StartForDebug()
+        /// <summary>Dev tools: starts the game now at <paramref name="stage"/> (also after a win, for testing). False when it is already open.</summary>
+        public bool StartForDebug(ClockRepairStage stage = ClockRepairStage.Gears)
         {
             if (IsPlaying)
             {
                 return false;
             }
 
+            _resumeStage = stage;
+            _resumeGearLevel = 0;
             Start();
             return IsPlaying;
         }
@@ -94,7 +110,7 @@ namespace CongQuaExpress.Systems
         private void Start()
         {
             _mode = _gameState.EnterMode(GameMode.Cutscene, this);
-            Current = ClockPuzzle.Random(_seed());
+            Current = ClockRepairSession.Create(_seed(), _settings, _resumeStage, _resumeGearLevel);
             _view.Play(Current, OnFinished);
         }
 
@@ -105,8 +121,13 @@ namespace CongQuaExpress.Systems
                 return;
             }
 
+            ClockRepairStage reached = Current.Stage;
+            int reachedLevel = Current.GearLevel;
             Current = null;
             ReleaseMode();
+            bool restart = solved || reached > ClockRepairStage.Hands;
+            _resumeStage = restart ? ClockRepairStage.Gears : reached;
+            _resumeGearLevel = !restart && reached == ClockRepairStage.Gears ? reachedLevel : 0;
             if (solved)
             {
                 _story.Set(StoryFlags.HungClockFixed, true);

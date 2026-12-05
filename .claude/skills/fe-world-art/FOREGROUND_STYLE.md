@@ -5,11 +5,11 @@
 > **Khác Train và Seats:** game hiện **chưa có gì** ở Foreground (chưa có art, chưa có đối tượng trong prefab, chưa có code), nên nhiều điểm ở đây là **thiết kế mới** và có sẵn một **đề xuất mặc định** chờ Art Lead duyệt (Phần 3). Các đề xuất ghi `[CHỜ-QUYẾT]`.
 > Các quy tắc là điểm khởi đầu; Art Lead chốt sau khi thử một cột mẫu (§2.2).
 >
-> **Cập nhật 2026-12-03 (DL-520, DL-521):** tiền cảnh nay do **ChatGPT vẽ** từ prompt Claude viết. **Chưa có mẫu prompt đã thử.** Cách làm: công thức
+> **Cập nhật 2026-12-03 (DL-532, DL-533):** tiền cảnh nay do **ChatGPT vẽ** từ prompt Claude viết. **Chưa có mẫu prompt đã thử.** Cách làm: công thức
 > `fe-common/PROMPT_GUIDE.md` §0, khối "Môi trường trong toa" (§2.1), định dạng B (một vật một ảnh, nền xám nhạt), dòng ánh sáng §2.3; "Look ONLY at the
 > <cột/tay nắm…> in image 1". Các đề xuất `[CHỜ-QUYẾT]` ở Phần 3 vẫn chờ Art Lead; lỗi FE1–FE20 dùng để **chấm bằng mắt**. Chấm ảnh ChatGPT: mã KT1–KT8 / PC1–PC6 (`PROMPT_GUIDE.md` §4), bẫy GB1–GB12 (§8).
 >
-> **Gỡ 2026-12-03 (theo user, DL-522):** phần vẽ SVG dự phòng (quy trình vẽ §2.2 bước 1–6, công cụ đo §2.3, cổng IoU/ΔE/onion/điểm tổng ở §2.4, quy ước `data-part` §1.12, `data-light`, comment SVG, mask REF). Bản cũ nằm trong lịch sử Git. Số mục và mã lỗi **không đánh lại**; mục đã gỡ để trống số.
+> **Gỡ 2026-12-03 (theo user, DL-534):** phần vẽ SVG dự phòng (quy trình vẽ §2.2 bước 1–6, công cụ đo §2.3, cổng IoU/ΔE/onion/điểm tổng ở §2.4, quy ước `data-part` §1.12, `data-light`, comment SVG, mask REF). Bản cũ nằm trong lịch sử Git. Số mục và mã lỗi **không đánh lại**; mục đã gỡ để trống số.
 
 ## Bản đồ file
 
@@ -268,7 +268,7 @@ Nên bắt đầu bằng **một cột vịn tiền cảnh mẫu** (thân, bát 
 ### Bước 0. Kiểm kê
 
 Lập bảng theo DANH MỤC CHUNG, ghi vào brief của mô-đun. Mỗi dòng: **tên loại cụ thể** + chi tiết nhỏ + ghi chú. Điểm xuất phát: `FOREGROUND_LOG.md` §1 (phải đo lại).
-**Đầu vào user (DL-523):** template `templates/FOREGROUND_TEMPLATE.md` đã điền (hỏi user trước); dùng làm ý của user khi hỏi chốt Q1–Q10. Dùng bảng này để viết prompt và để chấm ảnh (đủ bộ phận chưa).
+**Đầu vào user (DL-535):** template `templates/FOREGROUND_TEMPLATE.md` đã điền (hỏi user trước); dùng làm ý của user khi hỏi chốt Q1–Q10. Dùng bảng này để viết prompt và để chấm ảnh (đủ bộ phận chưa).
 
 **Hồ sơ mô-đun** (đầu bảng):
 - tên mô-đun, tiền tố file (`FG_`…), loại (cột vịn / tay vịn ngang / vật khung)
