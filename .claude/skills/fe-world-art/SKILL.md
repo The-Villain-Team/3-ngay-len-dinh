@@ -1,19 +1,30 @@
 ---
 name: fe-world-art
-description: World art for "3 Ngày lên đỉnh" — backgrounds/parallax, train carriage pieces, seats, characters (stand/sit/walk), foreground props, Investigate spots drawn with SpriteRenderer. Use when creating, exporting or swapping greybox sprites in the game world.
+description: World art for "3 Ngày lên đỉnh" — backgrounds/parallax, train carriage pieces, seats, characters (stand/sit/walk), foreground props, Investigate spots drawn with SpriteRenderer, and the Investigate screen art ("graphic B" ink graphic novel character portraits, backgrounds, close-ups). Writes ChatGPT image prompts for these, evaluates the results, requests fixes, post-processes and attaches them in Unity. Use when creating, prompting, evaluating or swapping greybox sprites in the game world.
 ---
 
 # Frontend: World Art
 
-> Trạng thái (cập nhật 2026-11-30):
-> - **Characters:** đã thử nghiệm 2 vòng trên 2 nhân vật REF1 (kết quả: `CHARACTER_LOG.md`).
-> - **Train:** có bản đầu (PROPOSED), **chưa thử vẽ**; nên bắt đầu bằng một cụm mẫu (`TRAIN_STYLE.md` §2.2).
-> - **Seats:** có bản đầu (PROPOSED), **chưa thử vẽ**; nên bắt đầu bằng cụm mẫu chung với toa (`SEAT_STYLE.md` §2.2).
-> - **Foreground:** có bản đầu (PROPOSED), **chưa thử vẽ**; game chưa có gì ở layer này nên có nhiều đề xuất chờ Art Lead duyệt (`FOREGROUND_STYLE.md` Phần 3).
+> **Workflow từ 2026-12-03 (DL-520): ChatGPT vẽ, Claude soạn prompt, đánh giá, hậu kỳ và gắn.** Đọc `fe-common` + `fe-common/PROMPT_GUIDE.md` trước.
+> Với mỗi thành phần, phần "Gói prompt và hậu kỳ" (§2.3, §3.3, §4.3, §5.3, §6.3, §7.3) là cách làm hiện tại.
+> **Đầu vào (DL-523):** trước khi soạn prompt, **hỏi user template** của thành phần (cột "Template" ở Bản đồ file; quy tắc ở `fe-common/SKILL.md`
+> mục "Đầu vào từ user"). Template = cảm nhận của user; phần kiểm kê/kỹ thuật trong file phụ vẫn do Claude điền từ template + dữ liệu game.
+> **File phụ trợ (`*_STYLE.md`, `ENVIRONMENT_COMMON.md`, `*_LOG.md`) đã chỉnh cho ChatGPT (2026-12-03, DL-521):** mỗi file có ghi chú đầu file
+> nói phần nào dùng được ngay. Phần ChatGPT: `CHARACTER_STYLE.md` Phần 2A, `INVESTIGATE_STYLE.md` §2.0 + §1.13, `BACKGROUND_STYLE.md` §2.0,
+> `ENVIRONMENT_COMMON.md` §1.1–§1.2; Train/Seats/Foreground **chưa có mẫu đã thử** (dùng khối "Môi trường trong toa" ở `PROMPT_GUIDE.md` §2.1).
+> Phần vẽ SVG (dự phòng cũ) **đã bỏ** khỏi skill ngày 2026-12-03 theo user (DL-522; còn trong lịch sử Git). Khi chữ ARTGUIDE lệch REF ở
+> cái nhìn thấy được, **REF thắng** (DL-521). "Trước khi vẽ" trong các file đó nay hiểu là "trước khi soạn prompt".
+
+> Trạng thái (cập nhật 2026-12-03; các lần thử ChatGPT chỉ là thử nghiệm, DL-522):
+> - **Characters:** đã thử ChatGPT bảng thiết kế (M1); **làm thật nhân vật đầu tiên (Báo, 5 vòng, bảng thiết kế user duyệt tạm 2026-12-03, mẫu M4)**; 19 nhân vật còn lại theo thứ tự `CHARACTERDOCS.docx`; chưa thử sprite từng dáng. (Hai vòng thử SVG cũ chỉ còn trong `CHARACTER_LOG.md`.)
+> - **Train / Seats / Foreground:** có bản đầu (PROPOSED), **chưa thử với ChatGPT**; cách làm ở §3.3 / §4.3 / §5.3 + ghi chú đầu file phụ. Foreground còn nhiều đề xuất chờ Art Lead (`FOREGROUND_STYLE.md` Phần 3).
 > - **Môi trường (Train, Seats, Foreground, Backgrounds)** dùng chung `ENVIRONMENT_COMMON.md` (đọc trước file riêng).
-> - **Backgrounds:** có bản đầu (PROPOSED), **chưa thử vẽ**; giờ trong ngày và cuộn parallax còn mở nên có nhiều đề xuất chờ Art Lead duyệt (`BACKGROUND_STYLE.md` Phần 3).
-> - **InvestigateSpots:** có bản đầu (PROPOSED), **chưa thử vẽ**. **Không phải môi trường**: là chi tiết trên người NPC nên kế thừa `CHARACTER_STYLE.md`, không kế thừa `ENVIRONMENT_COMMON.md`; nguồn hình là JSON (`INVESTIGATE_STYLE.md` Phần 3 có đề xuất chờ Art Lead duyệt).
-> - **Cả 6 thành phần của WorldArt đã có skill bản đầu.** Việc còn lại là chạy thử và duyệt các câu mở.
+> - **Backgrounds:** đã thử ChatGPT panorama ban ngày (M3); giờ trong ngày và cuộn parallax còn mở (`BACKGROUND_STYLE.md` Phần 3).
+> - **InvestigateSpots:** đã thử ChatGPT ảnh cận cảnh (M2); chưa thử tầng trên người NPC. **Không phải môi trường**: kế thừa `CHARACTER_STYLE.md`; nguồn nội dung là JSON (`INVESTIGATE_STYLE.md` Phần 3).
+> - **Investigate (đồ họa B, DL-524, 2026-12-05):** màn investigate dùng **đồ họa B = ink graphic novel, semi-realistic** (khác đồ họa A của REF). Thành phần gồm
+>   **Character** (`INVESTIGATE_CHARACTER_STYLE.md`: đã làm thật Báo, có khung prompt + bảng đầu vào riêng từng nhân vật), **Background** và **Spot** (chưa chốt,
+>   phần InvestigateSpots cũ dự kiến gộp vào). Xem Phần 7.
+> - Việc còn lại: làm thật từng thành phần, tinh chỉnh quy tắc khi phát sinh (DL-522) và duyệt các câu mở.
 > - **Ánh sáng và animation chưa chốt** (§1.5): sprite không được mang sẵn ánh sáng.
 > Trước khi làm: đọc `.claude/skills/fe-common/SKILL.md` và `Documentation/Design/FRONTEND_GUIDE.md` §2–§4.
 > Số liệu dưới đây là **BASELINE FOR TESTING**, Art Lead chốt sau khi làm thêm vài asset.
@@ -29,23 +40,26 @@ description: World art for "3 Ngày lên đỉnh" — backgrounds/parallax, trai
 | **Phần 5** | Foreground: tài liệu cần đọc, hiện trạng game, khung vẽ mô-đun | Vẽ tiền cảnh |
 | **Phần 6** | Backgrounds: tài liệu cần đọc, hiện trạng game, khung vẽ lớp | Vẽ cảnh ngoài cửa sổ |
 | **Phần 7** | InvestigateSpots: tài liệu cần đọc, hiện trạng game, khung vẽ chi tiết | Vẽ chi tiết điều tra trên NPC |
-| **Phần 8** | Xuất SVG → PNG, import, gắn vào Unity (Characters, Train, Seats, Foreground, Backgrounds, InvestigateSpots), lưu, chụp | Sau khi vẽ xong |
+| **Phần 8** | Hậu kỳ PNG, import, gắn vào Unity (Characters, Train, Seats, Foreground, Backgrounds, InvestigateSpots), lưu, chụp | Sau khi vẽ xong |
 | **Phần 9** | Checklist "asset xong" (cả 6 thành phần) | Trước khi báo xong |
 | **Phần 10** | Còn mở | Xem việc chưa chốt |
 
 **File phụ theo thành phần** (cùng thư mục; mỗi thành phần có cùng cấu trúc: Nguyên tắc nền → Phần 1 quy tắc thiết kế → Phần 2 làm việc với REF → Phần 3 chưa chốt → Phụ lục Sổ bẫy):
 
-| Thành phần | Quy tắc, quy trình, cổng, Sổ bẫy | Nhật ký và số đo REF1 (**không phải quy tắc**, khi vẽ không cần đọc) | Trạng thái |
-|---|---|---|---|
-| Characters | `CHARACTER_STYLE.md` | `CHARACTER_LOG.md` | Đã thử 2 vòng |
-| Train | `TRAIN_STYLE.md` | `TRAIN_LOG.md` | PROPOSED, chưa thử |
-| Môi trường: phần dùng chung | `ENVIRONMENT_COMMON.md` (ngôn ngữ vẽ, ánh sáng, liền mạch, lỗi vector E22–E30, test K1/K4/K5/K6, Sorting Layer, công cụ) | không có | PROPOSED, chưa thử |
-| Seats | `SEAT_STYLE.md` (kế thừa `ENVIRONMENT_COMMON.md` và `TRAIN_STYLE.md`) | `SEAT_LOG.md` | PROPOSED, chưa thử |
-| Foreground | `FOREGROUND_STYLE.md` (kế thừa `ENVIRONMENT_COMMON.md` và `TRAIN_STYLE.md`) | `FOREGROUND_LOG.md` | PROPOSED, chưa thử |
-| Backgrounds | `BACKGROUND_STYLE.md` (kế thừa `ENVIRONMENT_COMMON.md`; đọc thêm `TRAIN_STYLE.md` §1.7) | `BACKGROUND_LOG.md` | PROPOSED, chưa thử |
-| InvestigateSpots | `INVESTIGATE_STYLE.md` (kế thừa **`CHARACTER_STYLE.md`**, không phải `ENVIRONMENT_COMMON.md`) | `INVESTIGATE_LOG.md` (kiểm kê 25 điểm điều tra từ JSON) | PROPOSED, chưa thử |
+| Thành phần | Template đầu vào (user điền, `templates/`) | Quy tắc, quy trình, cổng, Sổ bẫy | Nhật ký và số đo REF1 (**không phải quy tắc**, khi vẽ không cần đọc) | Trạng thái |
+|---|---|---|---|---|
+| Characters | `CHARACTER_TEMPLATE.md` (thiết kế), `CHARACTER_POSE_TEMPLATE.md` (dáng) | `CHARACTER_STYLE.md` | `CHARACTER_LOG.md` | ChatGPT: bảng thiết kế đã làm thật 1 nhân vật (Báo, M4); dáng chưa thử |
+| Train | `TRAIN_TEMPLATE.md` | `TRAIN_STYLE.md` | `TRAIN_LOG.md` | PROPOSED, chưa thử |
+| Môi trường: phần dùng chung | — | `ENVIRONMENT_COMMON.md` (ngôn ngữ vẽ, ánh sáng, liền mạch, lỗi kỹ thuật ảnh E22–E30, test K1/K4/K5/K6, Sorting Layer) | không có | PROPOSED, chưa thử |
+| Seats | `SEAT_TEMPLATE.md` | `SEAT_STYLE.md` (kế thừa `ENVIRONMENT_COMMON.md` và `TRAIN_STYLE.md`) | `SEAT_LOG.md` | PROPOSED, chưa thử |
+| Foreground | `FOREGROUND_TEMPLATE.md` | `FOREGROUND_STYLE.md` (kế thừa `ENVIRONMENT_COMMON.md` và `TRAIN_STYLE.md`) | `FOREGROUND_LOG.md` | PROPOSED, chưa thử |
+| Backgrounds | `BACKGROUND_TEMPLATE.md` | `BACKGROUND_STYLE.md` (kế thừa `ENVIRONMENT_COMMON.md`; đọc thêm `TRAIN_STYLE.md` §1.7) | `BACKGROUND_LOG.md` | ChatGPT: đã thử panorama (M3); phần khác PROPOSED |
+| InvestigateSpots | `INVESTIGATE_TEMPLATE.md` | `INVESTIGATE_STYLE.md` (kế thừa **`CHARACTER_STYLE.md`**, không phải `ENVIRONMENT_COMMON.md`) | `INVESTIGATE_LOG.md` (kiểm kê 25 điểm điều tra từ JSON) | ChatGPT: đã thử cận cảnh (M2); tầng trên người chưa thử |
+| **Investigate: Character** (đồ họa B) | `INVESTIGATE_CHARACTER_TEMPLATE.md` (bảng đầu vào riêng từng nhân vật; Claude điền đề xuất, user duyệt) | `INVESTIGATE_CHARACTER_STYLE.md` (đọc kèm `INVESTIGATE_STYLE.md` cho dữ liệu JSON / cùng độ nổi) | chưa có (lịch sử thử: `ArtSource/_Reference/WorldArt/InvestigateCharacter_REF.prompt.md`) | ChatGPT: đã làm thật Báo (mốc phong cách); khung prompt chưa thử với nhân vật thứ hai |
+| Investigate: Background, Spot (đồ họa B) | — | `INVESTIGATE_CHARACTER_STYLE.md` Phần 3 | — | Chưa chốt; Background đang thử 2 phương án |
+| Concept cảnh / key art (chỉ tham chiếu) | `SCENE_CONCEPT_TEMPLATE.md` | `PROMPT_GUIDE.md` §2.2-E | — | Chưa thử |
 
-Khi thêm thành phần mới: tạo `<TÊN>_STYLE.md` + `<TÊN>_LOG.md` theo cùng cấu trúc, rồi thêm vào bảng trên.
+Khi thêm thành phần mới: tạo `<TÊN>_STYLE.md` + `<TÊN>_LOG.md` + `templates/<TÊN>_TEMPLATE.md` theo cùng cấu trúc, rồi thêm vào bảng trên và mục lục template ở `fe-common/SKILL.md`.
 Quy tắc dùng chung của các thành phần môi trường nằm ở `ENVIRONMENT_COMMON.md` (đã tách khỏi `TRAIN_STYLE.md` khi có thành phần thứ ba, 2026-11-30). **Thứ tự đọc cho môi trường:** `ENVIRONMENT_COMMON.md` → `TRAIN_STYLE.md` (toa; ghế và tiền cảnh dựa vào) → file riêng của thành phần. Backgrounds kế thừa file chung và có thêm quy tắc riêng (độ sâu, độ phủ, bầu trời/giờ, parallax) trong `BACKGROUND_STYLE.md`.
 
 ---
@@ -69,7 +83,8 @@ Chiều cao nhân vật: xem §2.2. Kích thước mô-đun toa: xem `TRAIN_STYL
 ## 1.3 Quy tắc chung cho mọi WorldArt
 
 Chi tiết nền tảng ở `fe-common` và `FRONTEND_GUIDE`; ở đây chỉ nhắc những điều áp dụng xuyên suốt:
-1. **REF1 chỉ để đo và xây/hiệu chỉnh skill, không phải khuôn.** Số liệu REF1 nằm ở file `*_LOG.md`, không dùng làm quy tắc.
+1. **REF (`ArtSource/_Reference/REF.png`, tài liệu cũ gọi REF1) là khuôn phong cách và thang đo, không phải khuôn nội dung.** Đính kèm
+   vào prompt để ChatGPT bắt phong cách (`PROMPT_GUIDE.md` §3); không xin ChatGPT chép lại nhân vật/bố cục của REF. Số liệu REF nằm ở `*_LOG.md`.
 2. **Thay áo, giữ xương:** chỉ đổi sprite. Không đổi collider, ID, marker, anchor, cấu trúc prefab/scene. Cần sửa code hoặc cấu trúc → hỏi user.
 3. **Không chữ trong ảnh.** Chữ do TextMeshPro/code vẽ.
 4. **Không mang sẵn ánh sáng trong sprite** (§1.5).
@@ -93,12 +108,11 @@ Chưa bàn xong, chưa biết engine sẽ đảm nhận phần nào và cần đ
 - Khi chốt: tìm các thẻ này trong toàn thư mục để sửa.
 
 **Ràng buộc tạm thời (áp dụng ngay cho mọi WorldArt):**
-1. **Sprite không mang sẵn ánh sáng:** không viền sáng, vệt sáng/highlight theo hướng, bóng đổ một hướng, bóng dưới chân, ánh màu của nguồn cụ thể (nắng, đèn), chuyển sắc sáng–tối giả, biến thể theo giờ.
-2. Ảnh REF có những thứ này (nhất là nắng chéo của REF1): bỏ khỏi sprite, ghi vào comment SVG để xử lý sau.
-3. Phần tử ánh sáng/bóng hắt buộc phải vẽ: gắn `data-light="baked"` để gỡ được; làm tối thiểu và ghi lý do.
-4. Giữ SVG chia theo `data-part` để sau này có thể xuất tách lớp.
-5. Vẽ đủ phần bị che.
-6. Không tự tách layer, không xuất nhiều PNG cho một đối tượng, không đổi cấu trúc scene/prefab khi chưa được duyệt.
+1. **Sprite không mang sẵn ánh sáng:** không viền sáng, vệt sáng/highlight theo hướng, bóng đổ một hướng, bóng dưới chân, ánh màu của nguồn cụ thể (nắng, đèn), chuyển sắc sáng–tối giả, biến thể theo giờ. Prompt luôn có khối ánh sáng tạm (`PROMPT_GUIDE.md` §2.3); ảnh có những thứ này → không đạt KT8, soạn prompt sửa.
+2. Ảnh REF có những thứ này (nhất là nắng chéo): khi đính REF, nói rõ "use only for style, ignore its lighting"; ghi lại trong `EVAL_<nn>.md` để `fe-lighting-fx` dùng làm đích.
+3. Chỉ được giữ sáng tối theo khối (base + shadow + highlight) của chính vật.
+4. Xin vẽ đủ phần bị che (ví dụ phần thân sau lưng ghế) khi vật sẽ được đặt ở nhiều chỗ.
+5. Không tự tách layer, không xuất nhiều PNG cho một đối tượng, không đổi cấu trúc scene/prefab khi chưa được duyệt.
 
 **Chỗ gắn thẻ và câu hỏi cần chốt theo thành phần:**
 - Characters: `CHARACTER_STYLE.md` Phần 3.
@@ -114,45 +128,68 @@ Chưa bàn xong, chưa biết engine sẽ đảm nhận phần nào và cần đ
 
 ## 2.1 Tài liệu cần đọc
 
-**Đọc `CHARACTER_STYLE.md` (cùng thư mục) trước khi vẽ bất kỳ nhân vật nào**, theo thứ tự:
-1. Nguyên tắc nền (REF1 chỉ để đo, không phải khuôn hình dáng).
-2. Phần 1: quy tắc thiết kế (gồm §1.5 không nướng ánh sáng, §1.6 liền mạch và hợp lý).
-3. Phần 2: có ảnh REF thì theo 2.1–2.3, không có thì theo 2.4.
+**Đọc `CHARACTER_STYLE.md` (cùng thư mục) trước khi soạn prompt cho bất kỳ nhân vật nào**, theo thứ tự:
+1. Nguyên tắc nền (REF là khuôn phong cách và khuôn người, DL-521; số đo REF1 không phải quy tắc).
+2. Phần 1: quy tắc thiết kế (gồm §1.5 không nướng ánh sáng, §1.6 liền mạch và hợp lý — dùng để chấm).
+3. **Phần 2A: làm việc với ChatGPT.**
 4. Phần 3 và Phụ lục (Sổ bẫy).
 
 Phần dưới chỉ là khung kỹ thuật (toạ độ, chiều cao, dáng, công cụ).
 
 ## 2.2 Chiều cao nhân vật (theo từng nhân vật, không phải hằng số)
 
-- Mốc người lớn đứng: ~**2.47 unit** (khoảng 397 px REF1), khớp khối greybox `Body` 0.8 × 2.45 và collider hiện có.
+- Mốc người lớn đứng theo REF1: ~**2.47 unit** (khoảng 397 px REF1); greybox `Body` của Ánh Dương và Khánh là 0.8 × 2.45.
+- **Chưa thống nhất với `DECISION_LOG` DL-204** (Rev B, BASELINE FOR TESTING): người lớn ≈ **3.3 unit** (greybox Báo 0.8 × 3.3), trần 4.4, dải cửa sổ 2.0–3.8, lưng ghế 1.95, cửa rộng 3. Hai thang lệch ≈ 0.75× và chưa được chốt: xem Phần 10 (Còn mở).
 - Mỗi nhân vật có chiều cao riêng ghi trong brief/kiểm kê (trẻ em, người cao tuổi, vóc dáng khác sẽ lệch mốc).
 - Nếu chiều cao khác nhiều so với collider hiện có: **hỏi user trước**, không tự sửa collider.
 
-## 2.3 Khung vẽ
+## 2.3 Gói prompt và hậu kỳ (Characters — GPT)
 
-SVG dùng **toạ độ pixel REF1**, `viewBox` cắt quanh nhân vật, `width/height` = viewBox × 2.30 (làm tròn).
+**Mẫu chuẩn:** `fe-common/PROMPT_EXAMPLES.md` **M4** (bảng thiết kế Báo, bản chặt; M1 là bản gốc). Quy trình chi tiết, thuộc tính phong cách, câu rào: `CHARACTER_STYLE.md` Phần 2A.
+Bảng Báo ở M1 chỉ là **thử nghiệm** (DL-522). Bảng Báo vòng 5 (M4) là bảng đầu tiên user **duyệt (tạm thời)**, dùng được làm ảnh tham chiếu cho dáng của Báo.
 
-- Đặt **tâm thân ở giữa khung theo chiều ngang** và **đường chân cách đáy khung ~6 px REF1** (chừa bóng dưới chân) `[CHỜ-ÁNH-SÁNG]`.
-- Chừa lề đủ quanh silhouette (blur, tóc/phụ kiện nhô ra) để không bị cắt mép khung (`CHARACTER_STYLE.md` F29).
-- Pivot Unity = Custom `(0.5, chừa_đáy / cao_viewBox)` `[CHỜ-ÁNH-SÁNG]`. Toạ độ, pivot cụ thể của từng nhân vật: comment đầu file SVG của nhân vật đó.
-- Id trong `<defs>` có tiền tố riêng của nhân vật (2 chữ cái) để ghép nhiều nhân vật vào một SVG thử không bị trùng.
-- Comment đầu SVG (tầng C) gồm: pivot/kích thước · brief/hồ sơ chung · bảng kiểm kê bước 0 có `[x]` · bảng màu đo được (hoặc chọn theo brief nếu không có REF).
-- Mọi phần tử có `data-part` (quy ước: `CHARACTER_STYLE.md` §1.8) để `partcheck.ps1` đo được.
-- Không vẽ ánh sáng vào sprite (§1.5).
+**Quy trình mỗi nhân vật (user 2026-12-03, theo thứ tự `CHARACTERDOCS.docx`):** đọc mô tả + JSON + thoại → Claude **đề xuất template đã điền** (vibe riêng, khác các nhân vật khác, nêu chỗ lệch dữ liệu, kèm câu hỏi chốt)
+→ user góp ý/duyệt → Claude soạn `PROMPT_<nn>.md` **chặt** (khối `MANDATORY RULES`, `AGE LOOK`, `VIEW VISIBILITY`, câu tự kiểm tra; `PROMPT_GUIDE.md` §0, §2.5; mẫu M4) → user gửi ChatGPT, trả ảnh → Claude chấm → user chê chi tiết nào thì
+vòng sau **kế thừa nguyên prompt và chỉ thêm** đúng chỗ đó → user duyệt. Prompt không để ChatGPT đoán bất cứ điều gì (hướng, vị trí, bên, cỡ, thứ không được có).
+
+**Hai bước cho mỗi nhân vật:**
+1. **Bảng thiết kế** (`PROMPT_GUIDE.md` §2.2-A, đã thử): 3 góc nhìn (3/4, nghiêng, chính diện), nền xám nhạt phẳng, 3:2. Ảnh đính: `REF.png` + ảnh cắt
+   nhân vật từ REF (`Character_REF.png`) — sau này có thể thêm một nhân vật **đã duyệt** để giữ cùng khuôn. User duyệt bảng → thiết kế khoá.
+2. **Sprite trong game từng dáng** (§2.2-A2, **chưa thử**): đính `REF.png` + bảng thiết kế đã duyệt; một dáng mỗi ảnh. Góc nhìn trong game: **3/4 như cô gái REF**
+   (PROVISIONAL, DL-522). Có thể thử cắt thẳng góc 3/4 từ bảng thiết kế nếu đủ độ phân giải (so KT3).
+
+**Thẻ nhân vật** (khối riêng trong prompt, theo M4; khối `MANDATORY RULES` đứng ngay trước thẻ, thẻ có thêm dòng Mặt, Tay, `AGE LOOK` theo bảng tuổi `CHARACTER_STYLE.md` §2A.6): tên + "keep this design exactly the same in every image" · nhóm tuổi, vóc dáng · da (tên + HEX) · tóc
+(kiểu, độ dài, "hugs the head, not wider than the head" nếu tóc ngắn) · từng món quần áo: loại cụ thể + màu tên + HEX + viền/sọc · giày ·
+**chi tiết điều tra** (Phần 7): loại, bên TRÁI/PHẢI của nhân vật, "subtle, no more noticeable than the clothing details" · "No other accessories."
+Nội dung **lấy từ dữ liệu** (GDD, `Documentation/Design/CHARACTERDOCS.docx`, JSON thoại/điều tra, `NpcIds.cs`); thiếu thì hỏi user, không bịa.
+
+**Hướng mặt:** chọn để chi tiết điều tra ở phía gần người xem (chi tiết bên TRÁI nhân vật → quay về TRÁI người xem, như M1). Nếu sau này
+lật ngang (`flipX`) khi nhân vật đi ngược hướng (**chưa quyết**, hiện code chưa lật nhân vật) → chi tiết sẽ hiện như ở bên kia; báo user nếu lời thoại nói rõ bên (`INVESTIGATE_STYLE.md` IE3).
+
+**Tiêu chí riêng (PC5, PC7–PC9):** khớp khuôn người REF (đặt cạnh `Character_REF.png` cùng chiều cao) · silhouette khác các NPC đã duyệt · đủ món trong thẻ, đúng bên ·
+chi tiết điều tra thấy được nhưng không nổi hơn quần áo · đúng nhóm tuổi **và khác nhóm tuổi của các nhân vật đã duyệt** (PC7, bảng §2A.6) · mặt chỉ có mắt, không chân mày · ba góc đồng bộ chiều cao, chi tiết bị che không bị vẽ, chi tiết phải lộ thì lộ (PC8, `CHARACTER_STYLE.md` §2A.7) · màu phẳng đều (PC9) · hai bàn tay đều thấy rõ (B21).
+
+**Hậu kỳ** (`PROMPT_GUIDE.md` §6 + thêm):
+- Tách nền xám nhạt (ảnh ChatGPT không có alpha), cắt phần dùng.
+- Chiều cao px cuối = chiều cao nhân vật (unit, §2.2) × 370.
+- Căn **tâm thân giữa khung theo chiều ngang**; **đường chân cách đáy khung ~14 px** (chừa bóng dưới chân) `[CHỜ-ÁNH-SÁNG]`.
+- Pivot Unity = Custom `(0.5, chừa_đáy / cao_ảnh)` `[CHỜ-ÁNH-SÁNG]`; ghi pivot và chiều cao vào `<Tên>.prompt.md`.
+- Tên: `<NPC_ID>_<Dáng>` (`NPC_KHANH_Stand`); bảng thiết kế `<NPC_ID>_Sheet` (đề xuất, chỉ ở `ArtSource/`); gốc ở `ArtSource/WorldArt/Characters/`,
+  PNG game ở `Frontend/WorldArt/Characters/`.
 
 ## 2.4 Dáng
 
-- `Stand`: đã có.
-- `Sit`: đã thử vẽ 1 nhân vật (ngoài repo, chưa gắn). `Sit`/`Walk` trong game — TBD (NPC chưa có dáng ngồi trong code; cần sửa code nhỏ → hỏi user).
+- `Stand`: greybox đã có; art: GPT (§2.3).
+- `Sit`: GPT (§2.2-A2, chưa thử), đính bảng thiết kế đã duyệt; REF có mẫu ngồi (cậu trai trong `Character_REF.png`) nên đính kèm làm mẫu dáng; nói rõ
+  "draw only the character, no bench"; chiều cao mặt ghế lấy từ ghế đã duyệt / `SEAT_STYLE.md`. Trong game — TBD (NPC chưa có dáng ngồi trong code; cần sửa code nhỏ → hỏi user).
 - Pivot dáng ngồi: TBD.
-- Animation: chưa chốt (§1.5).
+- `Walk` và hoạt ảnh nhiều khung: **TBD** (FRONTEND_GUIDE §7; user nghiêng về frame-by-frame do ChatGPT vẽ, xin các khung trong **một ảnh**). Chờ `fe-animation`.
 
 ## 2.5 Công cụ
 
-- Nằm **ngoài repo** (máy Art Lead): `D:\Project\3ngaylendinh\art-wip\tools\` (PowerShell) và `art-wip\unity\` (C# chạy bằng
-  `unity command "script eval" --file`).
-- Chưa đưa vào repo (TBD, hỏi Art Lead nếu team cần).
-- Danh sách và cách dùng: `CHARACTER_STYLE.md` §2.2. Công cụ dùng được cho môi trường (Train, Seats, Foreground): `ENVIRONMENT_COMMON.md` §2.1.
+- Công cụ cũ (SVG, `art-wip\`) **đã xoá** (user, 2026-12-03). Chưa có công cụ nào cho workflow mới.
+- Cần làm ở lần làm thật đầu tiên (để **ngoài repo**, ví dụ `fe-experiment\tools\`): script kiểm KT1/KT3 và tách nền/cắt/scale (PowerShell + System.Drawing, `PROMPT_GUIDE.md` §6);
+  script Unity import/gắn sprite/khôi phục/chụp Game view (C# chạy bằng `unity command "script eval" --file`, hoặc làm trực tiếp qua Unity MCP). Hỏi Art Lead nếu team cần đưa vào repo.
 
 ---
 
@@ -161,9 +198,9 @@ SVG dùng **toạ độ pixel REF1**, `viewBox` cắt quanh nhân vật, `width/
 ## 3.1 Tài liệu cần đọc
 
 **Đọc `ENVIRONMENT_COMMON.md` (phần dùng chung của môi trường), rồi `TRAIN_STYLE.md` (cùng thư mục) trước khi vẽ bất kỳ mô-đun toa nào**, theo thứ tự:
-1. Nguyên tắc nền (REF1 chỉ để đo; hai nguồn sự thật: REF và game).
+1. Nguyên tắc nền (REF là khuôn phong cách, DL-521; số đo REF1 không phải quy tắc; hai nguồn sự thật: REF và game).
 2. Phần 1: quy tắc thiết kế (gồm §1.3 mô-đun/tile, §1.6 không nướng ánh sáng, §1.8 liền mạch và hợp lý).
-3. Phần 2: đọc lại prefab (§2.1), rồi quy trình (§2.2); phần REF1 không có thì theo §2.5.
+3. Phần 2: đọc lại prefab (§2.1); **soạn prompt theo §3.3 dưới đây + ghi chú đầu `TRAIN_STYLE.md`**.
 4. Phần 3 và Phụ lục (Sổ bẫy).
 
 Phần dưới chỉ là khung kỹ thuật.
@@ -174,19 +211,32 @@ Phần dưới chỉ là khung kỹ thuật.
 - **Đọc lại prefab và code trước mỗi lần làm.** Hằng số (32 unit, 12 ghế, 3 cửa, 4 cửa sổ…) chỉ là BASELINE: bảng ở `TRAIN_STYLE.md` §2.1.
 - Thay áo, giữ xương: chỉ đổi sprite (§1.3, `TRAIN_STYLE.md` §2.1 ràng buộc).
 
-## 3.3 Khung vẽ mô-đun
+## 3.3 Gói prompt và hậu kỳ (Train)
 
-- Mỗi mô-đun một SVG riêng (không vẽ cả toa một ảnh). Toạ độ pixel REF1, `width/height` = viewBox × 2.30; PNG PPU 370, nền trong suốt.
-- Tên file: tiền tố `TRN_` (`FRONTEND_GUIDE` §3); file gốc ở `ArtSource/WorldArt/Train/`, PNG ở `Frontend/WorldArt/Train/`.
-- Pivot: mỗi loại mô-đun một quy ước nhất quán, ghi trong comment SVG; quy ước từng loại TBD, chốt khi thử (mặc định Center theo `FRONTEND_GUIDE` §4).
-- Kích thước: lòng toa 32 unit × PPU 370 ≈ 11,840 px nên làm tile/mô-đun; mỗi PNG ≤ giới hạn *(đề xuất ≤ 4096 px cạnh dài, chờ Art Lead chốt)* (`TRAIN_STYLE.md` §1.3).
-- Comment đầu SVG (tầng C) gồm: hồ sơ mô-đun · bảng kiểm kê bước 0 có `[x]` · bảng màu đo được · bảng chia lưới/bảng lưới độ cao.
-- Mọi phần tử có `data-part` (quy ước: `TRAIN_STYLE.md` §1.10).
-- Không vẽ ánh sáng, không vẽ cảnh ngoài cửa sổ vào sprite (`TRAIN_STYLE.md` §1.6–§1.7).
+**Ai làm (FRONTEND_GUIDE §1.1):** tường, cửa sổ, cửa, khớp nối = **GPT** (từng mô-đun); sàn, trần (dải lặp) = **GPT→C**.
+
+**Nội dung prompt:**
+- **Mỗi mô-đun một ảnh** (không xin cả toa một ảnh để cắt). Kích thước mô-đun (unit) **đọc từ prefab** (§3.2), ghi tỷ lệ rộng:cao vào prompt
+  ("the piece is about 3 times wider than tall").
+- **Chưa có mẫu đã thử.** Dựng theo công thức `PROMPT_GUIDE.md` §0: ảnh 1 = `REF.png` với "Look ONLY at the <mô-đun>" (cách của M3) + thuộc tính nhóm
+  "Môi trường trong toa" (§2.1) + định dạng **B** (§2.2). Vật liệu, màu, hình khối lấy từ kiến thức trong `ENVIRONMENT_COMMON.md` + `TRAIN_STYLE.md`,
+  tả màu bằng lời đọc từ REF.
+- Cửa sổ: lỗ/kính để **xám nhạt phẳng** (Claude khoét thành trong suốt ở hậu kỳ), **không vẽ cảnh ngoài** (thuộc Backgrounds). Cửa: xin trạng thái đóng/mở
+  **trong cùng một ảnh** nếu cần cả hai (bẫy GB3, `PROMPT_GUIDE.md`).
+- Sàn, trần: xin một mẫu vật liệu ngắn (màu, vân); Claude dựng dải lặp liền từ đó (cắt ghép PNG).
+
+**Ảnh đính kèm:** mô-đun toa đã duyệt (nếu có) + `REF.png`.
+
+**Tiêu chí riêng (PC5):** mép trái–phải ghép liền (KT7) · đường sàn/đường cửa sổ cùng độ cao giữa các mô-đun · lỗ cửa sổ trong suốt thật ·
+không có người/đồ vật ngoài danh sách.
+
+**Hậu kỳ:** scale theo kích thước mô-đun trong prefab × 370 (không scale không đều; lệch tỷ lệ > 5% → báo user hoặc soạn prompt sửa) ·
+khoét/làm sạch lỗ cửa sổ · làm mép liền · mỗi PNG ≤ giới hạn *(đề xuất ≤ 4096 px cạnh dài, chờ Art Lead chốt)* (lòng toa 32 unit ≈ 11,840 px nên phải là mô-đun) ·
+pivot mỗi loại mô-đun một quy ước nhất quán (TBD, chốt khi thử; mặc định Center) · tên `TRN_` (`FRONTEND_GUIDE` §3); gốc `ArtSource/WorldArt/Train/`, PNG `Frontend/WorldArt/Train/`.
 
 ## 3.4 Công cụ
 
-- Dùng chung công cụ ngoài repo với Characters (§2.5). Cái nào dùng được cho môi trường, cái nào còn thiếu: `ENVIRONMENT_COMMON.md` §2.1.
+- Như §2.5. Còn thiếu: ghép thử mô-đun cạnh nhau để kiểm KT7 (làm ở lần thử đầu).
 
 ---
 
@@ -195,9 +245,9 @@ Phần dưới chỉ là khung kỹ thuật.
 ## 4.1 Tài liệu cần đọc
 
 **Đọc `ENVIRONMENT_COMMON.md`, rồi `TRAIN_STYLE.md`** (nền cho môi trường), rồi **`SEAT_STYLE.md`** (cùng thư mục) trước khi vẽ bất kỳ mô-đun ghế nào, theo thứ tự:
-1. Nguyên tắc nền (REF1 chỉ để đo; hai nguồn sự thật; ghế và người ngồi là một cặp; art ghế không đổi theo trạng thái).
+1. Nguyên tắc nền (REF là khuôn phong cách, DL-521; hai nguồn sự thật; ghế và người ngồi là một cặp; art ghế không đổi theo trạng thái).
 2. Phần 1: quy tắc thiết kế (gồm §1.2 collider không đổi, §1.3 mô-đun hay băng liền, §1.7 không nướng ánh sáng, §1.8 liền mạch và hợp lý).
-3. Phần 2: đọc lại prefab (§2.1), rồi quy trình (§2.2); phần REF1 không có theo §2.5.
+3. Phần 2: đọc lại prefab (§2.1); **soạn prompt theo §4.3 dưới đây + ghi chú đầu `SEAT_STYLE.md`**.
 4. Phần 3 và Phụ lục (Sổ bẫy).
 
 Phần dưới chỉ là khung kỹ thuật.
@@ -209,19 +259,26 @@ Phần dưới chỉ là khung kỹ thuật.
 - Thay áo, giữ xương: chỉ đổi sprite (§1.3). Ghế chỉ click được khi trống; trạng thái thể hiện bằng lớp phủ/ẩn hiện, không bằng sprite khác (`SEAT_STYLE.md` Nguyên tắc nền 5).
 - **Đã chốt:** art ghế là **băng liền theo nhóm** (băng 2 chỗ, băng 4 chỗ), đặt ở object riêng `SeatBand_<nhóm>`; `Body` giữ collider và tắt hiển thị (`SEAT_STYLE.md` §1.3, §1.4).
 
-## 4.3 Khung vẽ mô-đun
+## 4.3 Gói prompt và hậu kỳ (Seats — GPT)
 
-- Mỗi băng một SVG riêng (băng 2 chỗ, băng 4 chỗ). Toạ độ pixel REF1, `width/height` = viewBox × 2.30; PNG PPU 370, nền trong suốt.
-- Tên file: tiền tố `SEAT_` (`FRONTEND_GUIDE` §3); đề xuất `SEAT_Bench_Two`, `SEAT_Bench_Four`; file gốc ở `ArtSource/WorldArt/Seats/`, PNG ở `Frontend/WorldArt/Seats/`.
-- Pivot: **Bottom Center tại tâm nhóm ghế**, đáy băng nằm trên `y = 0` *(đề xuất, đã duyệt; `SEAT_STYLE.md` §1.3)*.
-- Collider không đổi; art có thể thấp hơn collider (`SEAT_STYLE.md` §1.2).
-- Comment đầu SVG (tầng C) gồm: hồ sơ mô-đun · bảng kiểm kê bước 0 có `[x]` · bảng màu đo được · bảng lưới độ cao ghế và bảng bước x.
-- Mọi phần tử có `data-part` (quy ước: `SEAT_STYLE.md` §1.10).
-- Không vẽ ánh sáng vào sprite (§1.5).
+**Nội dung prompt:**
+- Mỗi băng một ảnh (băng 2 chỗ, băng 4 chỗ); nói rõ **số chỗ**, khoảng cách đều giữa các chỗ (bước x 1.0 unit, đọc lại prefab), nhìn ngang.
+- Xin cả hai băng **trong cùng một ảnh** (hai vật tách rời, cách xa nhau) để chúng giống nhau (bẫy GB3, `PROMPT_GUIDE.md`); Claude cắt ra.
+- Ghế trống, không người, không đồ vật trên ghế; không vẽ trạng thái (giữ chỗ, có người) vào ảnh (`SEAT_STYLE.md` Nguyên tắc nền 5).
+- **Chưa có mẫu đã thử.** Như Train: `REF.png` + "Look ONLY at the red bench seats" + thuộc tính "Môi trường trong toa" (`PROMPT_GUIDE.md` §2.1) + định dạng **B**.
+  Màu, hình khối theo kiến thức trong `SEAT_STYLE.md`; REF có sẵn ghế (đệm đỏ san hô, gối tựa be ấm) nên chép cách vẽ từ REF.
+
+**Ảnh đính kèm:** mô-đun toa đã duyệt (cùng ngôn ngữ vật liệu) + `REF.png`. Nếu đã có nhân vật `Sit` duyệt: đính để khớp chiều cao mặt ghế.
+
+**Tiêu chí riêng (PC5):** đúng số chỗ, các chỗ đều nhau · khớp vị trí x của `Seat_nn` khi đặt vào (SK1) · nhân vật `Sit` đã duyệt ngồi khớp (SK2).
+
+**Hậu kỳ:** scale sao cho bước giữa các chỗ = 1.0 unit × 370 px; pivot **Bottom Center tại tâm nhóm ghế**, đáy băng trên `y = 0`
+*(đã duyệt; `SEAT_STYLE.md` §1.3)*; collider không đổi, art có thể thấp hơn collider (`SEAT_STYLE.md` §1.2) ·
+tên `SEAT_` (đề xuất `SEAT_Bench_Two`, `SEAT_Bench_Four`); gốc `ArtSource/WorldArt/Seats/`, PNG `Frontend/WorldArt/Seats/`.
 
 ## 4.4 Công cụ
 
-- Dùng chung với Train và Characters (§2.5, `ENVIRONMENT_COMMON.md` §2.1). Chưa có công cụ ghép ghế vào cảnh dựng lại và script cho SK1–SK3: `SEAT_STYLE.md` §2.3.
+- Như §2.5. Còn thiếu: ghép băng ghế + nhân vật ngồi để kiểm SK1–SK2 (làm ở lần thử đầu).
 
 ---
 
@@ -230,9 +287,9 @@ Phần dưới chỉ là khung kỹ thuật.
 ## 5.1 Tài liệu cần đọc
 
 **Đọc `ENVIRONMENT_COMMON.md`, rồi `TRAIN_STYLE.md`** (nền cho môi trường), rồi **`FOREGROUND_STYLE.md`** (cùng thư mục) trước khi vẽ bất kỳ mô-đun tiền cảnh nào, theo thứ tự:
-1. Nguyên tắc nền (REF1 chỉ để đo; tiền cảnh là mặt phẳng sâu riêng; gameplay trước).
+1. Nguyên tắc nền (REF là khuôn phong cách, DL-521; tiền cảnh là mặt phẳng sâu riêng; gameplay trước).
 2. Phần 1: quy tắc thiết kế (gồm §1.2 đường chân tiền cảnh, §1.7 che gameplay, §1.10 không nướng ánh sáng, §1.11 liền mạch).
-3. Phần 2: đọc lại prefab/scene (§2.1), rồi quy trình (§2.2); phần REF1 không có theo §2.5.
+3. Phần 2: đọc lại prefab/scene (§2.1); **soạn prompt theo §5.3 dưới đây + ghi chú đầu `FOREGROUND_STYLE.md`**.
 4. Phần 3 (nhiều đề xuất chờ Art Lead duyệt) và Phụ lục (Sổ bẫy).
 
 Phần dưới chỉ là khung kỹ thuật.
@@ -244,18 +301,21 @@ Phần dưới chỉ là khung kỹ thuật.
 - Thêm đối tượng tiền cảnh vào `Carriage.prefab` là sửa prefab: **xin duyệt trước** (đề xuất nhóm `FG_Group`, `FOREGROUND_STYLE.md` Q10).
 - **Không collider, không hover** cho vật tiền cảnh.
 
-## 5.3 Khung vẽ mô-đun
+## 5.3 Gói prompt và hậu kỳ (Foreground — GPT)
 
-- Mỗi mô-đun một SVG riêng (ví dụ một cột vịn). Toạ độ pixel REF1, `width/height` = viewBox × 2.30; PNG PPU 370, nền trong suốt.
-- Tên file: tiền tố `FG_` (`FRONTEND_GUIDE` §3); đề xuất `FG_Pole_Front`; file gốc ở `ArtSource/WorldArt/Foreground/`, PNG ở `Frontend/WorldArt/Foreground/`.
-- Pivot: Bottom Center tại chân đế, đặt lên **đường chân tiền cảnh `y = −d`** *(đề xuất, chờ duyệt; `FOREGROUND_STYLE.md` §1.2)*. Đường chân toa và nhân vật vẫn là `y = 0` (§1.2).
-- Vẽ đúng chiều cao (cột ≈ 5.1 unit ≈ 1900 px), không scale không đều.
-- Comment đầu SVG (tầng C) gồm: hồ sơ mô-đun · bảng kiểm kê bước 0 có `[x]` · bảng màu đo được · `d` và vị trí.
-- Mọi phần tử có `data-part` (`ENVIRONMENT_COMMON.md` §1.5). Không vẽ ánh sáng, bóng đổ, blur vào sprite (§1.5).
+**Nội dung prompt** (**chưa có mẫu đã thử**): mỗi vật một ảnh (ví dụ một cột vịn từ sàn đến trần); tỷ lệ cao:rộng theo kích thước cần (cột ≈ 5.1 unit cao);
+`REF.png` + "Look ONLY at the vertical poles" + thuộc tính "Môi trường trong toa" + định dạng **B** (`PROMPT_GUIDE.md` §2.1–§2.2); cùng màu/vật liệu với vật
+cùng loại ở toa (đính mô-đun toa đã duyệt nếu có); không blur, không bóng đổ. Cây lá tiền cảnh trong REF (góc phải dưới) là trang trí mờ: không vẽ khi chưa có yêu cầu.
+
+**Tiêu chí riêng (PC5):** cùng màu với vật cùng loại ở toa · mảnh, không che nhân vật/nhãn/vùng click khi đặt vào (FK1–FK2).
+
+**Hậu kỳ:** chiều cao đúng (cột ≈ 5.1 unit ≈ 1900 px), không scale không đều; pivot Bottom Center tại chân đế, đặt lên
+**đường chân tiền cảnh `y = −d`** *(đề xuất, chờ duyệt; `FOREGROUND_STYLE.md` §1.2)*, đường chân toa và nhân vật vẫn là `y = 0` (§1.2) ·
+tên `FG_` (đề xuất `FG_Pole_Front`); gốc `ArtSource/WorldArt/Foreground/`, PNG `Frontend/WorldArt/Foreground/`.
 
 ## 5.4 Công cụ
 
-- Dùng chung (`ENVIRONMENT_COMMON.md` §2.1). Chưa có công cụ ghép tiền cảnh vào cảnh dựng lại và script cho FK1–FK3: `FOREGROUND_STYLE.md` §2.3.
+- Như §2.5. Còn thiếu: ghép tiền cảnh vào ảnh chụp game để kiểm FK1–FK3.
 
 ---
 
@@ -266,7 +326,7 @@ Phần dưới chỉ là khung kỹ thuật.
 **Đọc `ENVIRONMENT_COMMON.md`, rồi `TRAIN_STYLE.md` §1.7** (cửa sổ và cảnh ngoài), rồi **`BACKGROUND_STYLE.md`** (cùng thư mục) trước khi vẽ bất kỳ lớp cảnh ngoài nào, theo thứ tự:
 1. Nguyên tắc nền (REF1 chỉ lộ vài lát qua cửa sổ; bầu trời là ngoại lệ có kiểm soát; không giả định cuộn; không bịa ga).
 2. Phần 1: quy tắc thiết kế (gồm §1.2 lớp và độ sâu, §1.3 vùng thấy và độ phủ, §1.4 cấu trúc cửa sổ, §1.5 bầu trời và giờ).
-3. Phần 2: đọc lại prefab/scene/camera (§2.1), rồi quy trình (§2.2); phần REF1 không có theo §2.5.
+3. Phần 2: đọc lại prefab/scene/camera (§2.1), rồi **§2.0 (quy trình ChatGPT, M3)**.
 4. Phần 3 (nhiều đề xuất chờ Art Lead duyệt) và Phụ lục (Sổ bẫy).
 
 Phần dưới chỉ là khung kỹ thuật.
@@ -279,30 +339,45 @@ Phần dưới chỉ là khung kỹ thuật.
 - Đặt cảnh ngoài vào prefab/scene là sửa prefab/scene: **xin duyệt trước**, một người sửa một lúc.
 - Bảng đầy đủ: `BACKGROUND_STYLE.md` §2.1.
 
-## 6.3 Khung vẽ lớp
+## 6.3 Gói prompt và hậu kỳ (Backgrounds — GPT)
 
-- Mỗi lớp một SVG riêng (trời, mây, xa, giữa, gần). Toạ độ pixel REF1, `width/height` = viewBox × 2.30; PNG PPU 370; **nền trong suốt** (chỉ lớp trời được liền).
-- Tên file: tiền tố `BG_` (`FRONTEND_GUIDE` §3); đề xuất `BG_Sky_Day`, `BG_Cloud_01`, `BG_City_Far`, `BG_City_Near`, `BG_River_01`; file gốc ở `ArtSource/WorldArt/Backgrounds/`, PNG ở `Frontend/WorldArt/Backgrounds/`.
-- **Chỉ vẽ vùng thấy qua cửa sổ + lề**, không vẽ cả màn hình hay cả đoàn tàu; độ phủ tính theo cách đặt lớp (`BACKGROUND_STYLE.md` §1.3). Lớp rộng hơn ~11 unit (4096 px) phải là tile.
-- Pivot và hệ toạ độ: **mọi lớp cùng một quy ước**, ghi trong comment SVG (TBD, chốt khi thử).
-- Kích thước cửa sổ lấy từ **prefab/bảng lưới Train**, không từ REF1.
-- Comment đầu SVG (tầng C) gồm: hồ sơ lớp · bảng kiểm kê bước 0 có `[x]` · bảng màu đo được · độ phủ và vùng y.
-- Mọi phần tử có `data-part` (`ENVIRONMENT_COMMON.md` §1.5). Không vẽ nắng/bóng/phản chiếu của toa vào cảnh ngoài (§1.5).
+**Mẫu chuẩn:** `fe-common/PROMPT_EXAMPLES.md` **M3** (panorama ngoài cửa sổ). Chi tiết: `BACKGROUND_STYLE.md` Phần 2.
+
+**Nội dung prompt:**
+- **Mặc định: một panorama liền** (đủ mọi tầng sâu trong một ảnh, nền đặc, 3:2) như M3 — hợp với đề xuất "gắn theo màn hình, không cuộn" của `BACKGROUND_STYLE.md` Q2.
+  Tách lớp parallax (trời/mây/xa/giữa/gần) **chưa thử**; chỉ làm khi user chốt có cuộn.
+- Ảnh đính `REF.png` + "Look ONLY at the outdoor scenery visible through the train windows" + kê nội dung thấy được + màu tả bằng lời + rào
+  "Not more detailed, not more realistic" + liệt kê thứ không được vẽ (toa, khung, ghế, cột, nhân vật, UI, phản chiếu).
+- Ràng buộc game: vật dài (cầu, chân trời) **nằm ngang một độ cao suốt chiều rộng**; hai mép giống nhau.
+- Cảnh khác REF (ga, giờ khác): nội dung **lấy từ GDD**; sân ga, tên ga: không bịa (`BACKGROUND_STYLE.md` Q5); giờ trong ngày (Q4) chưa chốt → hỏi user.
+
+**Tiêu chí riêng (PC5):** đặt cạnh phần cửa sổ của REF: cùng màu, độ mềm, mức chi tiết · cầu/chân trời ngang · nền nhạt hơn toa, nhân vật vẫn đọc rõ ·
+không lộ mép trống trong vùng thấy (BK1–BK2).
+
+**Hậu kỳ:** ảnh ChatGPT 1536 px rộng: một màn hình (~10.4 unit) ở PPU 370 cần ~3850 px → **thiếu ~2.5 lần ở @2x**, đủ cho 1080p (~1.25 lần);
+phóng to > 115% thì báo user (FRONTEND_GUIDE §7) · **chỉ cần vùng thấy qua cửa sổ + lề** (`BACKGROUND_STYLE.md` §1.3) · kích thước cửa sổ lấy từ
+**prefab/bảng lưới Train**, không từ REF · tên `BG_` (đề xuất `BG_River_Day` cho panorama; `BG_Sky_Day`, `BG_City_Far`… nếu tách lớp);
+gốc `ArtSource/WorldArt/Backgrounds/`, PNG `Frontend/WorldArt/Backgrounds/`.
 
 ## 6.4 Công cụ
 
-- Dùng chung (`ENVIRONMENT_COMMON.md` §2.1). Chưa có công cụ ghép lớp vào cảnh dựng lại, nhân màu thử theo giờ, hay dời lớp thử cuộn (BK2, BK3): `BACKGROUND_STYLE.md` §2.3.
+- Như §2.5. Còn thiếu: ghép lớp sau lỗ cửa sổ, dời lớp thử cuộn, nhân màu thử theo giờ (BK1–BK3).
 
 ---
 
 # PHẦN 7. INVESTIGATESPOTS (CHI TIẾT ĐIỀU TRA TRÊN NPC)
+
+> **Đồ họa B (DL-524, 2026-12-05):** màn investigate tổng và màn cận cảnh dùng **đồ họa B** (ink graphic novel, semi-realistic), không dùng sprite A.
+> Nhân vật ở đồ họa B: **`INVESTIGATE_CHARACTER_STYLE.md`** (+ template `INVESTIGATE_CHARACTER_TEMPLATE.md`). Phần 7 dưới đây vẫn đúng cho
+> **chi tiết điều tra trên sprite A trong toa** và cho **dữ liệu** (JSON, `region`, cùng độ nổi); ảnh cận cảnh M2 (đồ họa A) bị thay bằng cận cảnh đồ họa B
+> khi phần Spot được chốt. Gộp InvestigateSpots vào thành phần Investigate: PROPOSED (`INVESTIGATE_CHARACTER_STYLE.md` Phần 3).
 
 ## 7.1 Tài liệu cần đọc
 
 InvestigateSpots **không phải môi trường**: đọc **`CHARACTER_STYLE.md`** trước (không cần `ENVIRONMENT_COMMON.md`), rồi **`INVESTIGATE_STYLE.md`** (cùng thư mục) trước khi vẽ bất kỳ chi tiết điều tra nào, theo thứ tự:
 1. Nguyên tắc nền (nguồn là JSON; cùng độ nổi; không bịa; không sửa dữ liệu cốt truyện).
 2. Phần 1: quy tắc thiết kế (gồm §1.3 cùng độ nổi, §1.4 chi tiết dùng chung, §1.5 cách tổ chức, §1.6 phóng to, §1.7 vùng điều tra).
-3. Phần 2: đọc lại JSON và code (§2.1), rồi quy trình (§2.2); không có ảnh REF nên theo `CHARACTER_STYLE.md` §2.4.
+3. Phần 2: đọc lại JSON và code (§2.1), rồi **§2.0 (quy trình ChatGPT, M2)**.
 4. Phần 3 (nhiều đề xuất chờ Art Lead duyệt) và Phụ lục (Sổ bẫy).
 
 Phần dưới chỉ là khung kỹ thuật.
@@ -314,36 +389,46 @@ Phần dưới chỉ là khung kỹ thuật.
 - **Frontend không sửa JSON** (`region`, `clue`, thoại) và không sửa `InvestigateStage`/`FocusView`; cần sửa thì hỏi user.
 - Bảng đầy đủ: `INVESTIGATE_STYLE.md` §2.1; danh sách 25 điểm: `INVESTIGATE_LOG.md` §1.
 
-## 7.3 Khung vẽ chi tiết
+## 7.3 Gói prompt và hậu kỳ (InvestigateSpots — GPT)
 
-- Chi tiết là **một phần của SVG nhân vật** (đề xuất mặc định: vẽ liền trong PNG theo từng dáng): mỗi chi tiết một `data-part="inv_<tên>"` (`INVESTIGATE_STYLE.md` §1.12). Khung vẽ, `viewBox`, pivot, xuất: như nhân vật (§2.3).
-- **Món dùng chung** (đồng hồ hồng, kẹp tóc hồng, hình mặt trời, hình xăm): một file nguồn `ArtSource/WorldArt/InvestigateSpots/INV_<Món>.svg` cho mọi chỗ dùng (`INVESTIGATE_STYLE.md` §1.4).
-- Tên: `INV_<Món>` cho vật chung; `INV_<NPC_ID>_<Món>` cho vật riêng, ID đầy đủ trong `NpcIds.cs` (có hai NPC tiền tố gần giống: Báo và Thiên Bảo). Nếu vẽ liền thì thư mục `Frontend/WorldArt/InvestigateSpots/` có thể chỉ chứa `.gitkeep`.
-- **Cùng độ nổi:** chi tiết manh mối và không-manh-mối cùng kích thước, tương phản, mức chi tiết (`INVESTIGATE_STYLE.md` §1.3).
-- **Không chữ đọc được** trong ảnh (ký hiệu thay chữ); không bịa chi tiết ngoài JSON/GDD.
-- Chi tiết đọc được ở **độ phóng to thật** (công thức `INVESTIGATE_STYLE.md` §1.6). Không vẽ ánh sáng vào vật (§1.5).
+**Cách tổ chức** (đề xuất mặc định, `INVESTIGATE_STYLE.md` Q1 chưa chốt): chi tiết **nằm trong ảnh nhân vật** — liệt kê trong prompt nhân vật (§2.3),
+không xin ảnh riêng. Món dùng chung (đồng hồ hồng, kẹp tóc hồng, hình mặt trời, hình xăm — `INVESTIGATE_STYLE.md` §1.4): xin một ảnh
+đồ vật riêng trước (`INV_<Món>`), duyệt, rồi **đính ảnh đó** vào prompt mọi nhân vật mang món này để giữ giống nhau.
+
+**Nội dung prompt** (trong thẻ nhân vật, như M1): mỗi chi tiết: loại vật cụ thể, màu (tên + HEX), vị trí trên người (bên **TRÁI/PHẢI của nhân vật**,
+viết hoa như M1), kích thước tương đối — **chỉ lấy từ câu `info`/`thought` trong JSON và GDD** (`INVESTIGATE_LOG.md` §1), không bịa. Không chữ đọc được
+(ký hiệu thay chữ; mặt đồng hồ "tick marks only"). Câu cùng độ nổi của M1: `<chi tiết> are subtle, no more noticeable than the clothing details.`
+Không nói với ChatGPT món nào là manh mối (`INVESTIGATE_STYLE.md` §1.3).
+
+**Ảnh cận cảnh từng món** (tầng cận cảnh, `INVESTIGATE_STYLE.md` §1.13; thuộc `UI/FocusView`): mẫu chuẩn **M2** — đính `REF.png` + bảng thiết kế đã duyệt
+của nhân vật; vuông 1:1, tràn khung, vật ở giữa và to, nền là phần kéo dài mờ của cơ thể/quần áo; "slightly more detail … but not realistic".
+
+**Tiêu chí riêng (PC5):** đủ mọi chi tiết, đúng vị trí so với ô `region` trong JSON (IK2, lập bảng đối chiếu; **không sửa JSON**, lệch thì báo user) ·
+cùng độ nổi (IK1) · đọc được ở **độ phóng to thật** của Focus View (IK3, công thức `INVESTIGATE_STYLE.md` §1.6) · lật ngang (`flipX`) có làm sai bên so với lời thoại không.
+
+**Hậu kỳ:** như nhân vật (§2.3). Tên: `INV_<Món>` vật chung; `INV_<NPC_ID>_<Món>` vật riêng (ID đầy đủ trong `NpcIds.cs`; Báo và Thiên Bảo có tiền tố gần giống).
+Vẽ liền thì `Frontend/WorldArt/InvestigateSpots/` có thể chỉ chứa `.gitkeep`.
+Ảnh cận cảnh từng món cho Focus View thuộc **UI/FocusView** (`fe-ui`), phải khớp món trên nhân vật.
 
 ## 7.4 Công cụ
 
-- Dùng chung với Characters (§2.5). Chưa có công cụ cho IK1–IK3 (chồng `region`, so độ nổi, phóng to thật): `INVESTIGATE_STYLE.md` §2.3.
+- Như §2.5. Còn thiếu: chồng ô `region` lên ảnh nhân vật, so độ nổi, xem ở phóng to thật (IK1–IK3).
 
 ---
 
 # PHẦN 8. XUẤT VÀ GẮN VÀO UNITY
 
-## 8.1 Xuất SVG → PNG
+## 8.1 Hậu kỳ → PNG game
 
-`art-wip\tools\export.ps1 -Svg <file.svg> -Png <file.png>`
-
-- Edge headless, đúng `width×height` của thẻ `<svg>`, nền trong suốt (script in ra kích thước + alpha góc = 0 để kiểm).
-- Không cần cài gì thêm.
+- Ảnh ChatGPT (GPT): theo `PROMPT_GUIDE.md` §6 + phần "Hậu kỳ" của thành phần (§2.3 – §7.3). Chỉ làm sau khi user đã duyệt mắt.
+- Phần Claude dựng (GPT→C, ví dụ dải sàn/trần lặp): cắt ghép từ ảnh ChatGPT đã duyệt; công cụ làm khi cần (§2.5).
 - Xuất thẳng vào `Game/Assets/_Project/Frontend/WorldArt/<Loại>/` (file mới, Unity tự tạo `.meta`; được làm khi Unity đang mở).
+- Lưu ảnh gốc ChatGPT đã duyệt + `<Tên>.prompt.md` vào `ArtSource/WorldArt/<Loại>/` (`PROMPT_GUIDE.md` §7).
 
 ## 8.2 Import
 
-(`art-wip\unity\import.cs`)
 - Sprite Single, PPU 370, Mesh FullRect, mipmap tắt, Bilinear, Compression HQ, Alpha Is Transparency.
-- Pivot: nhân vật = Custom (§2.3); mô-đun Train = theo quy ước từng loại (§3.3); băng ghế (Seats) = Bottom Center tại tâm nhóm ghế (§4.3); tiền cảnh = Bottom Center tại chân đế (§5.3); cảnh ngoài = một quy ước chung cho mọi lớp (§6.3); chi tiết điều tra = như nhân vật (§2.3).
+- Pivot: nhân vật = Custom (§2.3); mô-đun Train = theo quy ước từng loại (§3.3); băng ghế (Seats) = Bottom Center tại tâm nhóm ghế (§4.3); tiền cảnh = Bottom Center tại chân đế (§5.3); cảnh ngoài = một quy ước chung cho mọi lớp (**TBD**, chốt khi đặt panorama đầu tiên); chi tiết điều tra = như nhân vật (§2.3).
 - Đọc lại: rect, ppu, pivot.
 
 ## 8.3 Gắn: Characters
@@ -351,7 +436,7 @@ Phần dưới chỉ là khung kỹ thuật.
 NPC đặt trực tiếp trong scene, không phải prefab.
 1. Con `Body` của NPC → `sprite` mới, `color` trắng, `localPosition (0,0,0)`, `localScale (1,1,1)`.
 2. **Không đụng** root (collider, `NpcActor` ID), `HoverOutline`, `Label`.
-3. Script mẫu `apply.cs`; khôi phục `restore.cs` (ghi sẵn giá trị greybox gốc của NPC đang thử; đọc lại giá trị gốc trước khi gắn NPC khác).
+3. **Ghi lại giá trị greybox gốc** (sprite, color, transform của `Body`) trước khi gắn, để khôi phục được (script hoặc Unity MCP, §2.5).
 
 ## 8.4 Gắn: Train (chưa thử; quy trình đề xuất)
 
@@ -416,183 +501,72 @@ Chi tiết điều tra nằm trong PNG nhân vật (đề xuất), nên gắn **
 
 ## 8.10 Chụp
 
-(`shot.cs`)
-- Camera tạm, render 1920×1080, không đổi scene.
+- Camera tạm (script hoặc Unity MCP, §2.5), render 1920×1080, không đổi scene.
 - Characters: chụp tại vị trí NPC. Train: chụp ở **ít nhất 3 vị trí camera** dọc toa (đầu, giữa, cuối) để kiểm ghép liền và che gameplay. Seats: chụp cùng các vị trí đó, có cả ghế trống (hover) và ghế có người ngồi. InvestigateSpots: chụp Focus View của từng NPC (mọi điểm, ô sáng bật) và NPC trong toa. Backgrounds: chụp qua cả 4 cửa sổ và ô kính cửa ở ≥ 3 vị trí camera (đầu, giữa, cuối đoàn tàu). Foreground: chụp ở ≥ 5 vị trí camera, có nhân vật đi qua/đứng cạnh/đứng sau cột và có NPC, nhãn, hover, bong bóng thoại gần cột.
 
 ---
 
 # PHẦN 9. CHECKLIST "ASSET XONG"
 
-## 9.1 Characters
+## 9.0 Chung cho mọi thành phần
 
-**File nguồn**
-- [ ] SVG trong `ArtSource/WorldArt/Characters/`, tên `<NPC_ID>_<Dáng>`; comment có pivot/kích thước, brief/hồ sơ chung, bảng kiểm kê đủ `[x]`, bảng màu.
-- [ ] Không có số liệu riêng của nhân vật nào lọt vào skill (bẫy B9), và quy tắc không bị áp cứng từ nhân vật khác (bẫy B12).
-
-**Chất lượng hình**
-- [ ] Có ảnh REF: qua hết cổng `CHARACTER_STYLE.md` §2.3 (IoU, ΔE, dark%, onion, ảnh cạnh nhau); bộ phận nhỏ/mảnh không qua → đã soát bằng mắt, ghi lý do.
-- [ ] Không có ảnh REF: đã có brief từ user, đã qua cổng thay thế ở `CHARACTER_STYLE.md` §2.4 (so cạnh nhân vật đã duyệt, silhouette riêng).
-- [ ] Qua cổng "Liền mạch và hợp lý": T1–T6 và danh mục F1–F30 (`CHARACTER_STYLE.md` §1.6), ghi kết quả vào báo cáo.
-- [ ] Sprite không mang sẵn ánh sáng (`CHARACTER_STYLE.md` §1.5): không viền sáng, vệt sáng, bóng đổ, bóng chân; phần tử `data-light` nếu có đã ghi lý do.
-- [ ] Đã dò Sổ bẫy (B1–B15 và dòng mới nếu có), ghi kết quả vào báo cáo; lỗi mới user chỉ ra đã thêm vào Sổ bẫy.
+**Ảnh và đánh giá**
+- [ ] Có template đầu vào user đã điền (`templates/`), đã chép vào `.prompt.md`.
+- [ ] Gói prompt theo `PROMPT_GUIDE.md` §1 (có mục "Từ template → prompt"); ảnh đính kèm lấy từ `ArtSource/_Reference/` hoặc asset đã duyệt (không dùng kết quả thử làm "đã duyệt", DL-522).
+- [ ] `EVAL_<nn>.md` cuối cùng ghi **ĐẠT** theo KT1–KT8, PC1–PC6 (`PROMPT_GUIDE.md` §4) + tiêu chí riêng bên dưới; **user đã duyệt mắt**.
+- [ ] Đã soát danh mục lỗi của thành phần bằng mắt trên ảnh và ảnh chụp game; đã dò Sổ bẫy GB (`PROMPT_GUIDE.md` §8) + Sổ bẫy của file phụ.
+- [ ] Không mang sẵn ánh sáng (KT8); không chữ/số/logo (KT4); không bịa chi tiết ngoài dữ liệu (PC3).
 
 **PNG và Unity**
-- [ ] PNG nền trong suốt, kích thước đúng, import đúng thiết lập; chiều cao đúng với brief của nhân vật.
-- [ ] Ảnh chụp trong game: chân chạm sàn, không lệch so với collider, nhãn không bị che.
-- [ ] PlayMode `BaoEventScenePlayTests` pass (lần đầu có thể bị "player was stopped"/flaky → chạy lại).
+- [ ] Hậu kỳ theo `PROMPT_GUIDE.md` §6: nền tách sạch (KT6), kích thước = unit × 370, tên theo FRONTEND_GUIDE §3.
+- [ ] Import đúng §8.2, đọc lại rect/ppu/pivot; Sorting Layer đúng.
+- [ ] Không đổi xương (collider, ID, marker, anchor); thay đổi prefab/scene đã báo user trước khi lưu.
+- [ ] Ảnh chụp Game view (§8.10) đặt cạnh REF; PlayMode `BaoEventScenePlayTests` pass (lần đầu có thể flaky → chạy lại).
 
-**Bàn giao**
-- [ ] Nhắc user commit `.svg + .png + .meta` (+ scene nếu giữ).
+**Lưu và bàn giao**
+- [ ] Ảnh gốc đã duyệt + `<Tên>.prompt.md` ở `ArtSource/WorldArt/<Loại>/`; ảnh cắt mới dùng làm tham chiếu → `ArtSource/_Reference/` + một dòng trong `README.md`.
+- [ ] Prompt đạt cho loại chưa có mẫu → thêm vào `PROMPT_EXAMPLES.md`; điều mới phát sinh → ghi vào file phụ của thành phần (DL-522).
+- [ ] Nhắc user commit `.png` game + `.meta` + ảnh gốc + `.prompt.md` (+ prefab/scene nếu giữ).
 
-## 9.2 Train
+## 9.1 Characters (thêm)
+- [ ] Bảng thiết kế đã duyệt trước khi làm sprite; sprite góc 3/4 (PROVISIONAL, DL-522), đúng thẻ nhân vật và bên trái/phải.
+- [ ] Khớp khuôn người REF (PC5, đặt cạnh `Character_REF.png`); silhouette khác NPC đã duyệt; đúng nhóm tuổi.
+- [ ] Soát "Liền mạch và hợp lý" F1–F29 bằng mắt (`CHARACTER_STYLE.md` §1.6).
+- [ ] Trong game: chân chạm sàn, không lệch collider, nhãn không bị che; chiều cao đúng thang đã chốt (Phần 10).
 
-**File nguồn**
-- [ ] SVG trong `ArtSource/WorldArt/Train/`, tên `TRN_<Tên>_<Biến thể>`; comment có hồ sơ mô-đun, bảng kiểm kê đủ `[x]`, bảng màu, bảng lưới/chia lưới.
-- [ ] Không có số liệu riêng của REF1 hay của một mô-đun lọt vào skill, và quy tắc không bị áp cứng từ REF1 (bẫy BT9).
+## 9.2 Train (thêm)
+- [ ] Mô-đun ghép liền (KT7) và khớp bảng chia lưới 32 unit; không vẽ cảnh ngoài vào kính; lỗ cửa sổ trong suốt thật.
+- [ ] Soát danh mục lỗi Train bằng mắt (`TRAIN_STYLE.md`); `Carriage.Validate()` không lỗi.
+- [ ] Ảnh chụp ≥ 3 vị trí camera: không che nhân vật/nhãn/hover outline.
 
-**Chất lượng hình**
-- [ ] Có ảnh REF: qua hết cổng `TRAIN_STYLE.md` §2.4 (IoU, ΔE, onion, ảnh cạnh nhau); mô-đun mảnh không qua → đã soát bằng mắt, ghi lý do.
-- [ ] Không có ảnh REF (đầu toa, khớp nối…): đã có brief từ user, đã qua cổng thay thế `TRAIN_STYLE.md` §2.5.
-- [ ] Qua cổng "Liền mạch và hợp lý": K1–K6 và danh mục E1–E30 (`TRAIN_STYLE.md` §1.8), ghi kết quả vào báo cáo.
-- [ ] Sprite không mang sẵn ánh sáng, không vẽ cảnh ngoài vào kính; kính/lỗ trong suốt thật (kiểm trên nền caro).
-- [ ] Đã dò Sổ bẫy (BT1–BT11 và dòng mới nếu có), ghi kết quả vào báo cáo.
+## 9.3 Seats (thêm)
+- [ ] Băng 2 chỗ và 4 chỗ giống nhau (xin trong cùng một ảnh); không vẽ trạng thái (có người, giữ chỗ) vào sprite.
+- [ ] Art ở object `SeatBand_<nhóm>`, `Body` tắt hiển thị nhưng vẫn bấm được; `HoverOutline` hiển thị đúng; đáy băng ở `y = 0`.
+- [ ] Ghép nhân vật ngồi đã duyệt: đùi trên mặt ghế, chân chạm sàn (SK2); soát SE-codes bằng mắt.
 
-**Khớp xương**
-- [ ] Đã đọc lại prefab/code; không đổi xương (marker, anchor, ID, collider, số ghế/cửa); `Carriage.Validate()` không lỗi.
-- [ ] Overlay marker khớp art (K2); mô-đun khớp bảng chia lưới 32 unit.
+## 9.4 Foreground (thêm)
+- [ ] Đế đúng đường chân tiền cảnh `y = −d`; trong `FG_Group`; không collider.
+- [ ] Không che NPC, nhãn, hover, bong bóng thoại ở ≥ 5 vị trí camera (FK1); click/hover xuyên qua (FK2); soát FE-codes bằng mắt.
 
-**PNG và Unity**
-- [ ] PNG nền trong suốt, kích thước đúng, mỗi file ≤ giới hạn; import đúng thiết lập; pivot đúng quy ước loại.
-- [ ] Sorting Layer đúng (`TRAIN_STYLE.md` §1.9).
-- [ ] Ảnh chụp Game view ở ≥ 3 vị trí camera: ghép liền, không che nhân vật/nhãn/hover outline, nhân vật đọc rõ.
-- [ ] PlayMode `BaoEventScenePlayTests` pass.
+## 9.5 Backgrounds (thêm)
+- [ ] Theo `BACKGROUND_STYLE.md` §2.0 (M3); cầu/chân trời cùng độ cao qua mọi cửa sổ; không lộ ngoài lỗ, không thấy `FarWall` (BK1).
+- [ ] Độ phủ đủ cho cách đặt đã chọn (BK2); độ phân giải đã báo user nếu phải phóng to (§1.3 của file phụ).
+- [ ] Ảnh chụp: nền nhạt hơn toa, nhân vật đọc rõ; không bịa chi tiết ga.
 
-**Bàn giao**
-- [ ] Nhắc user commit `.svg + .png + .meta` (+ prefab nếu giữ).
+## 9.6 InvestigateSpots (thêm)
+- [ ] Mỗi chi tiết đối chiếu câu `info`/`thought` trong JSON; **cùng độ nổi** manh mối và không-manh-mối (IK1); món dùng chung trùng khớp ở mọi chỗ.
+- [ ] Ảnh cận cảnh (M2) cùng thiết kế với món trên nhân vật đã duyệt.
+- [ ] Không sửa JSON `region`, `InvestigateStage`, `FocusView`; ô sáng trùm đúng vật (IK2) hoặc lệch đã báo user; greybox con đã tắt (đã duyệt), Focus View không nhân đôi (IK3).
 
 ---
-
-## 9.3 Seats
-
-**File nguồn**
-- [ ] SVG trong `ArtSource/WorldArt/Seats/`, tên `SEAT_<Tên>_<Biến thể>`; comment có hồ sơ mô-đun, bảng kiểm kê đủ `[x]`, bảng màu, bảng lưới độ cao và bảng bước x.
-- [ ] Không có số liệu riêng của REF1 hay của một mô-đun lọt vào skill, và quy tắc không bị áp cứng từ REF1 (bẫy BS8).
-
-**Chất lượng hình**
-- [ ] Có ảnh REF: qua hết cổng `SEAT_STYLE.md` §2.4 (IoU, ΔE, onion, ảnh cạnh nhau); mô-đun mảnh không qua → đã soát bằng mắt, ghi lý do.
-- [ ] Không có ảnh REF (ghế đầu toa, hàng đối diện, bóng hành khách…): đã có brief từ user, đã qua cổng thay thế `SEAT_STYLE.md` §2.5.
-- [ ] Qua cổng "Liền mạch và hợp lý": SK1–SK3, K1, K4–K6 và danh mục SE1–SE20, E22–E30 (`SEAT_STYLE.md` §1.8), ghi kết quả vào báo cáo.
-- [ ] Sprite không mang sẵn ánh sáng; không vẽ trạng thái (có người, giữ chỗ) vào sprite; kiểm với màu debug đang bật.
-- [ ] Đã dò Sổ bẫy (BS1–BS10 và dòng mới nếu có), ghi kết quả vào báo cáo.
-
-**Khớp xương**
-- [ ] Đã đọc lại prefab/code (`Seat.cs`); không đổi xương (collider 0.9 × 1.95, ID, `SeatAnchor`, vị trí x, số ghế); `Carriage.Validate()` không lỗi.
-- [ ] Art ở object `SeatBand_<nhóm>`, không ở `Body`; `Body` tắt hiển thị nhưng vẫn bấm được; `HoverOutline` hiển thị đúng khi `Body` tắt.
-- [ ] Overlay xương khớp art (SK1); đáy băng nằm đúng `y = 0` (đo từ đáy ghế).
-- [ ] Ghép nhân vật ngồi đã duyệt: đùi trên mặt ghế, chân chạm sàn, thứ tự lớp đúng (SK2).
-
-**PNG và Unity**
-- [ ] PNG nền trong suốt, kích thước đúng, mỗi file ≤ giới hạn; import đúng thiết lập; pivot đúng quy ước.
-- [ ] Sorting Layer đúng (`SEAT_STYLE.md` §1.9).
-- [ ] Ảnh chụp Game view: ghế trống đọc được (hover), ghế có người không bị che mất, không che nhãn/hover outline.
-- [ ] PlayMode `BaoEventScenePlayTests` pass.
-
-**Bàn giao**
-- [ ] Nhắc user commit `.svg + .png + .meta` (+ prefab nếu giữ).
-
----
-
-## 9.4 Foreground
-
-**File nguồn**
-- [ ] SVG trong `ArtSource/WorldArt/Foreground/`, tên `FG_<Tên>_<Biến thể>`; comment có hồ sơ mô-đun, bảng kiểm kê đủ `[x]`, bảng màu, `d` và vị trí.
-- [ ] Không có số liệu riêng của REF1 hay của một mô-đun lọt vào skill, và quy tắc không bị áp cứng từ REF1 (bẫy BF8); không dùng số px ước lượng bằng mắt như số đo (BF9).
-
-**Chất lượng hình**
-- [ ] Có ảnh REF: qua hết cổng `FOREGROUND_STYLE.md` §2.4 (IoU, ΔE, onion, ảnh cạnh nhau); cùng màu với vật cùng loại ở toa.
-- [ ] Không có ảnh REF (tay vịn ngang, đầu toa, vật khung…): đã có brief từ user, đã qua cổng thay thế `FOREGROUND_STYLE.md` §2.5.
-- [ ] Qua cổng "Liền mạch và hợp lý": FK1–FK3, K1, K4–K6 và danh mục FE1–FE20, E22–E30 (`FOREGROUND_STYLE.md` §1.11), ghi kết quả vào báo cáo.
-- [ ] Sprite không mang sẵn ánh sáng: không bóng đổ, vệt nắng, highlight, blur vẽ cứng.
-- [ ] Đã dò Sổ bẫy (BF1–BF10 và dòng mới nếu có), ghi kết quả vào báo cáo.
-
-**Khớp xương và gameplay**
-- [ ] Đã đọc lại prefab/scene; không đổi xương; đối tượng nằm trong `FG_Group`; không collider; `Carriage.Validate()` không lỗi.
-- [ ] Đế đúng đường chân tiền cảnh `y = −d` (một `d` chung); thân dày hơn cột sau đúng hệ số đo.
-- [ ] Không che NPC, nhãn, hover, bong bóng thoại ở ≥ 5 vị trí camera (FK1); click/hover xuyên qua (FK2).
-- [ ] Đã phân biệt với hình thoi `Diamond` debug cùng layer `Foreground`.
-
-**PNG và Unity**
-- [ ] PNG nền trong suốt, kích thước đúng (cột ≈ 1900 px cao), không scale không đều; import đúng; pivot Bottom Center.
-- [ ] Sorting Layer đúng (`FOREGROUND_STYLE.md` §1.9).
-- [ ] PlayMode `BaoEventScenePlayTests` pass.
-
-**Bàn giao**
-- [ ] Nhắc user commit `.svg + .png + .meta` (+ prefab nếu giữ).
-
----
-
-## 9.5 Backgrounds
-
-**File nguồn**
-- [ ] SVG trong `ArtSource/WorldArt/Backgrounds/`, tên `BG_<Tên>_<Biến thể>`; comment có hồ sơ lớp, bảng kiểm kê đủ `[x]`, bảng màu, độ phủ và vùng y.
-- [ ] Không có số liệu riêng của REF1 hay của một lớp lọt vào skill, và quy tắc không bị áp cứng từ REF1 (bẫy BB9); kích thước cửa sổ lấy từ prefab, không từ REF1.
-
-**Chất lượng hình**
-- [ ] Có ảnh REF: qua hết cổng `BACKGROUND_STYLE.md` §2.4 (IoU các lát thấy qua lỗ, ΔE, onion, ảnh cạnh nhau).
-- [ ] Không có ảnh REF (ga, đêm, hoàng hôn…): đã có brief từ user/GDD, đã qua cổng thay thế `BACKGROUND_STYLE.md` §2.5; **không bịa** chi tiết ga.
-- [ ] Qua cổng "Liền mạch và hợp lý": BK1–BK3, K1, K4–K6 và danh mục BE1–BE20, E22–E30 (`BACKGROUND_STYLE.md` §1.12), ghi kết quả vào báo cáo.
-- [ ] Lớp trời tách riêng; các lớp khác không mang nắng/bóng/phản chiếu của toa; nền trong suốt (trừ trời).
-- [ ] Đã dò Sổ bẫy (BB1–BB10 và dòng mới nếu có), ghi kết quả vào báo cáo.
-
-**Khớp xương và độ phủ**
-- [ ] Đã đọc lại prefab/scene/camera; không đổi `FarWall`, `Wall`, `Window_n`, xương; không thêm code.
-- [ ] Chân trời/cầu cùng độ cao qua mọi cửa sổ; không lộ ngoài lỗ; không thấy `FarWall` (BK1).
-- [ ] Độ phủ đủ cho cách đặt đã chọn, không lộ mép trống ở đầu/cuối (BK2).
-
-**PNG và Unity**
-- [ ] PNG kích thước đúng, mỗi file ≤ giới hạn (lớp rộng là tile); import đúng; quy ước pivot nhất quán giữa các lớp.
-- [ ] Sorting Layer `Background`, `Order in Layer` đúng thứ tự lớp (`BACKGROUND_STYLE.md` §1.13).
-- [ ] Ảnh chụp Game view ≥ 3 vị trí camera: nền nhạt hơn toa, nhân vật đọc rõ.
-- [ ] PlayMode `BaoEventScenePlayTests` pass.
-
-**Bàn giao**
-- [ ] Nhắc user commit `.svg + .png + .meta` (+ scene/prefab nếu giữ).
-
----
-
-## 9.6 InvestigateSpots
-
-**File nguồn**
-- [ ] Chi tiết là `data-part="inv_<tên>"` trong SVG nhân vật; món dùng chung có **một** file nguồn `INV_<Món>.svg`; kiểm kê đủ `[x]` (id, loại cụ thể, nguồn `info`/`thought`, điểm bám, bên trái/phải, dáng, vùng).
-- [ ] Không có tên NPC, vùng, câu thoại riêng nào lọt vào quy tắc (bẫy BI11).
-
-**Nội dung**
-- [ ] Mỗi chi tiết đối chiếu với câu `info`/`thought` của JSON; **không bịa**, không chữ đọc được; chi tiết PLACEHOLDER (Ngày 3) chưa làm khi chưa chốt.
-- [ ] Chi tiết dùng chung trùng khớp ở mọi chỗ (đồng hồ hồng, kẹp tóc hồng…).
-
-**Chất lượng hình**
-- [ ] **Cùng độ nổi** manh mối và không-manh-mối (IK1).
-- [ ] Qua cổng "Liền mạch và hợp lý": T1–T6 (Characters), IK1–IK3, IE1–IE20, F1–F30; ghi kết quả vào báo cáo.
-- [ ] Sprite không mang sẵn ánh sáng; kim loại không vệt phản chiếu cứng.
-- [ ] Đã dò Sổ bẫy (BI1–BI11), ghi kết quả vào báo cáo.
-
-**Khớp dữ liệu và xương**
-- [ ] Không sửa JSON `region`, `InvestigateStage`, `FocusView`; **bảng đối chiếu vùng** đã lập; ô sáng trùm đúng vật (IK2) hoặc lệch đã báo user.
-- [ ] Sprite greybox con đã tắt (đã duyệt), Focus View không nhân đôi hình.
-- [ ] Chi tiết đúng chỗ và không bị che ở từng dáng đã có.
-
-**PNG và Unity**
-- [ ] PNG nhân vật đạt checklist Characters (§9.1); chi tiết đọc được ở phóng to thật (IK3); đã đo cửa sổ Focus View nếu xét độ phân giải.
-- [ ] PlayMode `BaoEventScenePlayTests` (và test Investigate liên quan) pass.
-
-**Bàn giao**
-- [ ] Nhắc user commit `.svg + .png + .meta` (+ scene nếu giữ).
-
----
-
 # PHẦN 10. CÒN MỞ
 
+- **Workflow ChatGPT (DL-520, DL-521):** đã có 3 mẫu thử đạt (bảng thiết kế nhân vật, cận cảnh đồ vật, panorama; `fe-common/PROMPT_EXAMPLES.md`).
+  Chưa thử: sprite từng dáng (A2), mô-đun toa/ghế/tiền cảnh, tách lớp parallax, tách nền và hậu kỳ bằng script. Đã trả lời (DL-522): góc nhìn 3/4
+  (PROVISIONAL); bảng Báo chỉ là thử nghiệm; ảnh tham chiếu ở `ArtSource/_Reference/WorldArt/`; độ phân giải cảnh nền quyết khi làm thật.
+  Mỗi thành phần sẽ còn phải tinh chỉnh khi làm thật: ghi điều mới vào file phụ của thành phần đó.
+
+- **Tỉ lệ thế giới (chặn việc vẽ thử):** người lớn cao 3.3 unit (DL-204, Rev B) hay ~2.47 unit (REF1, greybox Ánh Dương/Khánh)? Ảnh hưởng kích thước PNG nhân vật, collider greybox (Báo 3.3), vùng điều tra trong JSON, và so sánh REF1 với prefab (cửa sổ, ghế, trần). Cần Art Lead chốt.
 - Ánh sáng và animation: chưa chốt; các chỗ gắn thẻ sẽ sửa sau (§1.5, Phần 3 của từng file phụ).
 - Hover outline hiện là hình chữ nhật vàng (`HoverOutline`, WhiteSquare) → thuộc `fe-lighting-fx`.
 - NPC đám đông do code tạo (`StorySystemsHost`) → cần sửa code nhỏ (FRONTEND_GUIDE §4.1).

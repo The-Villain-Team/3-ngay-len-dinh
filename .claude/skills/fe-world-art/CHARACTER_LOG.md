@@ -8,6 +8,8 @@
 >
 > **Cách dùng:** chỉ mở khi cần hiệu chỉnh ngưỡng/mốc, hoặc khi thêm một nhân vật thử nghiệm mới (ghi thêm vào đây).
 > Không chép số ở đây vào quy tắc chung. Mốc tham khảo trong `CHARACTER_STYLE.md` §1.2 là bản quy đổi tương đối từ các số này.
+>
+> Thử nghiệm 1–2 là lần Claude vẽ SVG (trước 2026-12-03); số IoU/ΔE chỉ còn là bằng chứng lịch sử. Giá trị riêng của công cụ SVG (§5 cũ) đã bỏ 2026-12-03 (DL-522), xem lịch sử Git.
 
 ## 1. Kết quả các lần thử
 
@@ -16,10 +18,10 @@
 | 2026-11-26 | `NPC_ANH_DUONG_Stand` (nữ, đứng; "thử nghiệm 1") | v1 | sharp 94.0, giống REF1 ~94% khi chấm điểm tổng; qua 1/18 cổng bộ phận | Nhìn bằng mắt vẫn sai tóc, cổ áo, túi, tay; 17/18 bộ phận trượt |
 | 2026-11-27 | `NPC_ANH_DUONG_Stand` | v2 | qua 11/18 cổng bộ phận | 7 bộ phận còn trượt đều là bộ phận nhỏ/mảnh, đã soát bằng mắt. Danh sách 7 bộ phận: chưa ghi (TBD) |
 | 2026-11-27 | Cậu con trai ngồi trong REF1 ("thử nghiệm 2"), chưa có NPC_ID | v1 | qua 12/13 ngay lần vẽ đầu | Ngoài repo, chưa gắn vào game |
+| 2026-12 (thử bằng Claude Desktop + ChatGPT) | Báo (`BAO`), sheet 3 góc (3/4, nghiêng, chính diện) | M1 | Đúng vibe REF bằng mắt: tỉ lệ ~3.6 đầu, mắt bầu dục đậm, không mũi/miệng, tay tròn, viền mảnh cùng tông; đúng màu HEX; đồng hồ và băng keo thấy được nhưng không nổi bật | Ảnh 1536×1024 RGB (không alpha), nền xám nhạt. Trông **trẻ** hơn tuổi GDD (REF vẽ người lớn cũng trẻ). Chưa duyệt làm bản chính thức; chưa làm sprite trong game (A2). Prompt nguyên văn: `fe-common/PROMPT_EXAMPLES.md` M1; file ở `fe-experiment\result\scene_d1_bao\chatgpt\` |
 
 Nhận xét dùng để rút quy tắc:
-- Điểm tổng (sharp) cao không bảo đảm hình đúng (bẫy B8) → cổng theo từng bộ phận.
-- Bộ phận nhỏ/mảnh hay trượt IoU dù nhìn đúng → ngưỡng riêng cho bộ phận nhỏ (≥ 0.80) và soát bằng mắt (bẫy B10).
+- Điểm tổng (sharp) cao không bảo đảm hình đúng (bẫy B8) → chấm theo từng bộ phận.
 
 ## 2. Số đo từ REF1 (2 nhân vật REF1; đơn vị pixel REF1, 1 unit = 160.85 px)
 
@@ -32,14 +34,12 @@ Dùng để hiệu chỉnh mốc tương đối trong `CHARACTER_STYLE.md` §1.2
 | Mắt | rx ~3–3.5, ry ~6.5–7 px | rx ≈ 3–3.5%, ry ≈ 6.5–7% chiều cao đầu |
 | Cổ (đoạn lộ) | 10–20 px | ≈ 10–20% chiều cao đầu |
 | Tay | bề ngang ~18–20 px | ≈ 18–20% chiều cao đầu |
-| Gọng kính | ~3.6 px | giữ nguyên (nét phụ kiện mảnh, §1.1) |
-| Nét trong (nếp, gấu, rãnh lọn) | 1–1.5 px | giữ nguyên (§1.1) |
-| Blur nhóm nhân vật | `stdDeviation .45` | giữ nguyên (§1.1) |
-| Bóng dưới chân (đã dùng trước đây) | elip màu tối của cảnh, opacity ~.35, blur 2 | Đang chờ quyết định ánh sáng (Phần 3) |
+| Gọng kính | ~3.6 px | tham khảo độ mảnh nét phụ kiện (§1.1) |
+| Nét trong (nếp, gấu, rãnh lọn) | 1–1.5 px | tham khảo độ mảnh nét trong (§1.1) |
 
 Lượng bóng đo trên REF1:
 - Phần lớn bộ phận chỉ 0–8% diện tích tối hơn nền; chỗ nhiều nhất ~15–22%.
-- Căn cứ cho ngưỡng "bóng ≤ ~30% mảng" ở `CHARACTER_STYLE.md` §2.3.
+- Tham khảo khi chấm bằng mắt: bóng theo khối chỉ chiếm phần nhỏ mảng (§1.1, §1.5).
 
 ## 3. Quan sát màu từ REF1
 
@@ -59,13 +59,7 @@ Lượng bóng đo trên REF1:
 | B4b | Thử nghiệm 1 v1: túi/quần/giày ΔE 0.3–1.6 (không trôi dù nhìn thấy lệch) |
 | B5 | Thử nghiệm 1 v1: cổ gradient dài sáng, ΔE 4.2, IoU 0.50 |
 | B8 | Thử nghiệm 1 v1: sharp 94.0 nhưng 17/18 bộ phận trượt |
-| B10 | Thử nghiệm 2: mắt, IoU = 1.000 do mask và bản vẽ cùng hình học |
 | B11 | Thử nghiệm 1 v2 lần 1: hở đỉnh "cửa sổ" mái, cổ chân đè gấu quần |
-
-## 5. Giá trị đặc thù công cụ
-
-- `scene.ps1` hiện mặc định thay nhóm dòng 324/384 trong `art-wip\uikit\ref1.svg` cho nhân vật nữ đứng (thử nghiệm 1) và 385/423 cho cậu con trai ngồi (thử nghiệm 2).
-- Số dòng này hard-code theo `ref1.svg`; TBD: sửa để truyền theo id nhóm.
 
 ## 6. Nhật ký thay đổi skill
 
@@ -74,3 +68,5 @@ Lượng bóng đo trên REF1:
 | 2026-11-27 | Quy trình mới `CHARACTER_STYLE.md`: ba tầng, kiểm kê, mask REF, cổng theo bộ phận, Sổ bẫy B1–B11 |
 | 2026-11-30 | Tái cấu trúc thành Phần 1 (quy tắc thiết kế) / Phần 2 (làm việc với REF) / Phụ lục; sau đó tổng quát hoá: tách số đo REF1 sang file này, thêm §1.3 biến thể, §1.6 liền mạch và hợp lý (F1–F30, T1–T6), Phần 3 ánh sáng/animation chưa chốt, brief cho nhân vật không có REF, Sổ bẫy B12–B15 |
 | 2026-11-30 | Bố cục lại `SKILL.md` thành khung chung cho nhiều thành phần (thêm Train); chuyển ràng buộc ánh sáng/animation dùng chung lên `SKILL.md` §1.5; `CHARACTER_STYLE.md` Phần 3 chỉ giữ chỗ gắn thẻ riêng của Characters |
+| 2026-12-03 | DL-520/521: ChatGPT vẽ. Thêm Phần 2A (làm việc với ChatGPT: sheet → sprite, thẻ nội dung, chấm); §1.1–§1.2 viết lại theo REF (≈ 3.5–4 đầu, không mũi/miệng, tay tròn); Phần 2 cũ thành "(CŨ, SVG)"; bẫy B16–B18 |
+| 2026-12-03 | DL-522, user duyệt: bỏ phần dự phòng SVG. `CHARACTER_STYLE.md`: bỏ §1.8 `data-part`, Phần 2 bước 1–6, §2.2 công cụ, §2.3 cổng IoU/ΔE/onion, F26/F27/F30, T1, B10, B15; viết lại F28, F29, T4–T6, §2.4, B1/B4/B4b/B5/B8/B9/B11/B13/B14 cho ảnh PNG; Phần 2 giữ kiểm kê (§2.1 bước 0) và brief (§2.4). File này: bỏ §5 (giá trị công cụ), dòng blur/bóng chân SVG, bẫy B10 |

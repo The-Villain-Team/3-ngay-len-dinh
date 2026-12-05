@@ -1,12 +1,12 @@
 # Backgrounds: nhật ký, mô tả sơ bộ REF1 và số đo thô
 
-> File phụ của `fe-world-art/SKILL.md`. **KHÔNG phải quy tắc.** Khi vẽ chỉ dùng làm điểm xuất phát cho kiểm kê (`BACKGROUND_STYLE.md` §2.2 bước 0).
+> File phụ của `fe-world-art/SKILL.md`. **KHÔNG phải quy tắc.** Dùng khi kê nội dung prompt và khi chấm ảnh (`BACKGROUND_STYLE.md` §2.0 bước 2, bước 4).
 >
 > **Mục đích:** lưu bằng chứng dùng để xây skill Backgrounds (mô tả REF1, số đo, kết quả các lần thử), để quy tắc chung không bị nhiễm số liệu của một cảnh (bẫy BB9).
 >
-> **Độ tin cậy:** mô tả và số trong §1 lấy từ bản nháp `BACKGROUND_SKILL_DRAFT.md`, là **INFERRED** (ước lượng bằng mắt). Chỗ ghi **MEASURED (thô)** ở §2 là đo bằng script quét màu trên `REF.png` (1672×941), sai số ~±5 px; vẫn phải đo lại bằng `gridcrop.ps1` trước khi dùng để vẽ.
+> **Độ tin cậy:** mô tả và số trong §1 lấy từ bản nháp `BACKGROUND_SKILL_DRAFT.md`, là **INFERRED** (ước lượng bằng mắt). Chỗ ghi **MEASURED (thô)** ở §2 là đo bằng script quét màu trên ảnh REF (1672×941, nay ở `ArtSource/_Reference/REF.png`), sai số ~±5 px. Chỉ là số tham khảo; kích thước thật lấy từ prefab.
 >
-> **Cách dùng:** mở khi bắt đầu kiểm kê một lớp, hoặc khi hiệu chỉnh mốc/ngưỡng, hoặc khi thêm kết quả thử mới (ghi vào §5). Không chép số ở đây vào quy tắc chung.
+> **Cách dùng:** mở khi viết prompt cho một cảnh ngoài, khi hiệu chỉnh cổng, hoặc khi thêm kết quả thử mới (ghi vào §5). Không chép số ở đây vào quy tắc chung.
 
 ## 1. Kiểm kê sơ bộ cảnh ngoài trong REF1 (INFERRED)
 
@@ -52,7 +52,7 @@ Cảnh ngoài chỉ thấy **qua các ô cửa sổ và ô kính cửa tàu** (k
 | Bản nháp ghi dải y cửa sổ ≈ 2.0–3.8 unit (greybox) | REF1 đo ≈ 1.7–3.4 unit so với đế giày: **thấp hơn ~0.3 unit** | REF1 không phải bản đồ layout; kích thước và vị trí cửa sổ lấy từ prefab (Nguyên tắc nền 2, bẫy BB9) |
 | Greybox: `Window_1` 3.8 unit, `Window_2` 5.3 unit (hai ô hẹp, hai ô rộng) | REF1: cửa sổ rộng ≈ 3.3 unit (phần thấy) và cửa sổ hẹp ≈ 2.05 unit; thứ tự và tỉ lệ không ứng từng ô của prefab | Không ánh xạ một-một REF1 ↔ prefab; mỗi cửa sổ đo riêng |
 | Bản nháp: "đường cầu cùng độ cao qua các ô" | Xác nhận bằng mắt | Thành quy tắc "toàn cảnh liền" (`BACKGROUND_STYLE.md` §1.3, BE2) |
-| Số px khác trong §1 (toà nhà, sông, thuyền, cây) | INFERRED | Đo lại trước khi vẽ (bẫy BB9) |
+| Số px khác trong §1 (toà nhà, sông, thuyền, cây) | INFERRED | Chỉ tham khảo, không dùng như số đo (bẫy BB9) |
 
 ## 4. Hiện trạng game (tham khảo, đọc lại từ prefab/scene khi làm)
 
@@ -62,12 +62,14 @@ Ghi nhận lúc viết bản nháp (BASELINE FOR TESTING): chưa có art Backgro
 
 | Ngày | Lớp | Bản | Kết quả | Ghi chú |
 |---|---|---|---|---|
-| (chưa có) | | | | Chưa vẽ lớp cảnh ngoài nào theo skill này |
+| 2026-12 (thử bằng Claude Desktop + ChatGPT) | Panorama ban ngày (trời, mây, nhà, cầu, sông, thuyền, cây) | M3 | Đúng vibe REF bằng mắt; cầu nằm ngang suốt chiều rộng; không chép khung cửa/người/UI | 1536×1024, một ảnh liền (không tách lớp). Trời **tươi hơn** REF (REF có lớp nắng/bloom của toa). Độ phân giải thiếu cho @2x (§1.3 của STYLE). Chưa đặt vào Unity. Prompt: `fe-common/PROMPT_EXAMPLES.md` M3 |
 
-Việc nên làm đầu tiên: chốt Q1 (cấu trúc cửa sổ) và Q2 (cách đặt/cuộn) với Art Lead, rồi vẽ một đoạn cảnh mẫu cho một cửa sổ rộng (trời + mây + toà nhà/cầu + sông + cây, tách lớp), đặt vào Unity phía sau khung cửa sổ, đứng yên, so với REF1 ở kích thước thật; ghi kết quả vào bảng này.
+Việc nên làm tiếp: chốt Q1 (cấu trúc cửa sổ) và Q2 (cách đặt/cuộn) với Art Lead, rồi đặt panorama M3 vào Unity phía sau khung cửa sổ, đứng yên, so với REF1 ở kích thước thật; ghi kết quả vào bảng này.
 
 ## 6. Nhật ký thay đổi skill
 
 | Ngày | Thay đổi |
 |---|---|
 | 2026-11-30 | Tạo `BACKGROUND_STYLE.md` và `BACKGROUND_LOG.md` từ bản nháp `BACKGROUND_SKILL_DRAFT.md`, kế thừa `ENVIRONMENT_COMMON.md`. Đo thô lại REF1: xác nhận cầu cùng độ cao qua các ô, phát hiện REF1 lệch prefab về dải y và kích thước cửa sổ. Thêm công thức độ phủ theo cách đặt lớp, và đề xuất mặc định cho Q1–Q11 |
+| 2026-12-03 | DL-520/521: ChatGPT vẽ. Panorama một ảnh là mặc định (tách lớp chưa thử); thêm §2.0 quy trình M3, câu mô tả §1.1 theo M3, ghi chú độ phân giải §1.3, bẫy BB11–BB13 |
+| 2026-12-03 | DL-522 (user duyệt): bỏ phần dự phòng SVG khỏi `BACKGROUND_STYLE.md` (§1.14 `data-part`, §2.2 quy trình vẽ/đo, §2.3 công cụ, §2.5, BB8, cổng IoU/ΔE/onion, comment SVG). Quy tắc "không bịa khi không có REF" chuyển vào §2.0 bước 2; §2.4 viết lại thành cổng chấm bằng mắt (KT/PC, BK). Không đánh số lại. File này bỏ chữ "đo lại bằng `gridcrop.ps1`" (công cụ đã xoá); REF nay ở `ArtSource/_Reference/REF.png` |

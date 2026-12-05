@@ -1,10 +1,10 @@
 # Seats: nhật ký, mô tả sơ bộ REF1 và số đo thô
 
-> File phụ của `fe-world-art/SKILL.md`. **KHÔNG phải quy tắc.** Khi vẽ chỉ dùng làm điểm xuất phát cho kiểm kê (`SEAT_STYLE.md` §2.2 bước 0).
+> File phụ của `fe-world-art/SKILL.md`. **KHÔNG phải quy tắc.** Chỉ dùng làm điểm xuất phát cho kiểm kê (`SEAT_STYLE.md` §2.2 bước 0).
 >
 > **Mục đích:** lưu bằng chứng dùng để xây skill Seats (mô tả REF1, số đo, kết quả các lần thử), để quy tắc chung không bị nhiễm số liệu của một cảnh (bẫy BS8).
 >
-> **Độ tin cậy:** mô tả và số trong §1 lấy từ bản nháp `SEAT_SKILL_DRAFT.md`, là **INFERRED** (ước lượng bằng mắt). Chỗ ghi **MEASURED (thô)** ở §2 là đo bằng script quét màu trên `REF.png`, sai số ~±5 px; vẫn phải đo lại bằng `gridcrop.ps1` trước khi dùng để vẽ.
+> **Độ tin cậy:** mô tả và số trong §1 lấy từ bản nháp `SEAT_SKILL_DRAFT.md`, là **INFERRED** (ước lượng bằng mắt). Chỗ ghi **MEASURED (thô)** ở §2 là đo bằng cách quét màu trên REF (nay ở `ArtSource/_Reference/REF.png`), sai số ~±5 px; phải đo lại trước khi dùng trong prompt hay khi chấm ảnh.
 >
 > **Cách dùng:** mở khi bắt đầu kiểm kê một mô-đun, hoặc khi hiệu chỉnh mốc/ngưỡng, hoặc khi thêm kết quả thử mới (ghi vào §5). Không chép số ở đây vào quy tắc chung.
 
@@ -25,7 +25,7 @@ Ghế trong REF1 là **băng ghế dài sát tường**, nhìn từ cạnh bên.
 
 ## 2. Số đo thô (MEASURED, thô, ±5 px)
 
-Đo bằng script quét pixel đỏ/san hô trên `REF.png` (1672×941) ở nhiều hàng và cột. Chỉ để kiểm chứng bản nháp.
+Đo bằng cách quét pixel đỏ/san hô trên `REF.png` (1672×941) ở nhiều hàng và cột. Chỉ để kiểm chứng bản nháp.
 
 ### 2.1 Chiều ngang
 
@@ -81,13 +81,14 @@ Ghi nhận lúc viết bản nháp (BASELINE FOR TESTING): 12 ghế mỗi toa, b
 
 | Ngày | Mô-đun | Bản | Kết quả | Ghi chú |
 |---|---|---|---|---|
-| (chưa có) | | | | Chưa vẽ mô-đun ghế nào theo skill này |
+| (chưa có) | | | | Chưa làm mô-đun ghế nào theo skill này |
 
-Việc nên làm đầu tiên: cụm mẫu chung với toa (băng ghế 4 chỗ + vách chắn + một cửa sổ phía trên), gắn Unity, ghép nhân vật ngồi (SK2), rồi ghi kết quả vào bảng này.
+Việc nên làm đầu tiên: cụm mẫu chung với toa (băng ghế 4 chỗ + vách chắn + một cửa sổ phía trên) do ChatGPT vẽ, gắn Unity, ghép nhân vật ngồi (SK2), rồi ghi kết quả vào bảng này.
 
 ## 6. Nhật ký thay đổi skill
 
 | Ngày | Thay đổi |
 |---|---|
+| 2026-12-03 | Theo user (DL-522): gỡ phần vẽ SVG dự phòng khỏi `SEAT_STYLE.md` (§2.2 bước 1–6, §2.3, cổng IoU/ΔE/onion/lượng bóng/điểm tổng ở §2.4, §1.10 `data-part`, `data-light`, comment SVG, mask REF). Giữ quy tắc thiết kế, SE1–SE20, SK1–SK3, Q đã chốt. Thêm cổng chấm ảnh ChatGPT (KT/PC, GB). LOG bỏ tên công cụ đo; số đo REF giữ nguyên. Bản cũ trong lịch sử Git |
 | 2026-11-30 (lần 2) | Art Lead chốt Q1 (băng liền), Q2 (cách B: art ở object riêng, `Body` tắt hiển thị), Q10 (giữ khung hover), Q11 (`y = 0` là đường chân người, đo ghế từ đáy ghế). Cập nhật `SEAT_STYLE.md`, `SKILL.md`, `TRAIN_STYLE.md` |
 | 2026-11-30 | Tạo `SEAT_STYLE.md` và `SEAT_LOG.md` từ bản nháp `SEAT_SKILL_DRAFT.md`, kế thừa cấu trúc Characters và nền từ `TRAIN_STYLE.md`. Đo thô lại các mốc trên REF1: xác nhận các số của bản nháp, phát hiện gối tựa cách nhau ≈ 2.5 unit, độ cao ghế phụ thuộc đường y = 0, và REF1 lệch prefab về cách xếp băng ghế |

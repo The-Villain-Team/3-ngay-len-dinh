@@ -1,10 +1,10 @@
 # Foreground: nhật ký, mô tả sơ bộ REF1 và số đo thô
 
-> File phụ của `fe-world-art/SKILL.md`. **KHÔNG phải quy tắc.** Khi vẽ chỉ dùng làm điểm xuất phát cho kiểm kê (`FOREGROUND_STYLE.md` §2.2 bước 0).
+> File phụ của `fe-world-art/SKILL.md`. **KHÔNG phải quy tắc.** Chỉ dùng làm điểm xuất phát cho kiểm kê (`FOREGROUND_STYLE.md` §2.2 bước 0).
 >
 > **Mục đích:** lưu bằng chứng dùng để xây skill Foreground (mô tả REF1, số đo, kết quả các lần thử), để quy tắc chung không bị nhiễm số liệu của một cảnh (bẫy BF8).
 >
-> **Độ tin cậy:** mô tả và số trong §1 lấy từ bản nháp `FOREGROUND_SKILL_DRAFT.md`, là **INFERRED** (ước lượng bằng mắt). Chỗ ghi **MEASURED (thô)** ở §2 là đo bằng script quét màu và quan sát ảnh phóng to ×4 trên `REF.png` (1672×941), sai số ~±5 px; vẫn phải đo lại bằng `gridcrop.ps1` trước khi dùng để vẽ.
+> **Độ tin cậy:** mô tả và số trong §1 lấy từ bản nháp `FOREGROUND_SKILL_DRAFT.md`, là **INFERRED** (ước lượng bằng mắt). Chỗ ghi **MEASURED (thô)** ở §2 là đo bằng cách quét màu và quan sát ảnh phóng to ×4 trên `REF.png` (1672×941, nay ở `ArtSource/_Reference/REF.png`), sai số ~±5 px; phải đo lại trước khi dùng trong prompt hay khi chấm ảnh.
 >
 > **Cách dùng:** mở khi bắt đầu kiểm kê một mô-đun, hoặc khi hiệu chỉnh mốc/ngưỡng, hoặc khi thêm kết quả thử mới (ghi vào §5). Không chép số ở đây vào quy tắc chung.
 
@@ -66,12 +66,13 @@ Ghi nhận lúc viết bản nháp (BASELINE FOR TESTING): Sorting Layer `Foregr
 
 | Ngày | Mô-đun | Bản | Kết quả | Ghi chú |
 |---|---|---|---|---|
-| (chưa có) | | | | Chưa vẽ mô-đun tiền cảnh nào theo skill này |
+| (chưa có) | | | | Chưa làm mô-đun tiền cảnh nào theo skill này |
 
-Việc nên làm đầu tiên: chốt Q1 (đế cột ở đâu) với Art Lead, rồi vẽ một cột vịn tiền cảnh mẫu (thân, bát gắn trần, đế), đặt vào Game view cùng nhân vật đứng/ngồi và một cụm ghế, kiểm ở nhiều vị trí camera, rồi ghi kết quả vào bảng này.
+Việc nên làm đầu tiên: chốt Q1 (đế cột ở đâu) với Art Lead, rồi nhờ ChatGPT vẽ một cột vịn tiền cảnh mẫu (thân, bát gắn trần, đế), đặt vào Game view cùng nhân vật đứng/ngồi và một cụm ghế, kiểm ở nhiều vị trí camera, rồi ghi kết quả vào bảng này.
 
 ## 6. Nhật ký thay đổi skill
 
 | Ngày | Thay đổi |
 |---|---|
+| 2026-12-03 | Theo user (DL-522): gỡ phần vẽ SVG dự phòng khỏi `FOREGROUND_STYLE.md` (§2.2 bước 1–6, §2.3, cổng IoU/ΔE/onion/điểm tổng ở §2.4, §1.12 `data-part`, `data-light`, comment SVG, mask REF, tham chiếu E22–E30/E27). Giữ quy tắc thiết kế, FE1–FE20, FK1–FK3, đề xuất Q1–Q10. Thêm cổng chấm ảnh ChatGPT (KT/PC, GB). LOG bỏ tên công cụ đo; số đo REF giữ nguyên. Bản cũ trong lịch sử Git |
 | 2026-11-30 | Tạo `FOREGROUND_STYLE.md` và `FOREGROUND_LOG.md` từ bản nháp `FOREGROUND_SKILL_DRAFT.md`, kế thừa `ENVIRONMENT_COMMON.md` (tách từ `TRAIN_STYLE.md` cùng lúc). Đo thô lại REF1: thân cột mảnh hơn bản nháp ghi, đế thấp hơn đế giày ~0.47 unit, cột tiền cảnh cùng màu cột sau. Mọi đề xuất mặc định ở Phần 3 chờ Art Lead duyệt |

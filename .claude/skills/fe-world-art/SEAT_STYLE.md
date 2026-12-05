@@ -1,18 +1,25 @@
-# Seats (ghế): phong cách, quy trình, cổng kiểm tra
+# Seats (ghế): phong cách, kiểm kê, cổng kiểm tra
 
 > File phụ của `fe-world-art/SKILL.md`. Trạng thái: **PROPOSED, chưa thử trên sản phẩm** (2026-11-30). Xây từ bản nháp `SEAT_SKILL_DRAFT.md`,
-> ảnh REF1, và cấu trúc skill Characters/Train. Chưa có mô-đun ghế nào được vẽ theo skill này.
-> Các ngưỡng là điểm khởi đầu; Art Lead chốt sau khi thử một cụm mẫu (§2.2).
+> ảnh REF1, và cấu trúc skill Characters/Train. Chưa có mô-đun ghế nào được làm theo skill này.
+> Các quy tắc là điểm khởi đầu; Art Lead chốt sau khi thử một cụm mẫu (§2.2).
 > Số liệu game (12 ghế, bước 1.0 unit, collider 0.9 × 1.95…) là **BASELINE FOR TESTING** lấy từ code/prefab; luôn đọc lại prefab trước khi làm (§2.1).
 > **Đã chốt (Art Lead, 2026-11-30):** Q1 băng liền · Q2 art ở object riêng, `Body` giữ collider và tắt hiển thị · Q10 giữ khung hover hiện tại · Q11 `y = 0` là đường chân người, đo ghế từ đáy ghế (Phần 3). Vẫn chưa thử trên sản phẩm.
+>
+> **Cập nhật 2026-12-03 (DL-520, DL-521):** ghế nay do **ChatGPT vẽ** từ prompt Claude viết. **Chưa có mẫu prompt đã thử cho ghế.** Cách làm: công thức
+> `fe-common/PROMPT_GUIDE.md` §0, khối "Môi trường trong toa" (§2.1: đệm đỏ san hô, gối tựa be ấm), định dạng B (nền xám nhạt), dòng ánh sáng §2.3;
+> "Look ONLY at the seats in image 1", không người ngồi, không bóng đổ. Băng liền (Q1): xin băng 2 chỗ và băng 4 chỗ **trong cùng một ảnh** (hai vật tách rời) để giống nhau, Claude cắt ra (`SKILL.md` §4.3).
+> Các quyết định Q1/Q2/Q10/Q11, số đo game và lỗi SE1–SE20 (chấm bằng mắt) giữ nguyên. Chấm ảnh ChatGPT: mã KT1–KT8 / PC1–PC6 (`PROMPT_GUIDE.md` §4), bẫy GB1–GB12 (§8).
+>
+> **Gỡ 2026-12-03 (theo user, DL-522):** phần vẽ SVG dự phòng (quy trình vẽ §2.2 bước 1–6, công cụ đo §2.3, cổng IoU/ΔE/onion/lượng bóng/điểm tổng ở §2.4, quy ước `data-part` §1.10, `data-light`, comment SVG, mask REF). Bản cũ nằm trong lịch sử Git. Số mục và mã lỗi **không đánh lại**; mục đã gỡ để trống số.
 
 ## Bản đồ file
 
 | Phần | Nội dung | Dùng khi |
 |---|---|---|
 | **Nguyên tắc nền** | 6 nguyên tắc về cách dùng REF1, game và file này | Đọc trước tiên |
-| **Phần 1** | Quy tắc thiết kế ghế: ngôn ngữ vẽ chung, cấu tạo và tỉ lệ, băng liền, thành phần liên quan, biến thể, màu, bóng/sáng, liền mạch và hợp lý, lớp, `data-part` | Mọi mô-đun ghế |
-| **Phần 2** | Làm việc với REF và với xương của game: hằng số, quy trình, công cụ, cổng kiểm tra, nhánh không có REF | Mọi mô-đun; 2.5 cho phần REF1 không có |
+| **Phần 1** | Quy tắc thiết kế ghế: ngôn ngữ vẽ chung, cấu tạo và tỉ lệ, băng liền, thành phần liên quan, biến thể, màu, bóng/sáng, liền mạch và hợp lý, lớp (§1.10 đã gỡ) | Viết prompt và chấm ảnh mọi mô-đun ghế |
+| **Phần 2** | Làm việc với REF và với xương của game: hằng số (§2.1), kiểm kê (§2.2), cổng kiểm tra trên PNG (§2.4), nhánh không có REF (§2.5); §2.3 đã gỡ | Mọi mô-đun; 2.5 cho phần REF1 không có |
 | **Phần 3** | Chưa chốt: ánh sáng, animation, quyết định của Art Lead | Mọi mô-đun |
 | **Phụ lục** | Sổ bẫy Seats (BS) | Dò từng dòng trước khi báo xong |
 
@@ -23,12 +30,11 @@
 | `ENVIRONMENT_COMMON.md` §1.1 | Ngôn ngữ vẽ chung (không viền đen, nét trong mảnh, độ mềm cạnh, không chữ trong ảnh) |
 | `ENVIRONMENT_COMMON.md` §1.2 | Bóng và sáng: không nướng ánh sáng, phân biệt viền vật liệu với viền sáng |
 | `ENVIRONMENT_COMMON.md` §1.3.1 | Năm nguyên tắc liền mạch (có chỗ bám, chồng mép, vẽ đủ phần bị che, trọng lực, một kiểu nhìn) |
-| `ENVIRONMENT_COMMON.md` §1.3.2 E22–E30 | Lỗi kỹ thuật vector (halo, đường cong gãy, chi tiết nhỏ, cắt mép khung, mảng rời, pivot, trong suốt, nướng ánh sáng, chữ trong ảnh) |
 | `ENVIRONMENT_COMMON.md` §1.3.3 K1, K4, K5, K6 | Bài test ghép liền, đọc gameplay, nền caro, kích thước thật |
-| `ENVIRONMENT_COMMON.md` §1.4, §1.5, §2.1 | Sorting Layer chung, quy ước `data-part`, công cụ đo |
+| `ENVIRONMENT_COMMON.md` §1.4 | Sorting Layer chung |
 | `TRAIN_STYLE.md` | Phần riêng của toa mà ghế dựa vào: bảng lưới độ cao (E3), kích thước PNG (§1.3), Sorting Layer của toa (§1.9), K2/K3 |
 
-File đi kèm: `SEAT_LOG.md` = mô tả sơ bộ REF1 và số đo thô. **Không phải quy tắc**; khi vẽ chỉ dùng làm điểm xuất phát cho kiểm kê (phải đo lại).
+File đi kèm: `SEAT_LOG.md` = mô tả sơ bộ REF1 và số đo thô. **Không phải quy tắc**; chỉ dùng làm điểm xuất phát cho kiểm kê (phải đo lại).
 
 **Ba tầng, không trộn:**
 
@@ -36,9 +42,9 @@ File đi kèm: `SEAT_LOG.md` = mô tả sơ bộ REF1 và số đo thô. **Khôn
 |---|---|---|
 | **A. Phong cách chung** | Dùng cho MỌI mô-đun ghế, không chứa màu/toạ độ của riêng một mô-đun | Phần 1 |
 | **B. Quy trình + cổng** | Dùng cho MỌI mô-đun | Phần 2 (và Phụ lục) |
-| **C. Dữ liệu riêng** | Hồ sơ mô-đun, bảng kiểm kê, bảng màu, kích thước (unit), bảng lưới | CHỈ trong comment SVG của mô-đun đó |
+| **C. Dữ liệu riêng** | Hồ sơ mô-đun, bảng kiểm kê, bảng màu, kích thước (unit), bảng lưới | CHỈ trong prompt/brief của mô-đun đó và kết quả thử ở `SEAT_LOG.md` §5 |
 
-Thấy mã màu hay toạ độ của một mô-đun lọt vào tầng A/B → chuyển về comment SVG (bẫy BS8).
+Thấy mã màu hay toạ độ của một mô-đun lọt vào tầng A/B → chuyển về brief của mô-đun (bẫy BS8).
 
 **Thẻ trạng thái** (định nghĩa chung: `SKILL.md` §1.5): `[CHỜ-ÁNH-SÁNG]`, `[CHỜ-ANIMATION]`, `[CHỜ-QUYẾT]` (liệt kê ở Phần 3).
 
@@ -54,7 +60,7 @@ Thấy mã màu hay toạ độ của một mô-đun lọt vào tầng A/B → c
    - Hai bên lệch nhau → vị trí/kích thước theo game, hình/màu theo REF; không rõ thì hỏi user. (REF1 và prefab đang lệch về cách xếp băng ghế: `SEAT_LOG.md` §3.)
 4. **Ghế và người ngồi là một cặp.** Mọi quyết định về kích thước, chiều cao, thứ tự lớp phải kiểm với nhân vật ngồi (SK2). Dáng `Sit` của nhân vật còn TBD (`SKILL.md` §2.4).
 5. **Art ghế không đổi theo trạng thái.** Code hiện chỉ tô màu `Body` và bật/tắt `Passenger`, `HoverOutline`. Trạng thái (trống, có người, giữ chỗ) thể hiện bằng lớp phủ/ẩn hiện, không bằng sprite ghế khác (BS4). Vì art đặt ở object riêng (Q2), màu trạng thái trên `Body` không còn hiện trong game (dev có thể bật lại hiển thị `Body` để debug).
-6. **Mốc số là khoảng tham khảo.** Số px ước lượng bằng mắt không phải số đo (BS8); mọi số dùng để vẽ phải đo bằng công cụ. Ánh sáng và animation chưa chốt (Phần 3): sprite không mang sẵn ánh sáng.
+6. **Mốc số là khoảng tham khảo.** Số px ước lượng bằng mắt không phải số đo (BS8); số dùng trong prompt hay khi chấm ảnh phải đo lại trên REF; số dùng khi gắn Unity lấy từ prefab (§2.1). Ánh sáng và animation chưa chốt (Phần 3): sprite không mang sẵn ánh sáng.
 
 ---
 
@@ -85,7 +91,7 @@ Kế thừa `ENVIRONMENT_COMMON.md` §1.1. Điểm riêng của ghế:
 
 Mốc chỉ để so sánh; kiểu ghế khác (ghế đơn, ghế đầu toa, hàng đối diện) lệch theo brief và REF của chúng.
 
-**Collider không đổi.** `Body` (vùng bấm) cao 1.95 unit vì phủ cả ghế và người ngồi; art ghế (đỉnh lưng ~1.4 unit) thấp hơn khối này là **bình thường**. **Không** kéo giãn hay độn art để lấp 0.9 × 1.95 (SE3).
+**Collider không đổi.** `Body` (vùng bấm) cao 1.95 unit; art ghế (đỉnh lưng ~1.4 unit) thấp hơn khối này là **bình thường**. *Lưu ý (DL-204):* Rev B ghi lưng ghế 1.95 unit với người lớn 3.3 unit; tỉ lệ 0.59 gần với REF1 (≈ 0.57), nên có thể 1.95 là chiều cao lưng ghế theo thang Rev B chứ không chỉ "ghế + người ngồi" như bản nháp giải thích. Chưa xác nhận; liên quan quyết định tỉ lệ thế giới (`SKILL.md` Phần 10). **Không** kéo giãn hay độn art để lấp 0.9 × 1.95 (SE3).
 
 **Đường chân (Q11, đã chốt):** `y = 0` của game là **một đường duy nhất** = đường chân người = đáy ghế = chân tường. Đo ghế **từ đáy ghế**, rồi đặt đáy ghế lên `y = 0`. Không cộng thêm khoảng lệch ~0.1 unit giữa "chỗ tường gặp sàn" và "đế giày người đứng" trong REF1: đó là phối cảnh của tranh, không mang vào game (`SEAT_LOG.md` §2.2).
 
@@ -139,7 +145,7 @@ Khi lập hồ sơ mô-đun, xét từng dòng. Ngôn ngữ vẽ chung **không 
 ## 1.6 Màu
 
 - **Vật liệu nhất quán:** vải ghế, gối tựa, khung/chân mỗi thứ một họ màu, giống nhau ở mọi mô-đun ghế và nhất quán với toa. Bảng màu định hướng ở `fe-common`.
-- **Ghế REF1 có hai trạng thái màu:** dưới nắng (ngả san hô/cam) và trong bóng (đỏ đậm tím). Cả hai là ánh sáng cảnh. Đo cả hai; **màu nền lấy ở vùng không nắng**; ghi riêng vùng nắng để đối chiếu khi chốt ánh sáng `[CHỜ-ÁNH-SÁNG]`.
+- **Ghế REF1 có hai trạng thái màu:** dưới nắng (ngả san hô/cam) và trong bóng (đỏ đậm tím). Cả hai là ánh sáng cảnh. **Màu nền lấy theo vùng không nắng** (khi viết prompt và khi chấm ảnh); vùng nắng chỉ để đối chiếu khi chốt ánh sáng `[CHỜ-ÁNH-SÁNG]`.
 - **Màu debug của code (Q2 đã chốt):** `Body.color` bị code nhân màu theo trạng thái (trống xanh xám, người chơi xanh lá, NPC xám, giữ chỗ vàng). Art **không** nằm trên `Body` nên không bị nhuộm; `Body` bị tắt hiển thị nên màu trạng thái không hiện trong game (dev bật lại hiển thị `Body` khi cần debug). Art thiết kế ở `color` trắng. **Không tự sửa code**; trước khi gắn, kiểm `Seat.cs` không bật lại hiển thị `Body` (§2.1).
 - Không chép màu từ mô-đun khác (bẫy BS8); mỗi mô-đun đo riêng.
 
@@ -156,11 +162,11 @@ Kế thừa `ENVIRONMENT_COMMON.md` §1.2. Điểm riêng của ghế:
 2. Gờ, rãnh giữa lưng và mặt ngồi, đường may: nét mảnh.
 3. Viền vật liệu (nẹp, mép đệm).
 
-**CHỜ CHỐT:** bóng hắt hẹp dưới gối tựa hoặc dưới mép đệm (làm tối thiểu, gắn `data-light="baked"`).
+**CHỜ CHỐT:** bóng hắt hẹp dưới gối tựa hoặc dưới mép đệm (nếu có thì tối thiểu; ghi lại khi chấm ảnh).
 
 ## 1.8 Liền mạch và hợp lý (tránh lỗi)
 
-Kế thừa `ENVIRONMENT_COMMON.md` §1.3.1 (năm nguyên tắc) và §1.3.2 E22–E30 (lỗi kỹ thuật vector). Dưới đây là phần riêng của ghế.
+Kế thừa `ENVIRONMENT_COMMON.md` §1.3.1 (năm nguyên tắc). Dưới đây là phần riêng của ghế.
 Mã **SE1–SE20**. Báo cáo cuối ghi đã dò SE nào, SE nào không áp dụng.
 
 **Lưới, xương và đường sàn**
@@ -178,7 +184,7 @@ Mã **SE1–SE20**. Báo cáo cuối ghi đã dò SE nào, SE nào không áp d�
 | # | Lỗi | Cách tránh / cách kiểm |
 |---|---|---|
 | SE6 | Ghế sai cấu tạo: tựa lưng không nối mặt ngồi; mặt ngồi lơ lửng không có đáy/hộp; đáy/chân không chạm sàn | Mặt ngồi nằm trên đáy/khung; khung chạm sàn; tựa–mặt ngồi liền một khối |
-| SE7 | Gối tựa lơ lửng, nhô khỏi lưng ghế, hoặc sát mép | Nằm trọn trên lưng ghế, có lề, chồng mép 2–3 px (kế thừa nguyên tắc 2) |
+| SE7 | Gối tựa lơ lửng, nhô khỏi lưng ghế, hoặc sát mép | Nằm trọn trên lưng ghế, có lề, gắn liền lưng ghế (kế thừa nguyên tắc 2) |
 | SE8 | Vách chắn hở khỏi băng ghế, hoặc đè lên chỗ ngồi / che người ngồi | Nối băng; không che chỗ ngồi; chiều cao theo REF/brief |
 | SE9 | Mặt ngồi sai độ dày/độ nhô: quá mỏng, quá dày, mép trước sai | Bám đo; kiểm SK2 với nhân vật ngồi |
 | SE10 | Tỉ lệ ghế–người sai: người ngồi như đứng trên ghế hoặc chìm vào ghế; đùi không đặt trên mặt ghế; chân không chạm sàn | SK2: ghép nhân vật ngồi đã duyệt tại `SeatAnchor` |
@@ -194,7 +200,7 @@ Mã **SE1–SE20**. Báo cáo cuối ghi đã dò SE nào, SE nào không áp d�
 | SE15 | Vùng bấm lệch art: người chơi thấy ghế ở chỗ này nhưng bấm được chỗ khác | SK1 overlay collider lên art; khoảng lệch lớn → hỏi, không tự đổi collider |
 | SE16 | Vẽ theo trạng thái trong sprite (ghế có người, giữ chỗ) | Nguyên tắc nền 5; dùng lớp phủ/ẩn hiện; cần sprite trạng thái → xin duyệt sửa code nhỏ |
 | SE17 | Art vô tình đặt vào `Body` (hoặc `Body` bật lại hiển thị) nên bị màu debug nhuộm | Art ở object riêng (Q2); `Body` tắt hiển thị; kiểm SK1/K5 với màu debug đang bật |
-| SE18 | Chép người ngồi, điện thoại, UI, bong bóng thoại từ REF1 vào art ghế | Mask REF loại trừ (§2.2 bước 2) |
+| SE18 | Chép người ngồi, điện thoại, UI, bong bóng thoại từ REF1 vào art ghế | Prompt chỉ xin ghế ("Look ONLY at the seats", không người ngồi); chấm ảnh thấy còn thì xin sửa |
 
 **Hành khách nền và ghế trang trí**
 
@@ -213,7 +219,7 @@ Dùng K1, K4, K5, K6 của `ENVIRONMENT_COMMON.md` §1.3.3 và thêm 3 bài:
 | SK2 | **Ngồi thật** | Ghép nhân vật ngồi đã duyệt tại `SeatAnchor`: đùi trên mặt ghế, chân chạm sàn, lưng ghế sau người, gối tựa không che đầu/vai, thứ tự lớp. Dáng `Sit` chưa có thì dùng ảnh nhân vật ngồi ngoài repo hoặc khối tạm đúng kích thước, ghi rõ | SE4, SE9, SE10, SE12, SE13 |
 | SK3 | **Ghế trống đọc được** | Làm mờ/xám ảnh cảnh, bật hover ghế trống: ghế vẫn tách khỏi nền; ghế có người không hover | SE14 |
 
-Chưa có script cho các bài test: làm thủ công hoặc đề xuất thêm vào công cụ (`ENVIRONMENT_COMMON.md` §2.1).
+Các bài test làm thủ công: trong Unity (Game view có gizmo) hoặc ghép ảnh PNG bằng tay.
 
 ## 1.9 Thứ tự lớp và Sorting Layer
 
@@ -230,13 +236,7 @@ Sorting Layer chung: `ENVIRONMENT_COMMON.md` §1.4 và `TRAIN_STYLE.md` §1.9. R
 
 **Thứ tự mặc định trong một mô-đun ghế (sau → trước):** đáy/chân → khung/hộp → lưng ghế → mặt ngồi + mép đệm → gối tựa → vách chắn. Toàn bộ nằm **sau** người ngồi (người ngồi ở layer Characters nên chân và đùi che mặt ghế). Muốn mép đệm phía trước che đùi thì phải tách ghế thành lớp sau/lớp trước `[CHỜ-QUYẾT]` (Q8).
 
-## 1.10 Quy ước `data-part`
-
-- Mỗi phần tử nằm trong `<g data-part="tên">` hoặc có `data-part` riêng. Tên gợi ý: `back`, `seat`, `base`, `leg`, `cushion`, `partition`, `armrest`; cùng tên được dùng nhiều lần.
-- Vùng trong suốt: `data-part="ignore"`.
-- Phần tử ánh sáng/bóng hắt chờ chốt (§1.7): thêm `data-light="baked"`.
-- Nét không tô (stroke) phải ghi `fill="none"` **trên chính phần tử**.
-- Tên `data-part` trong SVG trùng tên trong mask.
+*(§1.10 quy ước `data-part`: đã gỡ 2026-12-03, chỉ dùng cho SVG.)*
 
 ---
 
@@ -244,8 +244,8 @@ Sorting Layer chung: `ENVIRONMENT_COMMON.md` §1.4 và `TRAIN_STYLE.md` §1.9. R
 
 *(Tầng B. Dùng cho mọi mô-đun.)*
 
-Như Train, Seats có **hai nguồn** (ảnh REF và prefab/code). Bước 0 và bước 1 luôn đọc cả hai.
-- Có ảnh REF cho mô-đun: làm theo 2.1 → 2.2 → 2.3 → 2.4.
+Như Train, Seats có **hai nguồn** (ảnh REF và prefab/code). Trước khi viết prompt luôn đọc cả hai.
+- Có ảnh REF cho mô-đun: làm theo 2.1 → 2.2 → prompt (cách làm ở đầu file) → 2.4.
 - Không có (ghế đầu toa, hàng đối diện, bóng hành khách…): làm theo 2.5, rồi qua cổng thay thế ở 2.4.
 
 ## 2.1 Hằng số game và "xương" (BASELINE FOR TESTING)
@@ -292,15 +292,16 @@ Khoảng trống giữa các băng (≈ 6.25, 5.5, 6.25 unit) là chỗ của c�
 5. Cần sửa code/prefab ngoài việc đổi sprite → hỏi user trước.
 6. **Art ghế đặt ở object mới `SeatBand_<nhóm>`; `Body` giữ collider và tắt hiển thị SpriteRenderer** (Q2, đã chốt). Trước khi sửa prefab: kiểm `Seat.cs` không bật lại hiển thị `Body`; báo user thay đổi cụ thể trước khi lưu.
 
-## 2.2 Quy trình (có ảnh REF)
-
-Tóm tắt: **Kiểm kê → Đo hình + quy đổi lưới → Mask REF → Đo màu → Vẽ → Cổng kiểm tra → Sổ bẫy.**
+## 2.2 Kiểm kê (trước khi viết prompt)
 
 Nên bắt đầu bằng **một cụm mẫu chung với toa**: băng ghế 4 chỗ + vách chắn + một cửa sổ phía trên (`TRAIN_STYLE.md` §2.2), rồi gắn Unity và ghép nhân vật ngồi (SK2) trước khi nhân ra 4 toa.
 
-### Bước 0. Kiểm kê (trước khi vẽ)
+*(Bước 1–6 cũ, quy trình vẽ SVG: đã gỡ 2026-12-03. Bước 0 giữ lại dưới đây.)*
 
-Lập bảng theo DANH MỤC CHUNG, ghi vào comment đầu SVG. Mỗi dòng: **tên loại cụ thể** + chi tiết nhỏ + ghi chú. Điểm xuất phát: `SEAT_LOG.md` §1 (phải đo lại).
+### Bước 0. Kiểm kê
+
+Lập bảng theo DANH MỤC CHUNG, ghi vào brief của mô-đun. Mỗi dòng: **tên loại cụ thể** + chi tiết nhỏ + ghi chú. Điểm xuất phát: `SEAT_LOG.md` §1 (phải đo lại).
+**Đầu vào user (DL-523):** template `templates/SEAT_TEMPLATE.md` đã điền (hỏi user trước); ý trong mục C/D của template chạm câu hỏi mở Phần 3 → vẫn hỏi chốt. Dùng bảng này để viết prompt và để chấm ảnh (đủ bộ phận chưa).
 
 **Hồ sơ mô-đun** (đầu bảng):
 - tên mô-đun, tiền tố file (`SEAT_`…), loại (băng 2 chỗ / băng 4 chỗ / ghế trang trí / bóng hành khách / gối tựa hoặc vách chắn nếu tách riêng)
@@ -315,80 +316,40 @@ Lập bảng theo DANH MỤC CHUNG, ghi vào comment đầu SVG. Mỗi dòng: **
 - (bóng hành khách) · (ghế trang trí)
 
 Ví dụ đúng: "băng ghế dài 4 chỗ, đệm đỏ bo, chân đứng indigo ở hai đầu, vách chắn bo tròn"; sai: "ghế".
-Sau khi vẽ, đánh `[x]` từng dòng; dòng chưa `[x]` = chưa xong.
+Khi chấm ảnh, đánh `[x]` từng dòng; dòng chưa `[x]` = chưa xong.
 
-### Bước 1. Đo hình và quy đổi lưới
+**Nhắc khi viết prompt và chấm ảnh:** độ cao ghế tính **từ đáy ghế** (Q11, §1.2); REF1 bị người ngồi che (đùi, lưng, tay) và bị nắng: phần bị che **suy từ phần cùng loại**, ghi "suy ra" trong brief.
 
-- `gridcrop.ps1` (phóng to, lưới 10 px) để đọc toạ độ; không đọc từ ảnh thu nhỏ; mép mờ thì quét hàng pixel.
-- **Đường y = 0 (Q11, đã chốt):** đo độ cao ghế **từ đáy ghế** (trong REF1 ≈ y 748), rồi đặt đáy ghế lên `y = 0`. Không dùng đế giày người đứng (≈ y 765) làm gốc đo ghế. Ghi đường đã dùng vào comment SVG.
-- REF1 bị người ngồi che (đùi, lưng, tay) và bị nắng: phần bị che **suy từ phần cùng loại**, ghi "suy ra".
-- Quy đổi sang unit (1 unit = 160.85 px REF1); lập **bảng lưới độ cao ghế** (đáy, mặt ngồi, đỉnh lưng, đỉnh gối) liên kết với bảng của Train, và **bảng bước x** đối chiếu prefab (§2.1).
+*(§2.3 công cụ đo: đã gỡ 2026-12-03.)*
 
-### Bước 2. Mask REF (trước khi vẽ)
-
-- `mask_<ảnh REF>.svg` trong thư mục nháp; mỗi mô-đun ở bước 0 là 1+ đa giác có `data-part`, thứ tự sau → trước.
-- **Loại trừ khỏi mask** (SE18): người ngồi, điện thoại, UI, bong bóng thoại, cảnh ngoài kính, nắng/bóng đổ lên ghế `[CHỜ-ÁNH-SÁNG]`.
-- Đây là phép đo, làm xong rồi mới vẽ (để IoU không bị "tự khớp").
-
-### Bước 3. Đo màu
-
-- `pickset.ps1`, **≥ 5 điểm** ở vùng phẳng giữa mảng cho mỗi vật liệu (vải, gối tựa, khung), lấy trung vị.
-- Đo ở **vùng không nắng** cho màu nền; đo riêng vùng nắng và ghi vào comment SVG `[CHỜ-ÁNH-SÁNG]` (§1.6).
-- Ghi bảng màu vào comment SVG.
-
-### Bước 4. Vẽ
-
-- Vẽ theo "Thứ tự lớp" (§1.9). Mọi phần tử nằm trong một `data-part` (§1.10).
-- Lưng ghế, mặt ngồi, đáy, chân, gối tựa, vách chắn là `path` bám toạ độ đo và góc bo đo; `rect` chỉ cho mảng đúng là chữ nhật.
-- Tuân §1.7 (không nướng ánh sáng) và §1.8 (liền mạch).
-
-### Bước 5. Cổng kiểm tra
-
-- Chạy các cổng ở §2.4, lặp lại bước 4 tới khi qua hết.
-
-### Bước 6. Sổ bẫy và bàn giao
-
-- Dò **Sổ bẫy** (Phụ lục), danh mục SE1–SE20 (§1.8) và E22–E30 (`ENVIRONMENT_COMMON.md`), ghi kết quả vào báo cáo.
-- Xuất PNG, gắn Unity theo `SKILL.md` §8.
-
-## 2.3 Công cụ đo
-
-Dùng chung: `ENVIRONMENT_COMMON.md` §2.1 (cái nào dùng được, cái nào còn thiếu). Ghế bổ sung:
-- Chưa có công cụ ghép mô-đun ghế vào cảnh dựng lại, và chưa có script cho SK1–SK3, K1, K4–K6: làm thủ công hoặc đề xuất thêm (hỏi Art Lead).
-- Trong lúc chưa có: đặt PNG đã xuất đè lên REF1 (onion 50%), chụp Game view có gizmo, ghép ảnh nhân vật ngồi vào bằng tay.
-
-## 2.4 Cổng kiểm tra (phải qua HẾT)
+## 2.4 Cổng kiểm tra trên PNG (phải qua HẾT)
 
 | Cổng | Cách đo | Ngưỡng (BASELINE) |
 |---|---|---|
-| Hình từng mô-đun | `partcheck.ps1` (nếu dùng được) → IoU mask REF vs bản vẽ; không thì onion + mắt | ≥ **0.90**; bộ phận mảnh (nẹp, tay vịn) ≥ **0.80** + nhìn bằng mắt |
-| Màu nền từng vật liệu | `partcheck.ps1` → ΔE2000 trung vị trên bản vẽ đứng riêng, đối chiếu màu đo vùng không nắng | < **5** |
+| Chấm ảnh ChatGPT | KT1–KT8 / PC1–PC6 (`PROMPT_GUIDE.md` §4); bẫy GB1–GB12 (§8); kiểm kê §2.2 đủ `[x]` | Không còn lỗi nặng; hình và màu nền gần REF (vùng không nắng) bằng mắt |
 | Khớp lưới và xương | SK1 + bảng bước x (§2.1) | Mọi mô-đun khớp `SeatAnchor`, bước 1.0, nhóm 2 + 4 + 4 + 2; collider/ID/số ghế không đổi |
 | Ngồi thật | SK2 | Đùi trên mặt ghế, chân chạm sàn, thứ tự lớp đúng, gối tựa không che đầu/vai |
 | Ghế trống đọc được | SK3 | Ghế trống tách khỏi nền; hover khớp; ghế có người không hover |
 | Ghép liền | K1 (`ENVIRONMENT_COMMON.md`) | Không thấy khe, không lộ lặp ở kích thước thật |
 | Đọc gameplay | K4 (`ENVIRONMENT_COMMON.md`) | Nhân vật ngồi và nhãn không bị che hay chìm |
-| Không nướng ánh sáng, trong suốt `[CHỜ-ÁNH-SÁNG]` | K5 (`ENVIRONMENT_COMMON.md`); soát `data-light`; kiểm với màu debug bật | Không nắng, bóng đổ, viền sáng trong sprite; phần tử `data-light="baked"` đã ghi lý do |
+| Không nướng ánh sáng, trong suốt `[CHỜ-ÁNH-SÁNG]` | K5 (`ENVIRONMENT_COMMON.md`); kiểm với màu debug bật | Không nắng, bóng đổ, viền sáng trong sprite; bóng cấu trúc ít, không lấn mảng |
 | Kích thước | K6 (`ENVIRONMENT_COMMON.md`) | Mỗi PNG ≤ giới hạn; chi tiết đọc được ở kích thước thật |
-| **Liền mạch và hợp lý** | SK1–SK3 + K1, K4–K6 + danh mục SE1–SE20 và E22–E30 | 0 bộ phận lơ lửng, 0 khe hở lộ, mọi dòng đã dò và ghi kết quả |
-| Lượng bóng `[CHỜ-ÁNH-SÁNG]` | `partcheck.ps1` cột `dark%R / dark%M` | Bóng cấu trúc ≤ ~30% mảng; bóng do ánh sáng không tính |
-| Ảnh chồng lớp | Onion 50% + viền REF đè lên bản vẽ | Viền ôm sát mọi mô-đun |
+| **Liền mạch và hợp lý** | SK1–SK3 + K1, K4–K6 + danh mục SE1–SE20 | 0 bộ phận lơ lửng, 0 khe hở lộ, mọi dòng đã dò và ghi kết quả |
 | Ảnh cạnh nhau | Mô-đun cạnh nhân vật và mô-đun toa đã duyệt, ×2–4 | Cùng ngôn ngữ vẽ (nét, độ mềm, độ bão hoà) |
-| Điểm tổng | `compare.ps1` sharp/soft | **Chỉ tham khảo**, không dùng để báo đạt |
 | Checklist | Sổ bẫy BS1–BS10 + kiểm kê đủ `[x]` | Ghi kết quả vào báo cáo |
 
-**Điểm đạt mà ảnh hoặc checklist còn lệch → chưa xong.**
+**Một cổng đạt mà ảnh hoặc checklist còn lệch → chưa xong.**
 
 ## 2.5 Mô-đun KHÔNG có trong REF1
 
 REF1 không có: ghế ở đầu toa, ghế trống nhìn thế nào so với ghế có người, hàng ghế đối diện, ghế nhìn từ phía sau, ghế khi người chơi vừa đứng dậy, bóng hành khách nền, ghế giữ chỗ. Không có REF thì **không tự bịa chi tiết nhận diện**.
 
 1. **Hỏi user (Art Lead)** ảnh tham chiếu hoặc mô tả; kiểm tra GDD và prefab cho kích thước, vị trí có sẵn.
-2. **Lập brief** (tầng C, comment SVG): nguồn (ảnh / mô tả của user / GDD / prefab), tên mô-đun, loại, kích thước (unit), đối tượng prefab, Sorting Layer, điểm bám, quan hệ với nhân vật ngồi, mô-đun đã duyệt để so cạnh (ít nhất 1).
-3. **Phác 2–3 hướng** (khối, silhouette, chưa chi tiết) → user chọn một trước khi vẽ chi tiết *(đề xuất, chờ Art Lead chốt)*.
-4. **Kiểm kê** (bước 0) từ brief, cột "nguồn" ghi rõ.
-5. **Vẽ** theo Phần 1; không có mask nên không có bước đo hình/màu từ REF.
-6. **Cổng thay thế** (thay cho IoU/ΔE/onion):
+2. **Lập brief** (tầng C): nguồn (ảnh / mô tả của user / GDD / prefab), tên mô-đun, loại, kích thước (unit), đối tượng prefab, Sorting Layer, điểm bám, quan hệ với nhân vật ngồi, mô-đun đã duyệt để so cạnh (ít nhất 1).
+3. **Phác 2–3 hướng** (khối, silhouette, chưa chi tiết) → user chọn một trước khi làm chi tiết *(đề xuất, chờ Art Lead chốt)*.
+4. **Kiểm kê** (§2.2 bước 0) từ brief, cột "nguồn" ghi rõ.
+5. **Viết prompt** theo Phần 1; đính mô-đun đã duyệt làm mẫu phong cách thay cho REF.
+6. **Cổng thay thế** (không có REF để so hình/màu):
    - Ghép cạnh ≥ 1 mô-đun ghế/toa đã duyệt để so ngôn ngữ vẽ, độ bão hoà, độ dày nét.
    - SK1–SK3, K1, K4, K5, K6.
    - Cổng "Liền mạch và hợp lý" và "Không nướng ánh sáng".
@@ -402,7 +363,7 @@ Quy tắc chung về ánh sáng và animation (ràng buộc tạm, định nghĩ
 
 **Ràng buộc tạm thời (áp dụng ngay)**
 1. Sprite không mang sẵn ánh sáng (§1.7), đặc biệt nắng san hô và bóng đổ trên ghế của REF1.
-2. Giữ SVG chia theo `data-part` (§1.10); vẽ đủ phần bị che.
+2. Xin vẽ đủ phần bị che (lưng ghế sau người, mặt ngồi dưới đùi).
 3. Không đổi collider, ID, `SeatAnchor`, cấu trúc prefab, và không tự sửa màu debug trong code.
 4. Không tách layer, không xuất nhiều PNG cho một ghế khi chưa được duyệt.
 
@@ -410,7 +371,7 @@ Quy tắc chung về ánh sáng và animation (ràng buộc tạm, định nghĩ
 
 | Chủ đề | Chỗ gắn thẻ | Câu hỏi cần chốt |
 |---|---|---|
-| Ánh sáng | §1.6, §1.7, §2.2 bước 2–3, §2.4 (không nướng ánh sáng, lượng bóng) | Màu đo có khử ánh sáng REF không? Bóng của người ngồi lên ghế/sàn: sprite riêng hay Light 2D? |
+| Ánh sáng | §1.6, §1.7, §2.4 (không nướng ánh sáng) | Màu nền có khử ánh sáng REF không? Bóng của người ngồi lên ghế/sàn: sprite riêng hay Light 2D? |
 | Animation | §1.8 (kế thừa nguyên tắc 3), §1.9 | Người chơi ngồi xuống/đứng dậy (`PlayerPose`: Sitting / StandingUp / Standing) có cần frame chuyển cảnh hay lớp trước/sau ghế không (`fe-animation`)? |
 
 **Đã chốt (Art Lead, 2026-11-30)**
@@ -420,7 +381,7 @@ Quy tắc chung về ánh sáng và animation (ràng buộc tạm, định nghĩ
 | Q1 | **Băng liền** theo nhóm (băng 2 chỗ và băng 4 chỗ), không vẽ từng chỗ | §1.3 |
 | Q2 | **Cách B:** art ghế đặt ở object riêng `SeatBand_<nhóm>`; `Body` giữ nguyên collider và **tắt hiển thị SpriteRenderer**; không sửa code. Khi sửa prefab, báo user thay đổi cụ thể trước khi lưu | §1.4, §1.6, §2.1, SE17, `SKILL.md` §8.5 |
 | Q10 | **Giữ khung hover hiện tại** (hình chữ nhật 1.06 × 2.09) cho bản thử; sửa khung thuộc `fe-lighting-fx`. Skill này chỉ kiểm khung hiển thị đúng khi `Body` tắt | §1.4, SE14 |
-| Q11 | **`y = 0` là một đường duy nhất = đường chân người.** Đáy ghế, chân tường, mép sàn của toa nằm trên đường này. Đo ghế từ đáy ghế; khoảng lệch ~0.1 unit trong REF1 là phối cảnh tranh, không mang vào game. Áp dụng chung cho Train và Characters | §1.2, SE4, §2.2 bước 1, `SKILL.md` §1.2, `TRAIN_STYLE.md` §1.2 |
+| Q11 | **`y = 0` là một đường duy nhất = đường chân người.** Đáy ghế, chân tường, mép sàn của toa nằm trên đường này. Đo ghế từ đáy ghế; khoảng lệch ~0.1 unit trong REF1 là phối cảnh tranh, không mang vào game. Áp dụng chung cho Train và Characters | §1.2, SE4, §2.2, `SKILL.md` §1.2, `TRAIN_STYLE.md` §1.2 |
 
 **Còn mở `[CHỜ-QUYẾT]`** (cần trước khi viết skill chính thức)
 
@@ -445,18 +406,18 @@ Giới hạn kích thước PNG: theo Train (`TRAIN_STYLE.md` Phần 3, Q9).
 *(Bắt buộc dò trước khi báo xong. Áp dụng cho cả Phần 1 và Phần 2.)*
 
 Quy định: mỗi lần user/Art Lead chỉ ra một lỗi mới → thêm một dòng (triệu chứng → nguyên nhân → cách chặn), ghi ví dụ và ngày.
-Lỗi hình dáng/vật lý cụ thể nằm ở danh mục SE (§1.8) và E22–E30 (`ENVIRONMENT_COMMON.md`); Sổ bẫy này giữ lỗi ở mức quy trình.
-Chưa thử vẽ Seats nên **mọi dòng dưới đây là dự phòng** (xây từ bản nháp và kinh nghiệm Characters/Train), chưa gặp thực tế.
+Lỗi hình dáng/vật lý cụ thể nằm ở danh mục SE (§1.8); bẫy chung của ChatGPT ở `PROMPT_GUIDE.md` §8 (GB1–GB12); Sổ bẫy này giữ lỗi ở mức quy trình.
+Chưa thử làm Seats nên **mọi dòng dưới đây là dự phòng** (xây từ bản nháp và kinh nghiệm Characters/Train), chưa gặp thực tế.
 
 | # | Triệu chứng | Nguyên nhân | Cách chặn | Ví dụ |
 |---|---|---|---|---|
 | BS1 | Vẽ cả hàng ghế (hoặc cả toa) thành một ảnh, không theo nhóm 2 + 4 + 4 + 2 | chép REF1 như một bức tranh | Nguyên tắc nền 1; §1.3 (băng theo nhóm); SE1, SE2 | Dự phòng |
-| BS2 | Nướng nắng san hô, bóng người ngồi vào ghế; đổi giờ thì lệch | chép nguyên ánh sáng của ảnh REF | §1.7; K5; soát `data-light` | Dự phòng |
+| BS2 | Nướng nắng san hô, bóng người ngồi vào ghế; đổi giờ thì lệch | chép nguyên ánh sáng của ảnh REF | §1.7; K5; prompt dòng ánh sáng `PROMPT_GUIDE.md` §2.3 | Dự phòng |
 | BS3 | Đổi collider/ID/vị trí hoặc kéo giãn art cho vừa nhau | "sửa cho vừa art" | §1.2; §2.1 ràng buộc; hỏi user | Dự phòng |
 | BS4 | Ghế đổi sprite theo trạng thái (có người, giữ chỗ) | bỏ qua cách code hiện xử lý trạng thái | Nguyên tắc nền 5; SE16 | Dự phòng |
 | BS5 | Art bị nhuộm màu vì đặt vào `Body` | màu debug của code nhân lên `Body.color` | §1.6; SE17; art ở object riêng (Q2); SK1 với màu debug bật | Dự phòng |
-| BS6 | Chép người ngồi, điện thoại, UI, bong bóng thoại của REF1 vào art ghế | mask không loại trừ | §2.2 bước 2; SE18 | Dự phòng |
-| BS7 | Ghế lệch ~0.1 unit so với sàn hoặc so với chân người ngồi | đo độ cao từ đế giày người đứng, hoặc đáy ghế không ở `y = 0` | §2.2 bước 1; SE4; Q11 (đáy ghế = `y = 0`) | Dự phòng. Đo thô: đáy ghế y ≈ 748, đế giày đứng y ≈ 765 |
+| BS6 | Chép người ngồi, điện thoại, UI, bong bóng thoại của REF1 vào art ghế | prompt không giới hạn chỉ vẽ ghế | "Look ONLY at the seats", không người ngồi; SE18 | Dự phòng |
+| BS7 | Ghế lệch ~0.1 unit so với sàn hoặc so với chân người ngồi | đo độ cao từ đế giày người đứng, hoặc đáy ghế không ở `y = 0` | §1.2; SE4; Q11 (đáy ghế = `y = 0`) | Dự phòng. Đo thô: đáy ghế y ≈ 748, đế giày đứng y ≈ 765 |
 | BS8 | Quy tắc hoặc số liệu bị áp cứng từ REF1 ("băng 4 chỗ", "hai gối tựa", màu đỏ, số px ước lượng bằng mắt) cho mọi ghế | dùng REF làm khuôn thay vì nguồn đo | Nguyên tắc nền 1, 6; §1.5; số đo ở `SEAT_LOG.md` | Dự phòng. Bản nháp từng suy "mỗi gối tựa ứng một chỗ"; đo thô cho thấy gối tựa cách ~2.5 unit |
 | BS9 | Ghế đẹp nhưng người ngồi lệch (đùi không trên mặt ghế, chân lơ lửng) | dáng `Sit` chưa có nên không ghép thử | SK2 (dùng ảnh/khối tạm ghi rõ) | Dự phòng |
 | BS10 | Gối tựa/vách chắn che người ngồi hoặc nhãn | không kiểm với nhân vật ngồi | SE13; SK2; K4 | Dự phòng |

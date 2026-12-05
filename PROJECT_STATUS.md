@@ -26,7 +26,8 @@
 | **DL-519:** Day End = final station, station time only (no Timer) | Decided, **not implemented** (user: keep code as is for now) |
 | Timer (dropped by DL-519), Day End, An Phú events, endings (P1-36 – P1-41), Main-scene integration (P1-45) | Not implemented |
 
-**Art plan (PROPOSED):** `Documentation/Design/ART_PLAN_FLAT_VECTOR.md` (Flat Vector 2D; decisions listed in its §6).
+**Frontend:** ChatGPT draws, Claude prompts / evaluates / implements (DL-520 – DL-522); see `Documentation/Design/FRONTEND_GUIDE.md`.
+Style target: `ArtSource/_Reference/REF.png`. No production art in the game yet (the old flat-vector plan is archived).
 
 ## Latest test results (2026-11-29)
 

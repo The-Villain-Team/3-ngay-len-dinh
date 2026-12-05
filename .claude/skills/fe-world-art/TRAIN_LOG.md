@@ -1,10 +1,13 @@
 # Train: nhật ký, mô tả sơ bộ REF1 và số đo thô
 
-> File phụ của `fe-world-art/SKILL.md`. **KHÔNG phải quy tắc.** Khi vẽ chỉ dùng làm điểm xuất phát cho kiểm kê (`TRAIN_STYLE.md` §2.2 bước 0).
+> File phụ của `fe-world-art/SKILL.md`. **KHÔNG phải quy tắc.** Chỉ dùng làm điểm xuất phát cho kiểm kê (`TRAIN_STYLE.md` §2.2 bước 0).
 >
 > **Mục đích:** lưu bằng chứng dùng để xây skill Train (mô tả REF1, số đo, bảng màu quan sát, kết quả các lần thử), để quy tắc chung không bị nhiễm số liệu của một cảnh (bẫy BT9).
+> REF1 = `ArtSource/_Reference/REF.png`.
 >
-> **Độ tin cậy:** mô tả và số px trong §1 lấy từ bản nháp `TRAIN_SKILL_DRAFT.md`, là **INFERRED** (ước lượng bằng mắt, chưa đo bằng công cụ). Chỗ ghi **MEASURED (thô)** ở §2 là đo bằng script, sai số ~±5 px, vẫn phải đo lại bằng `gridcrop.ps1` trước khi dùng để vẽ.
+> **Độ tin cậy:** mô tả và số px trong §1 lấy từ bản nháp `TRAIN_SKILL_DRAFT.md`, là **INFERRED** (ước lượng bằng mắt). Chỗ ghi **MEASURED (thô)** ở §2 là đo bằng quét pixel, sai số ~±5 px, chỉ tham khảo. Kích thước dùng trong game lấy từ prefab.
+>
+> **2026-12-03 (DL-522):** bỏ phần chi tiết công cụ của nhánh SVG cũ (§4 cũ); còn trong lịch sử Git.
 >
 > **Cách dùng:** mở khi bắt đầu kiểm kê một mô-đun, hoặc khi hiệu chỉnh mốc/ngưỡng, hoặc khi thêm kết quả thử mới (ghi vào §6). Không chép số ở đây vào quy tắc chung.
 
@@ -53,7 +56,7 @@ Bảng màu định hướng chung: `fe-common/SKILL.md`.
 
 ## 2. Số đo thô (MEASURED, thô, ±5 px)
 
-Đo bằng script quét pixel trời xanh trên `REF.png` (1672×941) ở các hàng y = 300, 350, 420. Chỉ để kiểm chứng bản nháp.
+Đo bằng quét pixel trời xanh trên `REF.png` (1672×941) ở các hàng y = 300, 350, 420. Chỉ để kiểm chứng bản nháp.
 
 | Thứ | Kết quả đo thô (px REF1) | Ghi chú |
 |---|---|---|
@@ -68,16 +71,12 @@ Bảng màu định hướng chung: `fe-common/SKILL.md`.
 |---|---|---|
 | "Hai cửa sổ rộng (~535 px mỗi cái)" | Cửa sổ 1 ≈ 530 px, cửa sổ 2 chỉ ≈ 330 px | Không nhân bản một cửa sổ; mỗi cửa sổ đo riêng (`TRAIN_STYLE.md` §1.4, bẫy BT9) |
 | "Băng ghế dài (4 chỗ)" | Chưa xác minh số chỗ; ảnh có một băng ghế dài với hai gối tựa và một ghế riêng ở bên phải có vách chắn | Số ghế lấy từ prefab (12), không từ REF1 |
-| Số px mọi nơi | INFERRED | Phải đo lại trước khi vẽ (bẫy BT11) |
-
-## 4. Giá trị đặc thù công cụ
-
-- `scene.ps1` hiện chỉ thay nhóm nhân vật trong `art-wip\uikit\ref1.svg` (số dòng ở `CHARACTER_LOG.md` §5). Chưa có công cụ tương đương cho mô-đun Train.
+| Số px mọi nơi | INFERRED | Chỉ tham khảo; kích thước trong game theo prefab (bẫy BT11) |
 
 ## 5. Hiện trạng game (tham khảo, đọc lại từ prefab khi làm)
 
 Ghi nhận lúc viết bản nháp (BASELINE FOR TESTING): 4 toa cùng prefab, lòng toa 32 unit, khớp nối 1.3 unit, 12 ghế, 3 cửa, 4 cửa sổ, hình hiện tại là greybox. Bảng đầy đủ: `TRAIN_STYLE.md` §2.1.
-Ảnh chụp game hiện tại để so sánh (theo bản nháp): `fe-experiment/result/anh-duong-stand/game_shot.png`.
+Ảnh chụp game hiện tại để so sánh: chưa có (ảnh cũ của lần thử SVG không còn); chụp mới khi làm toa.
 
 ## 6. Kết quả các lần thử
 
@@ -91,5 +90,6 @@ Việc nên làm đầu tiên: một cụm mẫu (cửa sổ + đoạn băng gh�
 
 | Ngày | Thay đổi |
 |---|---|
+| 2026-12-03 | ChatGPT vẽ, Claude chấm (DL-520–DL-522): bỏ nhánh SVG dự phòng khỏi `TRAIN_STYLE.md` (§1.10, §2.2 bước 2–3, §2.3, cổng IoU/ΔE/onion ở §2.4; bước 4 thành "Prompt ChatGPT") và `ENVIRONMENT_COMMON.md` (§1.5, Phần 2); bỏ §4 "Giá trị đặc thù công cụ" ở file này. Số đo REF giữ nguyên |
 | 2026-11-30 (lần 2) | Áp dụng quyết định chung `y = 0` là đường chân người (từ Seats Q11) vào `TRAIN_STYLE.md` §1.2 |
 | 2026-11-30 | Tạo `TRAIN_STYLE.md` và `TRAIN_LOG.md` từ bản nháp `TRAIN_SKILL_DRAFT.md`, kế thừa cấu trúc Characters. Đo thô lại vài mốc trên REF1, phát hiện bản nháp ghi sai độ rộng cửa sổ thứ hai |

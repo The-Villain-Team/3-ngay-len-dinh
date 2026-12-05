@@ -4,20 +4,25 @@
 > ảnh REF1, và cấu trúc skill Characters (`CHARACTER_STYLE.md`). Chưa có mô-đun toa nào được vẽ theo skill này.
 > Các ngưỡng là điểm khởi đầu; Art Lead chốt sau khi thử một cụm mẫu (§2.2).
 > Số liệu game (32 đơn vị, 12 ghế…) là **BASELINE FOR TESTING** lấy từ code/prefab; luôn đọc lại prefab trước khi làm (§2.1).
+>
+> **Cập nhật 2026-12-03 (DL-520, DL-521, DL-522):** mô-đun toa nay do **ChatGPT vẽ** từ prompt Claude viết; Claude chấm (mã KT1–KT8 / PC1–PC6 ở
+> `fe-common/PROMPT_GUIDE.md` §4, bẫy GB1–GB12 ở §8), yêu cầu sửa, hậu xử lý PNG và gắn Unity. **Chưa có mẫu prompt đã thử cho toa.** Cách viết prompt: §2.2 bước 4.
+> Phần dự phòng vẽ SVG đã bỏ theo user (DL-522), còn trong lịch sử Git: §1.10 (quy ước `data-part`), §2.2 bước 2 (mask REF) và bước 3 (đo màu bằng script),
+> §2.3 (công cụ đo), các cổng IoU/ΔE/onion/lượng bóng/điểm tổng ở §2.4. Số mục và mã còn lại giữ nguyên, nên có chỗ trống.
 
 ## Bản đồ file
 
 | Phần | Nội dung | Dùng khi |
 |---|---|---|
 | **Nguyên tắc nền** | 6 nguyên tắc về cách dùng REF1, game và file này | Đọc trước tiên |
-| **Phần 1** | Quy tắc thiết kế toa tàu: ngôn ngữ vẽ chung, bố cục, mô-đun/tile, biến thể, màu, bóng/sáng, cửa sổ, liền mạch và hợp lý, lớp, `data-part` | Mọi mô-đun của toa |
-| **Phần 2** | Làm việc với REF và với xương của game: hằng số, quy trình, công cụ, cổng kiểm tra, nhánh không có REF | Mọi mô-đun; 2.5 cho phần REF1 không có |
+| **Phần 1** | Quy tắc thiết kế toa tàu: ngôn ngữ vẽ chung, bố cục, mô-đun/tile, biến thể, màu, bóng/sáng, cửa sổ, liền mạch và hợp lý, lớp | Mọi mô-đun của toa |
+| **Phần 2** | Làm việc với REF và với xương của game: hằng số, quy trình (kiểm kê → prompt → chấm), cổng kiểm tra, nhánh không có REF | Mọi mô-đun; 2.5 cho phần REF1 không có |
 | **Phần 3** | Chưa chốt: ánh sáng, animation, các quyết định của Art Lead | Mọi mô-đun |
 | **Phụ lục** | Sổ bẫy Train (BT) | Dò từng dòng trước khi báo xong |
 
-File đi kèm: `TRAIN_LOG.md` = mô tả sơ bộ REF1 và số đo thô. **Không phải quy tắc**; khi vẽ chỉ dùng làm điểm xuất phát cho kiểm kê (phải đo lại).
+File đi kèm: `TRAIN_LOG.md` = mô tả sơ bộ REF1 và số đo thô. **Không phải quy tắc**; chỉ dùng làm điểm xuất phát cho kiểm kê.
 
-**Đọc `ENVIRONMENT_COMMON.md` trước:** phần dùng chung của môi trường (ngôn ngữ vẽ, ánh sáng, năm nguyên tắc liền mạch, lỗi vector E22–E30, test K1/K4/K5/K6, Sorting Layer, công cụ) nằm ở đó. File này giữ phần riêng của toa. `SEAT_STYLE.md` và `FOREGROUND_STYLE.md` cũng kế thừa file chung đó và tham chiếu file này cho bảng lưới độ cao, Sorting Layer của toa và lỗi E1–E21.
+**Đọc `ENVIRONMENT_COMMON.md` trước:** phần dùng chung của môi trường (ngôn ngữ vẽ, ánh sáng, năm nguyên tắc liền mạch, lỗi kỹ thuật ảnh E22–E30, test K1/K4/K5/K6, Sorting Layer) nằm ở đó. File này giữ phần riêng của toa. `SEAT_STYLE.md` và `FOREGROUND_STYLE.md` cũng kế thừa file chung đó và tham chiếu file này cho bảng lưới độ cao, Sorting Layer của toa và lỗi E1–E21.
 
 **Ba tầng, không trộn** (giống Characters):
 
@@ -25,9 +30,9 @@ File đi kèm: `TRAIN_LOG.md` = mô tả sơ bộ REF1 và số đo thô. **Khô
 |---|---|---|
 | **A. Phong cách chung** | Dùng cho MỌI mô-đun toa, không chứa màu/toạ độ của riêng một mô-đun | Phần 1 |
 | **B. Quy trình + cổng** | Dùng cho MỌI mô-đun | Phần 2 (và Phụ lục) |
-| **C. Dữ liệu riêng** | Hồ sơ mô-đun, bảng kiểm kê, bảng màu, kích thước (unit), bảng lưới | CHỈ trong comment SVG của mô-đun đó |
+| **C. Dữ liệu riêng** | Hồ sơ mô-đun, bảng kiểm kê, bảng màu, kích thước (unit), bảng lưới | CHỈ trong brief/prompt của mô-đun đó (số đo REF: `TRAIN_LOG.md`) |
 
-Thấy mã màu hay toạ độ của một mô-đun lọt vào tầng A/B → chuyển về comment SVG (bẫy BT9).
+Thấy mã màu hay toạ độ của một mô-đun lọt vào tầng A/B → chuyển về brief của mô-đun (bẫy BT9).
 
 **Thẻ trạng thái dùng trong file** (định nghĩa chung: `SKILL.md` §1.5):
 - `[CHỜ-ÁNH-SÁNG]`, `[CHỜ-ANIMATION]`: phụ thuộc quyết định về ánh sáng/animation.
@@ -46,7 +51,7 @@ Thấy mã màu hay toạ độ của một mô-đun lọt vào tầng A/B → c
    - Game (prefab, code) quyết định **lưới, vị trí, số lượng, ID** (§2.1).
    - Hai bên lệch nhau → vị trí/kích thước theo game, hình/màu theo REF; không rõ thì hỏi user.
 4. **Mô-đun, không phải bức tranh.** Không vẽ cả cảnh như một ảnh liền (bẫy BT1). Từng mô-đun có hồ sơ riêng (§2.2 bước 0).
-5. **Mốc số là khoảng tham khảo.** Số px ước lượng bằng mắt không phải số đo (bẫy BT11); mọi số dùng để vẽ phải đo bằng công cụ.
+5. **Mốc số là khoảng tham khảo.** Số px ước lượng bằng mắt không phải số đo (bẫy BT11). Kích thước và vị trí trong game lấy từ prefab (§2.1), không lấy từ REF.
 6. **Ánh sáng và animation chưa chốt** (Phần 3). Sprite không được mang sẵn ánh sáng (§1.6); REF1 có nắng chéo rất đậm nên đây là chỗ dễ sai nhất.
 
 ---
@@ -94,14 +99,14 @@ Vị trí và độ cao tương đối từng vùng: **đo từ REF** (`TRAIN_LO
 
 **Ghép liền**
 - Mép tile/mô-đun kề nhau trùng pixel; chồng mép 1 px khi cần (E1).
-- Chiều rộng mô-đun tính theo **bước lưới (unit)**, chia khớp lòng toa 32 unit và vị trí ghế/cửa/cửa sổ trong prefab. Ghi **bảng chia lưới** (mô-đun × số lần × độ rộng = tổng) vào comment SVG hoặc brief (E6).
+- Chiều rộng mô-đun tính theo **bước lưới (unit)**, chia khớp lòng toa 32 unit và vị trí ghế/cửa/cửa sổ trong prefab. Ghi **bảng chia lưới** (mô-đun × số lần × độ rộng = tổng) vào brief (E6).
 
 **Kích thước file**
 - Lòng toa 32 unit × PPU 370 ≈ 11,840 px: **không làm một ảnh** (E7).
 - Mỗi PNG ≤ giới hạn kích thước *(đề xuất ≤ 4096 px cạnh dài, chờ Art Lead chốt)*.
 
 **Pivot**
-- Mỗi loại mô-đun một quy ước pivot nhất quán, ghi trong comment SVG (E27). Quy ước từng loại: TBD, chốt khi thử. Mặc định theo `FRONTEND_GUIDE` §4: Center.
+- Mỗi loại mô-đun một quy ước pivot nhất quán, ghi trong brief và đặt khi import (E27). Quy ước từng loại: TBD, chốt khi thử. Mặc định theo `FRONTEND_GUIDE` §4: Center.
 
 ## 1.4 Biến thể giữa các mô-đun và toa
 
@@ -119,10 +124,10 @@ Khi lập hồ sơ mô-đun, xét từng dòng. Ngôn ngữ vẽ chung (§1.1) *
 
 ## 1.5 Màu
 
-- **Vật liệu nhất quán:** cùng vật liệu cùng họ màu ở mọi mô-đun (tường, khung cửa, ghế, sàn, kim loại…). Màu lấy từ REF (§2.2 bước 3); bảng màu định hướng ở `fe-common`.
+- **Vật liệu nhất quán:** cùng vật liệu cùng họ màu ở mọi mô-đun (tường, khung cửa, ghế, sàn, kim loại…). Màu theo REF (so bằng mắt, vùng không nắng); bảng màu định hướng ở `fe-common`.
 - **Ấm/lạnh:** ấm (kem, đào, hồng) cho vật liệu sáng; lạnh (xanh lam, tím, indigo) cho môi trường và vùng tối. Không đen tuyệt đối, không neon (`fe-common`).
 - **Đọc gameplay:** nhân vật và điểm tương tác phải tách khỏi nền (K4). Ghế được phép màu nổi (ARTGUIDE), nhưng không được làm nhân vật chìm.
-- **Màu trong vùng có nắng và vùng bóng khác nhau trong REF1.** Cách đo và dùng: §2.2 bước 3 `[CHỜ-ÁNH-SÁNG]`. Không chép màu "đẹp" từ vùng có nắng làm màu nền.
+- **Màu trong vùng có nắng và vùng bóng khác nhau trong REF1.** Cách so và dùng: `ENVIRONMENT_COMMON.md` §1.2 `[CHỜ-ÁNH-SÁNG]`. Không chép màu "đẹp" từ vùng có nắng làm màu nền.
 - Không chép màu từ mô-đun khác (bẫy BT9); mỗi mô-đun đo riêng.
 
 ## 1.6 Bóng và sáng `[CHỜ-ÁNH-SÁNG]`
@@ -193,12 +198,12 @@ Mã E1–E21 (riêng toa, bảng dưới) và E22–E30 (dùng chung, `ENVIRONME
 | E17 | Sai Sorting Layer / thứ tự: ghế đè nhân vật, tường đè cột | Theo §1.9; K3 |
 | E18 | Che gameplay: cột, tay nắm, khung che nhân vật, NPC, nhãn, hover outline, điểm tương tác | Cột/tay nắm mảnh; không đặt mảng lớn tối ở vùng nhân vật đi lại; kiểm ở nhiều vị trí camera |
 | E19 | Nền cạnh tranh với nhân vật: quá nhiều chi tiết/tương phản sát nhân vật | K4 (làm mờ/xám ảnh) |
-| E20 | Chép UI, nhân vật, hiệu ứng trong REF vào art (nút pause, đồng hồ, xu, ba lô, gợi ý phím, bong bóng "Nói chuyện", nhân vật, bóng lá tiền cảnh) | Mask REF loại trừ (§2.2 bước 2); các thứ đó thuộc `fe-ui`, Characters, Foreground |
+| E20 | Chép UI, nhân vật, hiệu ứng trong REF vào art (nút pause, đồng hồ, xu, ba lô, gợi ý phím, bong bóng "Nói chuyện", nhân vật, bóng lá tiền cảnh) | Prompt liệt kê thứ không được vẽ (§2.2 bước 4); ảnh có thì yêu cầu sửa; các thứ đó thuộc `fe-ui`, Characters, Foreground |
 | E21 | Che mất cảnh ngoài: kính đục, khung quá to; không thấy parallax | K5; §1.7 |
 
-**Kỹ thuật vector (E22–E30)**
+**Kỹ thuật ảnh (E22–E30)**
 
-Dùng chung: `ENVIRONMENT_COMMON.md` §1.3.2 (halo/khe, đường cong gãy, chi tiết nhỏ, cắt mép khung, mảng rời, pivot, trong suốt, nướng ánh sáng, chữ trong ảnh).
+Dùng chung: `ENVIRONMENT_COMMON.md` §1.3.2 (halo/khe, đường cong méo, chi tiết nhỏ, cắt mép ảnh, mảng rời, pivot, trong suốt, nướng ánh sáng, chữ trong ảnh).
 
 ### 1.8.3 Bài test (dùng ở cổng §2.4)
 
@@ -209,7 +214,7 @@ K1, K4, K5, K6 dùng chung: `ENVIRONMENT_COMMON.md` §1.3.3. Hai bài riêng c�
 | K2 | **Overlay xương** | Chụp Game view có gizmo (`SeatAnchor`, `DoorAnchor`, `WindowMarker`) hoặc vẽ vị trí từ prefab lên art | E5, E6 |
 | K3 | **Đối chiếu nhân vật** | Ghép nhân vật đứng và ngồi đã duyệt vào cảnh đúng vị trí; xem tỉ lệ, chạm sàn, che nhau, chỗ ngồi | E4, E15, E17 |
 
-Chưa có script cho K1–K6: làm thủ công hoặc đề xuất thêm vào công cụ (`ENVIRONMENT_COMMON.md` §2.1, hỏi Art Lead).
+K1–K6 làm thủ công: xem ảnh PNG, hoặc ghép thử trong Unity rồi chụp Game view.
 
 ## 1.9 Thứ tự lớp và Sorting Layer
 
@@ -226,10 +231,6 @@ Chưa có script cho K1–K6: làm thủ công hoặc đề xuất thêm vào c�
 | Tay nắm treo | Environment (đề xuất, `FOREGROUND_STYLE.md` Q3) | `[CHỜ-QUYẾT]` |
 
 **Thứ tự mặc định trong Environment (sau → trước):** tường xa → tường + tile trần/sàn → khung cửa sổ và trụ tường → cửa → cột tường → vật gắn tường (áp phích, bản đồ, nút, bảng) → thanh đèn. `Order in Layer` thật: đọc từ prefab.
-
-## 1.10 Quy ước `data-part`
-
-Quy ước chung (vùng trong suốt `ignore`, `data-light`, `fill="none"`, tên trùng mask): `ENVIRONMENT_COMMON.md` §1.5. Tên gợi ý cho toa: `wall`, `floor`, `ceiling`, `frame`, `door`, `pillar`, `panel`, `poster`, `strap`, `pole`; cùng tên được dùng nhiều lần.
 
 ---
 
@@ -267,13 +268,14 @@ Khác Characters: Train có **hai nguồn** (ảnh REF và prefab/code). Bước
 
 ## 2.2 Quy trình (có ảnh REF)
 
-Tóm tắt: **Kiểm kê → Đo hình + quy đổi lưới → Mask REF → Đo màu → Vẽ → Cổng kiểm tra → Sổ bẫy.**
+Tóm tắt: **Kiểm kê → Quy đổi lưới → Prompt ChatGPT → Cổng kiểm tra → Sổ bẫy.** (Bước 2 và 3 cũ của nhánh SVG đã bỏ.)
 
 Nên bắt đầu bằng **một cụm mẫu**: một cửa sổ + một đoạn băng ghế + một đoạn tường/sàn/trần (theo ARTGUIDE §9). Chốt quy tắc trên cụm mẫu rồi mới nhân rộng ra 4 toa.
 
-### Bước 0. Kiểm kê (trước khi vẽ)
+### Bước 0. Kiểm kê (trước khi viết prompt)
 
-Lập bảng theo DANH MỤC CHUNG, ghi vào comment đầu SVG. Mỗi dòng: **tên loại cụ thể** + chi tiết nhỏ + ghi chú. Điểm xuất phát: `TRAIN_LOG.md` §1 (phải đo lại).
+Lập bảng theo DANH MỤC CHUNG, ghi vào brief của mô-đun. Mỗi dòng: **tên loại cụ thể** + chi tiết nhỏ + ghi chú. Điểm xuất phát: `TRAIN_LOG.md` §1 (chỉ tham khảo).
+**Đầu vào user (DL-523):** template `templates/TRAIN_TEMPLATE.md` đã điền (hỏi user trước); mô tả cảm nhận trong đó quyết định màu/vật liệu/kiểu dáng, Claude quy ra các dòng kiểm kê.
 
 **Hồ sơ mô-đun** (đầu bảng):
 - tên mô-đun, tiền tố file (`TRN_`…), loại (tile/đơn)
@@ -290,62 +292,41 @@ Lập bảng theo DANH MỤC CHUNG, ghi vào comment đầu SVG. Mỗi dòng: **
 - ghế (thuộc Seats, ghi quan hệ) · khớp nối + đầu toa
 
 Ví dụ đúng: "cửa trượt hai cánh, ô kính tròn bo, ray dưới"; sai: "cửa".
-Sau khi vẽ, đánh `[x]` từng dòng; dòng chưa `[x]` = chưa xong.
+Khi chấm ảnh, đánh `[x]` từng dòng; dòng chưa `[x]` = chưa xong.
 
-### Bước 1. Đo hình và quy đổi lưới
+### Bước 1. Quy đổi lưới
 
-- `gridcrop.ps1` (phóng to, lưới 10 px) để đọc toạ độ; không đọc từ ảnh thu nhỏ; mép mờ thì quét hàng pixel.
 - REF1 bị che bởi nhân vật, UI và nắng: phần bị che **suy từ mô-đun cùng loại**, ghi rõ "suy ra" trong kiểm kê.
-- Quy đổi sang unit (1 unit = 160.85 px REF1) và lập **bảng lưới độ cao** + **bảng chia lưới ngang** (§1.3), đối chiếu prefab (§2.1).
+- Quy đổi sang unit (1 unit = 160.85 px REF1) và lập **bảng lưới độ cao** + **bảng chia lưới ngang** (§1.3), đối chiếu prefab (§2.1). Lệch thì tin prefab.
 
-### Bước 2. Mask REF (trước khi vẽ)
+### Bước 4. Prompt ChatGPT
 
-- `mask_<ảnh REF>.svg` trong thư mục nháp; mỗi mô-đun ở bước 0 là 1+ đa giác có `data-part`, thứ tự sau → trước.
-- **Loại trừ khỏi mask** (E20): UI (pause, đồng hồ, xu, ba lô, phím gợi ý, bong bóng thoại), nhân vật, cảnh ngoài kính, bóng lá tiền cảnh, và nắng/bóng đổ `[CHỜ-ÁNH-SÁNG]`.
-- Đây là phép đo, làm xong rồi mới vẽ (để IoU không bị "tự khớp").
-
-### Bước 3. Đo màu
-
-- `pickset.ps1`, **≥ 5 điểm** ở vùng phẳng giữa mảng cho mỗi mô-đun, lấy trung vị; `maxdev` lớn = có điểm rơi vào mép/bóng → đổi điểm.
-- REF1 có vùng nắng và vùng bóng: **đo ở vùng không nắng cho màu nền**, đo riêng vùng nắng và ghi vào comment SVG để đối chiếu khi chốt ánh sáng `[CHỜ-ÁNH-SÁNG]`.
-- Ghi bảng màu vào comment SVG.
-
-### Bước 4. Vẽ
-
-- Vẽ theo "Thứ tự lớp" (§1.9). Mọi phần tử nằm trong một `data-part` (§1.10).
-- Mảng đúng là chữ nhật (tile tường, sàn, trần) được dùng `rect`. Khung cửa sổ, cửa, ghế, tay nắm, cột, gối tựa là `path` bám toạ độ đo và góc bo đo.
-- Tuân §1.6 (không nướng ánh sáng) và §1.8 (liền mạch).
+- Công thức `fe-common/PROMPT_GUIDE.md` §0, khối "Môi trường trong toa" (§2.1, chưa thử), dạng B (một mô-đun một ảnh, nền xám nhạt), dòng ánh sáng §2.3.
+- "Look ONLY at the <mô-đun> in image 1". Liệt kê thứ không được vẽ (E20): người, UI, bong bóng thoại, ghế và cột khác, cảnh ngoài kính, bóng lá tiền cảnh, nắng/bóng đổ `[CHỜ-ÁNH-SÁNG]`.
+- Đính kèm REF + mô-đun đã duyệt cùng họ (giữ góc bo, màu, độ dày nét). Tuân §1.6 (không nướng ánh sáng) và §1.8 (liền mạch).
 
 ### Bước 5. Cổng kiểm tra
 
-- Chạy các cổng ở §2.4, lặp lại bước 4 tới khi qua hết.
+- Chấm theo các cổng ở §2.4; chưa qua thì yêu cầu ChatGPT sửa (bước 4) tới khi qua hết.
 
 ### Bước 6. Sổ bẫy và bàn giao
 
 - Dò **Sổ bẫy** (Phụ lục) và danh mục E1–E30 (§1.8.2), ghi kết quả vào báo cáo.
-- Xuất PNG, gắn Unity theo `SKILL.md` §8.
-
-## 2.3 Công cụ đo
-
-Dùng chung: `ENVIRONMENT_COMMON.md` §2.1 (cái nào dùng được, cái nào còn thiếu). Riêng toa chưa có thêm công cụ.
+- Hậu xử lý PNG, gắn Unity theo `SKILL.md` §8.
 
 ## 2.4 Cổng kiểm tra (phải qua HẾT)
 
-| Cổng | Cách đo | Ngưỡng (BASELINE) |
+| Cổng | Cách kiểm | Ngưỡng (BASELINE) |
 |---|---|---|
-| Hình từng mô-đun | `partcheck.ps1` (nếu dùng được) → IoU mask REF vs bản vẽ; không thì onion + mắt | ≥ **0.90**; mô-đun mảnh (cột vịn, dây tay nắm, nẹp) ≥ **0.80** + nhìn bằng mắt |
-| Màu nền từng mô-đun | `partcheck.ps1` → ΔE2000 trung vị trên bản vẽ đứng riêng, đối chiếu màu đo vùng không nắng | < **5** |
+| Hình và màu từng mô-đun | So bằng mắt cạnh REF; mã KT1–KT8 / PC1–PC6 (`PROMPT_GUIDE.md` §4) | Hình, góc bo, màu nền (vùng không nắng) không lệch rõ so với REF |
 | Khớp lưới và xương | K2 + bảng lưới (§1.3) | Mọi mô-đun khớp anchor/marker; đúng số lượng; `Carriage.Validate()` không lỗi |
 | Ghép liền | K1 | Không thấy khe, không lộ lặp ở kích thước thật |
 | Tỉ lệ với nhân vật | K3 | Tỉ lệ, chạm sàn, thứ tự che đúng |
 | Đọc gameplay | K4 | Nhân vật và điểm tương tác tách khỏi nền; không bị che |
-| Không nướng ánh sáng, trong suốt `[CHỜ-ÁNH-SÁNG]` | K5; soát phần tử `data-light` | Không nắng, bóng đổ, viền sáng trong sprite; kính trong suốt thật; phần tử `data-light="baked"` đã ghi lý do |
+| Không nướng ánh sáng, trong suốt `[CHỜ-ÁNH-SÁNG]` | K5 | Không nắng, bóng đổ, viền sáng trong sprite; kính trong suốt thật; bóng hắt hẹp được chấp nhận đã ghi lý do vào báo cáo |
 | Kích thước | K6 | Mỗi PNG ≤ giới hạn (§1.3); chi tiết đọc được ở kích thước thật |
 | **Liền mạch và hợp lý** | K1–K6 + danh mục E1–E30 (§1.8.2) | 0 vật lơ lửng, 0 khe hở lộ, mọi dòng E đã dò và ghi kết quả |
-| Lượng bóng `[CHỜ-ÁNH-SÁNG]` | `partcheck.ps1` cột `dark%R / dark%M` | Bóng cấu trúc ≤ ~30% mảng; bóng do ánh sáng không tính |
-| Ảnh chồng lớp | Onion 50% + viền REF đè lên bản vẽ | Viền ôm sát mọi mô-đun |
 | Ảnh cạnh nhau | Mô-đun cạnh nhân vật đã duyệt, ×2–4 | Cùng ngôn ngữ vẽ (nét, độ mềm, độ bão hoà) |
-| Điểm tổng | `compare.ps1` sharp/soft | **Chỉ tham khảo**, không dùng để báo đạt |
 | Checklist | Sổ bẫy BT1–BT11 + kiểm kê đủ `[x]` | Ghi kết quả vào báo cáo |
 
 **Điểm đạt mà ảnh hoặc checklist còn lệch → chưa xong.**
@@ -355,11 +336,11 @@ Dùng chung: `ENVIRONMENT_COMMON.md` §2.1 (cái nào dùng được, cái nào 
 REF1 không có: đầu toa, khớp nối, cửa ở trạng thái mở, các toa khác, mặt ngoài toa, cửa sổ/ghế ngoài khung hình. Không có REF thì **không tự bịa chi tiết nhận diện**.
 
 1. **Hỏi user (Art Lead)** ảnh tham chiếu hoặc mô tả; kiểm tra GDD và prefab (`ConnectorLeft/Right`, `ConnectorEnd_n`, `EndWallLeft/Right`) cho kích thước và vị trí có sẵn.
-2. **Lập brief** (tầng C, comment SVG): nguồn (ảnh / mô tả của user / GDD / prefab), tên mô-đun, loại, kích thước (unit), đối tượng prefab, Sorting Layer, điểm bám, mô-đun đã duyệt để so cạnh (ít nhất 1).
-3. **Phác 2–3 hướng** (khối, silhouette, chưa chi tiết) → user chọn một trước khi vẽ chi tiết *(đề xuất, chờ Art Lead chốt)*.
+2. **Lập brief** (tầng C): nguồn (ảnh / mô tả của user / GDD / prefab), tên mô-đun, loại, kích thước (unit), đối tượng prefab, Sorting Layer, điểm bám, mô-đun đã duyệt để so cạnh (ít nhất 1).
+3. **Phác 2–3 hướng** (ChatGPT vẽ khối, silhouette, chưa chi tiết) → user chọn một trước khi làm chi tiết *(đề xuất, chờ Art Lead chốt)*.
 4. **Kiểm kê** (bước 0) từ brief, cột "nguồn" ghi rõ.
-5. **Vẽ** theo Phần 1; không có mask nên không có bước đo hình/màu từ REF.
-6. **Cổng thay thế** (thay cho IoU/ΔE/onion):
+5. **Prompt** theo Phần 1 và §2.2 bước 4; đính mô-đun đã duyệt thay cho REF.
+6. **Cổng thay thế** (không có REF để so hình/màu):
    - Ghép cạnh ≥ 1 mô-đun đã duyệt (cùng thang toạ độ) để so ngôn ngữ vẽ, độ bão hoà, độ dày nét.
    - K1 (ghép liền với mô-đun kề), K2, K3, K4, K5, K6.
    - Cổng "Liền mạch và hợp lý" và "Không nướng ánh sáng".
@@ -373,7 +354,7 @@ Quy tắc chung về ánh sáng và animation (ràng buộc tạm, định nghĩ
 
 **Ràng buộc tạm thời (áp dụng ngay)**
 1. Sprite không mang sẵn ánh sáng (§1.6), đặc biệt nắng chéo của REF1.
-2. Giữ SVG chia theo `data-part` (§1.10).
+2. Một mô-đun một ảnh (dạng B), để thay từng phần khi chốt ánh sáng/animation.
 3. Vẽ đủ phần bị che (§1.8.1 nguyên tắc 3).
 4. Không tự tách layer, không đổi cấu trúc prefab, không đổi `drawMode`/kích thước SpriteRenderer khi chưa được duyệt.
 
@@ -381,7 +362,7 @@ Quy tắc chung về ánh sáng và animation (ràng buộc tạm, định nghĩ
 
 | Chủ đề | Chỗ gắn thẻ | Câu hỏi cần chốt |
 |---|---|---|
-| Ánh sáng | §1.5, §1.6, §2.2 bước 2–3, §2.4 (không nướng ánh sáng, lượng bóng) | REF1 là thời điểm nào? Màu đo có khử ánh sáng REF không? Bóng của ghế/nhân vật lên sàn: sprite riêng hay Light 2D? |
+| Ánh sáng | §1.5, §1.6, §2.2 bước 4, §2.4 (không nướng ánh sáng) | REF1 là thời điểm nào? Màu đo có khử ánh sáng REF không? Bóng của ghế/nhân vật lên sàn: sprite riêng hay Light 2D? |
 | Animation | §1.8.1 nguyên tắc 3, §2.2 | Tay nắm treo và cột vịn: tĩnh hay lắc theo tàu? Cửa tàu có animation không? Cuộn parallax ngoài cửa sổ (thuộc `fe-animation`) |
 
 **Quyết định của Art Lead `[CHỜ-QUYẾT]`** (cần trước khi viết skill chính thức)
@@ -413,13 +394,13 @@ Chưa thử vẽ Train nên **mọi dòng dưới đây là dự phòng** (xây 
 | # | Triệu chứng | Nguyên nhân | Cách chặn | Ví dụ |
 |---|---|---|---|---|
 | BT1 | Vẽ cả khung cảnh thành một ảnh liền; không tile, không tái dùng, vượt giới hạn texture | chép REF1 như một bức tranh | Nguyên tắc nền 4; §1.3; E7 | Dự phòng |
-| BT2 | Nướng nắng chéo, bóng đổ, viền sáng của REF1 vào sprite; đổi giờ thì lệch | chép nguyên ánh sáng của ảnh REF | §1.6; K5; soát `data-light` | Dự phòng |
+| BT2 | Nướng nắng chéo, bóng đổ, viền sáng của REF1 vào sprite; đổi giờ thì lệch | chép nguyên ánh sáng của ảnh REF | §1.6; K5; prompt cấm nắng/bóng (§2.2 bước 4) | Dự phòng |
 | BT3 | Vẽ cảnh ngoài (trời, toà nhà, cầu, sông) vào kính/khung; mất parallax | coi cửa sổ là một phần của tranh | §1.7; E21, E28 | Dự phòng |
 | BT4 | Đoán kích thước/lưới/số lượng thay vì đọc prefab; lệch anchor/marker | vẽ theo REF mà bỏ nguồn thứ hai (game) | Nguyên tắc nền 3; §2.1; K2 | Dự phòng |
-| BT5 | Chép UI, nhân vật, bong bóng "Nói chuyện", bóng lá tiền cảnh trong REF1 vào art | mask không loại trừ | §2.2 bước 2; E20 | Dự phòng |
+| BT5 | Chép UI, nhân vật, bong bóng "Nói chuyện", bóng lá tiền cảnh trong REF1 vào art | prompt không liệt kê thứ cần loại trừ | §2.2 bước 4; E20 | Dự phòng |
 | BT6 | Chỉ vẽ cho một màn hình (1/3 toa), không tính toa dài 32 unit, khe nối, lặp | coi REF1 là toàn bộ toa | Nguyên tắc nền 1; §1.2; E6 | Dự phòng |
 | BT7 | Tile lộ lặp hoặc có khe khi cuộn | chi tiết duy nhất trong tile; biên không khớp pixel | §1.3; K1; E1, E2 | Dự phòng |
 | BT8 | Cột, tay nắm, khung che nhân vật, NPC, nhãn, hover outline | không kiểm ở nhiều vị trí camera | E18; K3, K4 | Dự phòng |
 | BT9 | Quy tắc hoặc số liệu bị áp cứng từ REF1 (ví dụ "ghế đỏ 4 chỗ", "hai cửa sổ cùng rộng", màu một mô-đun chép sang mô-đun khác) | dùng REF làm khuôn thay vì nguồn đo | Nguyên tắc nền 1, 5; §1.4; số đo ở `TRAIN_LOG.md` | Dự phòng. Bản nháp từng ghi "hai cửa sổ ~535 px mỗi cái"; đo thô cho thấy cửa sổ thứ hai hẹp hơn nhiều |
 | BT10 | Đổi xương: marker, anchor, collider, ID, số ghế/cửa; hoặc đổi `drawMode`/kích thước khi chưa được duyệt | "sửa cho vừa art" | §2.1 ràng buộc; hỏi user trước | Dự phòng |
-| BT11 | Dùng số px ước lượng bằng mắt như số đo | bản nháp ghi INFERRED nhưng bị coi là quy tắc | Nguyên tắc nền 5; đo bằng `gridcrop.ps1`/quét pixel | Dự phòng |
+| BT11 | Dùng số px ước lượng bằng mắt như số đo | bản nháp ghi INFERRED nhưng bị coi là quy tắc | Nguyên tắc nền 5; số dùng cho game lấy từ prefab (§2.1) | Dự phòng |

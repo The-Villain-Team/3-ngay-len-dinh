@@ -1,39 +1,110 @@
 ---
 name: fe-common
-description: Shared rules for all Frontend work (Art, UI, typography, animation, lighting/FX) in "3 Ngày lên đỉnh". Read before any fe-* skill and before creating, exporting, naming, importing or swapping any visual asset, sprite, UI skin, font, animation or light. Use when the user asks to add/replace art, skin the UI, or set up visual assets.
+description: Shared rules for all Frontend work (Art, UI, typography, animation, lighting/FX) in "3 Ngày lên đỉnh". ChatGPT draws most art from prompts Claude writes; Claude evaluates, requests fixes, post-processes and implements in Unity. Read before any fe-* skill and before writing an image prompt, evaluating a ChatGPT image, or creating, naming, importing or swapping any visual asset, sprite, UI skin, font, animation or light.
 ---
 
 # Frontend: quy tắc chung
 
-> Trạng thái: **khung + quy tắc chung**. Các skill riêng (`fe-world-art`, `fe-ui`, `fe-typography`, `fe-animation`,
+> Trạng thái: **workflow ChatGPT (DL-520, 2026-12-03).** Các skill riêng (`fe-world-art`, `fe-ui`, `fe-typography`, `fe-animation`,
 > `fe-lighting-fx`) đọc file này trước, rồi bổ sung phần đặc thù của loại mình.
 
+## Vai trò của Claude trong Frontend
+
+**ChatGPT vẽ, Claude đưa vào game.** Claude Code không gọi ChatGPT trực tiếp; user chuyển prompt và ảnh giữa hai bên.
+Với mỗi asset, tra `FRONTEND_GUIDE.md` §1.1 xem ai làm:
+- **GPT:** **hỏi user template đầu vào** (mục dưới) → Claude soạn gói prompt → đánh giá ảnh → prompt sửa (nếu cần) → hậu kỳ → gắn vào Unity → kiểm tra.
+- **GPT→C:** ChatGPT vẽ mẫu/thiết kế (theo gói prompt), Claude dựng bản dùng trong game (SVG → PNG hoặc trong Unity) cho khớp mẫu.
+- **C:** Claude tự làm (SVG → PNG, prefab, cấu hình, code đã được duyệt).
+- **TBD:** hỏi user trước khi làm.
+
+Cách làm từng bước (công thức prompt, gói prompt, khối dùng lại, đánh giá KT1–KT8 và PC1–PC6, prompt sửa, hậu kỳ, lưu file, Sổ bẫy ChatGPT):
+**`PROMPT_GUIDE.md` (cùng thư mục)**. Ba prompt đã cho kết quả đúng vibe REF (chuẩn so sánh): **`PROMPT_EXAMPLES.md`**. Đọc cả hai trước khi soạn prompt hay đánh giá ảnh.
+
+## Đầu vào từ user: template (DL-523, user 2026-12-03)
+
+Workflow: **user điền template → Claude soạn prompt → ChatGPT vẽ → user + Claude đánh giá/phản hồi → chốt hoặc sửa.**
+Template là phiếu mô tả **bằng cảm nhận** (không số đo, không kỹ thuật); phần kỹ thuật, thông số, tiếng Anh do Claude (và ChatGPT) chịu trách nhiệm.
+
+**Quy tắc:**
+1. **Mỗi lần user nói làm một thứ FE nào, Claude hỏi user template của thứ đó trước** (nêu tên + đường dẫn template; đề nghị chép bản trống ra
+   `fe-experiment\work\<asset>\INPUT.md` để user điền, hoặc user trả lời ngay trong chat). Chưa có template đã điền → chưa soạn prompt.
+   Loại Claude tự làm (**C**) cũng hỏi template nếu có (để biết cảm giác user muốn).
+2. Ô trống / `?` → Claude lấy từ dữ liệu game (GDD, JSON, prefab) hoặc REF; ô **(*)** trống mà dữ liệu cũng không có → hỏi lại, **không bịa**.
+   Template mâu thuẫn dữ liệu game (JSON điều tra, GDD) → báo user, không tự chọn.
+3. Claude "dịch" cảm nhận → prompt: màu lời → tên + HEX gần nhất, cảm giác → thuộc tính nhìn thấy được. Gói prompt có mục **"Từ template → prompt"**
+   (`PROMPT_GUIDE.md` §1) để user thấy Claude hiểu thế nào. Ý trong template chạm tới **quyết định còn mở** (Phần 3 của file phụ) → vẫn hỏi chốt.
+4. Template đã điền lưu ở `fe-experiment\work\<asset>\INPUT.md`; khi asset đạt, chép vào `<Tên>.prompt.md` ở `ArtSource/` (mục "Đầu vào user").
+5. Template là bản sống: làm thật thấy thiếu/thừa ô → sửa template (ghi ngày ở dòng "Bản đầu…") và báo user; đổi lớn → hỏi trước.
+6. Phần cuối mỗi template ("Dành cho Claude") ghi ô nào đi vào đâu trong prompt — cập nhật khi đổi ô.
+7. **Ngoại lệ Characters (user 2026-12-03):** làm theo thứ tự `CHARACTERDOCS.docx`; thay vì chờ user điền template, Claude **đề xuất bản đã điền** (đọc tài liệu + JSON + thoại, vibe riêng cho từng nhân vật), user góp ý/duyệt rồi mới soạn prompt (`fe-world-art/CHARACTER_STYLE.md` §2A.1).
+8. **Prompt chặt, không để ChatGPT đoán (user 2026-12-03):** mô tả hình/vị trí/hướng/bên/cỡ cụ thể, có khối `MANDATORY RULES` và câu tự kiểm tra, mỗi lỗi từng gặp thành một câu cấm; vòng sau kế thừa nguyên prompt và chỉ thêm. Chi tiết: `PROMPT_GUIDE.md` §0, §2.5; mẫu M4.
+
+**Mục lục template:**
+
+| Loại / thành phần | Template |
+|---|---|
+| Nhân vật mới (bảng thiết kế) | `fe-world-art/templates/CHARACTER_TEMPLATE.md` |
+| Dáng nhân vật trong game (Stand/Sit) | `fe-world-art/templates/CHARACTER_POSE_TEMPLATE.md` |
+| Chi tiết điều tra + ảnh cận cảnh Focus View | `fe-world-art/templates/INVESTIGATE_TEMPLATE.md` |
+| Nhân vật ở màn investigate (đồ họa B) — Claude điền đề xuất từ bảng A + hồ sơ, user duyệt | `fe-world-art/templates/INVESTIGATE_CHARACTER_TEMPLATE.md` |
+| Toa tàu (tường, cửa sổ, cửa, khớp nối, sàn, trần) | `fe-world-art/templates/TRAIN_TEMPLATE.md` |
+| Ghế | `fe-world-art/templates/SEAT_TEMPLATE.md` |
+| Tiền cảnh | `fe-world-art/templates/FOREGROUND_TEMPLATE.md` |
+| Cảnh ngoài cửa sổ | `fe-world-art/templates/BACKGROUND_TEMPLATE.md` |
+| Concept cảnh / key art (tham chiếu) | `fe-world-art/templates/SCENE_CONCEPT_TEMPLATE.md` |
+| Màn hình / khối UI (mockup, 9-slice, bố cục) | `fe-ui/templates/UI_SCREEN_TEMPLATE.md` |
+| Icon | `fe-ui/templates/UI_ICON_TEMPLATE.md` |
+| Chuyển động | `fe-animation/templates/ANIMATION_TEMPLATE.md` |
+| Ánh sáng, không khí, hiệu ứng | `fe-lighting-fx/templates/LIGHTING_TEMPLATE.md` |
+| Font | `fe-typography/templates/TYPOGRAPHY_TEMPLATE.md` |
+
+Thêm loại mới → tạo template cùng cấu trúc (phần cho user: A cái gì · B cảm giác · chi tiết · không muốn · ảnh có sẵn; phần "Dành cho Claude") và thêm vào bảng.
+
 ## Nguồn sự thật
-- `Documentation/Design/FRONTEND_GUIDE.md` — cấu trúc thư mục, quy ước tên, quy trình, quy định. **Đọc mục liên quan trước khi làm.**
-- `Documentation/Design/DECISION_LOG.md` § 24 (DL-514 – DL-517) và các DL về UI/art (DL-104, DL-218, DL-411, DL-454, DL-504, DL-505).
-- **Phong cách:** `Documentation/Design/ARTGUIDE.md` + ảnh tham chiếu `REF1.png` (cảnh Ánh Dương đã duyệt) (DL-517).
-  Không theo style phẳng của ART_PLAN §2. Tóm tắt ở mục "Phong cách" bên dưới.
+- `Documentation/Design/FRONTEND_GUIDE.md` — phạm vi và ai làm (§1, §1.1), thư mục (§2), tên (§3), workflow 9 bước và lưu file (§4),
+  quy định (§5), chưa chốt (§7). **Đọc mục liên quan trước khi làm.**
+- `Documentation/Design/DECISION_LOG.md` § 24–25 (DL-514 – DL-517, DL-520 – DL-522) và các DL về UI/art (DL-104, DL-218, DL-411, DL-454, DL-504, DL-505).
+- **Phong cách:** ảnh mẫu **`ArtSource/_Reference/REF.png`** (tài liệu cũ gọi là `REF1.png`) là phần chính của art bible; `ARTGUIDE.md` là phần chữ (DL-517).
+  **Khi soạn prompt và chấm ảnh, REF thắng chữ ARTGUIDE** nếu hai bên khác nhau (DL-521). Không theo style phẳng của ART_PLAN §2. Tóm tắt ở mục "Phong cách" bên dưới.
 - Frontend làm song song với Backend; DL-104/DL-218 không chặn việc làm art/UI thật (DL-517).
 - Mâu thuẫn giữa skill này và FRONTEND_GUIDE → FRONTEND_GUIDE thắng; báo user để sửa skill.
 
 ## Quy tắc bắt buộc
 1. **5 nhóm, 2 cây thư mục giống nhau:** file gốc ở `ArtSource/<Nhóm>/<Loại>/`, file game ở
    `Game/Assets/_Project/Frontend/<Nhóm>/<Loại>/`. Không đặt asset Frontend ở chỗ khác; không đặt `.cs` trong `Frontend/`.
-2. **Định dạng:** vẽ gốc SVG → xuất PNG @2x nền trong suốt → import Unity (DL-514). Không dùng package Vector Graphics.
+2. **Định dạng (DL-520):** loại ChatGPT vẽ → file gốc là **PNG ChatGPT đã duyệt + `<Tên>.prompt.md`**; loại Claude làm → file gốc **SVG** (DL-514).
+   File game là PNG nền trong suốt (trừ cảnh nền tràn khung và ảnh cận cảnh Focus View), đã hậu kỳ theo thang game (PPU 370). Không dùng package Vector Graphics.
+   Nháp và các vòng sửa để **ngoài repo** (`fe-experiment\work\<asset>\`).
 3. **Tên file** theo FRONTEND_GUIDE §3: ASCII, `PascalCase`, tiền tố theo loại; file gốc và PNG cùng tên; nhân vật dùng ID trong `NpcIds.cs`.
 4. **Thay áo, giữ xương:** chỉ đổi sprite/màu/font; không sửa collider, ID, marker, logic. Cần code → hỏi user trước.
 5. **Unity:** scene/prefab/asset sửa trong Editor (user hoặc Unity MCP); Unity phải đóng nếu sửa file `.unity/.prefab/.asset` từ ngoài.
    Luôn giữ `.meta` đi kèm. Đọc lại giá trị và xem Git diff sau khi sửa.
 6. **Không thêm package, không sửa Project Settings, không đổi quyết định đã chốt** khi chưa hỏi user (Art Lead).
-7. **Không bịa** chi tiết nhân vật/đồ vật/cốt truyện; lấy từ GDD và dữ liệu có sẵn.
-8. **Kiểm tra:** sau khi gắn asset, chạy EditMode + PlayMode liên quan, chơi thử `Scenes/Test/BaoEvent_Test`, chụp Game view.
+7. **Không bịa** chi tiết nhân vật/đồ vật/cốt truyện trong prompt; lấy từ template user điền, GDD và dữ liệu có sẵn; thiếu thì hỏi user trước khi soạn prompt.
+8. **User duyệt mắt** mọi ảnh trước khi hậu kỳ và gắn; Claude chỉ kết luận "đạt về kỹ thuật/phong cách theo tiêu chí", không tự coi là đã duyệt.
+9. **Kiểm tra:** sau khi gắn asset, chạy EditMode + PlayMode liên quan, chơi thử `Scenes/Test/BaoEvent_Test`, chụp Game view.
    Không khẳng định đã kiểm tra nếu chưa chạy.
-9. **Git:** không stage/commit/push; user commit bằng GitHub Desktop. Nhắc commit cả `.png + .meta + .svg`.
-10. **Làm song song:** chỉ sửa thư mục được giao; một prefab/scene chỉ một người sửa tại một thời điểm.
+10. **Git:** không stage/commit/push; user commit bằng GitHub Desktop. Nhắc commit cả `.png + .meta` + file gốc (`.png` + `.prompt.md` hoặc `.svg`).
+11. **Làm song song:** chỉ sửa thư mục được giao; một prefab/scene chỉ một người sửa tại một thời điểm.
 
 ## Phong cách (tóm tắt ARTGUIDE — chi tiết và nguyên văn: `ARTGUIDE.md`)
 
-**Hướng:** Soft Cel-Shaded 2D, side-view, stylized realistic. Đời thường, ấm áp, nhẹ nhàng; dễ thương nhưng không trẻ con.
+> Dùng để **hiểu tinh thần** và chọn **màu nội dung** (HEX) khi soạn prompt. **Không dán đoạn này vào prompt**: phong cách đi bằng ảnh REF + thuộc tính
+> quan sát được (`PROMPT_GUIDE.md` §0, §2.1). Cập nhật 2026-12-03 theo kết quả thử ChatGPT (`PROMPT_EXAMPLES.md`).
+
+**REF khác chữ ARTGUIDE ở đâu (theo REF khi soạn prompt, DL-521):**
+
+| Điểm | ARTGUIDE (chữ) | REF + kết quả thử (ảnh) |
+|---|---|---|
+| Tỉ lệ nhân vật | "stylized realistic", "đầu không quá lớn, không chibi" | Đầu to vừa: cả người ≈ 3.5–4 lần chiều cao đầu (ước lượng bằng mắt, đo lại khi chốt); **không chibi hơn REF, không thật hơn REF** |
+| Mặt | biểu cảm | Mắt elip đặc nhỏ màu tối; **không mũi, không miệng**; biểu cảm qua tư thế/hướng nhìn |
+| Bàn tay, chân | — | Bàn tay "găng" nhỏ (không vẽ ngón), giày nhỏ |
+| Viền | "không viền đen dày; viền tối cùng tông khi cần" | Viền **mảnh, mềm, đậm hơn màu tại chỗ một chút** (có viền, không phải không viền) |
+| Mức chi tiết người | "nếp áo đơn giản" | Gần như **không nếp vải**, không đường cơ/khớp; mảng màu phẳng |
+| Nhân vật vs môi trường | cùng soft cel-shading | Nhân vật **phẳng hơn**; môi trường và cảnh nền "soft painterly", có gradient mềm trong mảng lớn |
+| Ánh sáng | nắng ấm, bóng tím | REF có nắng chéo ấm + bóng tím **nhưng asset không mang** (Unity làm, FRONTEND_GUIDE §7) |
+
+**Hướng:** Soft Cel-Shaded 2D, side-view (camera nhìn ngang toa), nhân vật đơn giản hoá theo khuôn REF. Đời thường, ấm áp, nhẹ nhàng; dễ thương nhưng không trẻ con.
 **Nguyên tắc:** *"Simple shapes, warm atmosphere, natural colors, and expressive characters."*
 
 **Bảng màu gốc** (định hướng, không phải giới hạn tuyệt đối — ARTGUIDE §2.1):
@@ -57,15 +128,16 @@ description: Shared rules for all Frontend work (Art, UI, typography, animation,
 - **Không dùng đen tuyệt đối làm bóng** → dùng xanh đậm / tím đậm. Không neon. Nền bão hòa vừa; nhân vật đủ nổi; màu nhấn có kiểm soát.
 - Mỗi vật thể: **Base + Shadow (ngả xanh/tím) + Highlight (ngả vàng/cam)**. Vật đơn giản không cần nhiều cấp màu.
 
-**Nhân vật:** người thật đơn giản hóa; đầu không quá lớn (không chibi); tóc vẽ mảng lớn; nếp áo đơn giản.
-Mỗi NPC có **silhouette riêng** (tóc, màu áo, phụ kiện, dáng), không dựa vào khuôn mặt. Bóng mềm, mảng sáng tối rõ.
-**Không viền đen dày**; viền tối cùng tông khi cần. Mọi NPC **cùng tỷ lệ, độ dày viền, mức chi tiết, cách vẽ tóc và bóng**.
+**Nhân vật:** theo khuôn người của REF (bảng trên); tóc vẽ mảng lớn bo tròn, ôm đầu.
+Mỗi NPC có **silhouette riêng** (tóc, màu áo, phụ kiện, dáng), không dựa vào khuôn mặt (mặt mọi người gần giống nhau theo phong cách).
+**Không viền đen dày**; viền mảnh cùng tông. Mọi NPC **cùng khuôn người, độ dày viền, mức chi tiết, cách vẽ tóc** — đạt bằng cách luôn đính ảnh nhân vật mẫu.
 
 **Môi trường:** khối rõ, hơi bo tròn, ít chi tiết thừa. Ghế form rõ, màu nổi; cửa sổ lớn; khung cửa và thanh vịn xanh tím đậm.
 Chia lớp Background / Midground / Foreground, không che mất gameplay. Thiết kế **modular** (cửa sổ, cửa, ghế, sàn, tường, tay nắm treo).
 
-**Ánh sáng:** nắng ấm từ cửa sổ, bóng mềm có hướng, bóng tông lạnh, ánh sáng giảm dần nhẹ. Bloom, glow, blur nền, color grading
-dùng **nhẹ**; nhân vật và vật tương tác phải luôn rõ nét.
+**Ánh sáng:** art bible muốn nắng ấm từ cửa sổ, bóng mềm có hướng, bóng tông lạnh. **Ánh sáng có hướng sẽ do Unity làm** (hướng user
+nghiêng tới, chưa chốt — FRONTEND_GUIDE §7); ảnh ChatGPT chỉ có sáng tối theo khối (`PROMPT_GUIDE.md` §2.3).
+Bloom, glow, blur nền, color grading dùng **nhẹ**; nhân vật và vật tương tác phải luôn rõ nét.
 
 **Đồ vật:** cùng ngôn ngữ với môi trường; nhận ra được ở kích thước nhỏ; có base + shadow; **không texture ảnh chụp**.
 
@@ -84,3 +156,4 @@ chỉnh palette/tỷ lệ/shading → chốt Visual Standard → nhân rộng �
 
 ## Báo cáo
 Ngắn gọn, tiếng Việt dễ hiểu (user mới học Unity/Git): Đã làm · Kiểm tra · Cần user · Git · Tiếp theo.
+Khi bắt đầu một thứ FE: hỏi template (tên + đường dẫn). Khi đưa gói prompt: đường dẫn file `PROMPT_<nn>.md` + ảnh cần đính + chỗ lưu ảnh tải về. Khi đánh giá: ĐẠT/SỬA/LOẠI + lỗi chính + đường dẫn `EVAL_<nn>.md`.
