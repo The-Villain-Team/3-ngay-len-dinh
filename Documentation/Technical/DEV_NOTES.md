@@ -89,6 +89,11 @@ Seat requests (Báo, Quân, worker) require `SeatRequestRule.PlayerCarIsFull(sea
 ## Player
 `Player/PlayerController`: `Pose` (Standing/Sitting/StandingUp), `CurrentSeat`, `RequestStandUp()`, `TrySit(seat)`, `RequestSit(seat)`;
 `SitConfirmation` hook (used by `SeatChangeConfirmation`). Input = New Input System only.
+Visual (presentation only): `_standingSprite` / `_sittingSprite` on the `Body` child (pivot at the soles, scale 1, white; StandingUp tints
+light orange). An empty sprite slot falls back to the greybox block (`_standingHeight` / `_seatedHeight`, sprite and width read from the
+scene once). Set in `TrainSlice_Test` and `BaoEvent_Test` (`PLAYER_Stand`, 2.96 u, DL-541); no sit art yet → seated = greybox.
+NPC art: `Body` = `<ID>_Stand` sprite at scale 1; collider (0.8 × h, offset h/2), `HoverOutline` (0.98 × h+0.18), `Label` at h+0.25,
+`AmbientChatter._offset.y` = h+0.95 (DL-541 heights).
 
 ## NPCs
 `NPC/NpcActor` = scene GameObject (`_npcId`, `_interactable`). **All NPCs are placed in the scene**; `NpcMoverHost` registers them at start;
@@ -107,6 +112,8 @@ No seated pose yet.
 
 ## Camera, thought, modes
 `CameraRig.Overrides` (`ICameraOverride.Push`, dispose to pop); `ThoughtView.ShowThought(text)` (`IThoughtView`, `Closed`);
+follow clamp = `TrainLayout.MinX/MaxX` widened by `CameraConfig.EndMargin` (2.6 u = end-wall art width, DL-539); adding a tuned value
+means updating the count in `TrainSliceAssetTests.EveryTunedValue_HasASource_AndPositiveTimesAndRates`.
 `IGameState.EnterMode(GameMode, owner)` / `CurrentMode` / `InputLock`. Always release by owner when finishing.
 
 ## HUD (temporary, DL-504)
@@ -146,6 +153,9 @@ Don't set TMP outline/underlay from code: it edits the shared font material asse
 - Test output is a table: redirect to a file in `$TEMP` and count the `Passed` / `Failed` column; print only failure lines.
 - **Before running EditMode tests, make sure the Editor is not in Play Mode** (`script eval "return EditorApplication.isPlaying;"`):
   in Play Mode the run fails inside Unity and the CLI waits for its full timeout (10 min).
+- **Before running tests, make sure the open scene has no unsaved changes** (`EditorSceneManager.GetActiveScene().isDirty`; title bar `*`):
+  otherwise Unity shows a modal "Scene(s) Have Been Modified" dialog, the CLI times out and the Editor stays unreachable until someone answers it
+  (choose Cancel to keep the user's unsaved work). Ask the user to save or discard first.
 - `--filter` takes one full name (e.g. `CongQuaExpress.Tests.EditMode.StoryStateTests`); `A|B` lists do not match.
 - **Dev Panel:** see the DL-509 line above (F1; replaces the old F5/F9 keys). PlayMode tests call `StationArrivalStub.Fire()` / `Story.BeginNewDay()` directly.
 - PlayMode tests in `BaoEventScenePlayTests` are flaky on this machine (one random test fails with "unexpected choices", also before the Dev Panel); re-run before suspecting code.

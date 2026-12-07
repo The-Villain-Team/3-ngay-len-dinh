@@ -81,7 +81,8 @@ Ghi nhận lúc viết bản nháp (BASELINE FOR TESTING): 12 ghế mỗi toa, b
 
 | Ngày | Mô-đun | Bản | Kết quả | Ghi chú |
 |---|---|---|---|---|
-| (chưa có) | | | | Chưa làm mô-đun ghế nào theo skill này |
+| 2026-12-07 | `SEAT_Bench_Four` / `SEAT_Bench_Two` | GPT_01 (vòng 1) | **Đạt**, đã gắn | ChatGPT vẽ 1 băng 4 chỗ (4 chỗ cách đều 276 px). Hậu kỳ `tools/cut_multi.py` + `tools/build_bench.py`: gối cam đào → be, băng 2 chỗ = bỏ đúng 2 chỗ giữa (nối ở tâm khe), kéo cao ×1.07. PPU 276 (1 chỗ = 1.0 u), pivot Bottom Center, đỉnh lưng 1.71 u. Prefab: `TrainArt/SeatBands/SeatBand_*` (Environment o=4, tint (0.92, 0.9, 0.94), 11_12 `flipX`); 12 `Body` tắt SpriteRenderer. Nhãn số (TMP o=5) rơi đúng lên gối be: đọc rõ. **Lỗi SE14:** `HoverOutline` là khối vàng đặc 1.06 × 2.09 → khi Body tắt, hover lộ thành mảng vàng trên lưng ghế + vạch dưới sàn, cần sửa (`fe-lighting-fx`, hỏi user). SK2 chưa làm (chưa có dáng ngồi) |
+| 2026-12-07 | Hover ghế (SE14) | — | **Đã sửa** (user chọn viền mỏng) | `FX_SeatHoverOutline.png` (`LightingFX/InteractionFX`, tạo bằng `tools/make_outline.py`): khung bo tròn trắng nét 7 px + quầng mềm, 9-slice border 45, PPU 276. 12 `Seat_nn/HoverOutline`: Sliced 1.127 × 1.887, y 0.88, scale 1, màu (1, 0.88, 0.45), order 6 (trên băng ghế). Ôm đúng 1 chỗ ngồi; code không đổi |
 
 Việc nên làm đầu tiên: cụm mẫu chung với toa (băng ghế 4 chỗ + vách chắn + một cửa sổ phía trên) do ChatGPT vẽ, gắn Unity, ghép nhân vật ngồi (SK2), rồi ghi kết quả vào bảng này.
 
@@ -89,6 +90,7 @@ Việc nên làm đầu tiên: cụm mẫu chung với toa (băng ghế 4 chỗ 
 
 | Ngày | Thay đổi |
 |---|---|
+| 2026-12-07 | User duyệt INPUT đợt 1 (`fe-experiment/work/seat/INPUT.md`): ghế trống trước, tư thế ngồi làm sau; `DecorativeRow` để cho Foreground; băng ôm sát nhóm + tay vịn 2 đầu; băng 2 chỗ cắt từ băng 4 chỗ. **User thêm: mỗi chỗ phải nhận ra được** (đệm lưng + đệm ngồi riêng, khe giữa chỗ, 1 gối be / chỗ, theo ảnh ví dụ metro) → **thay SE2** ("không chia từng chỗ") cho mô-đun này; chưa sửa `SEAT_STYLE.md` (đợi thử xong). Prompt vòng 01: `work/seat/PROMPT_01.md` |
 | 2026-12-03 | Theo user (DL-534): gỡ phần vẽ SVG dự phòng khỏi `SEAT_STYLE.md` (§2.2 bước 1–6, §2.3, cổng IoU/ΔE/onion/lượng bóng/điểm tổng ở §2.4, §1.10 `data-part`, `data-light`, comment SVG, mask REF). Giữ quy tắc thiết kế, SE1–SE20, SK1–SK3, Q đã chốt. Thêm cổng chấm ảnh ChatGPT (KT/PC, GB). LOG bỏ tên công cụ đo; số đo REF giữ nguyên. Bản cũ trong lịch sử Git |
 | 2026-11-30 (lần 2) | Art Lead chốt Q1 (băng liền), Q2 (cách B: art ở object riêng, `Body` tắt hiển thị), Q10 (giữ khung hover), Q11 (`y = 0` là đường chân người, đo ghế từ đáy ghế). Cập nhật `SEAT_STYLE.md`, `SKILL.md`, `TRAIN_STYLE.md` |
 | 2026-11-30 | Tạo `SEAT_STYLE.md` và `SEAT_LOG.md` từ bản nháp `SEAT_SKILL_DRAFT.md`, kế thừa cấu trúc Characters và nền từ `TRAIN_STYLE.md`. Đo thô lại các mốc trên REF1: xác nhận các số của bản nháp, phát hiện gối tựa cách nhau ≈ 2.5 unit, độ cao ghế phụ thuộc đường y = 0, và REF1 lệch prefab về cách xếp băng ghế |

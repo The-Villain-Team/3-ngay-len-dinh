@@ -43,12 +43,22 @@ namespace CongQuaExpress.Player
         [SerializeField] private float _standingHeight = 3.3f;
         [SerializeField] private float _seatedHeight = 2.45f;
 
+        [Header("Character art (presentation only, DL-541)")]
+        [Tooltip("Stand sprite (pivot at the soles). When set, Standing / StandingUp show it at scale 1; empty = greybox.")]
+        [SerializeField] private Sprite _standingSprite;
+        [Tooltip("Sit sprite (pivot at the soles). Empty = the greybox block while seated (no sit art yet).")]
+        [SerializeField] private Sprite _sittingSprite;
+
         private readonly RaycastHit2D[] _hits = new RaycastHit2D[4];
         private Rigidbody2D _rigidbody;
         private BoxCollider2D _collider;
         private PlayerPoseMachine _machine;
         private InputLockHandle _standingUpLock;
         private ISeatSystem _seats;
+        private bool _greyboxCaptured;
+        private Sprite _greyboxSprite;
+        private float _greyboxWidth = 1f;
+        private float _greyboxDepth = 1f;
 
         public SeatId? CurrentSeat { get; private set; }
 
@@ -333,16 +343,41 @@ namespace CongQuaExpress.Player
                 return;
             }
 
+            CaptureGreybox();
+            Sprite art = Pose == PlayerPose.Sitting ? _sittingSprite : _standingSprite;
+            if (art != null && _bodySprite != null)
+            {
+                _bodySprite.sprite = art;
+                _body.localScale = Vector3.one;
+                _body.localPosition = Vector3.zero;
+                _bodySprite.color = Pose == PlayerPose.StandingUp ? new Color(1f, 0.85f, 0.6f) : Color.white;
+                return;
+            }
+
             float height = Pose == PlayerPose.Sitting ? _seatedHeight
                 : Pose == PlayerPose.StandingUp ? Mathf.Lerp(_standingHeight, _seatedHeight, StandUpFraction())
                 : _standingHeight;
-            Vector3 scale = _body.localScale;
-            _body.localScale = new Vector3(scale.x, height, scale.z);
+            _body.localScale = new Vector3(_greyboxWidth, height, _greyboxDepth);
             _body.localPosition = new Vector3(0f, height * 0.5f, 0f);
             if (_bodySprite != null)
             {
+                _bodySprite.sprite = _greyboxSprite;
                 _bodySprite.color = Pose == PlayerPose.StandingUp ? new Color(0.95f, 0.75f, 0.35f) : new Color(0.25f, 0.65f, 0.95f);
             }
+        }
+
+        /// <summary>Remembers the scene's greybox block (sprite and width) once, so seated poses without art can fall back to it.</summary>
+        private void CaptureGreybox()
+        {
+            if (_greyboxCaptured)
+            {
+                return;
+            }
+
+            _greyboxCaptured = true;
+            _greyboxSprite = _bodySprite != null ? _bodySprite.sprite : null;
+            _greyboxWidth = _body.localScale.x;
+            _greyboxDepth = _body.localScale.z;
         }
 
         private float StandUpFraction()

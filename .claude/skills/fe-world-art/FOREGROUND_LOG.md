@@ -64,6 +64,11 @@ Ghi nhận lúc viết bản nháp (BASELINE FOR TESTING): Sorting Layer `Foregr
 
 ## 5. Kết quả các lần thử
 
+> **2026-12-07 — đợt 1 đạt, đã gắn** (`fe-experiment/work/foreground`, user duyệt INPUT: Q1 d = 0.55 u, Q2 2 cột trước / toa ở giữa cửa 1 và 3 + 6 cột sau sát hai bên cửa, Q5 lá làm, `DecorativeRow` tắt; "sau có giai đoạn tinh chỉnh visual").
+> GPT_01 (cột + lá trên #00FF00) → `cut_multi.py` → `FG_Pole.png` (PPU 250 → thân 0.10 u, dài 5.83 u, pivot đáy) + `FG_Leaves.png` (PPU 262).
+> Prefab `Carriage`: `FG_Group/Pole_Front` ×2 (x 6.5, 25.5; đế y −0.55; Foreground o=0) · `TrainArt/Poles/Pole_Back` ×6 (cùng sprite scale đều 0.76, đế y 0, Environment o=−9; x 4.6/8.35/14.15/17.85/23.65/27.4) · tint cột (0.63, 0.66, 0.79) ≈ `#4B4783` · 12 renderer `DecorativeRow` tắt (object giữ, test đạt).
+> Lá: prefab `Prefabs/Train/FG_ScreenLeaves.prefab` con `Main Camera` (3 scene test), local (5.2, −2.55, 10), Foreground o=100, tint (0.85, 0.66, 0.8). Lá che chân NPC sát mép phải màn hình (như REF); neo theo 16:9 — màn rộng hơn cần neo theo mép (để giai đoạn tinh chỉnh). Lá ra sáng / chi tiết hơn REF một chút.
+
 | Ngày | Mô-đun | Bản | Kết quả | Ghi chú |
 |---|---|---|---|---|
 | (chưa có) | | | | Chưa làm mô-đun tiền cảnh nào theo skill này |

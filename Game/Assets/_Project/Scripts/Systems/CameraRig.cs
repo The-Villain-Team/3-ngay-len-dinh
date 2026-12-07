@@ -9,7 +9,8 @@ namespace CongQuaExpress.Systems
     /// <list type="bullet">
     /// <item>Follow: horizontal only (DL-202); the centre x is clamped so the view never leaves the train's inner ends
     /// (<see cref="TrainLayout.MinX"/> … <see cref="TrainLayout.MaxX"/>), using the real aspect ratio. Size, centre height and
-    /// smoothing come from <see cref="CameraConfig"/>.</item>
+    /// smoothing come from <see cref="CameraConfig"/>. The clamp is widened by <see cref="CameraConfig.EndMargin"/> at both
+    /// ends so the end-wall art is visible (DL-539).</item>
     /// <item>Override: <see cref="Overrides"/> (<see cref="ICameraOverride"/>). The newest override is shown unclamped; when the
     /// last one is disposed the camera returns to the follow view, so it can never stay on a Focus/Ending view.</item>
     /// </list>
@@ -109,7 +110,8 @@ namespace CongQuaExpress.Systems
             }
 
             float halfWidth = size * (_camera != null ? _camera.aspect : 16f / 9f);
-            return CameraFollowMath.ClampCenterX(x, halfWidth, _bounds.MinX, _bounds.MaxX);
+            float margin = Config != null ? Mathf.Max(0f, Config.EndMargin.Value) : 0f;
+            return CameraFollowMath.ClampCenterX(x, halfWidth, _bounds.MinX - margin, _bounds.MaxX + margin);
         }
 
         private void Apply(Vector2 center, float size)

@@ -308,7 +308,7 @@ Mã **GB** (bẫy GPT) để không trùng mã B1–B18 trong `fe-world-art/CHAR
 
 | # | Bẫy | Cách tránh | Nguồn |
 |---|---|---|---|
-| GB1 | Ảnh ra **không có alpha**; xin "transparent background" có thể ra ô caro vẽ giả | Xin **nền xám nhạt phẳng** (đã chứng minh), Claude tách nền (§6) | Mẫu M1–M3 đều RGB |
+| GB1 | Ảnh ra **không có alpha**; xin "transparent background" có thể ra ô caro vẽ giả | Xin **nền xám nhạt phẳng** (đã chứng minh), Claude tách nền (§6). **Tách nền nhân vật đã duyệt (2026-12-07, Đào đạt):** gửi hình cắt từ bảng trên khung 2:3, xin PNG trong suốt; ChatGPT từ chối "giữ từng pixel" → **gộp sẵn vào prompt đầu** "best effort, chỉ dùng alpha làm mặt nạ, đừng từ chối" và bỏ câu "không làm được thì báo" (mẫu 1 lần gửi: `fe-experiment\work\char_alpha\PROMPT_02.md`). **Từ 2026-12-07 (user chọn): dùng thẳng PNG của ChatGPT** → `pack_sprite.py` (nét hơn, nền sạch trong game; màu lệch nhẹ: soát màu so bảng, phóng 3×). `align_alpha.py` (màu gốc + mặt nạ ChatGPT) chỉ dùng khi màu lệch quá rõ | Mẫu M1–M3 đều RGB; `fe-experiment\work\char_alpha\PROMPT_01.md` |
 | GB2 | Tự thêm chữ, số (mặt đồng hồ), biển hiệu, logo | Dòng cấm §2.4; kiểm KT4 | M2, M3 chặn sẵn |
 | GB3 | Nhiều lần vẽ cùng một nhân vật/vật ra khác nhau | Bảng thiết kế trước; đính ảnh đã duyệt; thứ cần giống nhau xin **trong cùng một ảnh** | M1 (3 góc nhìn một ảnh) |
 | GB4 | Tự vẽ nắng, bóng đổ, viền sáng, loá kính | Câu ánh sáng §2.3; kiểm KT8 | M1–M3 |

@@ -13,14 +13,18 @@ MonoBehaviour:
   m_Name: CameraConfig
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.Systems.CameraConfig
   _orthographicSize:
-    _value: 2.925
+    _value: 3.45
     _status: 2
-    _source: "DL-412, DL-423 (Rev B F1 10.4 \xD7 5.85 u, 16:9). Use for the follow camera: PROPOSED (GD-15)."
+    _source: 'DL-541: match REF framing (adult 2.9 u = 42% of the view height). Was 2.925 (DL-412, DL-423).'
   _viewCenterY:
-    _value: 2.2
+    _value: 2.14
     _status: 1
-    _source: 'Half the ceiling height 4.4 u (DL-204): floor to ceiling in view.'
+    _source: 'DL-541: floor visible below the feet = 19% of the view, as in REF. Was 2.2 (half the ceiling height).'
   _smoothTime:
     _value: 0.1
     _status: 1
     _source: No source; 0 = snap.
+  _endMargin:
+    _value: 2.6
+    _status: 2
+    _source: DL-539 (camera clamps at train ends) + end-wall art width 2.6 u (user 2026-12-07)

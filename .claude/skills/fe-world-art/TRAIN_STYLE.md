@@ -7,6 +7,8 @@
 >
 > **Cập nhật 2026-12-03 (DL-532, DL-533, DL-534):** mô-đun toa nay do **ChatGPT vẽ** từ prompt Claude viết; Claude chấm (mã KT1–KT8 / PC1–PC6 ở
 > `fe-common/PROMPT_GUIDE.md` §4, bẫy GB1–GB12 ở §8), yêu cầu sửa, hậu xử lý PNG và gắn Unity. **Chưa có mẫu prompt đã thử cho toa.** Cách viết prompt: §2.2 bước 4.
+> **2026-12-06 (DL-538):** user duyệt template (bản Claude điền, `fe-experiment\work\train_kit\INPUT.md`), **tách lớp** (§1.3.1), Q2–Q5, cách lặp Q7.
+> Vòng prompt đầu: bảng kit `fe-experiment\work\train_kit\PROMPT_01.md` (chưa có kết quả).
 > Phần dự phòng vẽ SVG đã bỏ theo user (DL-534), còn trong lịch sử Git: §1.10 (quy ước `data-part`), §2.2 bước 2 (mask REF) và bước 3 (đo màu bằng script),
 > §2.3 (công cụ đo), các cổng IoU/ΔE/onion/lượng bóng/điểm tổng ở §2.4. Số mục và mã còn lại giữ nguyên, nên có chỗ trống.
 
@@ -108,6 +110,36 @@ Vị trí và độ cao tương đối từng vùng: **đo từ REF** (`TRAIN_LO
 **Pivot**
 - Mỗi loại mô-đun một quy ước pivot nhất quán, ghi trong brief và đặt khi import (E27). Quy ước từng loại: TBD, chốt khi thử. Mặc định theo `FRONTEND_GUIDE` §4: Center.
 
+### 1.3.1 Tách lớp (user 2026-12-06, DL-538)
+
+**Nguyên tắc:** toa là **chồng lớp**, mỗi lớp (và mỗi thành phần nhỏ trong lớp) là **một sprite riêng**: sửa / thay một lớp không phải vẽ lại lớp khác,
+hỏng một lớp không hỏng cả toa. **Không** vẽ nguyên khung toa rồi ghép vào. Áp dụng tương tự cho Seats / Foreground / Backgrounds (thành phần lặp).
+
+| # | Lớp (sau → trước) | Loại | Tên đề xuất | Ghi chú |
+|---|---|---|---|---|
+| 0 | Cảnh ngoài cửa sổ | — | `BG_…` | Thuộc Backgrounds; nằm sau tường, lộ qua lỗ |
+| 1 | Tường dưới + chân tường (y 0 → đáy cửa sổ) | tile | `TRN_Wall_Lower` | |
+| 2 | Tường trên (đỉnh cửa sổ → trần) | tile | `TRN_Wall_Upper` | Có nẹp tối sát đỉnh cửa sổ |
+| 3 | Trụ tường (phần tường trong dải cửa sổ, giữa các lỗ) | tile | `TRN_Wall_Plain` | Cùng chất tường |
+| 4 | Khung cửa sổ **có lỗ trong suốt** | đơn, **9-slice** | `TRN_WindowFrame` | Một sprite cho mọi độ rộng (3.8 / 5.3), góc bo giữ nguyên |
+| 5 | Cửa: khung + cánh trái + cánh phải | 3 sprite | `TRN_Door_Frame`, `TRN_Door_LeafL`, `TRN_Door_LeafR` | Tạm chỉ **đóng**; cánh tách để sau làm mở |
+| 6 | Cột tường cạnh cửa | đơn | `TRN_DoorPillar` | |
+| 7 | Đồ gắn tường (nút, bản đồ, bảng, áp phích) | mỗi món một sprite | `TRN_Deco_<Món>` | Khác nhau giữa các toa (nếu có) chỉ ở lớp này |
+| 8 | Trần + thanh đèn + thanh vịn trần | tile + đơn | `TRN_Ceiling`, `TRN_LightBar`, `TRN_CeilingRail` | Tay nắm treo: Q6 (bàn ở Foreground) |
+| 9 | Sàn (gờ mép) | tile | `TRN_Floor` | |
+| 10 | Vách đầu toa · khớp nối | đơn | `TRN_EndWall`, `TRN_Connector` | §2.5 (không có REF) |
+
+**Gắn Unity (duyệt, làm ở bước implement):** thêm nhóm `TrainArt` trong `Carriage.prefab` chứa các lớp; greybox `Geometry` tắt hiển thị (không xoá, giữ xương);
+tile dùng SpriteRenderer `drawMode` **Tiled**, khung cửa sổ **Sliced** (9-slice). Vị trí/kích thước theo prefab (§2.1).
+**⚠ Thay bởi DL-540 (2026-12-06):** mọi sprite toa do ChatGPT vẽ ở độ chi tiết REF, Claude chỉ cắt/gắn; thử cách A = một mảng tường lớn (tường + khung cửa sổ, kính khoét), mẫu `work\train_wall\`. Đoạn dưới là cách cũ, giữ để tham khảo.
+**(Cũ) Tile màu phẳng (trần, tường trên/trơn/dưới, sàn):** không cần ChatGPT vẽ lại; Claude **dựng bằng script** từ màu + tỷ lệ dải đo trong kit, sắc nét ở mọi cỡ
+(`fe-experiment\tools\build_train_tiles.ps1`, ngoài repo; chạy lại khi chốt lưới/thang đo). Tường trên theo kit (lavender + nẹp chàm ở đáy), không theo dải chàm đậm của REF (Claude chọn, user để tuỳ, 2026-12-06).
+Mô-đun có hình (khung cửa sổ, cửa…): ChatGPT vẽ riêng cỡ lớn, đính `TRN_Kit.png`. Cửa: vẽ **nguyên bộ** (khung + 2 cánh) rồi Claude cắt thành 3 sprite.
+**Ghép lớp (thấy khi ghép thử 2026-12-06):** (1) khung cửa sổ mang **màu tường ở 4 góc ngoài** (tô ở hậu kỳ) để tường chữ nhật ghép khít, nếu không góc bo lộ cảnh ngoài;
+(2) dải tường trong vùng cửa sổ (`TRN_Wall_Plain`) **chừa trống** ở mỗi cửa sổ và **ở mỗi cửa** (kính cửa phải thấy cảnh ngoài); tường trên / dưới chạy liền (cửa che);
+(3) cảnh ngoài (Backgrounds) phải phủ cả độ cao kính cửa. Ảnh ghép: `fe-experiment\tools\preview_train_wall.ps1`.
+**Bước vẽ đầu:** một ảnh **bảng kit** (trần, tường trên, khung cửa sổ, tường trơn, tường dưới, sàn: 6 mảnh tách rời) để khoá chất liệu (GB3); rồi từng mô-đun.
+
 ## 1.4 Biến thể giữa các mô-đun và toa
 
 Khi lập hồ sơ mô-đun, xét từng dòng. Ngôn ngữ vẽ chung (§1.1) **không đổi**.
@@ -124,11 +156,15 @@ Khi lập hồ sơ mô-đun, xét từng dòng. Ngôn ngữ vẽ chung (§1.1) *
 
 ## 1.5 Màu
 
+- **Chuẩn màu toa = `ArtSource/WorldArt/Train/TRN_Kit.png`** (user duyệt 2026-12-06, DL-538): nhạt và hơi xám hơn vùng bóng của REF, theo ý user. Mô-đun mới **đính ảnh kit** làm tham chiếu màu; không đo HEX từ vùng bóng REF (ra quá đậm, BT12).
 - **Vật liệu nhất quán:** cùng vật liệu cùng họ màu ở mọi mô-đun (tường, khung cửa, ghế, sàn, kim loại…). Màu theo REF (so bằng mắt, vùng không nắng); bảng màu định hướng ở `fe-common`.
 - **Ấm/lạnh:** ấm (kem, đào, hồng) cho vật liệu sáng; lạnh (xanh lam, tím, indigo) cho môi trường và vùng tối. Không đen tuyệt đối, không neon (`fe-common`).
 - **Đọc gameplay:** nhân vật và điểm tương tác phải tách khỏi nền (K4). Ghế được phép màu nổi (ARTGUIDE), nhưng không được làm nhân vật chìm.
 - **Màu trong vùng có nắng và vùng bóng khác nhau trong REF1.** Cách so và dùng: `ENVIRONMENT_COMMON.md` §1.2 `[CHỜ-ÁNH-SÁNG]`. Không chép màu "đẹp" từ vùng có nắng làm màu nền.
 - Không chép màu từ mô-đun khác (bẫy BT9); mỗi mô-đun đo riêng.
+- **Đồng bộ giữa các mảnh (user 2026-12-06):** mỗi lần ChatGPT vẽ là một lần "đoán" lại màu và kiểu (mảng ngắn vẽ riêng lệch dải trên #2A2A56 so với #2E346E, khung đậm hơn, gờ dày hơn). Nên:
+  (1) **Biến thể cùng họ** (mảng ngắn / dài, cùng khung) → **cắt ghép từ mảnh gốc đã duyệt**, không vẽ lại (mẫu: `TRN_WallBay_Short` cắt 2 dải giữa từ `train_wall\GPT_03`, `work\train_wall_short\out`).
+  (2) **Mảnh mới phải vẽ** (cửa, cột, đồ gắn tường…) → đính mảnh gốc đã duyệt; khi chấm **đo màu trung bình từng phần chung** (dải trên, tường, khung, chân tường) so với mảnh gốc; lệch rõ thì chỉnh màu ở hậu kỳ (lớp 3) hoặc vẽ lại.
 
 ## 1.6 Bóng và sáng `[CHỜ-ÁNH-SÁNG]`
 
@@ -143,6 +179,11 @@ Kế thừa `ENVIRONMENT_COMMON.md` §1.2 (KHÔNG vẽ / ĐƯỢC vẽ / CHỜ C
 - Chân ghế và đáy ghế tối hơn mặt ghế; phần lõm giữa khung cửa sổ và tường; nẹp/viền kem của khung cửa là vật liệu (hết nắng vẫn còn).
 
 **CHỜ CHỐT riêng của toa:** bóng hắt hẹp dưới gờ trần, dưới gối tựa, dưới thanh đèn; tông chung "trung tính-ấm" của tường/sàn/ghế so với màu đo từ REF.
+
+**Chống vệt sáng lệch (user 2026-12-06, DL-540): 3 lớp, áp dụng cho mọi mô-đun**
+1. **Phòng (prompt):** một quy tắc bóng duy nhất. Chỉ có ánh sáng môi trường chiếu thẳng từ trên xuống: mặt hướng lên hơi sáng, mặt hướng xuống hơi tối, chỗ lõm hơi tối. Trái phải giống hệt nhau. Mỗi phần (gờ, khung, nẹp) giữ cùng một độ sáng suốt chiều dài, kể cả đoạn cong. Không có điểm sáng, vệt bóng loáng, mảng loang riêng lẻ. Có câu tự kiểm tra riêng cho điều này. Kèm 2 câu cứng (user 2026-12-06): **chỉ dùng công cụ tạo ảnh, không code** và **mọi mép mượt, khử răng cưa** (BT13). Mẫu: `work\train_wall_short\PROMPT_02.md` (R-EDGE, R-LIGHT). **Viền / gờ cong hay bị sáng lên** (mô hình quen vẽ mép cong bắt sáng): tả chúng là vật liệu **mờ (matte, cao su / sơn mờ)**, "đoạn cong cùng màu với đoạn thẳng" (mẫu: `work\train_door_v2\PROMPT_02.md`). Ảnh gốc còn có **viền xanh** ở mép kính do pha với nền xanh: hậu kỳ khử, không lên game.
+2. **Phát hiện (chấm):** đo độ sáng dọc từng gờ, khung, nẹp bằng script; so trái với phải, góc với cạnh. Lệch > ~8 % thì báo user kèm ảnh phóng to. Phóng to 8× mép cong để bắt răng cưa; vân = 0 hoặc số đo trùng ảnh cũ = ảnh làm bằng code (BT13).
+3. **Sửa (hậu kỳ):** lỗi nhỏ thì lật nửa sạch của mảnh đối xứng, hoặc kéo vết lẻ về màu của chính phần đó (vẫn là cắt ghép ảnh ChatGPT). Lỗi nhiều thì xin vẽ lại.
 
 Cách tạo nắng chéo trong game (Light 2D + cookie, hay sprite "mảng nắng" chồng lên) `[CHỜ-QUYẾT]`: Phần 3 (Q1).
 
@@ -370,12 +411,12 @@ Quy tắc chung về ánh sáng và animation (ràng buộc tạm, định nghĩ
 | # | Câu hỏi | Chỗ ảnh hưởng |
 |---|---|---|
 | Q1 | Nắng chéo tạo bằng Light 2D + cookie, hay sprite "mảng nắng" chồng lên (đổi tông theo giờ)? | §1.6 |
-| Q2 | Kính cửa sổ: khung là sprite có lỗ, hay kính là lớp riêng? (Chung `BACKGROUND_STYLE.md` Q1: đề xuất mặc định **tường/khung ở Environment có lỗ trong suốt, cảnh ngoài ở Background phía trên `FarWall`**) | §1.7 |
-| Q3 | Cửa tàu chỉ đóng, hay có trạng thái mở (khi ga đến)? Có animation? (GDD đã đọc chưa thấy: TBD) | §1.4, E11 |
-| Q4 | T1–T4 có khác nhau (màu, trang trí) không? Hiện chỉ có `CarIndex` | §1.4 |
-| Q5 | Đầu toa và khớp nối trông thế nào? REF1 không có | §2.5 |
+| Q2 | ~~Kính cửa sổ: khung là sprite có lỗ, hay kính là lớp riêng?~~ **Trả lời (user 2026-12-06, DL-538):** khung là sprite có lỗ trong suốt (9-slice), cảnh ngoài ở Background phía sau | §1.7, §1.3.1 |
+| Q3 | ~~Cửa tàu chỉ đóng hay có mở?~~ **Trả lời (user 2026-12-06, PROVISIONAL):** tạm chỉ đóng; cánh cửa là sprite riêng để sau thiết kế trạng thái mở / animation | §1.4, E11 |
+| Q4 | ~~T1–T4 có khác nhau?~~ **Trả lời (user 2026-12-06, PROVISIONAL):** chung bộ lớp; khác nhau (nếu có) chỉ ở lớp đồ gắn tường; Prototype 1 có thể giống hệt | §1.4 |
+| Q5 | Đầu toa và khớp nối trông thế nào? **Hướng (user 2026-12-06, PROPOSED):** vách trơn + cửa thông toa đóng có ô kính nhỏ; khớp nối = ống xếp nếp chàm đậm; xin ChatGPT 2–3 hướng, user chọn | §2.5 |
 | Q6 | Tay nắm treo thuộc Environment hay Foreground? | §1.9 |
-| Q7 | Kích thước chuẩn từng mô-đun (unit) và cách chia để vừa 32 unit; tile lặp hay vẽ "unique" cho từng đoạn; cách lặp trong Unity (Tiled draw mode hay nhiều SpriteRenderer; đụng prefab) | §1.3, §2.1 |
+| Q7 | Kích thước chuẩn từng mô-đun và cách chia 32 unit. **Cách lặp đã duyệt (user 2026-12-06, DL-538):** tách lớp §1.3.1, nhóm `TrainArt`, Tiled/Sliced. Còn mở: kích thước từng mô-đun (theo prefab + thang đo, chốt khi ghép thử) | §1.3, §2.1 |
 | Q8 | Số lớp parallax ngoài cửa sổ và cách đổi theo giờ (thuộc `Backgrounds`; đề xuất mặc định ở `BACKGROUND_STYLE.md` Q3, Q4) | §1.7 |
 | Q9 | Giới hạn kích thước PNG (đề xuất ≤ 4096 px) | §1.3 |
 
@@ -403,4 +444,7 @@ Chưa thử vẽ Train nên **mọi dòng dưới đây là dự phòng** (xây 
 | BT8 | Cột, tay nắm, khung che nhân vật, NPC, nhãn, hover outline | không kiểm ở nhiều vị trí camera | E18; K3, K4 | Dự phòng |
 | BT9 | Quy tắc hoặc số liệu bị áp cứng từ REF1 (ví dụ "ghế đỏ 4 chỗ", "hai cửa sổ cùng rộng", màu một mô-đun chép sang mô-đun khác) | dùng REF làm khuôn thay vì nguồn đo | Nguyên tắc nền 1, 5; §1.4; số đo ở `TRAIN_LOG.md` | Dự phòng. Bản nháp từng ghi "hai cửa sổ ~535 px mỗi cái"; đo thô cho thấy cửa sổ thứ hai hẹp hơn nhiều |
 | BT10 | Đổi xương: marker, anchor, collider, ID, số ghế/cửa; hoặc đổi `drawMode`/kích thước khi chưa được duyệt | "sửa cho vừa art" | §2.1 ràng buộc; hỏi user trước | Dự phòng |
+| BT12 | Màu ra quá đậm so với ý user | Lấy HEX từ vùng bóng REF (đã nhuốm ánh sáng lạnh của cảnh) ép vào prompt | Dùng ảnh kit đã duyệt làm chuẩn màu (§1.5); HEX nếu cần thì đo từ kit | Bảng kit vòng 02 (2026-12-06): đậm hơn vòng 01, user loại |
+| BT13 | Ảnh "vẽ" ra mép răng cưa, khung tô phẳng tuyệt đối, số đo trùng ảnh trước tới từng số lẻ | ChatGPT **dùng code Python sửa ảnh cũ** thay vì vẽ; prompt có quá nhiều % chính xác / "bản lật y hệt" / đính ảnh cũ để sửa | Câu bắt buộc "dùng công cụ tạo ảnh, KHÔNG code"; tả tỉ lệ bằng lời (lệch vài % thì Claude cắt chỉnh); yêu cầu cứng mép mượt (anti-aliased); chấm thêm: phóng to 8× mép cong, vân = 0 là dấu hiệu code. User kiểm lúc gửi: ChatGPT hiện "Analyzing" / khối code → bảo vẽ lại bằng công cụ tạo ảnh | `train_wall\GPT_03` và `train_wall_short\GPT_01` (2026-12-06); GPT_03 giữ trong game (user: răng cưa không lộ ở cỡ thật) |
+| BT14 | Mảnh nối liền toa (vách đầu toa, khớp nối) lệch dải ngang với toa: trần / dải chàm / chân tường không nối | Xin ChatGPT vẽ cả tấm, tả dải bằng % và một màu, trong khi toa có nhiều dải từ nhiều sprite | Dải ngang lấy từ chính sprite toa đã duyệt (cắt / lặp gương ở mép nối); ChatGPT chỉ vẽ "vật" (cửa, tay vịn, nếp) để dán lên | Vách đầu toa 2026-12-07 (`build_endwall.py`) |
 | BT11 | Dùng số px ước lượng bằng mắt như số đo | bản nháp ghi INFERRED nhưng bị coi là quy tắc | Nguyên tắc nền 5; số dùng cho game lấy từ prefab (§2.1) | Dự phòng |

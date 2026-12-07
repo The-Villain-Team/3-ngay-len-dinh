@@ -46,7 +46,9 @@ Template là phiếu mô tả **bằng cảm nhận** (không số đo, không k
 | Nhân vật mới (bảng thiết kế) | `fe-world-art/templates/CHARACTER_TEMPLATE.md` |
 | Dáng nhân vật trong game (Stand/Sit) | `fe-world-art/templates/CHARACTER_POSE_TEMPLATE.md` |
 | Chi tiết điều tra + ảnh cận cảnh Focus View | `fe-world-art/templates/INVESTIGATE_TEMPLATE.md` |
-| Nhân vật ở màn investigate (đồ họa B) — Claude điền đề xuất từ bảng A + hồ sơ, user duyệt | `fe-world-art/templates/INVESTIGATE_CHARACTER_TEMPLATE.md` |
+| **Investigate (đồ họa B) 1/3: Character** — Claude điền đề xuất từ bảng A + hồ sơ, user duyệt | `fe-world-art/templates/INVESTIGATE_CHARACTER_TEMPLATE.md` |
+| Investigate (đồ họa B) 2/3: Background (chưa có template; đầu vào nền ở §2.1 bước 2 của `fe-world-art/INVESTIGATE_BACKGROUND_STYLE.md`, style chốt DL-537) | — |
+| Investigate (đồ họa B) 3/3: Spot + cận cảnh (chưa có template; khung: `fe-world-art/INVESTIGATE_SPOT_STYLE.md`) | — |
 | Toa tàu (tường, cửa sổ, cửa, khớp nối, sàn, trần) | `fe-world-art/templates/TRAIN_TEMPLATE.md` |
 | Ghế | `fe-world-art/templates/SEAT_TEMPLATE.md` |
 | Tiền cảnh | `fe-world-art/templates/FOREGROUND_TEMPLATE.md` |

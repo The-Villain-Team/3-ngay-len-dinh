@@ -1,9 +1,10 @@
 # NPC_PHOTO_GIRL_Sheet: bảng thiết kế Quỳnh Anh (NPC_PHOTO_GIRL)
 
-- **Trạng thái:** user duyệt bảng thiết kế ngày 2026-12-05 (`GPT_02.png`, vòng 02, thay bản vòng 01 đã duyệt cùng ngày). Dùng làm ảnh tham chiếu cho dáng đứng chụp ảnh của Quỳnh Anh. Chưa làm sprite từng dáng. PROPOSED (mã màu, kiểu tóc nhuộm, kiểu túi do Claude đề xuất, user duyệt qua ảnh).
-- **Ảnh gốc:** `NPC_PHOTO_GIRL_Sheet.png` (bản `GPT_02.png` tải về từ ChatGPT, chưa hậu kỳ; bản vòng 01 là `GPT_01.png`; nháp `NPC_QUYNH_ANH_INPUT.md`, `NPC_QUYNH_ANH_PROMPT_01..02.md` ở `fe-experiment\work\char_quynhanh\`).
+- **Trạng thái:** user duyệt bảng thiết kế ngày 2026-12-05 (`GPT_03.png`, vòng 03, thay các bản đã duyệt trước: vòng 01 và vòng 02 ngày 2026-12-05). Dùng làm ảnh tham chiếu cho dáng đứng chụp ảnh của Quỳnh Anh. Chưa làm sprite từng dáng. PROPOSED (mã màu, kiểu tóc nhuộm, kiểu túi do Claude đề xuất, user duyệt qua ảnh).
+- **Ảnh gốc:** `NPC_PHOTO_GIRL_Sheet.png` (bản `GPT_03.png` tải về từ ChatGPT, chưa hậu kỳ; bản vòng 01 là `GPT_01.png`, vòng 02 là `GPT_02.png`; nháp `NPC_QUYNH_ANH_INPUT.md`, `NPC_QUYNH_ANH_PROMPT_01..03.md` ở `fe-experiment\work\char_quynhanh\`).
 - **Nguồn:** DL-507/514 (cô gái cho người chơi chụp ảnh). ID `NPC_PHOTO_GIRL` theo INPUT; chưa thấy trong `NpcIds.cs` (cần đối chiếu/đặt ID chính thức, tên `Quỳnh Anh` là tên thiết kế).
-- **Thiết kế vòng 02 (user chọn, thay vòng 01):** tóc **dài buộc đuôi gà** một chùm giữa sau đầu bằng dây đen (vẫn vàng be phai, lộ chân tóc đen ở ngôi và đỉnh đầu); **sơ mi trắng ngắn tay cổ nhọn, có hàng cúc, sơ vin** thay áo thun xanh lá xám; **quần jeans xanh đậm ống thẳng** thay chân váy than; thêm **hình mèo vàng nhỏ** trên ngực TRÁI của cô (bên phải người xem ở chính diện), phía trong quai túi; giữ chữ V tay PHẢI, túi nâu đeo vai TRÁI, giày kem. Bảng màu ở INPUT (áo xanh lá xám, váy than) không còn đúng; cần cập nhật khi làm sprite.
+- **Thiết kế vòng 02 (user chọn, thay vòng 01):** tóc **dài buộc đuôi gà** một chùm giữa sau đầu bằng dây đen (vàng be; vòng 03 bỏ chân tóc đen nên **vàng từ chân đến ngọn**, không còn chân tóc đen); **sơ mi trắng ngắn tay cổ nhọn, có hàng cúc, sơ vin** thay áo thun xanh lá xám; **quần jeans xanh đậm ống thẳng** thay chân váy than; thêm **hình mèo vàng nhỏ** trên ngực TRÁI của cô (bên phải người xem ở chính diện), phía trong quai túi; giữ chữ V tay PHẢI, túi nâu đeo vai TRÁI, giày kem. Bảng màu ở INPUT (áo xanh lá xám, váy than) không còn đúng; cần cập nhật khi làm sprite.
+- **Vòng 03 (2026-12-06, user chọn):** đổi toàn bộ chân tóc đen ở ngôi và đỉnh đầu sang vàng be, tóc vàng đồng nhất từ chân đến ngọn. Phần còn lại giữ nguyên. Bản này cũng mượt và ít viền hơn hai bản trước (nét vẽ mềm hơn), cần kiểm khi khớp phong cách với các sheet khác.
 - **Thiết kế vòng 01 (đã thay):** nữ đầu 20, thấp hơn Khánh một chiều cao đầu của anh; tóc ngang vai rẽ lệch nhuộm vàng be phai, lộ chân tóc đen ở đường ngôi và đỉnh đầu; áo thun xanh lá xám, chân váy chữ A than, giày kem; tay PHẢI giơ chữ V thấp ngang vai, tay TRÁI giữ quai túi nâu nhỏ nắp gập đeo vai TRÁI sát sườn.
 - **Lưu ý:** (1) ở góc nghiêng trái chữ V bị che (tay PHẢI quay ra xa), đúng thực tế. (2) Trong ảnh, dáng nhỏ trên khung 3:2 với nhiều khoảng trống, tỉ lệ cao so với Khánh **chưa đo bằng số**. (3) Chưa có tư thế nào khác ngoài chụp ảnh.
 
@@ -124,5 +125,25 @@ OUTFIT. Replace the sage T-shirt with a plain white short-sleeved button-up shir
 Add exactly one small warm-yellow cat graphic to the upper chest of the white shirt. Place it on her anatomical LEFT chest, just inside the bag strap toward the shirt placket, above the hand holding the strap. Use a simple flat silhouette with two pointed ears. Keep the same shape, size, yellow and physical placement in all views, with natural foreshortening and partial occlusion wherever appropriate. Do not move the strap or hand to display the graphic.
 
 Preserve her face, eyes, height, proportions, pose, right-hand V sign, left-hand grip, brown shoulder bag and strap, cream shoes, style, colors outside the edited areas, plain background and three-view layout. Keep the leftmost three-quarter view, middle strict left profile and rightmost front view aligned on the same baseline. Return the complete sheet at the input dimensions.
+```
+
+## Prompt vòng 03 (cuối, đã duyệt)
+
+# NPC_QUYNH_ANH — PROMPT_03
+
+Vòng 03 · Đổi chân tóc đen sang vàng be để tóc vàng từ chân đến ngọn.
+
+## Ảnh đính kèm
+
+`NPC_PHOTO_GIRL_Sheet.png` — sheet Quỳnh Anh bạn vừa gửi, ảnh duy nhất cần chỉnh.
+
+## Prompt
+
+```text
+Edit the attached three-view character sheet of Quỳnh Anh in place. Make exactly one color correction in all three views: recolor every dark brown or black patch of hair at the roots, part and crown to match the existing muted beige-blonde lengths. The hair should read as blonde from root to tip in the three-quarter, profile and front views.
+
+Sample the blonde tones already present in the bangs and ponytail. Replace the dark root patches with that same blonde palette, using slightly deeper golden-beige for the existing shadows at the part. Blend the former root boundary into the surrounding hair. Keep the original fine strand lines, silhouette, hairline, part and shading style. Leave the already-blonde lengths, ponytail shape and dark hair tie exactly as shown.
+
+Limit the edit to the dark hair regions and their immediate transitions. Preserve the face, poses, brown shoulder bag, white short-sleeved shirt with its small yellow cat graphic, dark blue jeans, cream shoes, character proportions, background and layout. Return the full three-view sheet at the original dimensions.
 ```
 

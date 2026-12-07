@@ -47,8 +47,9 @@ CONFIRMED (user, 2026-12-03, DL-532), có thể chỉnh khi làm thực tế. D�
 | WorldArt | Foreground | GPT | Không che nhân vật/vùng click |
 | WorldArt | Backgrounds (lớp parallax) | GPT | Ảnh GPT nhỏ hơn màn hình → ghép/phóng to; cuộn cần mép lặp liền |
 | WorldArt | InvestigateSpots | GPT | Khớp `region` JSON (Claude đo, không sửa JSON); cùng độ nổi |
-| WorldArt | Investigate: nhân vật ở **đồ họa B** (ink graphic novel, semi-realistic; DL-536) | GPT | Ảnh riêng, không phải sprite A; cách hiển thị trong Focus View và ô `region` trên ảnh B cần sửa code/UI (**TBD**, §7) |
-| WorldArt | Investigate: nền đồ họa B, cận cảnh đồ họa B | GPT | **TBD** (§7): nền riêng từng nhân vật hay dùng chung đang thử |
+| WorldArt | **Investigate 1/3: Character** ở **đồ họa B** (ink graphic novel, semi-realistic; DL-536) | GPT | Ảnh riêng, không phải sprite A; cách hiển thị trong Focus View và ô `region` trên ảnh B cần sửa code/UI (**TBD**, §7) |
+| WorldArt | **Investigate 2/3: Background** đồ họa B | GPT | **TBD** (§7): nền riêng từng nhân vật hay dùng chung, mức giống B: đang thử |
+| WorldArt | **Investigate 3/3: Spot** (đặc điểm điều tra + cận cảnh) đồ họa B | GPT | **TBD** (§7): chưa có prompt cận cảnh B; dự kiến gộp InvestigateSpots cũ |
 | UI | Mockup màn hình UI | GPT | Chỉ tham chiếu |
 | UI | UI Kit 9-slice (panel, nút, khung, ô phím) | GPT→C | Claude vẽ SVG chính xác theo mockup (viền đều, nền trong suốt sạch) |
 | UI | Icon minh họa (Công đức, kính lúp…) | GPT | Kiểm ở kích thước thật; icon kính lúp đang vẽ bằng code |
@@ -265,7 +266,7 @@ CONFIRMED (user, 2026-11-26): **chưa có thứ tự làm chung**; mỗi ngườ
 ## 7. Chưa chốt
 
 Danh sách chưa chốt của Frontend nằm **ở mục này** (chưa chép sang `OPEN_QUESTIONS.md`). Chưa được coi là quy định:
-- **Thang nhân vật:** người lớn cao 3.3 unit (DL-204, Rev B) hay ~2.47 unit (REF1, greybox Ánh Dương/Khánh)? Chặn bước scale nhân vật (`fe-world-art` Phần 10).
+- **Thang nhân vật:** người lớn cao 3.3 unit (DL-204, Rev B) hay ~2.47 unit (REF1, greybox Ánh Dương/Khánh)? Chặn bước scale nhân vật (`fe-world-art` Phần 10). **Tạm theo REF ~2.47 (PROVISIONAL, DL-538)**, chốt sau khi ghép thử nhân vật + toa + ghế.
 - **Pivot nhân vật:** Bottom Center (bảng Import Settings §4) hay Custom có chừa đáy cho bóng (`fe-world-art` §2.3) — chờ `fe-lighting-fx`.
 - **Ánh sáng (TBD, thử khi xây `fe-lighting-fx`):** user nghiêng về để **Claude làm ánh sáng bằng Unity** (URP 2D Light, Volume),
   không vẽ sẵn ánh sáng vào ảnh tĩnh, vì ánh sáng ảnh hưởng nhiều loại FE. Cần thử xem Unity có tái tạo được ánh sáng của art bible không.
@@ -276,7 +277,7 @@ Danh sách chưa chốt của Frontend nằm **ở mục này** (chưa chép san
 - Đã trả lời (DL-534): kết quả thử ChatGPT chỉ là thử nghiệm · sprite nhân vật góc **3/4** như REF (PROVISIONAL) · ảnh cắt tham chiếu ở `ArtSource/_Reference/WorldArt/`.
 - **Animation (TBD, thử khi xây `fe-animation`):** user nghiêng về **frame-by-frame do ChatGPT vẽ** (không rigging). Còn mở: số khung/giây,
   số khung mỗi chuyển động, có dùng chung "khuôn chuyển động" cho mọi nhân vật được không.
-- **Investigate đồ họa B (DL-536):** (1) nền màn investigate: riêng từng nhân vật hay một nền chung (đang thử); (2) cận cảnh đồ họa B (chưa có prompt);
+- **Investigate đồ họa B (DL-536):** (1) nền màn investigate: **đã chốt DL-537** (riêng từng nhân vật, style ảnh mốc `InvestigateBackground_REF.png`); còn mở: dáng ngồi, ngoài cửa sổ, tách lớp, đặt trên màn 16:9; (2) cận cảnh đồ họa B (chưa có prompt);
   (3) hiển thị ảnh B và ô `region` trên ảnh B trong Focus View (cần sửa code/UI); (4) pose, animation, juice, chuyển A ↔ B; (5) tên file (đề xuất `<NPC_ID>_Investigate.png`, PROPOSED).
   Chi tiết: `fe-world-art/INVESTIGATE_CHARACTER_STYLE.md` Phần 3.
 - Đổi font Liberation Sans (DL-454) sang Nunito.

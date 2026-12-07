@@ -64,6 +64,8 @@ Ghi nhận lúc viết bản nháp (BASELINE FOR TESTING): chưa có art Backgro
 |---|---|---|---|---|
 | 2026-12 (thử bằng Claude Desktop + ChatGPT) | Panorama ban ngày (trời, mây, nhà, cầu, sông, thuyền, cây) | M3 | Đúng vibe REF bằng mắt; cầu nằm ngang suốt chiều rộng; không chép khung cửa/người/UI | 1536×1024, một ảnh liền (không tách lớp). Trời **tươi hơn** REF (REF có lớp nắng/bloom của toa). Độ phân giải thiếu cho @2x (§1.3 của STYLE). Chưa đặt vào Unity. Prompt: `fe-common/PROMPT_EXAMPLES.md` M3 |
 
+| 2026-12-07 | Panorama ban ngày, **lặp ngang** | GPT_01 (`fe-experiment/work/background`) | **Đạt, đã gắn** | User duyệt INPUT: vẽ mới dựa trên M3 (đính M3 làm ảnh 2), lặp ngang, đứng yên theo màn hình (Q2 = f 0), sân ga hoãn. Prompt dải %: cầu 58–62 % → ra 60.5–63 %, giống ở 2 mép. Hậu kỳ `tools/make_tile_bg.py` (hoà mép 120 px, cắt hàng 240–900) → `BG_Outside_Day.png` 1416×660, PPU 280, Repeat, FullRect. Prefab `Prefabs/Train/OutsideView.prefab` (SpriteRenderer Tiled 13.6 u, Background o=1, trên FarWall), con của `Main Camera` ở TrainSlice_Test / BaoEvent_Test / BaoInvestigate_Test, local (0, 0.796, 10) → cầu ≈ y 2.7. BK1 đạt (cầu cùng độ cao qua cửa sổ + kính cửa; khớp nối / vách đầu toa che). Trời tươi hơn REF (như M3) — chỉnh bằng ánh sáng sau. Chưa cuộn (cần code, `fe-animation`) |
+
 Việc nên làm tiếp: chốt Q1 (cấu trúc cửa sổ) và Q2 (cách đặt/cuộn) với Art Lead, rồi đặt panorama M3 vào Unity phía sau khung cửa sổ, đứng yên, so với REF1 ở kích thước thật; ghi kết quả vào bảng này.
 
 ## 6. Nhật ký thay đổi skill
