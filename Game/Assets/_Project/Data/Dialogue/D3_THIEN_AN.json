@@ -1,48 +1,153 @@
 {
   "dialogueId": "D3_THIEN_AN",
-  "firstNode": "open_first",
   "openings": [
-    { "condition": "D3_AN_HELPED", "node": "happy_menu" },
-    { "condition": "", "node": "sad_menu" }
+    {
+      "condition": "D3_AN_HELPED",
+      "node": "after"
+    },
+    {
+      "condition": "D3_WALLET_IS_AN && !D3_WALLET_RECOVERED",
+      "node": "known"
+    }
   ],
   "nodes": [
-    { "id": "open_first", "speaker": "NVC (nghĩ)", "text": "[PLACEHOLDER] Người hiền lành, trông buồn. Hình như anh vừa mất thứ gì đó.", "next": "sad_menu" },
     {
-      "id": "sad_menu",
-      "speaker": "Thiên Ân",
-      "text": "[PLACEHOLDER] (Anh sờ túi quần, vẻ mặt buồn bã.)",
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "Một anh chàng hiền lành đang buồn",
       "choices": [
         {
-          "text": "Anh sao vậy? Trông anh buồn quá.",
-          "effects": [ { "type": "SetFlag", "flag": "D3_WALLET_IS_AN", "value": "true" } ],
-          "next": "lost_nvc"
+          "text": "Hỏi chuyện",
+          "condition": "!D3_WALLET_IS_AN",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D3_WALLET_IS_AN",
+              "value": "true"
+            }
+          ],
+          "next": "talk_nvc"
         },
-        { "text": "Mà thôi.", "next": "sad_bye" }
-      ]
-    },
-    { "id": "lost_nvc", "speaker": "NVC", "text": "[PLACEHOLDER] Anh sao vậy? Trông anh buồn quá.", "next": "lost_an_1" },
-    { "id": "lost_an_1", "speaker": "Thiên Ân", "text": "[PLACEHOLDER] Anh vừa bị mất ví, trong đó có cả giấy tờ.", "next": "lost_an_2" },
-    { "id": "lost_an_2", "speaker": "Thiên Ân", "text": "[PLACEHOLDER] Anh không biết bị lấy lúc nào nữa.", "next": "sad_menu" },
-    { "id": "sad_bye", "speaker": "Thiên Ân", "text": "[PLACEHOLDER] Ừ, cảm ơn em đã hỏi thăm." },
-    {
-      "id": "happy_menu",
-      "speaker": "Thiên Ân",
-      "text": "[PLACEHOLDER] (Anh mỉm cười, cầm chiếc ví đã lấy lại được.)",
-      "choices": [
-        { "text": "Anh làm nghề gì vậy?", "next": "job_nvc" },
         {
-          "text": "Anh có chuyện gì muốn nói với em không?",
-          "condition": "D3_THIEN_AN_REFERRAL_OK",
-          "next": "referral_nvc"
-        },
-        { "text": "Mà thôi.", "next": "happy_bye" }
-      ]
+          "text": "Trả ví",
+          "condition": "D3_WALLET_RECOVERED && !D3_AN_HELPED",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D3_AN_HELPED",
+              "value": "true"
+            },
+            {
+              "type": "AwardMerit",
+              "awardId": "D3_MERIT_AN_HELPED"
+            }
+          ],
+          "next": "return_nvc"
+        }
+      ],
+      "clickOutsideToLeave": true
     },
-    { "id": "job_nvc", "speaker": "NVC", "text": "[PLACEHOLDER] Anh làm nghề gì vậy?", "next": "job_an" },
-    { "id": "job_an", "speaker": "Thiên Ân", "text": "[PLACEHOLDER] Anh là Developer. Cảm ơn em đã giúp anh nhiều lắm.", "next": "happy_menu" },
-    { "id": "referral_nvc", "speaker": "NVC", "text": "[PLACEHOLDER] Anh có chuyện gì muốn nói với em không?", "next": "referral_an_1" },
-    { "id": "referral_an_1", "speaker": "Thiên Ân", "text": "[PLACEHOLDER] Em tốt bụng thật. Mình kết bạn nhé?", "next": "referral_an_2" },
-    { "id": "referral_an_2", "speaker": "Thiên Ân", "text": "[PLACEHOLDER] Công ty anh đang tuyển người. Anh giới thiệu em ứng tuyển nhé." },
-    { "id": "happy_bye", "speaker": "Thiên Ân", "text": "[PLACEHOLDER] Ừ, hẹn gặp lại em." }
+    {
+      "id": "talk_nvc",
+      "speaker": "NVC",
+      "text": "Này anh ổn chứ? Có cần tôi giúp gì không",
+      "next": "talk_an_1"
+    },
+    {
+      "id": "talk_an_1",
+      "speaker": "Thiên Ân",
+      "text": "Mình làm mất cái ví, bạn có nhìn thấy thì cho mình biết với nhé",
+      "next": "talk_an_2"
+    },
+    {
+      "id": "talk_an_2",
+      "speaker": "Thiên Ân",
+      "text": "Nó là một cái ví màu đen có hình con mèo",
+      "choices": [
+        {
+          "text": "Chúc may mắn",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D3_AN_LUCK_WISHED",
+              "value": "true"
+            }
+          ],
+          "next": "luck_nvc"
+        },
+        {
+          "text": "Khi nào",
+          "next": "when_nvc"
+        }
+      ],
+      "clickOutsideToLeave": true
+    },
+    {
+      "id": "luck_nvc",
+      "speaker": "NVC",
+      "text": "Ồ, vậy chúc bạn tìm lại được nhé",
+      "next": "luck_an"
+    },
+    {
+      "id": "luck_an",
+      "speaker": "Thiên Ân",
+      "text": "Mình cảm ơn."
+    },
+    {
+      "id": "when_nvc",
+      "speaker": "NVC",
+      "text": "Trời, bạn làm mất lúc nào đấy",
+      "next": "when_an"
+    },
+    {
+      "id": "when_an",
+      "speaker": "Thiên Ân",
+      "text": "Mình nhớ rõ lúc nãy lên tàu mình còn lấy nó ra một lần. Nên mình nghĩ là làm rớt đâu đó trên tàu."
+    },
+    {
+      "id": "known",
+      "speaker": "NVC (nghĩ)",
+      "text": "Một anh chàng hiền lành đang buồn"
+    },
+    {
+      "id": "return_nvc",
+      "speaker": "NVC",
+      "text": "Nè, ví của bạn đây đúng không",
+      "next": "return_an_1"
+    },
+    {
+      "id": "return_an_1",
+      "speaker": "Thiên Ân",
+      "text": "Đúng rồi, mình cảm ơn bạn nhiều",
+      "next": "return_an_2"
+    },
+    {
+      "id": "return_an_2",
+      "speaker": "Thiên Ân",
+      "text": "Trong đây toàn giấy tờ quan trọng. Không biết cảm ơn bạn sao cho hết",
+      "next": "return_nvc_2"
+    },
+    {
+      "id": "return_nvc_2",
+      "speaker": "NVC",
+      "text": "Thôi không có gì đâu. Sau này nhớ cẩn thận nha",
+      "next": "return_an_3"
+    },
+    {
+      "id": "return_an_3",
+      "speaker": "Thiên Ân",
+      "text": "Vậy đâu được. Hay mình kết bạn trước đi",
+      "next": "return_nvc_3"
+    },
+    {
+      "id": "return_nvc_3",
+      "speaker": "NVC",
+      "text": "Hmmm ok"
+    },
+    {
+      "id": "after",
+      "speaker": "Thiên Ân",
+      "text": "Mình cảm ơn."
+    }
   ]
 }

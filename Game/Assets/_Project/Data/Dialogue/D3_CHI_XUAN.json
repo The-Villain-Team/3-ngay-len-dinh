@@ -1,19 +1,450 @@
 {
   "dialogueId": "D3_CHI_XUAN",
-  "nodes": [
-    { "id": "start", "speaker": "NVC (nghĩ)", "text": "[PLACEHOLDER] Mẹ của bé Bi, đưa con đi Suối Tiên.", "next": "menu" },
+  "openings": [
     {
-      "id": "menu",
+      "condition": "D3_XUAN_SEAT_OFFERED && D3_DUNG_WITH_FAMILY && D3_DUNG_CONVINCED",
+      "node": "family_happy"
+    },
+    {
+      "condition": "D3_XUAN_SEAT_OFFERED && D3_DUNG_WITH_FAMILY && D3_DUNG_GOES_UNADVISED",
+      "node": "family_tense"
+    },
+    {
+      "condition": "D3_XUAN_SEAT_OFFERED",
+      "node": "again"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "request",
+      "speaker": "Bé Bi",
+      "text": "Anh ơi, em với mẹ đứng nãy giờ mỏi chân quá, anh nhường ghế cho mẹ em ngồi với ạ",
+      "next": "request_xuan_1"
+    },
+    {
+      "id": "request_xuan_1",
       "speaker": "Chị Xuân",
-      "text": "[PLACEHOLDER] (Chị nhìn con, rồi quay sang anh mỉm cười.)",
+      "text": "Bi, không có chạy lung tung trên tàu.",
+      "next": "request_xuan_2"
+    },
+    {
+      "id": "request_xuan_2",
+      "speaker": "Chị Xuân",
+      "text": "Xin lỗi cậu nhe, cháu nó còn nhỏ, cậu đừng để bụng.",
       "choices": [
-        { "text": "Chị đưa bé đi chơi ạ?", "next": "trip_nvc" },
-        { "text": "Mà thôi.", "next": "bye" }
+        {
+          "text": "Không để tâm",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D3_XUAN_IGNORED",
+              "value": "true"
+            },
+            {
+              "type": "AwardMerit",
+              "awardId": "D3_MERIT_XUAN_IGNORED"
+            },
+            {
+              "type": "Command",
+              "command": "XUAN_LEAVE"
+            }
+          ],
+          "next": "ignore_nvc"
+        },
+        {
+          "text": "Nhường ghế",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D3_XUAN_SEAT_OFFERED",
+              "value": "true"
+            },
+            {
+              "type": "Command",
+              "command": "XUAN_GIVE_SEAT"
+            }
+          ],
+          "next": "give_nvc"
+        },
+        {
+          "text": "Investigate",
+          "effects": [
+            {
+              "type": "Command",
+              "command": "OPEN_INVESTIGATE",
+              "args": "NPC_CHI_XUAN"
+            }
+          ]
+        }
       ]
     },
-    { "id": "trip_nvc", "speaker": "NVC", "text": "[PLACEHOLDER] Chị đưa bé đi chơi ạ?", "next": "trip_xuan_1" },
-    { "id": "trip_xuan_1", "speaker": "Chị Xuân", "text": "[PLACEHOLDER] Ừ, hai mẹ con đi Suối Tiên. Bé mong lắm.", "next": "trip_xuan_2" },
-    { "id": "trip_xuan_2", "speaker": "Chị Xuân", "text": "[PLACEHOLDER] Ba cháu thường xuyên vắng nhà vì công việc, nên chỉ có hai mẹ con thôi.", "next": "menu" },
-    { "id": "bye", "speaker": "Chị Xuân", "text": "[PLACEHOLDER] Ừ, cảm ơn em nhé." }
+    {
+      "id": "ignore_nvc",
+      "speaker": "NVC",
+      "text": "..."
+    },
+    {
+      "id": "give_nvc",
+      "speaker": "NVC",
+      "text": "Dạ không sao, chị với bé cứ ngồi đi.",
+      "next": "give_nvc_2"
+    },
+    {
+      "id": "give_nvc_2",
+      "speaker": "NVC",
+      "text": "Để bé đứng rồi chạy lung tung cũng nguy hiểm.",
+      "next": "give_xuan"
+    },
+    {
+      "id": "give_xuan",
+      "speaker": "Chị Xuân",
+      "text": "Cảm ơn cậu nhé. Bi, cảm ơn anh đi con",
+      "next": "give_bi"
+    },
+    {
+      "id": "give_bi",
+      "speaker": "Bé Bi",
+      "text": "Em cảm ơn anh"
+    },
+    {
+      "id": "trip_nvc",
+      "speaker": "NVC",
+      "text": "Nay chị với bé đi đâu chơi hả.",
+      "next": "trip_bi"
+    },
+    {
+      "id": "trip_bi",
+      "speaker": "Bé Bi",
+      "text": "ĐI SUỐI TIÊN!!",
+      "next": "trip_xuan_1"
+    },
+    {
+      "id": "trip_xuan_1",
+      "speaker": "Chị Xuân",
+      "text": "Nói với anh đàng hoàng con.",
+      "next": "trip_xuan_2"
+    },
+    {
+      "id": "trip_xuan_2",
+      "speaker": "Chị Xuân",
+      "text": "Nó thích đi Suối Tiên lắm. Một hai tuần là đòi dẫn đi à.",
+      "next": "trip_nvc_2"
+    },
+    {
+      "id": "trip_nvc_2",
+      "speaker": "NVC",
+      "text": "Dạ, con nít hay thích đi chơi mấy này.",
+      "choices": [
+        {
+          "text": "Bức tranh",
+          "condition": "D3_SUN_ON_DRAWING && !D3_BI_DRAWING_ASKED",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D3_BI_DRAWING_ASKED",
+              "value": "true"
+            }
+          ],
+          "next": "drawing_nvc"
+        }
+      ],
+      "clickOutsideToLeave": true
+    },
+    {
+      "id": "trip_nvc_b",
+      "speaker": "NVC",
+      "text": "Nay chị với bé đi đâu chơi hả.",
+      "next": "trip_bi_b"
+    },
+    {
+      "id": "trip_bi_b",
+      "speaker": "Bé Bi",
+      "text": "ĐI SUỐI TIÊN!!",
+      "next": "trip_xuan_1_b"
+    },
+    {
+      "id": "trip_xuan_1_b",
+      "speaker": "Chị Xuân",
+      "text": "Nói với anh đàng hoàng con.",
+      "next": "trip_xuan_2_b"
+    },
+    {
+      "id": "trip_xuan_2_b",
+      "speaker": "Chị Xuân",
+      "text": "Nó thích đi Suối Tiên lắm. Một hai tuần là đòi dẫn đi à.",
+      "next": "trip_nvc_2_b"
+    },
+    {
+      "id": "trip_nvc_2_b",
+      "speaker": "NVC",
+      "text": "Dạ, con nít hay thích đi chơi mấy này."
+    },
+    {
+      "id": "drawing_nvc",
+      "speaker": "NVC",
+      "text": "Em đang cầm gì vậy",
+      "next": "drawing_bi_1"
+    },
+    {
+      "id": "drawing_bi_1",
+      "speaker": "Bé Bi",
+      "text": "Dạ tranh em vẽ",
+      "next": "drawing_nvc_2"
+    },
+    {
+      "id": "drawing_nvc_2",
+      "speaker": "NVC",
+      "text": "Giỏi vậy ta. Em vẽ gì thế",
+      "next": "drawing_bi_2"
+    },
+    {
+      "id": "drawing_bi_2",
+      "speaker": "Bé Bi",
+      "text": "Em vẽ em, ba và mẹ. Anh thấy đẹp hong",
+      "next": "drawing_nvc_3"
+    },
+    {
+      "id": "drawing_nvc_3",
+      "speaker": "NVC",
+      "text": "Đẹp. Ban đầu anh tưởng tranh của họa sĩ đại tài nào không.",
+      "choices": [
+        {
+          "text": "Nay ba có đi không?",
+          "next": "dad_nvc"
+        },
+        {
+          "text": "Mặt trời?",
+          "condition": "!D3_BI_BADGE_GIFT",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D3_BI_BADGE_GIFT",
+              "value": "true"
+            }
+          ],
+          "next": "sun_nvc"
+        }
+      ]
+    },
+    {
+      "id": "sun_nvc",
+      "speaker": "NVC",
+      "text": "Mà tại sao trên áo ba lại có ông mặt trời, Bi có vẽ lộn hong",
+      "next": "sun_bi"
+    },
+    {
+      "id": "sun_bi",
+      "speaker": "Bé Bi",
+      "text": "Dạ cái đó là huy hiệu mặt trời mà Bi tặng cho ba ạ.",
+      "next": "sun_nvc_2"
+    },
+    {
+      "id": "sun_nvc_2",
+      "speaker": "NVC",
+      "text": "Àaaa, tại bé Bi vẽ ông mặt trời giống thật quá nên anh nhầm",
+      "choices": [
+        {
+          "text": "Nay ba có đi không?",
+          "next": "dad_nvc"
+        }
+      ]
+    },
+    {
+      "id": "dad_nvc",
+      "speaker": "NVC",
+      "text": "Vậy nay ba không đi với em hả?",
+      "next": "dad_bi"
+    },
+    {
+      "id": "dad_bi",
+      "speaker": "Bé Bi",
+      "text": "Dạ...",
+      "next": "dad_xuan_1"
+    },
+    {
+      "id": "dad_xuan_1",
+      "speaker": "Chị Xuân",
+      "text": "Ba bé hay bận chuyện công việc nên ít có dịp đi chung.",
+      "next": "dad_nvc_2"
+    },
+    {
+      "id": "dad_nvc_2",
+      "speaker": "NVC",
+      "text": "À dạ, em hiểu rồi",
+      "next": "dad_nvc_3"
+    },
+    {
+      "id": "dad_nvc_3",
+      "speaker": "NVC",
+      "text": "Vậy em chúc hai mẹ con đi chơi vui vẻ nha",
+      "next": "dad_xuan_2"
+    },
+    {
+      "id": "dad_xuan_2",
+      "speaker": "Chị Xuân",
+      "text": "Chị cảm ơn em nhe"
+    },
+    {
+      "id": "again",
+      "speaker": "NVC (nghĩ)",
+      "text": "Hai mẹ con trông thật hạnh phúc",
+      "choices": [
+        {
+          "text": "Bức tranh",
+          "condition": "D3_SUN_ON_DRAWING && !D3_BI_DRAWING_ASKED",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D3_BI_DRAWING_ASKED",
+              "value": "true"
+            }
+          ],
+          "next": "drawing_nvc"
+        },
+        {
+          "text": "Hỏi thăm",
+          "condition": "!D3_BI_TRIP_ASKED && D3_SUN_ON_DRAWING && !D3_BI_DRAWING_ASKED",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D3_BI_TRIP_ASKED",
+              "value": "true"
+            }
+          ],
+          "next": "trip_nvc"
+        },
+        {
+          "text": "Hỏi thăm",
+          "condition": "!D3_BI_TRIP_ASKED && !(D3_SUN_ON_DRAWING && !D3_BI_DRAWING_ASKED)",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D3_BI_TRIP_ASKED",
+              "value": "true"
+            }
+          ],
+          "next": "trip_nvc_b"
+        },
+        {
+          "text": "Investigate",
+          "effects": [
+            {
+              "type": "Command",
+              "command": "OPEN_INVESTIGATE",
+              "args": "NPC_CHI_XUAN"
+            }
+          ]
+        }
+      ],
+      "clickOutsideToLeave": true
+    },
+    {
+      "id": "family_happy",
+      "speaker": "NVC (nghĩ)",
+      "text": "Cả nhà trông thật hạnh phúc",
+      "choices": [
+        {
+          "text": "Bức tranh",
+          "condition": "D3_SUN_ON_DRAWING && !D3_BI_DRAWING_ASKED",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D3_BI_DRAWING_ASKED",
+              "value": "true"
+            }
+          ],
+          "next": "drawing_nvc"
+        },
+        {
+          "text": "Hỏi thăm",
+          "condition": "!D3_BI_TRIP_ASKED && D3_SUN_ON_DRAWING && !D3_BI_DRAWING_ASKED",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D3_BI_TRIP_ASKED",
+              "value": "true"
+            }
+          ],
+          "next": "trip_nvc"
+        },
+        {
+          "text": "Hỏi thăm",
+          "condition": "!D3_BI_TRIP_ASKED && !(D3_SUN_ON_DRAWING && !D3_BI_DRAWING_ASKED)",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D3_BI_TRIP_ASKED",
+              "value": "true"
+            }
+          ],
+          "next": "trip_nvc_b"
+        },
+        {
+          "text": "Investigate",
+          "effects": [
+            {
+              "type": "Command",
+              "command": "OPEN_INVESTIGATE",
+              "args": "NPC_CHI_XUAN"
+            }
+          ]
+        }
+      ],
+      "clickOutsideToLeave": true
+    },
+    {
+      "id": "family_tense",
+      "speaker": "NVC (nghĩ)",
+      "text": "Không khí giữa ba người có vẻ hơi gượng gạo...",
+      "choices": [
+        {
+          "text": "Bức tranh",
+          "condition": "D3_SUN_ON_DRAWING && !D3_BI_DRAWING_ASKED",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D3_BI_DRAWING_ASKED",
+              "value": "true"
+            }
+          ],
+          "next": "drawing_nvc"
+        },
+        {
+          "text": "Hỏi thăm",
+          "condition": "!D3_BI_TRIP_ASKED && D3_SUN_ON_DRAWING && !D3_BI_DRAWING_ASKED",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D3_BI_TRIP_ASKED",
+              "value": "true"
+            }
+          ],
+          "next": "trip_nvc"
+        },
+        {
+          "text": "Hỏi thăm",
+          "condition": "!D3_BI_TRIP_ASKED && !(D3_SUN_ON_DRAWING && !D3_BI_DRAWING_ASKED)",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D3_BI_TRIP_ASKED",
+              "value": "true"
+            }
+          ],
+          "next": "trip_nvc_b"
+        },
+        {
+          "text": "Investigate",
+          "effects": [
+            {
+              "type": "Command",
+              "command": "OPEN_INVESTIGATE",
+              "args": "NPC_CHI_XUAN"
+            }
+          ]
+        }
+      ],
+      "clickOutsideToLeave": true
+    }
   ]
 }

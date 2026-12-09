@@ -12,12 +12,20 @@ namespace CongQuaExpress.UI
     /// <see cref="ClockMinigameView"/>; nothing in it takes clicks. Each frame it reads the key given by <c>currentKey</c> (null = none).
     /// <para>Pictures are placeholders drawn in code until real art exists: <c>CHU_TRAN_NOTEBOOK</c> = a notebook page on which
     /// Chú Trần practises writing his daughter's name; <c>HANH_BAG</c> = Cô Hạnh's bag, taped-up parcels that look suspicious.
+    /// Day 3 (DL-528, draw.io blue boxes; art still missing, so each is a labelled greybox card): <c>GIA_HUY_TATTOO</c> (a king on a
+    /// throne in a wasteland), <c>BAO_WALLET</c> (black wallet with a blue cat), <c>BI_DRAWING</c> (Bi's family drawing, a sun badge on the
+    /// father's shirt), <c>DUNG_SUN_BADGE</c> (Anh Dũng's sun badge), <c>GIA_HUY_GLARE</c> (Gia Huy glares and walks off).
     /// An unknown key logs one warning and shows nothing.</para>
     /// </summary>
     public sealed class DialogueImageView : MonoBehaviour
     {
         public const string ChuTranNotebook = "CHU_TRAN_NOTEBOOK";
         public const string HanhBag = "HANH_BAG";
+        public const string GiaHuyTattoo = "GIA_HUY_TATTOO";
+        public const string BaoWallet = "BAO_WALLET";
+        public const string BiDrawing = "BI_DRAWING";
+        public const string DungSunBadge = "DUNG_SUN_BADGE";
+        public const string GiaHuyGlare = "GIA_HUY_GLARE";
 
         private readonly Dictionary<string, RectTransform> _pictures = new Dictionary<string, RectTransform>(StringComparer.Ordinal);
         private readonly HashSet<string> _warned = new HashSet<string>(StringComparer.Ordinal);
@@ -85,7 +93,18 @@ namespace CongQuaExpress.UI
                 return picture;
             }
 
-            picture = key == ChuTranNotebook ? BuildNotebook() : key == HanhBag ? BuildBag() : null;
+            switch (key)
+            {
+                case ChuTranNotebook: picture = BuildNotebook(); break;
+                case HanhBag: picture = BuildBag(); break;
+                case GiaHuyTattoo: picture = BuildTattoo(); break;
+                case BaoWallet: picture = BuildWallet(); break;
+                case BiDrawing: picture = BuildDrawing(); break;
+                case DungSunBadge: picture = BuildSunBadge(); break;
+                case GiaHuyGlare: picture = BuildGlare(); break;
+                default: picture = null; break;
+            }
+
             if (picture != null)
             {
                 _pictures.Add(key, picture);
@@ -180,6 +199,113 @@ namespace CongQuaExpress.UI
                 new Color(1f, 0.85f, 0.3f));
             label.fontStyle = FontStyles.Bold;
 
+            root.gameObject.SetActive(false);
+            return root;
+        }
+
+        // ---------- Day 3 greybox cards (DL-528): a frame, a few shapes and a caption, until real art exists ----------
+
+        private RectTransform Card(string name, string caption, out RectTransform content, out TMP_Text fontSource)
+        {
+            Canvas canvas = GetComponentInParent<Canvas>();
+            fontSource = canvas != null ? canvas.rootCanvas.GetComponentInChildren<TMP_Text>(true) : null;
+            RectTransform root = Place(NewRect(name, transform), new Vector2(0f, 150f), new Vector2(560f, 440f));
+            AddImage(Place(NewRect("Frame", root), Vector2.zero, new Vector2(560f, 440f)), new Color(0.12f, 0.12f, 0.14f, 0.92f));
+            content = Place(NewRect("Content", root), new Vector2(0f, 20f), new Vector2(500f, 340f));
+            AddText(Place(NewRect("Caption", root), new Vector2(0f, -195f), new Vector2(520f, 36f)), fontSource, caption, 22f,
+                new Color(0.85f, 0.85f, 0.85f));
+            return root;
+        }
+
+        private static RectTransform Shape(RectTransform parent, Vector2 position, Vector2 size, Color color, float angle = 0f)
+        {
+            RectTransform rect = Place(NewRect("Shape", parent), position, size);
+            rect.localEulerAngles = new Vector3(0f, 0f, angle);
+            AddImage(rect, color);
+            return rect;
+        }
+
+        private static void Sun(RectTransform parent, Vector2 center, float radius, Color color)
+        {
+            for (int i = 0; i < 8; i++)
+            {
+                Shape(parent, center, new Vector2(radius * 2.6f, radius * 0.28f), color, i * 22.5f);
+            }
+
+            Shape(parent, center, new Vector2(radius * 1.5f, radius * 1.5f), color, 45f);
+            Shape(parent, center, new Vector2(radius * 1.5f, radius * 1.5f), color);
+        }
+
+        private RectTransform BuildTattoo()
+        {
+            RectTransform root = Card("Tattoo", "[Ảnh tạm] Hình xăm: một vị vua ngồi trên ngai vàng giữa mảnh đất hoang tàn", out RectTransform c, out _);
+            Shape(c, Vector2.zero, new Vector2(500f, 340f), new Color(0.86f, 0.74f, 0.62f)); // skin
+            Color ink = new Color(0.12f, 0.16f, 0.22f);
+            Shape(c, new Vector2(0f, -130f), new Vector2(420f, 14f), ink); // barren ground
+            Shape(c, new Vector2(-150f, -110f), new Vector2(40f, 30f), ink, 20f);
+            Shape(c, new Vector2(160f, -112f), new Vector2(30f, 24f), ink, -15f);
+            Shape(c, new Vector2(0f, -20f), new Vector2(120f, 190f), ink); // throne back
+            Shape(c, new Vector2(0f, -85f), new Vector2(170f, 40f), ink); // seat
+            Shape(c, new Vector2(0f, 10f), new Vector2(46f, 46f), new Color(0.86f, 0.74f, 0.62f)); // head
+            Shape(c, new Vector2(0f, 48f), new Vector2(60f, 20f), new Color(0.75f, 0.6f, 0.15f)); // crown
+            root.gameObject.SetActive(false);
+            return root;
+        }
+
+        private RectTransform BuildWallet()
+        {
+            RectTransform root = Card("Wallet", "[Ảnh tạm] Ví màu đen có hình con mèo màu xanh", out RectTransform c, out _);
+            Shape(c, new Vector2(0f, 0f), new Vector2(360f, 230f), new Color(0.07f, 0.07f, 0.08f), -6f);
+            Color cat = new Color(0.25f, 0.55f, 0.95f);
+            Shape(c, new Vector2(0f, -10f), new Vector2(110f, 90f), cat, -6f); // head
+            Shape(c, new Vector2(-38f, 42f), new Vector2(34f, 34f), cat, 39f); // ears
+            Shape(c, new Vector2(38f, 34f), new Vector2(34f, 34f), cat, 39f);
+            Shape(c, new Vector2(-22f, -2f), new Vector2(12f, 12f), Color.white);
+            Shape(c, new Vector2(22f, -6f), new Vector2(12f, 12f), Color.white);
+            root.gameObject.SetActive(false);
+            return root;
+        }
+
+        private RectTransform BuildDrawing()
+        {
+            RectTransform root = Card("Drawing", "[Ảnh tạm] Tranh bé Bi: gia đình vui vẻ, huy hiệu mặt trời trên áo ba", out RectTransform c, out _);
+            Shape(c, Vector2.zero, new Vector2(480f, 330f), new Color(0.98f, 0.97f, 0.92f), 1.5f);
+            Shape(c, new Vector2(0f, -130f), new Vector2(460f, 30f), new Color(0.45f, 0.75f, 0.35f)); // grass
+            Person(c, new Vector2(-130f, -20f), 1.15f, new Color(0.3f, 0.45f, 0.8f)); // ba
+            Sun(c, new Vector2(-130f, 0f), 10f, new Color(1f, 0.75f, 0.1f)); // the badge on his shirt
+            Person(c, new Vector2(0f, -45f), 0.75f, new Color(0.95f, 0.55f, 0.2f)); // Bi
+            Person(c, new Vector2(130f, -25f), 1.05f, new Color(0.9f, 0.35f, 0.55f)); // mẹ
+            Sun(c, new Vector2(190f, 120f), 22f, new Color(1f, 0.82f, 0.2f)); // the sky
+            root.gameObject.SetActive(false);
+            return root;
+        }
+
+        private static void Person(RectTransform parent, Vector2 feet, float scale, Color shirt)
+        {
+            Shape(parent, feet + new Vector2(0f, 40f) * scale, new Vector2(60f, 90f) * scale, shirt);
+            Shape(parent, feet + new Vector2(0f, 110f) * scale, new Vector2(50f, 50f) * scale, new Color(0.96f, 0.8f, 0.65f));
+            Shape(parent, feet + new Vector2(-15f, -25f) * scale, new Vector2(12f, 50f) * scale, new Color(0.25f, 0.25f, 0.3f));
+            Shape(parent, feet + new Vector2(15f, -25f) * scale, new Vector2(12f, 50f) * scale, new Color(0.25f, 0.25f, 0.3f));
+        }
+
+        private RectTransform BuildSunBadge()
+        {
+            RectTransform root = Card("SunBadge", "[Ảnh tạm] Huy hiệu mặt trời trên áo anh Dũng", out RectTransform c, out _);
+            Shape(c, Vector2.zero, new Vector2(500f, 340f), new Color(0.32f, 0.34f, 0.4f)); // shirt
+            Shape(c, Vector2.zero, new Vector2(200f, 200f), new Color(0.85f, 0.85f, 0.88f), 45f); // pin
+            Sun(c, Vector2.zero, 50f, new Color(1f, 0.75f, 0.1f));
+            root.gameObject.SetActive(false);
+            return root;
+        }
+
+        private RectTransform BuildGlare()
+        {
+            RectTransform root = Card("Glare", "[Ảnh tạm] Gia Huy lườm mình rồi bỏ đi", out RectTransform c, out _);
+            Shape(c, Vector2.zero, new Vector2(500f, 340f), new Color(0.2f, 0.2f, 0.24f));
+            Shape(c, new Vector2(0f, 0f), new Vector2(220f, 260f), new Color(0.86f, 0.74f, 0.62f)); // face
+            Shape(c, new Vector2(-50f, 40f), new Vector2(60f, 14f), new Color(0.1f, 0.1f, 0.1f), -15f); // narrowed eyes
+            Shape(c, new Vector2(50f, 40f), new Vector2(60f, 14f), new Color(0.1f, 0.1f, 0.1f), 15f);
+            Shape(c, new Vector2(0f, -70f), new Vector2(70f, 8f), new Color(0.35f, 0.15f, 0.15f));
             root.gameObject.SetActive(false);
             return root;
         }

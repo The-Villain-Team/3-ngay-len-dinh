@@ -1,53 +1,388 @@
 {
   "dialogueId": "D3_ANH_DUNG",
-  "firstNode": "open_first",
   "openings": [
-    { "condition": "D3_DUNG_CONVINCED", "node": "after" },
-    { "condition": "", "node": "menu" }
+    {
+      "condition": "D3_DUNG_CONVINCED",
+      "node": "after_happy"
+    },
+    {
+      "condition": "D3_DUNG_GOES_UNADVISED",
+      "node": "after_tense"
+    },
+    {
+      "condition": "D3_DUNG_TALK_ENDED",
+      "node": "after_silent"
+    }
   ],
   "nodes": [
-    { "id": "open_first", "speaker": "NVC (nghĩ)", "text": "[PLACEHOLDER] Người đàn ông trung niên, trông mệt mỏi và buồn bã.", "next": "menu" },
     {
-      "id": "menu",
-      "speaker": "Anh Dũng",
-      "text": "[PLACEHOLDER] (Anh nhìn ra cửa sổ, vẻ mặt mệt mỏi.)",
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "Một chú lớn tuổi...",
       "choices": [
-        { "text": "Anh có vẻ mệt, anh ổn chứ?", "next": "tired_nvc" },
         {
-          "text": "Vợ con anh cũng đang trên tàu.",
+          "text": "Chào hỏi...",
+          "condition": "!D3_DUNG_IS_BI_FATHER",
+          "next": "greet_nvc_b"
+        },
+        {
+          "text": "Chào hỏi...",
           "condition": "D3_DUNG_IS_BI_FATHER",
-          "next": "family_nvc"
+          "next": "greet_nvc"
         },
         {
           "text": "Investigate",
-          "effects": [ { "type": "Command", "command": "OPEN_INVESTIGATE", "args": "NPC_ANH_DUNG" } ]
-        },
-        { "text": "Mà thôi.", "next": "bye" }
-      ]
+          "effects": [
+            {
+              "type": "Command",
+              "command": "OPEN_INVESTIGATE",
+              "args": "NPC_ANH_DUNG"
+            }
+          ]
+        }
+      ],
+      "clickOutsideToLeave": true
     },
-    { "id": "tired_nvc", "speaker": "NVC", "text": "[PLACEHOLDER] Anh có vẻ mệt, anh ổn chứ?", "next": "tired_dung" },
-    { "id": "tired_dung", "speaker": "Anh Dũng", "text": "[PLACEHOLDER] Ừ, công việc dạo này nhiều quá em ạ.", "next": "menu" },
-    { "id": "family_nvc", "speaker": "NVC", "text": "[PLACEHOLDER] Vợ con anh cũng đang trên tàu này đó, họ đang đi Suối Tiên.", "next": "family_dung_1" },
-    { "id": "family_dung_1", "speaker": "Anh Dũng", "text": "[PLACEHOLDER] Hả? Hai mẹ con đi Suối Tiên mà không nói với anh sao...", "next": "advice" },
     {
-      "id": "advice",
+      "id": "greet_nvc_b",
+      "speaker": "NVC",
+      "text": "Dạ anh ơi...",
+      "next": "greet_dung_b"
+    },
+    {
+      "id": "greet_dung_b",
       "speaker": "Anh Dũng",
-      "text": "[PLACEHOLDER] (Anh siết chặt chiếc huy hiệu mặt trời trên áo.)",
+      "text": "Anh đang không muốn nói chuyện em ơi"
+    },
+    {
+      "id": "greet_nvc",
+      "speaker": "NVC",
+      "text": "Dạ anh ơi...",
+      "next": "greet_dung"
+    },
+    {
+      "id": "greet_dung",
+      "speaker": "Anh Dũng",
+      "text": "Anh đang không muốn nói chuyện em ơi",
       "choices": [
         {
-          "text": "Gia đình quan trọng hơn công việc, anh hãy đi cùng họ.",
-          "effects": [
-            { "type": "SetFlag", "flag": "D3_DUNG_CONVINCED", "value": "true" },
-            { "type": "AwardMerit", "awardId": "D3_MERIT_DUNG_CONVINCED" }
-          ],
-          "next": "convinced_dung_1"
+          "text": "Chị Xuân bé Bi...",
+          "next": "know_nvc"
+        }
+      ],
+      "clickOutsideToLeave": true
+    },
+    {
+      "id": "know_nvc",
+      "speaker": "NVC",
+      "text": "Dạ em là người quen của chị Xuân",
+      "next": "know_dung"
+    },
+    {
+      "id": "know_dung",
+      "speaker": "Anh Dũng",
+      "text": "Sao cậu lại biết tên vợ tôi",
+      "next": "know_nvc_2"
+    },
+    {
+      "id": "know_nvc_2",
+      "speaker": "NVC",
+      "text": "Anh cứ nghe em nói trước đã",
+      "choices": [
+        {
+          "text": "Họ đang trên tàu...",
+          "next": "onboard_nvc"
         },
-        { "text": "Mà thôi, em xin lỗi.", "next": "menu" }
+        {
+          "text": "Họ có vẻ buồn...",
+          "next": "sad_nvc"
+        }
       ]
     },
-    { "id": "convinced_dung_1", "speaker": "Anh Dũng", "text": "[PLACEHOLDER] Em nói đúng. Anh xin nghỉ việc ngay bây giờ.", "next": "convinced_dung_2" },
-    { "id": "convinced_dung_2", "speaker": "Anh Dũng", "text": "[PLACEHOLDER] Anh sẽ đi Suối Tiên cùng hai mẹ con. Cảm ơn em." },
-    { "id": "after", "speaker": "Anh Dũng", "text": "[PLACEHOLDER] Anh đã xin nghỉ rồi. Giờ anh đi tìm hai mẹ con đây." },
-    { "id": "bye", "speaker": "Anh Dũng", "text": "[PLACEHOLDER] Ừ." }
+    {
+      "id": "onboard_nvc",
+      "speaker": "NVC",
+      "text": "Thật ra em vừa mới gặp họ. Họ đang ở trên tàu đấy",
+      "next": "onboard_dung"
+    },
+    {
+      "id": "onboard_dung",
+      "speaker": "Anh Dũng",
+      "text": "Sao cơ, họ đang ở trên tàu sao. Vậy để anh đi gặp họ",
+      "choices": [
+        {
+          "text": "Anh đi đi...",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D3_DUNG_TALK_ENDED",
+              "value": "true"
+            },
+            {
+              "type": "SetFlag",
+              "flag": "D3_DUNG_GOES_UNADVISED",
+              "value": "true"
+            }
+          ],
+          "next": "go_nvc"
+        },
+        {
+          "text": "Họ có vẻ buồn...",
+          "next": "sad_nvc"
+        }
+      ]
+    },
+    {
+      "id": "go_nvc",
+      "speaker": "NVC",
+      "text": "Thì anh cứ đi đi, hãy cứ xa em và đừng ngẫm nghĩ"
+    },
+    {
+      "id": "sad_nvc",
+      "speaker": "NVC",
+      "text": "Em vừa thấy hai mẹ con đi chơi. Không có anh trông họ có vẻ buồn lắm",
+      "next": "sad_nvc_2"
+    },
+    {
+      "id": "sad_nvc_2",
+      "speaker": "NVC",
+      "text": "Bộ anh hay phải đi làm lắm sao ạ",
+      "next": "sad_dung"
+    },
+    {
+      "id": "sad_dung",
+      "speaker": "Anh Dũng",
+      "text": "Ừ... Anh cũng hay phải đi thật, tính chất công việc mà",
+      "next": "sad_dung_2"
+    },
+    {
+      "id": "sad_dung_2",
+      "speaker": "Anh Dũng",
+      "text": "Anh nghĩ cứ cố vài năm. Thì sau này gia đình sẽ khỏe hơn",
+      "choices": [
+        {
+          "text": "Gia đình quan trọng hơn...",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D3_DUNG_TALK_ENDED",
+              "value": "true"
+            }
+          ],
+          "next": "blunt_nvc"
+        },
+        {
+          "text": "Cũng vất vả cho anh...",
+          "next": "hard_nvc"
+        }
+      ]
+    },
+    {
+      "id": "blunt_nvc",
+      "speaker": "NVC",
+      "text": "Nhưng mà gia đình quan trọng hơn mà anh",
+      "next": "blunt_dung"
+    },
+    {
+      "id": "blunt_dung",
+      "speaker": "Anh Dũng",
+      "text": "Em nói thì dễ lắm. Cuộc đời chứ có phải phim đâu mà chỉ cần có nhau là đủ"
+    },
+    {
+      "id": "hard_nvc",
+      "speaker": "NVC",
+      "text": "Em hiểu anh cũng vất vả vì muốn chăm lo cho gia đình",
+      "next": "hard_nvc_2"
+    },
+    {
+      "id": "hard_nvc_2",
+      "speaker": "NVC",
+      "text": "Nhưng đôi lúc điều đó lại tạo ra 1 khoảng trống trong gia đình",
+      "next": "hard_dung"
+    },
+    {
+      "id": "hard_dung",
+      "speaker": "Anh Dũng",
+      "text": "...",
+      "choices": [
+        {
+          "text": "Đến lúc anh quyết định rồi...",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D3_DUNG_TALK_ENDED",
+              "value": "true"
+            }
+          ],
+          "next": "choose_nvc"
+        },
+        {
+          "text": "Họ cũng nhớ anh lắm...",
+          "next": "miss_nvc"
+        }
+      ]
+    },
+    {
+      "id": "choose_nvc",
+      "speaker": "NVC",
+      "text": "Đến lúc anh phải chọn công việc hay gia đình rồi đấy",
+      "next": "choose_dung"
+    },
+    {
+      "id": "choose_dung",
+      "speaker": "Anh Dũng",
+      "text": "Không đơn giản như vậy đâu em. Anh không thể cứ bỏ hết trách nhiệm của mình được",
+      "next": "choose_dung_2"
+    },
+    {
+      "id": "choose_dung_2",
+      "speaker": "Anh Dũng",
+      "text": "Anh cảm ơn em đã nói, nhưng chuyện này để anh tự giải quyết"
+    },
+    {
+      "id": "miss_nvc",
+      "speaker": "NVC",
+      "text": "Bé với chị nhớ anh lắm, sao anh không thử đi chơi với họ 1 ngày",
+      "next": "miss_dung"
+    },
+    {
+      "id": "miss_dung",
+      "speaker": "Anh Dũng",
+      "text": "Nhưng công việc anh bận quá, anh cũng muốn lắm...",
+      "next": "miss_nvc_2"
+    },
+    {
+      "id": "miss_nvc_2",
+      "speaker": "NVC",
+      "text": "Em người ngoài cuộc thôi nhưng mà em thấy đôi lúc anh cũng cần gác lại công việc",
+      "next": "miss_nvc_3"
+    },
+    {
+      "id": "miss_nvc_3",
+      "speaker": "NVC",
+      "text": "Dành thời gian cho gia đình, cũng như cho chính anh",
+      "next": "miss_nvc_4"
+    },
+    {
+      "id": "miss_nvc_4",
+      "speaker": "NVC",
+      "text": "Đôi lúc mình chỉ lùi lại để lấy đà",
+      "next": "miss_dung_2"
+    },
+    {
+      "id": "miss_dung_2",
+      "speaker": "Anh Dũng",
+      "text": "Anh cũng không biết có nên đi gặp họ không...",
+      "next": "miss_dung_3"
+    },
+    {
+      "id": "miss_dung_3",
+      "speaker": "Anh Dũng",
+      "text": "Giờ con bé cũng ít hỏi khi nào anh về nữa...",
+      "choices": [
+        {
+          "text": "Anh cứ đi đi...",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D3_DUNG_TALK_ENDED",
+              "value": "true"
+            },
+            {
+              "type": "SetFlag",
+              "flag": "D3_DUNG_CONVINCED",
+              "value": "true"
+            },
+            {
+              "type": "AwardMerit",
+              "awardId": "D3_MERIT_DUNG_CONVINCED"
+            }
+          ],
+          "next": "reconcile_nvc"
+        },
+        {
+          "text": "Anh nên xin lỗi...",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D3_DUNG_TALK_ENDED",
+              "value": "true"
+            }
+          ],
+          "next": "sorry_nvc"
+        },
+        {
+          "text": "Anh cứ suy nghĩ...",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D3_DUNG_TALK_ENDED",
+              "value": "true"
+            }
+          ],
+          "next": "wait_nvc"
+        }
+      ]
+    },
+    {
+      "id": "reconcile_nvc",
+      "speaker": "NVC",
+      "text": "Anh cứ đến đi. Lần này hãy nghe con bé nói trước",
+      "next": "reconcile_dung"
+    },
+    {
+      "id": "reconcile_dung",
+      "speaker": "Anh Dũng",
+      "text": "Ừ... Có lẽ anh đã nói quá nhiều về những lời hứa của mình rồi",
+      "next": "reconcile_dung_2"
+    },
+    {
+      "id": "reconcile_dung_2",
+      "speaker": "Anh Dũng",
+      "text": "Lần này anh nên nghe con bé muốn gì"
+    },
+    {
+      "id": "sorry_nvc",
+      "speaker": "NVC",
+      "text": "Anh nên xin lỗi vợ con vì những lần thất hứa",
+      "next": "sorry_dung"
+    },
+    {
+      "id": "sorry_dung",
+      "speaker": "Anh Dũng",
+      "text": "Anh biết. Nhưng anh không muốn lại chỉ nói xin lỗi đâu lại đấy",
+      "next": "sorry_dung_2"
+    },
+    {
+      "id": "sorry_dung_2",
+      "speaker": "Anh Dũng",
+      "text": "Anh cần nghĩ xem mình thực sự thay đổi được điều gì"
+    },
+    {
+      "id": "wait_nvc",
+      "speaker": "NVC",
+      "text": "Em nghĩ anh nên suy nghĩ kỹ. Em không ép anh quyết định ngay",
+      "next": "wait_dung"
+    },
+    {
+      "id": "wait_dung",
+      "speaker": "Anh Dũng",
+      "text": "Cảm ơn em. Có lẽ anh cần bình tĩnh một chút trước khi gặp hai mẹ con"
+    },
+    {
+      "id": "after_happy",
+      "speaker": "NVC (nghĩ)",
+      "text": "Cả nhà trông vui vẻ hẳn lên"
+    },
+    {
+      "id": "after_tense",
+      "speaker": "NVC (nghĩ)",
+      "text": "Không khí giữa ba người có vẻ hơi gượng gạo..."
+    },
+    {
+      "id": "after_silent",
+      "speaker": "Anh Dũng",
+      "text": "..."
+    }
   ]
 }

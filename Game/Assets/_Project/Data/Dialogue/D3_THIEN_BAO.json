@@ -1,49 +1,176 @@
 {
   "dialogueId": "D3_THIEN_BAO",
-  "firstNode": "open_first",
-  "openings": [
-    { "condition": "D3_THIEVES_ACCUSED", "node": "after" },
-    { "condition": "", "node": "menu" }
-  ],
   "nodes": [
-    { "id": "open_first", "speaker": "NVC (nghĩ)", "text": "[PLACEHOLDER] Đồng bọn của Gia Huy, mặc áo khoác. Có gì đó lòi ra khỏi túi áo.", "next": "menu" },
     {
-      "id": "menu",
-      "speaker": "Thiên Bảo",
-      "text": "[PLACEHOLDER] (Hắn kéo áo khoác che túi, liếc nhìn Gia Huy.)",
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "Người gì mà ăn mặc kín mít thế",
       "choices": [
-        { "text": "Anh đi đâu vậy?", "next": "where_nvc" },
         {
-          "text": "Tôi nghĩ anh là kẻ móc túi.",
-          "condition": "!D3_THIEVES_LINKED",
-          "next": "wrong_nvc"
+          "text": "Hỏi về cái ví...",
+          "condition": "D3_WALLET_IS_AN && !D3_AN_LUCK_WISHED && !D3_BAO_WALLET_ASKED",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D3_BAO_WALLET_ASKED",
+              "value": "true"
+            }
+          ],
+          "next": "ask_nvc"
         },
         {
-          "text": "Hình xăm giống nhau, ví của Thiên Ân nằm trong túi anh. Tôi tố cáo hai người.",
-          "condition": "D3_THIEVES_LINKED && !D3_THIEVES_ACCUSED",
+          "text": "Cái ví đó !?",
+          "condition": "D3_WALLET_IS_AN && !D3_AN_LUCK_WISHED && D3_BAO_WALLET && !D3_THIEVES_ACCUSED",
           "effects": [
-            { "type": "SetFlag", "flag": "D3_THIEVES_ACCUSED", "value": "true" },
-            { "type": "SetFlag", "flag": "D3_AN_HELPED", "value": "true" },
-            { "type": "AwardMerit", "awardId": "D3_MERIT_THIEVES_ACCUSED" },
-            { "type": "AwardMerit", "awardId": "D3_MERIT_AN_HELPED" }
+            {
+              "type": "SetFlag",
+              "flag": "D3_THIEVES_ACCUSED",
+              "value": "true"
+            },
+            {
+              "type": "AwardMerit",
+              "awardId": "D3_MERIT_THIEVES_ACCUSED"
+            },
+            {
+              "type": "Command",
+              "command": "D3_THIEF_CAUGHT"
+            }
           ],
-          "next": "accuse_nvc"
+          "next": "confront_nvc"
         },
         {
           "text": "Investigate",
-          "effects": [ { "type": "Command", "command": "OPEN_INVESTIGATE", "args": "NPC_THIEN_BAO" } ]
-        },
-        { "text": "Mà thôi.", "next": "bye" }
-      ]
+          "effects": [
+            {
+              "type": "Command",
+              "command": "OPEN_INVESTIGATE",
+              "args": "NPC_THIEN_BAO"
+            }
+          ]
+        }
+      ],
+      "clickOutsideToLeave": true
     },
-    { "id": "where_nvc", "speaker": "NVC", "text": "[PLACEHOLDER] Anh đi đâu vậy?", "next": "where_bao" },
-    { "id": "where_bao", "speaker": "Thiên Bảo", "text": "[PLACEHOLDER] Đi đâu kệ tôi. Hỏi làm gì?", "next": "menu" },
-    { "id": "wrong_nvc", "speaker": "NVC", "text": "[PLACEHOLDER] Tôi nghĩ anh là kẻ móc túi.", "next": "wrong_bao" },
-    { "id": "wrong_bao", "speaker": "Thiên Bảo", "text": "[PLACEHOLDER] Nói bậy! Có bằng chứng không mà vu khống người ta?", "next": "menu" },
-    { "id": "accuse_nvc", "speaker": "NVC", "text": "[PLACEHOLDER] Hình xăm giống nhau, ví của Thiên Ân nằm trong túi anh. Tôi tố cáo hai người.", "next": "accuse_tan" },
-    { "id": "accuse_tan", "speaker": "Tân", "text": "[PLACEHOLDER] Tôi thấy hết rồi, hai người đó móc túi thật. Tôi xin làm chứng.", "next": "accuse_bao" },
-    { "id": "accuse_bao", "speaker": "Thiên Bảo", "text": "[PLACEHOLDER] Chết tiệt... Trả ví lại là được chứ gì." },
-    { "id": "after", "speaker": "Thiên Bảo", "text": "[PLACEHOLDER] (Hắn cúi đầu, không nói gì.)" },
-    { "id": "bye", "speaker": "Thiên Bảo", "text": "[PLACEHOLDER] Ừ." }
+    {
+      "id": "ask_nvc",
+      "speaker": "NVC",
+      "text": "Bạn ơi, bạn có thấy ...",
+      "next": "ask_bao"
+    },
+    {
+      "id": "ask_bao",
+      "speaker": "Thiên Bảo",
+      "text": "Tránh ra chỗ khác đi, tôi không muốn nói chuyện",
+      "next": "ask_nvc_2"
+    },
+    {
+      "id": "ask_nvc_2",
+      "speaker": "NVC",
+      "text": "Ờm, được thôi",
+      "next": "ask_think"
+    },
+    {
+      "id": "ask_think",
+      "speaker": "NVC (nghĩ)",
+      "text": "Đúng là cái đồ thấy ghét mà...",
+      "choices": [
+        {
+          "text": "Cái ví đó !?",
+          "condition": "D3_WALLET_IS_AN && !D3_AN_LUCK_WISHED && D3_BAO_WALLET && !D3_THIEVES_ACCUSED",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D3_THIEVES_ACCUSED",
+              "value": "true"
+            },
+            {
+              "type": "AwardMerit",
+              "awardId": "D3_MERIT_THIEVES_ACCUSED"
+            },
+            {
+              "type": "Command",
+              "command": "D3_THIEF_CAUGHT"
+            }
+          ],
+          "next": "confront_nvc"
+        },
+        {
+          "text": "Investigate",
+          "effects": [
+            {
+              "type": "Command",
+              "command": "OPEN_INVESTIGATE",
+              "args": "NPC_THIEN_BAO"
+            }
+          ]
+        }
+      ],
+      "clickOutsideToLeave": true
+    },
+    {
+      "id": "confront_nvc",
+      "speaker": "NVC",
+      "text": "Cái ví trong túi áo bạn. Trông có vẻ giống miêu tả",
+      "next": "confront_nvc_2"
+    },
+    {
+      "id": "confront_nvc_2",
+      "speaker": "NVC",
+      "text": "Bạn nhặt được nó à",
+      "next": "confront_bao_1"
+    },
+    {
+      "id": "confront_bao_1",
+      "speaker": "Thiên Bảo",
+      "text": "Hum, à không, này ví của mình. Này là nhân vật anime mình yêu thích",
+      "next": "confront_nvc_3"
+    },
+    {
+      "id": "confront_nvc_3",
+      "speaker": "NVC",
+      "text": "Nhưng mà...",
+      "next": "confront_tan_1"
+    },
+    {
+      "id": "confront_tan_1",
+      "speaker": "Tân",
+      "text": "ĐÚNG RỒI!!",
+      "next": "confront_bao_2"
+    },
+    {
+      "id": "confront_bao_2",
+      "speaker": "Thiên Bảo",
+      "text": "(T.Bảo nhìn chằm chằm vào Tân)",
+      "next": "confront_tan_2"
+    },
+    {
+      "id": "confront_tan_2",
+      "speaker": "Tân",
+      "text": "Tôi, tôi có thấy anh ta nhận được cái ví từ một người khác.",
+      "next": "confront_tan_3"
+    },
+    {
+      "id": "confront_tan_3",
+      "speaker": "Tân",
+      "text": "Ai đó đã... đã lén lấy cái ví từ anh bạn nhút nhát kia",
+      "next": "confront_nvc_4"
+    },
+    {
+      "id": "confront_nvc_4",
+      "speaker": "NVC",
+      "text": "Vậy sao không nói từ đầu.",
+      "next": "confront_nvc_5"
+    },
+    {
+      "id": "confront_nvc_5",
+      "speaker": "NVC",
+      "text": "Mà thôi, giờ anh mau trả lại cái ví đây.",
+      "next": "confront_bao_3"
+    },
+    {
+      "id": "confront_bao_3",
+      "speaker": "Thiên Bảo",
+      "text": "..."
+    }
   ]
 }

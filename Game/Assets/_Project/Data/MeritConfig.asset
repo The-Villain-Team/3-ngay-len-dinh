@@ -51,7 +51,7 @@ MonoBehaviour:
     _status: 2
   - _award:
       _value: D3_MERIT_AN_HELPED
-    _value: 1
+    _value: 2
     _status: 2
   - _award:
       _value: D2_MERIT_HANH_SEAT_GIVEN
@@ -81,4 +81,19 @@ MonoBehaviour:
       _value: D2_MERIT_KHANG_EXPOSED
     _value: 2
     _status: 2
-  _thienAnReferralThreshold: 3
+  - _award:
+      _value: D3_MERIT_HUY_EXPOSED
+    _value: 1
+    _status: 2
+  - _award:
+      _value: D3_MERIT_HUY_TATTOO_PREJUDICE
+    _value: -1
+    _status: 2
+  - _award:
+      _value: D3_MERIT_XUAN_SEAT_GIVEN
+    _value: 2
+    _status: 2
+  - _award:
+      _value: D3_MERIT_XUAN_IGNORED
+    _value: -1
+    _status: 2

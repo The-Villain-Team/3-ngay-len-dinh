@@ -70,16 +70,40 @@ namespace CongQuaExpress.Systems
         public static readonly StoryFlagId DungIsBiFather = new StoryFlagId("D3_DUNG_IS_BI_FATHER");
         public static readonly StoryFlagId DungConvinced = new StoryFlagId("D3_DUNG_CONVINCED");
 
-        // Day 3, Móc túi (DL-513, PROPOSED IDs). THIEVES_LINKED and THIEN_AN_REFERRAL_OK are set only by Day3StoryRules.
+        // Day 3, Anh Dũng's talk from the new draw.io design (DL-533, PROPOSED IDs). CONVINCED (above) = "END hòa giải" (Merit, he goes
+        // to his family); GOES_UNADVISED = "BAD END" ("Anh đi đi...": he goes without advice, tense mood); TALK_ENDED = any of the 6
+        // endings (later clicks show only the after-talk line); WITH_FAMILY = set by Day3DungFindsFamily when he walks to Chị Xuân.
+        public static readonly StoryFlagId DungTalkEnded = new StoryFlagId("D3_DUNG_TALK_ENDED");
+        public static readonly StoryFlagId DungGoesUnadvised = new StoryFlagId("D3_DUNG_GOES_UNADVISED");
+        public static readonly StoryFlagId DungWithFamily = new StoryFlagId("D3_DUNG_WITH_FAMILY");
+
+        // Day 3, Xuân – Bi seat request and talk (DL-528, PROPOSED IDs): "Nhường ghế" picked (later clicks open the menu), the seat
+        // given (after the transfer), "Không để tâm", the "Hỏi thăm" and "Bức tranh" topics used (hidden once picked).
+        public static readonly StoryFlagId XuanSeatOffered = new StoryFlagId("D3_XUAN_SEAT_OFFERED");
+        public static readonly StoryFlagId XuanSeatGiven = new StoryFlagId("D3_XUAN_SEAT_GIVEN");
+        public static readonly StoryFlagId XuanIgnored = new StoryFlagId("D3_XUAN_IGNORED");
+        public static readonly StoryFlagId BiTripAsked = new StoryFlagId("D3_BI_TRIP_ASKED");
+        public static readonly StoryFlagId BiDrawingAsked = new StoryFlagId("D3_BI_DRAWING_ASKED");
+
+        // Day 3, pickpockets (DL-513, rearranged by DL-528; PROPOSED IDs). Investigate clues: Huy's bandage / tattoo, Bảo's tattoo / wallet.
+        // WALLET_IS_AN = Thiên Ân told the player about his lost black wallet with a cat. Huy: asked about his injury, exposed by the
+        // bandage question, seat given. Bảo: "Hỏi về cái ví..." used, confronted with the wallet (THIEVES_ACCUSED); wallet recovered after
+        // Chú Chương's arrest; wallet returned to Thiên Ân (AN_HELPED).
         public static readonly StoryFlagId HuyBandageMismatch = new StoryFlagId("D3_HUY_BANDAGE_MISMATCH");
         public static readonly StoryFlagId HuyTattoo = new StoryFlagId("D3_HUY_TATTOO");
         public static readonly StoryFlagId BaoTattoo = new StoryFlagId("D3_BAO_TATTOO");
         public static readonly StoryFlagId BaoWallet = new StoryFlagId("D3_BAO_WALLET");
         public static readonly StoryFlagId WalletIsAn = new StoryFlagId("D3_WALLET_IS_AN");
-        public static readonly StoryFlagId ThievesLinked = new StoryFlagId("D3_THIEVES_LINKED");
+        public static readonly StoryFlagId HuyHurtAsked = new StoryFlagId("D3_HUY_HURT_ASKED");
+        public static readonly StoryFlagId HuyExposed = new StoryFlagId("D3_HUY_EXPOSED");
+        public static readonly StoryFlagId HuySeatGiven = new StoryFlagId("D3_HUY_SEAT_GIVEN");
+        public static readonly StoryFlagId BaoWalletAsked = new StoryFlagId("D3_BAO_WALLET_ASKED");
         public static readonly StoryFlagId ThievesAccused = new StoryFlagId("D3_THIEVES_ACCUSED");
+        public static readonly StoryFlagId WalletRecovered = new StoryFlagId("D3_WALLET_RECOVERED");
         public static readonly StoryFlagId AnHelped = new StoryFlagId("D3_AN_HELPED");
-        public static readonly StoryFlagId ThienAnReferralOk = new StoryFlagId("D3_THIEN_AN_REFERRAL_OK");
+
+        /// <summary>The player only wished Thiên Ân luck ("Chúc may mắn"): no "Hỏi về cái ví..." at Thiên Bảo (user 2026-12-05).</summary>
+        public static readonly StoryFlagId AnLuckWished = new StoryFlagId("D3_AN_LUCK_WISHED");
 
         // Cô gái nhờ chụp ảnh (DL-507, PROPOSED IDs): the photo mini game was played, and how many of the 3 shots were sharp (exactly one
         // of SHARP_1..3 is set; none means 0 sharp shots).
@@ -160,16 +184,28 @@ namespace CongQuaExpress.Systems
             StoryFlagDefinition.Stored(DungBadgeSeen, StoryFlagCategory.Discovery),
             StoryFlagDefinition.Stored(DungIsBiFather, StoryFlagCategory.Discovery),
             StoryFlagDefinition.Stored(DungConvinced, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(DungTalkEnded, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(DungGoesUnadvised, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(DungWithFamily, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(XuanSeatOffered, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(XuanSeatGiven, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(XuanIgnored, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(BiTripAsked, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(BiDrawingAsked, StoryFlagCategory.EventOutcome),
 
             StoryFlagDefinition.Stored(HuyBandageMismatch, StoryFlagCategory.Discovery),
             StoryFlagDefinition.Stored(HuyTattoo, StoryFlagCategory.Discovery),
             StoryFlagDefinition.Stored(BaoTattoo, StoryFlagCategory.Discovery),
             StoryFlagDefinition.Stored(BaoWallet, StoryFlagCategory.Discovery),
             StoryFlagDefinition.Stored(WalletIsAn, StoryFlagCategory.Discovery),
-            StoryFlagDefinition.Stored(ThievesLinked, StoryFlagCategory.Discovery),
+            StoryFlagDefinition.Stored(HuyHurtAsked, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(HuyExposed, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(HuySeatGiven, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(BaoWalletAsked, StoryFlagCategory.EventOutcome),
             StoryFlagDefinition.Stored(ThievesAccused, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(WalletRecovered, StoryFlagCategory.EventOutcome),
             StoryFlagDefinition.Stored(AnHelped, StoryFlagCategory.EventOutcome),
-            StoryFlagDefinition.Stored(ThienAnReferralOk, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(AnLuckWished, StoryFlagCategory.EventOutcome),
             StoryFlagDefinition.Stored(PhotoDone, StoryFlagCategory.EventOutcome),
             StoryFlagDefinition.Stored(PhotoSharp1, StoryFlagCategory.EventOutcome),
             StoryFlagDefinition.Stored(PhotoSharp2, StoryFlagCategory.EventOutcome),

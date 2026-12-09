@@ -17,17 +17,17 @@ namespace CongQuaExpress.Systems
     /// nothing. Callers charge only after their action completed successfully, so cancelled, failed and aborted actions cost nothing.</item>
     /// <item>A charge made while arrivals are being reported (from a <see cref="StationArrived"/> handler) is queued and applied after
     /// the current advance, never recursively.</item>
-    /// <item>The train never passes the final station (Bến xe Suối Tiên). What happens there (Day End, P1-41) is not part of this slice.</item>
+    /// <item>The train never passes the final station (Bến xe Suối Tiên). What happens there is <see cref="DayEndFlow"/> (DL-534).</item>
     /// </list>
-    /// Station list: GDD §3.1 (CONFIRMED, DL-119), index 0 = Bến Thành.
+    /// Station list: the last 9 stations of GDD §3.1 (DL-119, shortened by the user to 9, DL-534), index 0 = Thảo Điền.
     /// </summary>
     public sealed class TrainJourney
     {
-        /// <summary>The 14 Day 1 stations in order (GDD §3.1; DL-119).</summary>
+        /// <summary>The 9 stations of every day, in order (user 2026-12-09, DL-534: the last 9 of the 14 of GDD §3.1 / DL-119).</summary>
         public static readonly IReadOnlyList<string> Day1Stations = new[]
         {
-            "Bến Thành", "Nhà hát Thành phố", "Ba Son", "Công viên Văn Thánh", "Tân Cảng", "Thảo Điền", "An Phú", "Rạch Chiếc",
-            "Phước Long", "Bình Thái", "Thủ Đức", "Khu Công nghệ cao", "Đại học Quốc gia", "Bến xe Suối Tiên",
+            "Thảo Điền", "An Phú", "Rạch Chiếc", "Phước Long", "Bình Thái", "Thủ Đức", "Khu Công nghệ cao", "Đại học Quốc gia",
+            "Bến xe Suối Tiên",
         };
 
         private readonly IReadOnlyList<string> _stations;

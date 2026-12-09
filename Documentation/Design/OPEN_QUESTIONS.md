@@ -27,6 +27,9 @@ Ordered by how much downstream work each question blocks.
 | 9 | [ST-17](#st-17) | Day 3 follow-up (final text, Tân, Thiên Ân threshold, Merit values, seat layout, Gia Huy arrival) | Day 3 content |
 | 9 | [ST-19](#st-19) | Day 2 follow-up (DL-517): wording, Merit values, positions, Investigate spots, Day 3 notebook event, +30 s, Achievements | Day 2 content |
 | 9 | [ST-20](#st-20) | Day 3 gamer kid / phone sword game (DL-527): wording, numbers, position, sister follow-up | Day 3 content |
+| 9 | [ST-23](#st-23) | 9-station day and Day End (DL-534): delay, end screen wording | Day flow |
+| 9 | [ST-21](#st-21) | Day 3 draw.io implementation (DL-528): unclear arrows, missing lines, pictures, Merit values | Day 3 content |
+| 9 | [ST-22](#st-22) | Opening system scene (DL-530): look, sounds, timings, wording | Day 1 content |
 | 9 | [ST-18](#st-18) | Photo mini game feel (shot 2 / 3 values, DL-516 mouse controls), selfie caption and layout, girlfriend follow-up flags (DL-514) | Day 1 content |
 | – | [TA-12](#ta-12), [TA-13](#ta-13), [GD-15](#gd-15), [ST-07](#st-07), [ST-08](#st-08), [GD-07](#gd-07), [GD-14](#gd-14), [ST-03](#st-03), [ST-04](#st-04), [ST-05](#st-05), [CFG-01](#cfg-01), [CFG-06](#cfg-06), [TA-09](#ta-09), [SRC-03](#src-03) – [SRC-05](#src-05) | narrower impact | see sections |
 
@@ -381,6 +384,41 @@ PROPOSED (Claude), please confirm or change:
 8. DL-520 – DL-522 clock repair (all code constants): gear levels (`GearPuzzle.CreateLevel`, solver-made, one working set each: level 1 = one output, 5 empty shafts, 5 gears; levels 2 / 3 = minute + hour wheel needing opposite directions, 6 / 8 empty shafts, 6 / 7 gears); sizes 45 / 60 / 75 / 90; mesh tolerance 0.5; solved after 1.5 s engaged; "Gỡ hết" button. Gears (DL-524): only levels 1 – 2 are played. Oiling (`OilPuzzle.CreateDefault`, DL-523 / DL-524): 5 holes, 2 fixed (bands 3–4, 5–6) and 3 on a meshed wheel train (bands 2–3, 4–5, 3–4; big wheel 36°/s), tube gauges, spout target ring, train jolt every 3.5 – 6.5 s (0.7 s, ±45), sneeze spray / cuckoo jokes, first drop after 0.35 s then faster (0.38 s → 0.14 s), catch radius 32, done after 0.6 s without a drop, spill = wiped empty for 1.4 s; squeak every 1.7 s. Stage 3 kept (user: a bit easy; harder options: 45 s, exact minute, or a second time to set). A lost or abandoned run resumes at the stage / gear level reached (until the scene reloads); a win restarts from gear level 1. The dialogue still says "Anh sửa xong cái đồng hồ rồi" / "Hai cây kim nó dính nhau" (kept; reword?). DL-524: stage 3 exact minute, no dial numbers (with 60 s, maybe too hard? test). DL-525: skewed hands (1/3, −2×), hour hand ±6°, intro text "Hai kim bị lệch, kéo kim này kim kia cũng chạy theo. Chỉnh cả hai về đúng chỗ."; plain alternating needs ≈ 12 (max 15) drags, so 60 s may be tight (raise `HandsTimeLimitSeconds` or the tolerance if playtests fail). DL-523: 4 screws (1.2 s each) to open the back cover (only from gear level 1), the flip before stage 3, stamp words, 88 % dark layer. Texts, synthesised sounds, greybox look.
 9. DL-526: worker seated delay 15 s; Chú Trần's "Hỏi chuyện" lines (Claude's text: the IT quarrel, two days without daring to visit, the protagonist encourages him); Khang badge thought "Thẻ nhân viên ghi mã BL-10."; Cô Hạnh spot thoughts ("Khẩu trang kín mít.", "Áo chống nắng trùm kín người.", "Túi bọc kỹ, còn hơi ấm."), intro thought "Cô này che kín mít, ôm khư khư túi đồ.", second thought "Hóa ra là cơm nhà."; Anh Hưng's first menu box "(Anh ấy đang chăm chú vặn một chiếc đồng hồ cũ.)" with "Em bận rồi anh ơi." kept as the leave choice; Chú Trần's first box "Hửm? Con gọi chú hả?"; spot regions; the code-drawn notebook (replace with real art later). Day 2 seat requests (Nguyên, Chú Bảy, Cô Lan) still wait for a later station, like the old worker rule: apply the same delay there?
 - **Affects:** Day 2 / 3 / 4 content, P1-39 – P1-41.
+
+### ST-22: Opening "Hệ thống Tích Đức" scene (DL-530) — **Open (new, 2026-12-05)**
+
+PROPOSED (Claude), please confirm or change after playing it:
+1. Text in `OpeningSystemFlow.DefaultScript()` (approved draft) plus the UI words "[ HỆ THỐNG TÍCH ĐỨC ]", "Nhấn chuột để tiếp tục", "Bỏ qua  >>", the floating "Ting!" words.
+2. Look (code-drawn greybox): dark-navy window with a cyan border and glow, "!" badge, opens with a flicker / jitter and the screen dimmed 45 %; protagonist thoughts in a dark bar at the bottom.
+3. Sounds synthesised in `UI/SystemSounds` (ting, error-like chord, glitch, typing ticks, activation chirp, close); replace with real audio later.
+4. Timings (`SystemWindowView` constants): 1 s quiet before the first ting, two tings 0.45 s apart, typing 38 characters/s, activation bar 1.5 s with a short stall.
+5. Later: what the reward and the punishment are and the end-of-day system result window (ST-05, GD-17).
+- **Affects:** the start of Day 1. **Blocks:** nothing.
+
+### ST-23: 9-station day and Day End (DL-534) — **Open (new, 2026-12-09)**
+
+PROPOSED (Claude), please confirm or change:
+1. 1.5 s of free play at the final station before the summary (`DayEndFlow.DelaySeconds`).
+2. End screen after the last day: "Kết thúc hành trình", no subtitle, stays black (the real ending is not built).
+3. Day screen subtitle "Tuyến Metro số 1 · Thảo Điền → Suối Tiên".
+4. Time still passes only on player actions (DL-488), so a player who does nothing never reaches the final station (DL-519, open).
+- **Affects:** day flow.
+
+### ST-21: Day 3 dialogues from the draw.io design (DL-528) — **Open (new, 2026-12-05)**
+
+Choices Claude made where the diagram was unclear (PROPOSED), please confirm or change:
+1. **Missing arrows** (boxes side by side, no arrow) read left to right: Huy "Hỏi thăm" → "Bạn bị sao vậy" → …; Ân "Khi nào" → …; Xuân "Không để tâm" → "..."; Bi "Nay ba có đi không?" → ….
+2. **Gia Huy:** before "Hỏi thăm" only "Hỏi thăm" (+ Investigate) is offered; after the bandage question only "Nhường ghế" / "Từ chối" (arrows), so the tattoo question is gone. "Hình xăm..." ends as a refusal (he leaves, −1). After "Từ chối" the glare is a placeholder picture on a "..." line (`GIA_HUY_GLARE`). Once seated, clicking him shows "...". Giving him the seat gives no Merit.
+3. **Thiên Bảo** always opens with the thought "Người gì mà ăn mặc kín mít thế" (the diagram shows it only before Thiên Ân). "Cái ví đó !?" needs Thiên Ân's talk AND the wallet investigated. The running away (draw.io note) is not animated; Tân and Chú Chương are speakers only. Tân's lines corrected by the user (2026-12-05): "Tôi, tôi có thấy anh ta…", "Ai đó đã…".
+4. **Chú Chương:** "Chú LC-07!!" when `D1_CHUONG_LC_KNOWLEDGE` OR `D1_CHUONG_BADGE_FOUND`; Bảo (and an exposed Huy) disappear right after.
+5. **Thiên Ân:** "Trả ví" is offered when he is clicked again (the wallet can only be found after his talk). Later clicks: the sad thought; after the wallet "Mình cảm ơn.". His walking between cars (draw.io note) is not built.
+6. **Chị Xuân / Bé Bi:** one shared talk, both clickable after the seat; Investigate (ring, Bi's drawing, bag) on Chị Xuân; "Không để tâm" makes both leave like a Day 2 refusal. If "Nay ba có đi không?" is picked before "Mặt trời?", the badge meaning is lost for the day, so Anh Dũng's magic stays locked (red note "Cho thêm option hỏi riêng về cái mặt trời đi rồi hãy hỏi" read as already done by "Mặt trời?").
+7. **Talk time:** `D3_GIA_HUY` / `D3_CHI_XUAN` are excluded like the Day 2 request dialogues. Seat requests still need the player seated in a full car (after giving Huy the seat, Xuân comes only if the player sits in a full car again).
+8. **Pictures** are code-drawn greybox cards: `GIA_HUY_TATTOO`, `BAO_WALLET`, `BI_DRAWING`, `DUNG_SUN_BADGE`, `GIA_HUY_GLARE`; art missing (also the "half-hidden" tattoo looks of the draw.io notes).
+9. **Merit values** (applied, user): Huy exposed +1, tattoo −1, Xuân seat +2, ignored −1, Bảo confronted +2, wallet returned +2, Dũng +2. ST-17 items on the Thiên Ân threshold, Tân and Gia Huy's arrival are superseded by DL-528.
+10. **[Update 2026-12-05, user]** Tân now sits beside Thiên Bảo as a day 3 greybox (`NPC_D3_TAN`, x 38.4, not clickable) after Bảo's "..." Bảo runs toward the nearest car connector and Chú Chương's greybox (`NPC_D3_CHUONG`) comes from the next car and blocks him, says his two lines, then leads Bảo out; Tân stays (user; supersedes "speakers only" in 3 and "disappear right after" in 4). Bảo "runs" at walking speed (one NPC speed). Thiên Ân walks back and forth (user): range x 24 – 50 (right part of car 1 to the middle of car 2), 2 s pause at each end, stands still outside Gameplay. PROPOSED: escape direction, meeting point, the range and pause, Tân's place and colour. "Chúc may mắn" at Thiên Ân hides both of Bảo's wallet options, "Hỏi về cái ví..." and "Cái ví đó !?" even with the wallet investigated (`D3_AN_LUCK_WISHED`, user). Huy's Investigate spots: bandage now on the right of the picture (his left arm, user), the tattoo moved to the left (PROPOSED).
+11. **[Update 2026-12-09, DL-533]** Anh Dũng from the new draw.io: mood lines when he stands with his family are drafts by Claude (hòa giải: "Cả nhà trông vui vẻ hẳn lên" on him, "Cả nhà trông thật hạnh phúc" on Chị Xuân; BAD END: "Không khí giữa ba người có vẻ hơi gượng gạo..."); stage notes ("Nói xong anh Dũng khó chịu quay đi") are not shown; spelling fixed ("vể" → "về", "đii" → "đi"); the 6 endings set no separate flags besides `D3_DUNG_TALK_ENDED` / `D3_DUNG_CONVINCED` / `D3_DUNG_GOES_UNADVISED`.
+- **Affects:** Day 3 content.
 
 ### ST-20: Day 3 gamer kid and phone sword game (DL-527) — **Open (new, 2026-11-30)**
 

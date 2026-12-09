@@ -51,6 +51,15 @@ namespace CongQuaExpress.Systems
         public const string LanGiveSeat = "LAN_GIVE_SEAT";
         public const string LanLeave = "LAN_LEAVE";
 
+        // Day 3 seat requests (DL-528, PROPOSED IDs).
+        public const string HuyGiveSeat = "HUY_GIVE_SEAT";
+        public const string HuyLeave = "HUY_LEAVE";
+        public const string XuanGiveSeat = "XUAN_GIVE_SEAT";
+        public const string XuanLeave = "XUAN_LEAVE";
+
+        /// <summary>Day 3 (DL-528): after the wallet confrontation Chú Chương takes Thiên Bảo away (and Gia Huy if he was exposed).</summary>
+        public const string ThiefCaught = "D3_THIEF_CAUGHT";
+
         /// <summary>Khang is exposed and slips away to the next car (DL-517). Argument: none.</summary>
         public const string KhangFlee = "KHANG_FLEE";
 

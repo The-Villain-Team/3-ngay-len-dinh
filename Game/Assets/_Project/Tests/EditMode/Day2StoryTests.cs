@@ -233,8 +233,14 @@ namespace CongQuaExpress.Tests.EditMode
             Choose("Không");
             Advance();
             Advance();
+            Tick(); // HANH_LEAVE runs: she walks away
+            Assert.That(_flows[0].Step, Is.EqualTo(WorkerEventStep.Leaving));
+            Assert.That(_flows[0].BlocksClickOn(_flows[0].Spec.Npc), Is.True,
+                "a click on her while she leaves does not open her click dialogue (user 2026-12-05)");
+            Assert.That(_flows[1].BlocksClickOn(_flows[0].Spec.Npc), Is.False);
             FinishLeaving();
             Assert.That(_flows[0].Outcome, Is.EqualTo("refused"));
+            Assert.That(_flows[0].BlocksClickOn(_flows[0].Spec.Npc), Is.False, "done: she is gone");
             Assert.That(_story.Get(StoryFlags.HanhRefused), Is.True);
             Assert.That(_merit.DailyMerit, Is.EqualTo(-1));
             int afterHanh = _journey.CurrentStationIndex;

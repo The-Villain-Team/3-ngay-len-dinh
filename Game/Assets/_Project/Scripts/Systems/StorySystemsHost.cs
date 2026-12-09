@@ -49,6 +49,9 @@ namespace CongQuaExpress.Systems
         [Tooltip("Optional screen of the photo mini game (DL-507). Empty: it is created at run time on the dialogue box's canvas.")]
         [SerializeField] private PhotoMinigameView _photoView;
 
+        [Tooltip("DL-530: play the opening \"Hệ thống Tích Đức\" scene at the start of day 1.")]
+        [SerializeField] private bool _playOpeningSystem = true;
+
         private bool _built;
         private NpcDialogueHandler _npcHandler;
         private PropDialogueHandler _propHandler;
@@ -105,6 +108,27 @@ namespace CongQuaExpress.Systems
         /// <summary>The Day 2 seat requests in order (DL-517); only those whose NPC is in the scene.</summary>
         public IReadOnlyList<Day2SeatRequestFlow> Day2Requests => _day2Requests;
 
+        /// <summary>The Day 3 seat requests in order (DL-528: Gia Huy, then Chị Xuân with Bé Bi); only those whose NPC is in the scene.</summary>
+        public IReadOnlyList<Day2SeatRequestFlow> Day3Requests => _day3Requests;
+
+        /// <summary>Null when the scene has no Thiên Bảo (DL-528).</summary>
+        public Day3ThiefFlow Day3Thief { get; private set; }
+
+        /// <summary>Null when the scene has no Thiên Ân. Day 3: he walks back and forth near Thiên Bảo (user 2026-12-05).</summary>
+        public Day3AnWander Day3AnWander { get; private set; }
+
+        /// <summary>Day 3: Anh Dũng goes to find Chị Xuân and Bé Bi after the "END hòa giải" or "BAD END" of his talk (user 2026-12-07, DL-533).</summary>
+        public Day3DungFindsFamily DungFindsFamily { get; private set; }
+
+        /// <summary>Day End (DL-519, DL-534): the final station opens the Merit summary, then the next day (or the end screen).</summary>
+        public DayEndFlow DayEnd { get; private set; }
+
+        /// <summary>Title of the black screen after the last day's summary (user 2026-12-09, DL-534; wording PROPOSED).</summary>
+        public const string JourneyEndTitle = "Kết thúc hành trình";
+
+        /// <summary>True once the end screen after the last day is shown.</summary>
+        public bool JourneyEnded { get; private set; }
+
         /// <summary>Null when the scene has no Khang (DL-517).</summary>
         public KhangScamFlow KhangScam { get; private set; }
 
@@ -114,10 +138,20 @@ namespace CongQuaExpress.Systems
         /// <summary>Null when the scene has no gamer kid (DL-527).</summary>
         public GamerKidFlow GamerKid { get; private set; }
 
+        /// <summary>The opening "Hệ thống Tích Đức" scene (DL-530); null unless it was started this run (day 1, no day change).</summary>
+        public OpeningSystemFlow OpeningSystem { get; private set; }
+
+        /// <summary>Merit a day needs for the reward result (configuration, 7).</summary>
+        public int RewardThreshold => _tuning.Merit.RewardThreshold;
+
+        /// <summary>The end-of-day Merit summary window (UI only, opened from the dev panel for now); null until first shown.</summary>
+        public DaySummaryFlow DaySummaryWindow { get; private set; }
+
         /// <summary>True from the start of a day change until the new scene has loaded.</summary>
         public bool IsChangingDay { get; private set; }
 
         private readonly List<Day2SeatRequestFlow> _day2Requests = new List<Day2SeatRequestFlow>();
+        private readonly List<Day2SeatRequestFlow> _day3Requests = new List<Day2SeatRequestFlow>();
         private DayTransitionView _dayView;
         private InputLockHandle _transitionLock;
 
@@ -207,6 +241,79 @@ namespace CongQuaExpress.Systems
 #endif
         }
 
+        /// <summary>DL-530: plays the opening system scene (also the dev panel). False while it is already playing.</summary>
+        public bool StartOpeningSystem()
+        {
+            if (!_built)
+            {
+                return false;
+            }
+
+            if (OpeningSystem == null)
+            {
+                TMP_Text any = FindAnyObjectByType<TMP_Text>(FindObjectsInactive.Include);
+                OpeningSystem = new OpeningSystemFlow(_gameStateHost.GameState, SystemWindowView.Create(transform, any != null ? any.font : null));
+            }
+
+            return OpeningSystem.Start();
+        }
+
+        /// <summary>
+        /// Shows today's end-of-day Merit summary (real ledger and threshold from <see cref="MeritConfig"/>). Also opened by <see cref="DayEnd"/> at the
+        /// final station (DL-534). False while a summary is already open.
+        /// </summary>
+        public bool ShowDaySummary() => ShowDaySummary(DaySummary.FromLedger(CurrentDay, Merit, RewardThreshold));
+
+        /// <summary>DL-534: today's summary for <see cref="DayEnd"/>; <paramref name="closed"/> runs once when the player closes it.</summary>
+        private bool ShowDayEndSummary(System.Action closed)
+        {
+            if (!ShowDaySummary())
+            {
+                return false;
+            }
+
+            System.Action handler = null;
+            handler = () =>
+            {
+                DaySummaryWindow.Closed -= handler;
+                closed();
+            };
+            DaySummaryWindow.Closed += handler;
+            return true;
+        }
+
+        /// <summary>DL-534: after the summary, the next day (DayRules); after the last day a black end screen that stays.</summary>
+        private void FinishDay()
+        {
+            if (GoToNextDay())
+            {
+                return;
+            }
+
+            JourneyEnded = true;
+            ReleaseTransitionLock();
+            _transitionLock = _gameStateHost.GameState.InputLock.Acquire(InputLockReason.Transition, this);
+            Debug.Log($"[StorySystemsHost] Day {CurrentDay} was the last day: end screen.");
+            DayView().FadeIn(JourneyEndTitle, string.Empty, null);
+        }
+
+        /// <summary>Shows a given summary (dev panel samples, tests).</summary>
+        public bool ShowDaySummary(DaySummary summary)
+        {
+            if (!_built)
+            {
+                return false;
+            }
+
+            if (DaySummaryWindow == null)
+            {
+                TMP_Text any = FindAnyObjectByType<TMP_Text>(FindObjectsInactive.Include);
+                DaySummaryWindow = new DaySummaryFlow(_gameStateHost.GameState, DaySummaryView.Create(transform, any != null ? any.font : null));
+            }
+
+            return DaySummaryWindow.Show(summary);
+        }
+
         private DayTransitionView DayView()
         {
             if (_dayView == null)
@@ -252,14 +359,59 @@ namespace CongQuaExpress.Systems
         /// <summary>Merit earned since the current day started (D4, DL-513; <c>IMeritLedger</c> unchanged).</summary>
         public int DayMerit => Merit == null ? 0 : Merit.DailyMerit - _meritAtDayStart;
 
-        private void OnMeritChangedForRules(int dailyMerit) => Day3Rules.Evaluate();
-
         /// <summary>The Day 1 story events (Báo, Quân, the girl, the worker) start only on day 1.</summary>
         private bool IsDayOne() => CurrentDay == 1;
 
         private bool IsDayTwo() => CurrentDay == 2;
 
         private bool IsDayThree() => CurrentDay == 3;
+
+        /// <summary>
+        /// A seat requester who is leaving (Day 2 after a refusal; Day 3 Gia Huy after "Hình xăm..." / "Từ chối", Chị Xuân and Bé Bi
+        /// after "Không để tâm") cannot be clicked into its click dialogue (user 2026-12-05).
+        /// </summary>
+        private bool SeatRequestBlocksClick(NpcId npc)
+        {
+            foreach (Day2SeatRequestFlow flow in _day2Requests)
+            {
+                if (flow.BlocksClickOn(npc))
+                {
+                    return true;
+                }
+            }
+
+            foreach (Day2SeatRequestFlow flow in _day3Requests)
+            {
+                if (flow.BlocksClickOn(npc))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>A running seat request re-opens its own dialogue after Investigate; the click handler must not open it too.</summary>
+        private bool SeatRequestReopensAfterInvestigate(NpcId npc)
+        {
+            foreach (Day2SeatRequestFlow flow in _day2Requests)
+            {
+                if (flow.ReopensAfterInvestigate(npc))
+                {
+                    return true;
+                }
+            }
+
+            foreach (Day2SeatRequestFlow flow in _day3Requests)
+            {
+                if (flow.ReopensAfterInvestigate(npc))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
 
         /// <summary>Shows only the NPCs of the current day (<see cref="DayRoster"/>, DL-517), through the mover.</summary>
         private void ApplyDayRoster()
@@ -306,8 +458,7 @@ namespace CongQuaExpress.Systems
             }
 
             _meritAtDayStart = Merit.DailyMerit;
-            Day3Rules = new Day3StoryRules(StoryState, () => DayMerit, _tuning.Merit.ThienAnReferralThreshold);
-            Merit.DailyMeritChanged += OnMeritChangedForRules;
+            Day3Rules = new Day3StoryRules(StoryState);
             Director = new EventDirector(new ConditionEvaluator(StoryState));
             Journey = new TrainJourney();
             Journey.StationArrived += Director.NotifyStationArrived;
@@ -326,6 +477,7 @@ namespace CongQuaExpress.Systems
                 PhotoMinigameFlow.RequestDialogue, // the photo request costs no time (user, DL-507)
                 new DialogueId("D2_HANH_REQUEST"), new DialogueId("D2_NGUYEN_REQUEST"), new DialogueId("D2_CHU_BAY_REQUEST"),
                 new DialogueId("D2_LAN_REQUEST"), // Day 2 seat requests (DL-517)
+                new DialogueId("D3_GIA_HUY"), new DialogueId("D3_CHI_XUAN"), // Day 3 seat requests incl. their talk (DL-528, PROPOSED)
             });
 
             IReadOnlyList<InvestigateSet> sets = SpotSetLoader.CreateDefault().LoadAll(_spotFiles, out IReadOnlyList<DialogueIssue> spotIssues);
@@ -421,6 +573,12 @@ namespace CongQuaExpress.Systems
 
             BuildDayTwo();
             BuildDayThree();
+            if (_npcHandler != null && (_day2Requests.Count > 0 || _day3Requests.Count > 0))
+            {
+                System.Func<NpcId, bool> previous = _npcHandler.Intercept;
+                _npcHandler.Intercept = npc => (previous != null && previous(npc)) || SeatRequestBlocksClick(npc);
+                _npcHandler.SkipReopenAfterInvestigate = SeatRequestReopensAfterInvestigate;
+            }
 
             if (BaoEvent != null) { BaoEvent.StartAllowed = IsDayOne; }
             if (QuanEvent != null) { QuanEvent.StartAllowed = IsDayOne; }
@@ -428,11 +586,16 @@ namespace CongQuaExpress.Systems
             if (WorkerEvent != null) { WorkerEvent.StartAllowed = IsDayOne; }
 
             _built = true;
+            DayEnd = new DayEndFlow(Journey, _gameStateHost.GameState, ShowDayEndSummary, FinishDay);
             ApplyDayRoster();
             if (carried != null)
             {
                 _transitionLock = _gameStateHost.GameState.InputLock.Acquire(InputLockReason.Transition, this);
                 DayView().ShowThenFadeOut(DayRules.Title(CurrentDay), DayRules.Subtitle(CurrentDay), ReleaseTransitionLock);
+            }
+            else if (_playOpeningSystem && OpeningSystemFlow.ShouldPlay(CurrentDay, false))
+            {
+                StartOpeningSystem();
             }
         }
 
@@ -521,9 +684,64 @@ namespace CongQuaExpress.Systems
             }
         }
 
-        /// <summary>Day 3 (DL-527): the kid with the phone game, when he is in the scene.</summary>
+        /// <summary>A companion on a seated NPC's lap (Bé Bi, user 2026-12-07) is drawn in front of that NPC (same sorting layer).</summary>
+        private void DrawInFrontOfSeatedNpc(NpcId npc)
+        {
+            NpcActor actor = FindActor(npc);
+            if (actor == null)
+            {
+                return;
+            }
+
+            foreach (SpriteRenderer sprite in actor.GetComponentsInChildren<SpriteRenderer>(true))
+            {
+                sprite.sortingOrder += LapSortingBoost;
+            }
+        }
+
+        /// <summary>Sorting steps the lap companion is raised by: above the NPCs' body / outline (5 / 4), below the player (10).</summary>
+        private const int LapSortingBoost = 2;
+
+        /// <summary>
+        /// Day 3: the seat requests of Gia Huy and Chị Xuân with Bé Bi and Chú Chương's arrest (DL-528), the kid with the phone game
+        /// (DL-527), each when its NPC is in the scene.
+        /// </summary>
         private void BuildDayThree()
         {
+            foreach (SeatRequestSpec spec in SeatRequestSpec.Day3())
+            {
+                NpcActor actor = FindActor(spec.Npc);
+                if (actor == null)
+                {
+                    continue;
+                }
+
+                var flow = new Day2SeatRequestFlow(spec, Director, Runner, StoryState, Merit, _seatSystem.Registry, _player, _npcs.Mover,
+                    Investigate, _gameStateHost.GameState, _tuning.Events, Journey, NearestDoorX, NearestConnectorX, actor.transform.position.y);
+                flow.StartAllowed = IsDayThree;
+                flow.CompanionSeated += DrawInFrontOfSeatedNpc;
+                flow.StepPlayerAside = x => _player.WalkToX(x);
+                _day3Requests.Add(flow);
+            }
+
+
+            if (FindActor(Day3ThiefFlow.Bao) != null)
+            {
+                NpcActor chuong = FindActor(Day3ThiefFlow.Chuong);
+                Day3Thief = new Day3ThiefFlow(Director, Runner, StoryState, _npcs.Mover, _seatSystem.Registry, _gameStateHost.GameState,
+                    chuong != null, x => NearestAnchorToX(x, CarriageAnchorKind.Connector), FindActor(Day3ThiefFlow.Bao).transform.position.y);
+            }
+
+            if (FindActor(Day3DungFindsFamily.Dung) != null)
+            {
+                DungFindsFamily = new Day3DungFindsFamily(Runner, StoryState, _npcs.Mover, x => NearestAnchorToX(x, CarriageAnchorKind.Connector));
+            }
+
+            if (FindActor(Day3AnWander.An) != null)
+            {
+                Day3AnWander = new Day3AnWander(_npcs.Mover, _gameStateHost.GameState, () => IsDayThree() && !IsChangingDay);
+            }
+
             _gamerKidActor = FindActor(GamerKidFlow.Kid);
             if (_gamerKidActor == null || _dialogueView == null)
             {
@@ -573,6 +791,14 @@ namespace CongQuaExpress.Systems
                 request.Tick(Time.deltaTime);
             }
 
+            foreach (Day2SeatRequestFlow request in _day3Requests)
+            {
+                request.Tick(Time.deltaTime);
+            }
+
+            Day3Thief?.Tick(Time.deltaTime);
+            Day3AnWander?.Tick(Time.deltaTime);
+
             if (GamerKid != null)
             {
                 GamerKid.Tick();
@@ -580,6 +806,7 @@ namespace CongQuaExpress.Systems
             }
 
             Investigate.Tick(Time.deltaTime);
+            DayEnd?.Tick(Time.deltaTime);
         }
 
         private void OnDisable()
@@ -598,6 +825,9 @@ namespace CongQuaExpress.Systems
             ReleaseTransitionLock();
             ClockMinigame?.Dispose();
             GamerKid?.Dispose();
+            OpeningSystem?.Dispose();
+            DayEnd?.Dispose();
+            DaySummaryWindow?.Dispose();
             KhangScam?.Dispose();
             foreach (Day2SeatRequestFlow request in _day2Requests)
             {
@@ -605,6 +835,14 @@ namespace CongQuaExpress.Systems
             }
 
             _day2Requests.Clear();
+            foreach (Day2SeatRequestFlow request in _day3Requests)
+            {
+                request.Dispose();
+            }
+
+            _day3Requests.Clear();
+            Day3Thief?.Dispose();
+            DungFindsFamily?.Dispose();
             PhotoMinigame?.Dispose();
             Investigate.Exit();
             _npcHandler?.Dispose();
@@ -620,7 +858,6 @@ namespace CongQuaExpress.Systems
             BaoEvent?.Dispose();
             Journey.StationArrived -= Director.NotifyStationArrived;
             TalkTime.Dispose();
-            Merit.DailyMeritChanged -= OnMeritChangedForRules;
             Day3Rules.Dispose();
             Runner.Dispose();
             Director.Dispose();
@@ -632,7 +869,10 @@ namespace CongQuaExpress.Systems
         private float? NearestConnectorX(SeatId seat) => NearestAnchorX(seat, CarriageAnchorKind.Connector);
 
         /// <summary>The car connector nearest to <paramref name="x"/> in any car (Khang's way out, DL-517).</summary>
-        private float? NearestConnectorToX(float x)
+        private float? NearestConnectorToX(float x) => NearestAnchorToX(x, CarriageAnchorKind.Connector);
+
+        /// <summary>The anchor of that kind nearest to <paramref name="x"/> in any car (Chú Chương's way in and out on day 3).</summary>
+        private float? NearestAnchorToX(float x, CarriageAnchorKind kind)
         {
             if (_train == null)
             {
@@ -649,7 +889,7 @@ namespace CongQuaExpress.Systems
 
                 foreach (CarriageAnchor anchor in carriage.GetAnchors())
                 {
-                    if (anchor.Kind == CarriageAnchorKind.Connector && (!best.HasValue || Mathf.Abs(anchor.Position.x - x) < Mathf.Abs(best.Value - x)))
+                    if (anchor.Kind == kind && (!best.HasValue || Mathf.Abs(anchor.Position.x - x) < Mathf.Abs(best.Value - x)))
                     {
                         best = anchor.Position.x;
                     }
