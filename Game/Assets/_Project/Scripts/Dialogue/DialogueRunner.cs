@@ -77,6 +77,12 @@ namespace CongQuaExpress.Dialogue
 
         public bool IsRunning => _dialogue != null;
 
+        /// <summary>
+        /// Extra choice visibility rule checked after the choice's condition (the host hides Investigate choices until the skill is
+        /// unlocked, <see cref="InvestigateUnlock"/>). Null = every choice whose condition holds is shown.
+        /// </summary>
+        public Func<DialogueChoice, bool> ChoiceFilter { get; set; }
+
         /// <summary>The running dialogue's ID, or <c>default</c> when idle (debug / tests).</summary>
         public DialogueId CurrentDialogueId => _dialogue?.Id ?? default;
 
@@ -167,7 +173,7 @@ namespace CongQuaExpress.Dialogue
             _visibleChoices.Clear();
             foreach (DialogueChoice choice in node.Choices)
             {
-                if (_conditions.Evaluate(choice.Condition))
+                if (_conditions.Evaluate(choice.Condition) && (ChoiceFilter == null || ChoiceFilter(choice)))
                 {
                     _visibleChoices.Add(choice);
                 }

@@ -395,6 +395,16 @@ PROPOSED (Claude), please confirm or change after playing it:
 5. Later: what the reward and the punishment are and the end-of-day system result window (ST-05, GD-17).
 - **Affects:** the start of Day 1. **Blocks:** nothing.
 
+### ST-24: Investigate unlock window (DL-557) — **Open (new, 2026-12-10)**
+
+PROPOSED (Claude), please confirm or change:
+1. The window opens with the same error sound and glitch as the opening scene (DL-530); the "Bỏ qua" button also unlocks the skill.
+2. The unlock is not stored as a story flag: day 2+ is always unlocked, and on day 1 it is unlocked once Báo's event is over even if the window never played (e.g. his event failed).
+3. DL-558 hint: yellow pulsing ring + "Bấm vào đây / để Investigate" on a dark plate above the icon; it stays on every Investigate icon
+   until the first Investigate (also on other NPCs if the player skips it at Báo); placeholder look until real art.
+4. DL-559 guide window: shown only on day 1 (not again after a day change); its 2 pages of wording.
+- **Affects:** Day 1 start, Báo's scene. **Blocks:** nothing.
+
 ### ST-23: 9-station day and Day End (DL-534) — **Open (new, 2026-12-09)**
 
 PROPOSED (Claude), please confirm or change:

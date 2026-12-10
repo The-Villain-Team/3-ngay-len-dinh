@@ -42,6 +42,37 @@ namespace CongQuaExpress.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator BaoFirstLine_ThenTheSystemWindowUnlocksInvestigate_ThenHisChoicesOfferIt()
+        {
+            yield return StartScene();
+            Assert.That(Story.InvestigateUnlock.IsUnlocked, Is.False, "Investigate is locked at the start of day 1");
+
+            Object.FindAnyObjectByType<StationArrivalStub>().Fire();
+            yield return Frames(4);
+            yield return WaitUntil(() => Story.Runner.CurrentDialogueId == BaoEventFlow.IntroDialogue, "Báo's first line");
+            yield return AdvanceUntilClosed();
+            yield return WaitUntil(() => Story.InvestigateUnlock.IsPlaying, "the system window after Báo's first line", 5f);
+            Assert.That(Story.BaoEvent.Step, Is.EqualTo(BaoEventStep.SkillUnlock));
+            yield return Frames(10);
+            Assert.That(Dialogue.IsShowing, Is.False, "Báo's choices wait for the window");
+
+            Story.InvestigateUnlock.Skip();
+            Assert.That(Story.InvestigateUnlock.IsUnlocked, Is.True);
+            yield return AdvanceUntilChoice(RefuseBao);
+            Assert.That(Choices, Does.Contain("Investigate"), "the unlocked skill is offered in Báo's choices");
+            Assert.That(Dialogue.IsInvestigateHintShowing, Is.True, "DL-558: the magnifier carries the 'click here' hint");
+
+            // DL-559: the first Investigate opens the system guide window instead of the Focus View banner.
+            Story.InvestigateGuide.Enabled = true;
+            yield return Choose("Investigate");
+            yield return WaitUntil(() => Story.InvestigateGuide.IsPlaying, "the Investigate guide window", 5f);
+            Assert.That(Focus.IsShowing, Is.True);
+            Assert.That(Focus.IsTutorialShowing, Is.False, "no banner over the character");
+            Story.InvestigateGuide.Skip();
+            Assert.That(GameState.GameState.CurrentMode, Is.EqualTo(GameMode.FocusView));
+        }
+
+        [UnityTest]
         public IEnumerator RefuseBao_QuanStopsRightOfThePlayer_ThenTheGirlOffersInvestigate_AndNeverMindEndsIt()
         {
             yield return StartScene();
@@ -162,6 +193,8 @@ namespace CongQuaExpress.Tests.PlayMode
             yield return StartScene();
             // Keep Báo away: this test is about the girl's Investigate only.
             Object.FindAnyObjectByType<StationArrivalStub>().enabled = false;
+            Assert.That(Story.InvestigateUnlock.TryPlay(null), Is.True, "Investigate is locked before Báo");
+            Story.InvestigateUnlock.Skip(); // without Báo, unlock it the way his scene does
             int limit = Story.InvestigateBudget.Limit;
             Assert.That(limit, Is.GreaterThan(0), "a limited daily budget (DL-495)");
 

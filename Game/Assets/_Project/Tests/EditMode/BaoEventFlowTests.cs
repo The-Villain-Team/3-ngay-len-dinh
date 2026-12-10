@@ -203,6 +203,139 @@ namespace CongQuaExpress.Tests.EditMode
             }));
         }
 
+        // ---------- Investigate unlock (user 2026-12-10) ----------
+
+        [Test]
+        public void AfterIntro_TheUnlockWindowPlays_ThenTheChoicesOfferInvestigate()
+        {
+            var window = new FakeSystemView();
+            using (var unlock = new InvestigateUnlock(_gameState, window, 5, null, _investigate))
+            {
+                _runner.ChoiceFilter = unlock.IsChoiceAvailable;
+                _flow.AfterIntro = unlock.TryPlay;
+                Assert.That(unlock.IsUnlocked, Is.False);
+
+                ReachIntro();
+                Advance();
+                Tick();
+                Assert.That(_flow.Step, Is.EqualTo(BaoEventStep.SkillUnlock));
+                Assert.That(unlock.IsPlaying, Is.True, "the system window follows Báo's first line");
+                Assert.That(_gameState.CurrentMode, Is.EqualTo(GameMode.Cutscene));
+                Assert.That(window.Steps.Where(st => st.Kind == OpeningSystemStepKind.Window).Select(st => st.Text).Last(),
+                    Does.Contain("Giới hạn: 5 lượt mỗi ngày.").And.Contain("kính lúp"));
+                Assert.That(window.Steps[0].Kind, Is.EqualTo(OpeningSystemStepKind.QuickChime), "a quick chime, no start delay");
+                Assert.That(unlock.HintWanted, Is.False, "no hint before the window ends");
+                Tick();
+                Assert.That(_runner.IsRunning, Is.False, "the request waits for the window");
+
+                window.Finish(false);
+                Assert.That(unlock.IsUnlocked, Is.True);
+                Tick();
+                Assert.That(_runner.CurrentDialogueId, Is.EqualTo(BaoEventFlow.RequestDialogue));
+                Assert.That(_view.Choices.Last(), Does.Contain("Investigate"));
+                Assert.That(unlock.TryPlay(() => Assert.Fail("no second window")), Is.False, "the window plays once");
+                Assert.That(unlock.HintWanted, Is.True, "DL-558: the icon is marked until the first Investigate");
+
+                Choose(_view.Choices.Last().ToList().IndexOf("Investigate"));
+                Tick();
+                Assert.That(_investigate.IsActive, Is.True);
+                Assert.That(unlock.HintWanted, Is.False, "the first Investigate ends the hint");
+            }
+        }
+
+        [Test]
+        public void WhileLocked_InvestigateChoicesAreHidden_OtherChoicesStay()
+        {
+            var window = new FakeSystemView();
+            using (var unlock = new InvestigateUnlock(_gameState, window, 5))
+            {
+                _runner.ChoiceFilter = unlock.IsChoiceAvailable;
+                ReachChoices(); // no AfterIntro hook: the request follows at once, still locked
+
+                Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Được thôi...", "Không, tôi cũng mệt mà.", "Khoảng cách chạy?" }));
+            }
+        }
+
+        [Test]
+        public void UnlockedAnyway_NoWindow_AndSkipAlsoUnlocks()
+        {
+            bool dayTwo = true;
+            var window = new FakeSystemView();
+            using (var unlock = new InvestigateUnlock(_gameState, window, 5, () => dayTwo))
+            {
+                Assert.That(unlock.TryPlay(() => { }), Is.False, "day 2+: already unlocked");
+                dayTwo = false;
+                int calls = 0;
+                Assert.That(unlock.TryPlay(() => calls++), Is.True);
+                Assert.That(unlock.Skip(), Is.True);
+                Assert.That(unlock.IsUnlocked, Is.True);
+                Assert.That(calls, Is.EqualTo(1));
+                Assert.That(_gameState.CurrentMode, Is.EqualTo(GameMode.Gameplay), "the window releases its Cutscene mode");
+            }
+
+            Assert.That(InvestigateUnlock.Script(-1).Any(st => st.Text.Contains("Giới hạn")), Is.False, "no limit line when unlimited");
+        }
+
+        // ---------- Investigate guide (DL-559) ----------
+
+        [Test]
+        public void Guide_OpensShortlyAfterTheFirstInvestigate_HoldsCutscene_AndPlaysOnce()
+        {
+            var window = new FakeSystemView();
+            using (var guide = new InvestigateGuide(_gameState, window, _investigate))
+            {
+                Assert.That(_investigate.Start(Bao), Is.True);
+                Assert.That(guide.IsPending, Is.True);
+                guide.Tick(InvestigateGuide.StartDelaySeconds * 0.5f);
+                Assert.That(guide.IsPlaying, Is.False, "waits for the Focus View backdrop");
+                guide.Tick(InvestigateGuide.StartDelaySeconds);
+                Assert.That(guide.IsPlaying, Is.True);
+                Assert.That(_gameState.CurrentMode, Is.EqualTo(GameMode.Cutscene), "over the Focus View");
+                Assert.That(window.Steps[0].Kind, Is.EqualTo(OpeningSystemStepKind.QuickChime));
+                Assert.That(string.Join(" ", window.Steps.Select(st => st.Text)), Does.Contain("Di chuột").And.Contain("Giữ chuột trái"));
+
+                window.Finish(false);
+                Assert.That(guide.IsPlaying, Is.False);
+                Assert.That(_gameState.CurrentMode, Is.EqualTo(GameMode.FocusView), "back to the Investigate screen");
+
+                _investigate.Exit();
+                _investigate.Start(Bao);
+                Assert.That(guide.IsPending, Is.False, "plays once per run");
+            }
+        }
+
+        [Test]
+        public void Guide_LeavingBeforeTheDelay_TriesAgainNextTime_AndDisabledNeverStarts()
+        {
+            var window = new FakeSystemView();
+            using (var guide = new InvestigateGuide(_gameState, window, _investigate))
+            {
+                _investigate.Start(Bao);
+                _investigate.Exit();
+                guide.Tick(1f);
+                Assert.That(guide.IsPlaying, Is.False);
+                Assert.That(guide.HasPlayed, Is.False);
+
+                guide.Enabled = false;
+                _investigate.Start(Bao);
+                Assert.That(guide.IsPending, Is.False);
+                _investigate.Exit();
+
+                guide.Enabled = true;
+                _investigate.Start(Bao);
+                guide.Tick(1f);
+                Assert.That(guide.IsPlaying, Is.True, "the next Investigate shows it");
+                guide.Skip();
+            }
+
+            using (var dayTwo = new InvestigateGuide(_gameState, new FakeSystemView(), _investigate, () => false))
+            {
+                _investigate.Exit();
+                _investigate.Start(Bao);
+                Assert.That(dayTwo.IsPending, Is.False, "shouldPlay false (day 2+)");
+            }
+        }
+
         // ---------- Branch A: give the seat ----------
 
         [Test]
@@ -526,6 +659,23 @@ namespace CongQuaExpress.Tests.EditMode
                 IsShowing = false;
                 Closed?.Invoke();
             }
+        }
+
+        private sealed class FakeSystemView : IOpeningSystemView
+        {
+            private Action<bool> _finished;
+
+            public IReadOnlyList<OpeningSystemStep> Steps { get; private set; } = Array.Empty<OpeningSystemStep>();
+
+            public void Play(IReadOnlyList<OpeningSystemStep> steps, Action<bool> finished)
+            {
+                Steps = steps;
+                _finished = finished;
+            }
+
+            public void Stop() { }
+
+            public void Finish(bool skipped) => _finished?.Invoke(skipped);
         }
 
         private sealed class RecordingView : IDialogueView
