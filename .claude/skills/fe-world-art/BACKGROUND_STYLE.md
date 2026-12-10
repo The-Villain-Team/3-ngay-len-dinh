@@ -5,10 +5,10 @@
 > **Khác các thành phần trước:** Backgrounds là thành phần mà **giờ trong ngày ảnh hưởng mạnh nhất** (bầu trời tự mang ánh sáng) và **có thể chuyển động** (cuộn parallax). Cả hai còn mở nên có nhiều đề xuất mặc định chờ Art Lead duyệt (Phần 3, thẻ `[CHỜ-QUYẾT]`).
 > Các cổng là điểm khởi đầu; Art Lead chốt sau khi đặt thử panorama M3 vào Unity.
 >
-> **ChatGPT vẽ (DL-532, DL-533, DL-534; 2026-12-03).** Claude viết prompt, chấm ảnh, xin sửa, hậu kỳ PNG và gắn Unity. Mẫu thử đạt: **M3** trong
+> **ChatGPT vẽ (DL-539, DL-540, DL-541; 2026-12-03).** Claude viết prompt, chấm ảnh, xin sửa, hậu kỳ PNG và gắn Unity. Mẫu thử đạt: **M3** trong
 > `fe-common/PROMPT_EXAMPLES.md` (một panorama liền ngoài cửa sổ). Quy trình: **§2.0**. Mặc định cho Prototype 1 là **một panorama liền** (khớp đề xuất Q2
 > "gắn theo màn hình, không cuộn"); tách lớp (§1.2) chỉ làm khi user chốt có cuộn parallax, và **chưa thử** với ChatGPT.
-> Phần dự phòng "Claude tự vẽ SVG" (bước vẽ/đo, `data-part`, mask REF, IoU/ΔE, công cụ đo) **đã bỏ 2026-12-03** theo user (DL-534); xem lịch sử Git nếu cần.
+> Phần dự phòng "Claude tự vẽ SVG" (bước vẽ/đo, `data-part`, mask REF, IoU/ΔE, công cụ đo) **đã bỏ 2026-12-03** theo user (DL-541); xem lịch sử Git nếu cần.
 > Số mục bị bỏ để trống, không đánh số lại (§1.14, §2.2, §2.3, §2.5, BB8).
 
 ## Bản đồ file
@@ -50,7 +50,7 @@ Thấy mã màu hay toạ độ của một cảnh lọt vào tầng A/B → chu
 
 ## Nguyên tắc nền
 
-1. **REF là khuôn phong cách (DL-533); số đo REF1 không phải quy tắc.** REF1 chỉ lộ cảnh ngoài qua khoảng 3 ô (2 cửa sổ và 1 ô kính cửa), ở một thời điểm (14:32). Số đo và mô tả: `BACKGROUND_LOG.md`, không dùng làm quy tắc (bẫy BB9).
+1. **REF là khuôn phong cách (DL-540); số đo REF1 không phải quy tắc.** REF1 chỉ lộ cảnh ngoài qua khoảng 3 ô (2 cửa sổ và 1 ô kính cửa), ở một thời điểm (14:32). Số đo và mô tả: `BACKGROUND_LOG.md`, không dùng làm quy tắc (bẫy BB9).
 2. **Hai nguồn sự thật:** REF quyết định hình/màu; game (prefab, scene, camera) quyết định kích thước cửa sổ, vị trí, độ phủ cần vẽ. REF1 và prefab **không khớp** về kích thước và độ cao cửa sổ (`BACKGROUND_LOG.md` §3): lấy kích thước từ game.
 3. **Cảnh ngoài là một "thế giới" riêng sau cửa sổ,** không phải một phần của toa. Chia lớp theo độ sâu; vẽ rộng hơn lỗ cửa sổ (có lề); thấy qua lỗ như một **toàn cảnh liền** chứ không phải mỗi cửa sổ một tranh.
 4. **Bầu trời là ngoại lệ có kiểm soát của quy tắc "không nướng ánh sáng".** Trời tự mang giờ trong ngày. Khi có tách lớp: **tách thành lớp riêng** để đổi sau.
@@ -280,7 +280,7 @@ Thứ tự: **§2.0** → §2.1 (hiện trạng game) → hậu kỳ `SKILL.md` 
 ## 2.0 Quy trình với ChatGPT (mẫu M3)
 
 1. **Đọc game** (§2.1): kích thước và dải y cửa sổ, camera, cách đặt đã chốt (Q2). Tính độ rộng cần (§1.3).
-2. **Kê nội dung:** lấy từ template `templates/BACKGROUND_TEMPLATE.md` user đã điền (hỏi trước, DL-535), bổ sung bằng cảnh trong REF (trời, mây, nhà, cầu, sông, thuyền, cây) hoặc cảnh khác **theo GDD/user**.
+2. **Kê nội dung:** lấy từ template `templates/BACKGROUND_TEMPLATE.md` user đã điền (hỏi trước, DL-542), bổ sung bằng cảnh trong REF (trời, mây, nhà, cầu, sông, thuyền, cây) hoặc cảnh khác **theo GDD/user**.
    **Cảnh không có trong REF** (đêm, bình minh, hoàng hôn, mưa; sân ga; cầu/hầm; phía kia thành toa; đoạn tuyến khác; cảnh nhìn gần ở điểm nhìn ra cửa sổ):
    **không tự bịa chi tiết nhận diện** (nhất là từng ga). Hỏi user (Art Lead) ảnh tham chiếu hoặc mô tả; kiểm GDD, `Data/`, prefab. Không có mô tả cảnh ga thì
    **dừng và hỏi**. Có mô tả: ghi nguồn vào gói prompt; nếu hướng chưa rõ, xin ChatGPT 2–3 hướng (bố cục, tông) để user chọn *(đề xuất)*; giờ khác chỉ đổi trời và màu,

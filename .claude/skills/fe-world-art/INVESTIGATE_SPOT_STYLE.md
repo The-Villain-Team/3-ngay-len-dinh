@@ -1,6 +1,6 @@
 # Investigate Spot (đặc điểm điều tra + màn cận cảnh, đồ họa B): trạng thái và việc cần chốt
 
-> Phần 3 trong 3 phần của thành phần **Investigate** (Character · Background · **Spot**): bản đồ ở `SKILL.md` §7.0. Trạng thái 2026-12-05 (DL-536):
+> Phần 3 trong 3 phần của thành phần **Investigate** (Character · Background · **Spot**): bản đồ ở `SKILL.md` §7.0. Trạng thái 2026-12-05 (DL-543):
 > **mới là khung quản lý, CHƯA có quy tắc cứng cho đồ họa B, chưa có prompt cận cảnh B.** User dự kiến **gộp** phần InvestigateSpots cũ (`INVESTIGATE_STYLE.md`) vào thành phần Investigate
 > (PROPOSED, chưa làm: file cũ vẫn nguyên và vẫn là nguồn dữ liệu).
 > Đọc kèm: `INVESTIGATE_CHARACTER_STYLE.md` (đồ họa B), `INVESTIGATE_STYLE.md` (dữ liệu JSON, cùng độ nổi, `region`, kiểm kê), `INVESTIGATE_LOG.md` (25 điểm từ JSON).
@@ -26,4 +26,4 @@ nhân vật A → điều tra → **màn tổng B** (các đặc điểm điều
 | SP7 | Điểm điều tra không phải đồ vật trên người (trang phục, dấu vết, vật cầm/trong túi) ở B | Chưa thử; `INVESTIGATE_STYLE.md` §1.2 liệt kê nhóm |
 
 ## Việc kế tiếp
-(Background đã chốt DL-537, 2026-12-05; ghi chú bàn giao: `fe-experiment\work\investigate_style\SESSION_NOTE_2026-12-05_part2.md`.) Soạn prompt cận cảnh B cho 1 điểm của Báo (đồng hồ/tracker, băng dán, trang phục, cùng bố cục) → user chốt → viết quy tắc, khung prompt, bảng chấm vào file này → quyết SP4 (code/UI) và SP6 (gộp tài liệu).
+(Background đã chốt DL-544, 2026-12-05; ghi chú bàn giao: `fe-experiment\work\investigate_style\SESSION_NOTE_2026-12-05_part2.md`.) Soạn prompt cận cảnh B cho 1 điểm của Báo (đồng hồ/tracker, băng dán, trang phục, cùng bố cục) → user chốt → viết quy tắc, khung prompt, bảng chấm vào file này → quyết SP4 (code/UI) và SP6 (gộp tài liệu).

@@ -1,7 +1,7 @@
 # InvestigateBackground_REF: nền investigate (đồ họa B) của Báo, ảnh mốc STYLE nền
 
 - **Trạng thái:** user duyệt 2026-12-05 là **art style nền investigate bắt buộc giữ** ("hợp và đồng bộ với nhân vật B, không dìm nhân vật"; tốt nhất trong các vòng thử).
-  Ảnh mốc cho **cách vẽ** (nét, gạch, bộ màu A dịu đi, độ chi tiết) (DL-537), **không phải mẫu nội dung/bố cục**: nền của mỗi nhân vật tùy vị trí, dáng, bối cảnh của họ
+  Ảnh mốc cho **cách vẽ** (nét, gạch, bộ màu A dịu đi, độ chi tiết) (DL-544), **không phải mẫu nội dung/bố cục**: nền của mỗi nhân vật tùy vị trí, dáng, bối cảnh của họ
   lúc bị investigate; cửa sổ + ghế băng + tay nắm ở đây là bối cảnh riêng của Báo (user 2026-12-05). **Khung chốt = Zoom 2** (user 2026-12-05): cắt ảnh này `x = 0…884` (Báo vào giữa, ~4:7);
   ảnh nền trống cùng khung: `InvestigateBackground_Empty_REF.png`.
 - **Ảnh:** `InvestigateBackground_REF.png` (ChatGPT, 1024×1536, chưa hậu kỳ; Báo lệch trái, tâm ~43%). Nháp và các mức zoom: `fe-experiment\work\investigate_style\bg_levels\`.

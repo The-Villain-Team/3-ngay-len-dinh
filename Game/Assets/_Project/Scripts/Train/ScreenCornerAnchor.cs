@@ -4,7 +4,7 @@ namespace CongQuaExpress.Train
 {
     /// <summary>
     /// Visual only: keeps a camera-child decoration (the screen-corner leaves) at a fixed distance from a screen corner, whatever
-    /// the aspect ratio and orthographic size (wider screens see more of the train, DL-539, so a fixed local x would drift
+    /// the aspect ratio and orthographic size (wider screens see more of the train, DL-546, so a fixed local x would drift
     /// away from the edge). The parent must be the orthographic camera.
     /// </summary>
     [DefaultExecutionOrder(1000)]

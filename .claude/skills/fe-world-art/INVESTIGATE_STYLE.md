@@ -6,12 +6,12 @@
 > Mọi tên, câu thoại trong JSON có chữ `[PLACEHOLDER]` là **chưa chốt** (Ngày 3), không coi là nội dung cuối.
 > Phần lớn câu mở có đề xuất mặc định chờ Art Lead duyệt (Phần 3, thẻ `[CHỜ-QUYẾT]`). Các ngưỡng là điểm khởi đầu.
 >
-> **Cập nhật 2026-12-03 (DL-532, DL-533): ChatGPT vẽ.** Hai tầng art đều đã có mẫu thử đạt trong `fe-common/PROMPT_EXAMPLES.md`:
+> **Cập nhật 2026-12-03 (DL-539, DL-540): ChatGPT vẽ.** Hai tầng art đều đã có mẫu thử đạt trong `fe-common/PROMPT_EXAMPLES.md`:
 > **tầng thế giới** = chi tiết nằm trong thẻ nhân vật của bảng thiết kế (**M1**, đồng hồ + băng keo của Báo); **tầng cận cảnh** = ảnh cận cảnh vuông (**M2**, đồng hồ).
 > Quy trình hiện tại: **§2.0**. Phần dự phòng "Claude tự vẽ SVG" (`data-part`, công cụ đo, các bước phác/vẽ SVG, cổng thay thế, blur nhóm)
-> đã **bỏ ngày 2026-12-03** theo user (DL-534); bản cũ còn trong lịch sử Git. Các số mục bị bỏ để trống, không đánh số lại.
+> đã **bỏ ngày 2026-12-03** theo user (DL-541); bản cũ còn trong lịch sử Git. Các số mục bị bỏ để trống, không đánh số lại.
 
-> **Cập nhật 2026-12-05 (DL-536): màn investigate dùng đồ họa B** (ink graphic novel, semi-realistic). Nhân vật ở màn investigate tổng: `INVESTIGATE_CHARACTER_STYLE.md`.
+> **Cập nhật 2026-12-05 (DL-543): màn investigate dùng đồ họa B** (ink graphic novel, semi-realistic). Nhân vật ở màn investigate tổng: `INVESTIGATE_CHARACTER_STYLE.md`.
 > File này vẫn là nguồn cho **dữ liệu** (Nguyên tắc nền, §1.3 cùng độ nổi, §1.4 món dùng chung, §1.7 vùng, Phần 2 kiểm kê JSON) và cho chi tiết trên **sprite A** trong toa.
 > §1.13 / M2 (ảnh cận cảnh đồ họa A) sẽ được thay bằng cận cảnh đồ họa B; dự kiến gộp file này vào thành phần Investigate (PROPOSED, chưa làm).
 
@@ -306,7 +306,7 @@ Nếu Art Lead đưa **ảnh tham chiếu cho một món**: đính ảnh đó v�
 Tóm tắt: **Lấy nguồn → Hồ sơ NPC → Kiểm kê chi tiết → (prompt và chấm theo §2.0) → Cổng → Sổ bẫy.** Bước 3–5 cũ (phác, vẽ SVG, cổng SVG) đã bỏ.
 
 ### Bước 0. Lấy nguồn
-- Hỏi user template `templates/INVESTIGATE_TEMPLATE.md` (DL-535): cảm nhận về từng món và về ảnh cận cảnh. **JSON vẫn là nguồn nội dung chính**; template mâu thuẫn JSON → báo user.
+- Hỏi user template `templates/INVESTIGATE_TEMPLATE.md` (DL-542): cảm nhận về từng món và về ảnh cận cảnh. **JSON vẫn là nguồn nội dung chính**; template mâu thuẫn JSON → báo user.
 - Đọc `Data/Investigate/<NPC>.json` và `NpcIds.cs`; liệt kê mọi điểm: `id`, `region`, `clue`, `info`, `thought`; đánh dấu **PLACEHOLDER**.
 - Kiểm tra `INVESTIGATE_LOG.md` §1 làm điểm xuất phát (phải đối chiếu lại JSON).
 

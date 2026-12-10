@@ -2,7 +2,7 @@
 
 > Mỗi nhân vật điều tra được (có `Data/Investigate/<ID>.json`) có **một file** ở thư mục này: đầu vào nhân vật B + pose + nền + **3 prompt**
 > (1 nhân vật có pose · 2 nền quanh nhân vật, không người · 3 ảnh ghép). Cấu trúc, quy tắc điền: `_TEMPLATE.md`. Quy tắc vẽ:
-> `.claude/skills/fe-world-art/INVESTIGATE_CHARACTER_STYLE.md`, `INVESTIGATE_BACKGROUND_STYLE.md` (DL-536, DL-537).
+> `.claude/skills/fe-world-art/INVESTIGATE_CHARACTER_STYLE.md`, `INVESTIGATE_BACKGROUND_STYLE.md` (DL-543, DL-544).
 > **Trước khi chạy prompt của một nhân vật:** đọc mục 0 "CHƯA CHỐT" của file đó **và** các câu chung G1–G7 dưới đây, **hỏi user**, sửa file theo câu trả lời, rồi mới đưa prompt.
 > Tạo 2026-12-05 (Claude điền đề xuất từ ảnh đã duyệt + mô tả trong game). **Chưa prompt nào được duyệt** ngoài phần của Báo đã ghi.
 

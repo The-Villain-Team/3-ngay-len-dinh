@@ -24,7 +24,7 @@ namespace CongQuaExpress.Tests.EditMode
         [TestCase(300f, 133.2f)]    // right end: view edge stops at 138.4
         public void Follow_WithEndMargin_ShowsTheEndWalls(float target, float expected)
         {
-            const float margin = 2.6f; // CameraConfig.EndMargin (DL-539 end-wall art)
+            const float margin = 2.6f; // CameraConfig.EndMargin (DL-546 end-wall art)
             Assert.That(CameraFollowMath.ClampCenterX(target, HalfWidth, 0f - margin, 135.8f + margin),
                 Is.EqualTo(expected).Within(1e-4f));
         }

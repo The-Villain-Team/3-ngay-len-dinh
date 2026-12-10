@@ -29,17 +29,17 @@
 | **DL-519:** Day End = final station, station time only (no Timer) | Decided, **not implemented** (user: keep code as is for now) |
 | Timer (dropped by DL-519), Day End, An Phú events, endings (P1-36 – P1-41), Main-scene integration (P1-45) | Not implemented |
 
-**Frontend:** ChatGPT draws, Claude prompts / evaluates / implements (DL-532 – DL-537; investigate graphic B: character DL-536, background DL-537); see `Documentation/Design/FRONTEND_GUIDE.md`.
-Style target: `ArtSource/_Reference/REF.png`. Train art, characters (DL-538 – DL-541) and **lighting pass 1 (DL-542, user: "fine for now",
-2026-12-08)** and the **Player walk (DL-543: 12 ChatGPT frames, 12 fps)** are in the test scenes, not yet committed.
+**Frontend:** ChatGPT draws, Claude prompts / evaluates / implements (DL-539 – DL-544; investigate graphic B: character DL-543, background DL-544); see `Documentation/Design/FRONTEND_GUIDE.md`.
+Style target: `ArtSource/_Reference/REF.png`. Train art, characters (DL-545 – DL-548) and **lighting pass 1 (DL-549, user: "fine for now",
+2026-12-08)** and the **Player walk (DL-550: 12 ChatGPT frames, 12 fps)** are in the test scenes, not yet committed.
 **Player walk approved by the user (round 13, 2026-12-08)**; lessons + fast pose-to-pose process for other characters in skill `fe-animation/WALK_CYCLE.md`.
-**Seated poses (DL-544, DL-545, 2026-12-09):** 25 sit sprites (Player, 12 story NPCs, 12 passengers) in `BaoEvent_Test` via `NpcSeatPose`;
+**Seated poses (DL-551, DL-552, 2026-12-09):** 25 sit sprites (Player, 12 story NPCs, 12 passengers) in `BaoEvent_Test` via `NpcSeatPose`;
 new `SeatSetup_Day3` (Chị Xuân + Bé Bi seated). Checked by script in Play Mode; **not yet played by the user**, not committed.
-**Carriage v2 (DL-546, 2026-12-09):** door-side wall panels 1.5 u (carriage 37.4 u, train 0 – 157.4) in all 3 test scenes; new panel + wall-kit
-art waiting for ChatGPT (`fe-experiment/work/train_v2/PROMPT_01–02.md`). **DL-547:** `CharacterDepthLane` (draw order by state + front lane when walking past).
+**Carriage v2 (DL-553, 2026-12-09):** door-side wall panels 1.5 u (carriage 37.4 u, train 0 – 157.4) in all 3 test scenes; new panel + wall-kit
+art waiting for ChatGPT (`fe-experiment/work/train_v2/PROMPT_01–02.md`). **DL-554:** `CharacterDepthLane` (draw order by state + front lane when walking past).
 New Quỳnh Anh / strap poses: template proposal waiting for the user (`train_v2/POSE_INPUT.md`). Not yet played by the user, not committed.
-**UI skin v1 (DL-548, 2026-12-09, branch `ui/implement`):** dialogue / choices / thought / confirm / toast / HUD (station + Merit chips) / new
-"Nói chuyện" hover hint restyled like REF, Nunito font; mockup approved by the user. **Round 2 (DL-549):** Focus View (clue chip no longer under the
+**UI skin v1 (DL-555, 2026-12-09, branch `ui/implement`):** dialogue / choices / thought / confirm / toast / HUD (station + Merit chips) / new
+"Nói chuyện" hover hint restyled like REF, Nunito font; mockup approved by the user. **Round 2 (DL-556):** Focus View (clue chip no longer under the
 thought), shape-following hover outline, "Ngày N" screen, UI fades. Play Mode checked by script; **not yet played by the user**, not committed.
 EditMode 595 pass, 1 fail not from this work (`ClockRepairTests.Flow_…` expects the old Anh Hưng choice "Để em thử"); PlayMode 7 pass / 1 flaky in the full run (passes alone) / 2 skipped.
 **Next FE step:** technical tests for the walk (EditMode + PlayMode, also whether 2D shadows follow animated frames), then the user commits.
@@ -62,7 +62,7 @@ EditMode 595 pass, 1 fail not from this work (`ClockRepairTests.Flow_…` expect
 - **ST-11:** update frozen §12 text for the daily budget; may the budget block story clues; reserve T1-09 for the girl?
 - **ST-10:** proposed station costs; "Có dịp gì quan trọng sao?" mapping; new ID strings.
 - **GD-17:** station time vs the real-time Timer and Day End. Older: ST-01, ST-09, GD-06, GD-09, GD-12.
-- **Known limitations:** seated pose (DL-545) only in `BaoEvent_Test`; Unity's trailing spaces in `.unity` / `.prefab` files.
+- **Known limitations:** seated pose (DL-552) only in `BaoEvent_Test`; Unity's trailing spaces in `.unity` / `.prefab` files.
 
 ## Next recommended task
 

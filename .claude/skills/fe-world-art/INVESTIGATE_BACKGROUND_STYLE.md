@@ -1,7 +1,7 @@
 # Investigate Background (nền sau nhân vật ở màn investigate, đồ họa B): quy tắc, quy trình, khung prompt, cổng kiểm tra
 
 > File phụ của `fe-world-art/SKILL.md` (Phần 7), **phần 2 trong 3 phần** của thành phần Investigate (Character · **Background** · Spot): bản đồ ở `SKILL.md` §7.0.
-> Trạng thái 2026-12-05 (**DL-537**):
+> Trạng thái 2026-12-05 (**DL-544**):
 > - **Art style nền CHỐT, bắt buộc giữ** (user). Ảnh mốc style: `ArtSource/_Reference/WorldArt/InvestigateBackground_REF.png` (Báo + nền) + `.prompt.md` (prompt v4 nguyên văn, lịch sử 4 vòng).
 >   Ảnh mốc lớp nền (không nhân vật, khung Zoom 2): `InvestigateBackground_Empty_REF.png` + `.prompt.md`.
 > - **Ảnh mốc chỉ dạy CÁCH VẼ** (nét, gạch, bộ màu dịu, độ chi tiết, cách làm nhân vật nổi), **không phải mẫu nội dung** (user 2026-12-05): nền của mỗi nhân vật

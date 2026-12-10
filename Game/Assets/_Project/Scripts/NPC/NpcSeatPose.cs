@@ -5,7 +5,7 @@ using UnityEngine;
 namespace CongQuaExpress.NPC
 {
     /// <summary>
-    /// Standing ↔ seated sprite swap for a story NPC (DL-544: a straight swap, no transition frames). The NPC counts as seated while
+    /// Standing ↔ seated sprite swap for a story NPC (DL-551: a straight swap, no transition frames). The NPC counts as seated while
     /// the seat registry has it in <see cref="SeatState.OccupiedByNpc"/> and it stands on that seat's anchor x (flows place seated
     /// NPCs there); otherwise it stands. The seated sprite's pivot is the sole on the floor, so the NPC keeps its floor position
     /// and lands on the cushion. The click box, the greybox hover outline and the head texts (<c>Label</c>, <c>AmbientLine</c>)

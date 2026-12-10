@@ -68,14 +68,14 @@ MonoBehaviour:
     _npc:
       _value: NPC_CHI_XUAN
     _status: 4
-    _source: 'User decision 2026-12-09 (DL-544): Chi Xuan + Be Bi sit side by side on day 3'
+    _source: 'User decision 2026-12-09 (DL-551): Chi Xuan + Be Bi sit side by side on day 3'
   - _seat:
       _value: T1-12
     _kind: 1
     _npc:
       _value: NPC_BE_BI
     _status: 4
-    _source: 'User decision 2026-12-09 (DL-544): Chi Xuan + Be Bi sit side by side on day 3'
+    _source: 'User decision 2026-12-09 (DL-551): Chi Xuan + Be Bi sit side by side on day 3'
   - _seat:
       _value: T2-01
     _kind: 0

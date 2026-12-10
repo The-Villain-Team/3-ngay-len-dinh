@@ -1,6 +1,6 @@
 # InvestigateBackground_Empty_REF: nền investigate trống (đồ họa B), ảnh mốc LỚP NỀN
 
-- **Trạng thái:** user duyệt 2026-12-05 làm **reference cho phần Investigate Background** (DL-537): đúng art style nền đã chốt (`InvestigateBackground_REF.png`), khung **Zoom 2**, **không nhân vật**. Chỉ là mẫu **cách vẽ** lớp nền; nội dung (chỗ Báo đứng) không áp cho nhân vật khác.
+- **Trạng thái:** user duyệt 2026-12-05 làm **reference cho phần Investigate Background** (DL-544): đúng art style nền đã chốt (`InvestigateBackground_REF.png`), khung **Zoom 2**, **không nhân vật**. Chỉ là mẫu **cách vẽ** lớp nền; nội dung (chỗ Báo đứng) không áp cho nhân vật khác.
 - **Ảnh:** `InvestigateBackground_Empty_REF.png` (ChatGPT, 951×1653 ≈ 4:7, chưa hậu kỳ). Bối cảnh: chỗ Báo đứng ở lối đi (tường cửa sổ, ghế băng đỏ + tựa kem, thanh vịn + 2 tay nắm, sàn).
 - **Cách tạo (đã chứng minh):** ảnh ghép Báo + nền (prompt v4, `InvestigateBackground_REF.prompt.md`) → cắt khung Zoom 2 cho Báo vào giữa (`x = 0…884` của ảnh 1024×1536) → **sửa ảnh**: xóa Báo, vẽ bù nền (prompt dưới).
 - **Quy tắc:** `.claude/skills/fe-world-art/INVESTIGATE_BACKGROUND_STYLE.md`.

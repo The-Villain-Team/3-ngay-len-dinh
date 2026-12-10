@@ -38,7 +38,7 @@ namespace CongQuaExpress.UI
         [SerializeField] private Button _choiceTemplate;
         [SerializeField] private InputActionReference _advanceAction;
 
-        [Tooltip("Optional holder of the speaker name (UI skin, DL-548): hidden when a line has no speaker.")]
+        [Tooltip("Optional holder of the speaker name (UI skin, DL-555): hidden when a line has no speaker.")]
         [SerializeField] private GameObject _speakerTag;
 
         [Header("Investigate icon (DL-505, reference 1920 × 1080)")]
@@ -47,9 +47,9 @@ namespace CongQuaExpress.UI
         [SerializeField] private float _investigateIconSize = 88f;
         [Tooltip("Inset of the glyph inside the icon button, in reference pixels.")]
         [SerializeField] private float _investigateGlyphInset = 14f;
-        [Tooltip("Optional art (DL-548). Empty = the code-drawn placeholder magnifier, tinted like the choice text.")]
+        [Tooltip("Optional art (DL-555). Empty = the code-drawn placeholder magnifier, tinted like the choice text.")]
         [SerializeField] private Sprite _investigateGlyph;
-        [Tooltip("Optional background of the icon button (DL-548). Empty = the choice button's own background.")]
+        [Tooltip("Optional background of the icon button (DL-555). Empty = the choice button's own background.")]
         [SerializeField] private Sprite _investigateButton;
 
         private readonly List<Button> _choiceButtons = new List<Button>();

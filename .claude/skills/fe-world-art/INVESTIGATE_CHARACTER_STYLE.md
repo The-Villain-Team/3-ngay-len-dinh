@@ -1,13 +1,13 @@
 # Investigate Character (đồ họa B): phong cách, quy trình, khung prompt, cổng kiểm tra
 
-> File phụ của `fe-world-art/SKILL.md` (Phần 7). Trạng thái 2026-12-05 (DL-536):
+> File phụ của `fe-world-art/SKILL.md` (Phần 7). Trạng thái 2026-12-05 (DL-543):
 > - **Đồ họa B = ink graphic novel, mức semi-realistic** (team duyệt, CONFIRMED). Ảnh mốc: `ArtSource/_Reference/WorldArt/InvestigateCharacter_REF.png`
 >   (Báo, đồ họa B, user duyệt 2026-12-05); prompt đã đạt + đầu vào mẫu: `InvestigateCharacter_REF.prompt.md` cùng thư mục.
 > - **Bảng đầu vào riêng cho từng nhân vật** (`templates/INVESTIGATE_CHARACTER_TEMPLATE.md`): CONFIRMED (user); các ô là bản đầu (PROPOSED).
 > - **Đầu vào từng nhân vật** (bảng đầu vào đã điền + pose + nền + 3 prompt; mục 0 = điểm CHƯA CHỐT phải hỏi user trước): `ArtSource/WorldArt/Investigate/Inputs/<NPC_ID>.md`
 >   (`INDEX.md`, `_TEMPLATE.md`; user 2026-12-05). Bước 2 của §2.1 dùng file này thay cho `fe-experiment\work\inv_<npc>\INPUT.md`.
 > - Mới làm thật **một** nhân vật (Báo). Khung prompt §2.3 rút từ prompt đó: **chưa thử với nhân vật thứ hai**.
-> - Thành phần **Investigate** gồm **3 phần** (bảng ở `SKILL.md` §7.0): **1. Character** (file này) · **2. Background** (`INVESTIGATE_BACKGROUND_STYLE.md`, style chốt DL-537) ·
+> - Thành phần **Investigate** gồm **3 phần** (bảng ở `SKILL.md` §7.0): **1. Character** (file này) · **2. Background** (`INVESTIGATE_BACKGROUND_STYLE.md`, style chốt DL-544) ·
 >   **3. Spot** (`INVESTIGATE_SPOT_STYLE.md`, chưa làm). Q1 và Q2 ở Phần 3 dưới đây chuyển sang hai file đó; các Q khác dùng chung.
 
 ## Bản đồ file
@@ -169,7 +169,7 @@ If anything still differs from image 1's character design, I will ask you to red
 
 | # | Chủ đề | Hiện trạng | Cần chốt |
 |---|---|---|---|
-| Q1 | **Investigate Background** (chi tiết: `INVESTIGATE_BACKGROUND_STYLE.md`) | **Đã chốt (DL-537):** nền riêng theo bối cảnh thật quanh từng nhân vật, cùng nét/gạch với nhân vật, giữ bộ màu A làm dịu; nhân vật giữa, toàn thân, khung Zoom 2. Ảnh mốc: `InvestigateBackground_REF.png` | Còn mở ở file Background: ngoài cửa sổ, tách lớp, đặt trên màn 16:9, dáng ngồi |
+| Q1 | **Investigate Background** (chi tiết: `INVESTIGATE_BACKGROUND_STYLE.md`) | **Đã chốt (DL-544):** nền riêng theo bối cảnh thật quanh từng nhân vật, cùng nét/gạch với nhân vật, giữ bộ màu A làm dịu; nhân vật giữa, toàn thân, khung Zoom 2. Ảnh mốc: `InvestigateBackground_REF.png` | Còn mở ở file Background: ngoài cửa sổ, tách lớp, đặt trên màn 16:9, dáng ngồi |
 | Q2 | **Investigate Spot** (màn cận cảnh; chi tiết: `INVESTIGATE_SPOT_STYLE.md`) | Ảnh cận cảnh đã thử (M2) là đồ họa A. Theo luồng mới, cận cảnh dùng đồ họa B, chi tiết **hơn** màn tổng (Nguyên tắc nền 5). Chưa có prompt B | Soạn và thử prompt cận cảnh B; khi chốt, **gộp** phần InvestigateSpots (`INVESTIGATE_STYLE.md`) vào thành phần Investigate (user: "chắc sẽ gộp", PROPOSED) |
 | Q3 | **Code / UI** | Focus View hiện **sao chép sprite A** của NPC (`InvestigateStage`) và vẽ ô `region` theo tọa độ của NPC trong toa. Đồ họa B là **ảnh khác** (khác tỉ lệ, khung) nên cần cách hiển thị mới và tọa độ ô sáng riêng cho ảnh B | Cần user duyệt thay đổi code/UI và cách đặt vùng; Frontend không tự sửa JSON/code |
 | Q4 | Pose, animation, juice của màn investigate | Chưa bàn (user: Character "sẽ xây kĩ hơn") | Dáng riêng? chuyển động vào/ra? hiệu ứng chuyển A ↔ B? (`fe-animation`, `fe-lighting-fx`) |

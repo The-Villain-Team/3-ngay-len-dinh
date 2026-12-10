@@ -8,7 +8,7 @@ using UnityEngine.UI;
 namespace CongQuaExpress.UI
 {
     /// <summary>
-    /// Corner HUD (DL-504, PROPOSED; the full HUD is P1-42; skin DL-548): two rounded chips in the top-right corner like the REF image —
+    /// Corner HUD (DL-504, PROPOSED; the full HUD is P1-42; skin DL-555): two rounded chips in the top-right corner like the REF image —
     /// the current station ("GA n / N" + name) and the daily Merit total — with a short "+N / -N Công đức" chip whenever Merit changes.
     /// Display only, no gameplay logic. Builds its own child objects at start, so the only set-up is this component under a Canvas;
     /// sprites and fonts are optional (empty = plain coloured boxes). Missing references are looked up in the scene (story host,
@@ -27,7 +27,7 @@ namespace CongQuaExpress.UI
         [SerializeField] private GameStateHost _gameStateHost;
         [SerializeField] private TMP_FontAsset _font;
 
-        [Header("Skin (DL-548; all optional)")]
+        [Header("Skin (DL-555; all optional)")]
         [Tooltip("9-slice chip background; its transparent shadow margin is _spritePadding on every side.")]
         [SerializeField] private Sprite _chipSprite;
         [Tooltip("9-slice background of a gain popup (a loss popup uses the chip sprite).")]

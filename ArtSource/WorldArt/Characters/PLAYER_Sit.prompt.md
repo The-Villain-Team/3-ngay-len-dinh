@@ -1,6 +1,6 @@
 # PLAYER_Sit: dáng ngồi chính diện của nhân vật chính
 
-- **Trạng thái:** user duyệt 2026-12-09 (vòng 3; nháp `fe-experiment\work\char_sit\GPT_Main_Sit*.png`). DL-544.
+- **Trạng thái:** user duyệt 2026-12-09 (vòng 3; nháp `fe-experiment\work\char_sit\GPT_Main_Sit*.png`). DL-551.
 - **Vòng 1:** ngồi 3/4 hướng trái → user muốn ngồi **chính diện**. **Vòng 2:** chính diện nhưng đùi phồng, viền balo lòi hai bên → thêm luật đùi tự nhiên + balo khuất. **Vòng 3:** đạt.
 - **Game:** `Frontend/WorldArt/Characters/PLAYER_Sit.png` (`tools\pack_sit.py`, PPU 361.6 theo tỉ lệ khung, pivot (0.5, sole)); gán `PlayerController._sittingSprite` trong `BaoEvent_Test`.
 

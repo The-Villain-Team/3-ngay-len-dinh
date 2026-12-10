@@ -4,10 +4,10 @@
 > hình dáng một nhân vật), thêm §1.6 (liền mạch và hợp lý), thêm Phần 3 (ánh sáng/animation chưa chốt), chuyển số liệu và kết quả
 > thử nghiệm từ REF1 sang `CHARACTER_LOG.md`. Các ngưỡng là điểm khởi đầu; Art Lead chốt sau vài nhân vật nữa.
 >
-> **Cập nhật 2026-12-03 (DL-532, DL-533): ChatGPT vẽ nhân vật.** Quy trình hiện tại là **Phần 2A** (theo mẫu M1 trong `fe-common/PROMPT_EXAMPLES.md`).
+> **Cập nhật 2026-12-03 (DL-539, DL-540): ChatGPT vẽ nhân vật.** Quy trình hiện tại là **Phần 2A** (theo mẫu M1 trong `fe-common/PROMPT_EXAMPLES.md`).
 > Phần 1 đã chỉnh theo REF và kết quả thử (§1.1, §1.2, §1.5); Phần 1 dùng để **soạn thẻ nhân vật và chấm ảnh**.
 >
-> **Cập nhật 2026-12-03 (DL-534, user duyệt): đã bỏ phần dự phòng SVG** (quy trình vẽ SVG, `data-part`/`data-light`, mask, cổng IoU/ΔE/onion,
+> **Cập nhật 2026-12-03 (DL-541, user duyệt): đã bỏ phần dự phòng SVG** (quy trình vẽ SVG, `data-part`/`data-light`, mask, cổng IoU/ΔE/onion,
 > công cụ đo, F26/F27/F30, T1, B10, B15, §1.8, §2.2, §2.3). Bản cũ nằm trong lịch sử Git. Mã và số mục còn lại giữ nguyên, chỗ trống là chỗ đã bỏ.
 >
 > **Cập nhật 2026-12-03 (làm thật nhân vật đầu tiên, Báo, 5 vòng; user yêu cầu tổng quát hoá):** thêm quy trình đề xuất template cho từng nhân vật (§2A.1 bước 0), hàng
@@ -99,7 +99,7 @@ giữ nguyên văn prompt mẫu M1 (Báo) làm ví dụ, không phải quy tắc
 
 | Thứ | Mốc | Ghi chú |
 |---|---|---|
-| Đầu | cả người ≈ **3.5–4 lần** chiều cao đầu (gồm tóc) — **theo REF**, không theo chữ "đầu không quá lớn" của ARTGUIDE (DL-533). Prompt: *NOT chibi-er than them, NOT taller and more realistic* | Ước lượng bằng mắt trên cô gái REF (~3.7) và bảng Báo M1 (~3.6), 2026-12-03; đo lại khi chốt. Mốc cũ "≈ 1/4" vẫn trong khoảng. Trẻ em, người cao tuổi, vóc dáng khác: xem §1.3 |
+| Đầu | cả người ≈ **3.5–4 lần** chiều cao đầu (gồm tóc) — **theo REF**, không theo chữ "đầu không quá lớn" của ARTGUIDE (DL-540). Prompt: *NOT chibi-er than them, NOT taller and more realistic* | Ước lượng bằng mắt trên cô gái REF (~3.7) và bảng Báo M1 (~3.6), 2026-12-03; đo lại khi chốt. Mốc cũ "≈ 1/4" vẫn trong khoảng. Trẻ em, người cao tuổi, vóc dáng khác: xem §1.3 |
 | Mắt | bán kính dọc ≈ 6.5–7%, ngang ≈ 3–3.5% chiều cao đầu | Quy đổi từ số đo REF1 |
 | Cổ (đoạn lộ) | ≈ 10–20% chiều cao đầu, hẹp hơn mặt nhiều | |
 | Tay | bề ngang ≈ 18–20% chiều cao đầu | Theo vóc dáng |
@@ -107,7 +107,7 @@ giữ nguyên văn prompt mẫu M1 (Báo) làm ví dụ, không phải quy tắc
 Chiều cao nhân vật (unit) và tỉ lệ đầu/thân/chân: **ghi trong brief của từng nhân vật** (§2.1 bước 0, §2.4). Chiều cao người lớn tham chiếu: xem `SKILL.md` §2.2.
 
 **Đầu và mặt**
-- Hướng nhìn mặc định: **3/4 như cô gái REF** (PROVISIONAL, DL-534); camera game vẫn nhìn ngang toa (side-view).
+- Hướng nhìn mặc định: **3/4 như cô gái REF** (PROVISIONAL, DL-541); camera game vẫn nhìn ngang toa (side-view).
 - Hình mặt cụ thể theo brief/REF. Cách vẽ mặc định của style khi nhìn nghiêng: mép trước gần thẳng, **hàm phía trước bo tròn**, góc sau bo nhỏ.
 
 **Cổ**
@@ -319,7 +319,7 @@ Vị trí "trước/sau" của tay, lọn tóc, dây đeo: **xem trên REF/brief
 
 ---
 
-# PHẦN 2A. LÀM VIỆC VỚI CHATGPT (quy trình hiện tại, DL-532)
+# PHẦN 2A. LÀM VIỆC VỚI CHATGPT (quy trình hiện tại, DL-539)
 
 *(Tầng B. Mẫu chuẩn: M1 trong `fe-common/PROMPT_EXAMPLES.md`. Cách soạn gói prompt, chấm KT/PC, prompt sửa, hậu kỳ: `fe-common/PROMPT_GUIDE.md`.)*
 
@@ -327,7 +327,7 @@ Vị trí "trước/sau" của tay, lọn tóc, dây đeo: **xem trên REF/brief
 
 **Lấy dữ liệu → Thẻ nhân vật → Ảnh tham chiếu → Bảng thiết kế (M1) → Chấm → User duyệt → Sprite từng dáng → Chấm → User duyệt → Hậu kỳ, gắn.**
 
-0. **Template đầu vào (DL-535):** hỏi user `templates/CHARACTER_TEMPLATE.md` (bảng thiết kế) hoặc `templates/CHARACTER_POSE_TEMPLATE.md` (dáng); là nguồn chính cho thẻ nhân vật.
+0. **Template đầu vào (DL-542):** hỏi user `templates/CHARACTER_TEMPLATE.md` (bảng thiết kế) hoặc `templates/CHARACTER_POSE_TEMPLATE.md` (dáng); là nguồn chính cho thẻ nhân vật.
    **Khi làm hàng loạt theo thứ tự `Documentation/Design/CHARACTERDOCS.docx` (user 2026-12-03):** Claude đọc mô tả nhân vật trong tài liệu + `Data/Investigate/<NPC>.json` + thoại,
    rồi **đề xuất bản template đã điền** (sáng tạo nhưng phải toát **vibe riêng** của nhân vật và khác các nhân vật khác; đánh dấu PROPOSED; nêu chỗ tài liệu và dữ liệu game lệch nhau; kèm vài câu hỏi chốt)
    → user góp ý/duyệt → mới soạn prompt. Chưa duyệt thì chưa viết prompt. Tài liệu `.docx` bị khoá khi đang mở trong Word: copy bằng `FileStream` (share ReadWrite) rồi đọc `word/document.xml`; bỏ qua đoạn lạ dán nhầm (tên website…).
@@ -337,7 +337,7 @@ Vị trí "trước/sau" của tay, lọn tóc, dây đeo: **xem trên REF/brief
 4. **Bảng thiết kế** theo M1: 3 góc nhìn trong một ảnh, nền xám nhạt phẳng (`PROMPT_GUIDE.md` §2.2-A). Đây là bước **khoá thiết kế**.
 5. **Chấm** (§2A.4) → SỬA/LOẠI thì prompt sửa; quá 3 vòng → hỏi user. Vòng mới do **user thêm yêu cầu** (đổi món, thêm chi tiết) không tính vào 3 vòng; mỗi vòng kế thừa prompt trước, chỉ thêm (`PROMPT_GUIDE.md` §0).
 6. **User duyệt bảng thiết kế** → lưu `ArtSource/WorldArt/Characters/<NPC_ID>_Sheet.png` + `.prompt.md` (đề xuất).
-7. **Sprite từng dáng** (`Stand`, `Sit`…): `PROMPT_GUIDE.md` §2.2-A2 (**chưa thử**), đính bảng thiết kế đã duyệt. Góc nhìn trong game: **3/4 như cô gái REF** (PROVISIONAL, DL-534; Phần 3).
+7. **Sprite từng dáng** (`Stand`, `Sit`…): `PROMPT_GUIDE.md` §2.2-A2 (**chưa thử**), đính bảng thiết kế đã duyệt. Góc nhìn trong game: **3/4 như cô gái REF** (PROVISIONAL, DL-541; Phần 3).
 8. Chấm, user duyệt, hậu kỳ (`SKILL.md` §2.3), gắn (`SKILL.md` §8.3).
 
 ## 2A.2 Thẻ nhân vật (khối nội dung trong prompt)
@@ -508,7 +508,7 @@ Quy tắc chung về ánh sáng và animation (ràng buộc tạm, định nghĩ
 2. Ảnh ChatGPT là một lớp liền; tách lớp (nếu animation cần) phải xin riêng.
 3. Vẽ đủ phần bị che (§1.6.1 nguyên tắc 3).
 4. Không tự tách layer, không xuất nhiều PNG cho một dáng, không đổi cây NPC trong scene khi chưa được duyệt. Hiện NPC trong scene chỉ có một `Body` (`SKILL.md` §8.3).
-5. **Góc nhìn sprite trong game:** **3/4 như cô gái REF** (PROVISIONAL, user 2026-12-03, DL-534). Còn `[CHỜ-QUYẾT]`: hướng mặt mặc định; xử lý chi tiết lệch bên khi `flipX`. Chốt ở lần thử sprite đầu tiên.
+5. **Góc nhìn sprite trong game:** **3/4 như cô gái REF** (PROVISIONAL, user 2026-12-03, DL-541). Còn `[CHỜ-QUYẾT]`: hướng mặt mặc định; xử lý chi tiết lệch bên khi `flipX`. Chốt ở lần thử sprite đầu tiên.
 
 **Các chỗ cần sửa khi chốt**
 

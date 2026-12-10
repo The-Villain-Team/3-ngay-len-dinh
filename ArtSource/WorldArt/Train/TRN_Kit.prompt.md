@@ -1,7 +1,7 @@
 # TRN_Kit — bảng kit chất liệu toa (user duyệt 2026-12-06)
 
 - **Ảnh:** `TRN_Kit.png` (ChatGPT, vòng 01, 1536×1024, chưa hậu kỳ). 6 mảnh: dải trần, dải tường trên (lavender + nẹp chàm đáy), khung cửa sổ có lỗ, tường trơn, tường dưới + chân tường, dải sàn.
-- **Đầu vào user:** template Train do Claude điền, user duyệt (DL-538). Ảnh đính: `ArtSource/_Reference/REF.png`.
+- **Đầu vào user:** template Train do Claude điền, user duyệt (DL-545). Ảnh đính: `ArtSource/_Reference/REF.png`.
 - **Vai trò:** chuẩn màu + chất liệu cho mọi lớp Train (và Seats / Foreground đi cùng). Mô-đun sau **đính ảnh này** làm ảnh tham chiếu.
 - **Quyết định màu (user):** giữ màu vòng 01 (nhạt, hơi xám hơn vùng bóng của REF). Vòng 02 dùng HEX đo từ REF vùng bóng ra **quá đậm**, bị loại.
 - **Bảng màu đo (trung bình 7×7 px):** trần trên #3F3D65 · trần dưới #645F81 · tường #746B8F · nẹp tường trên #48446C · khung cửa sổ #4C4870, viền ngoài #70678C · chân tường #49456C · gờ sàn #7D7496 · sàn #57527C · dải dưới sàn #46436C.

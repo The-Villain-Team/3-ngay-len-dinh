@@ -5,11 +5,11 @@ description: Animation for "3 Ngày lên đỉnh" — character pose swaps (stan
 
 # Frontend: Animation
 
-> Trạng thái: **đi bộ frame-by-frame có quy trình (DL-543; Player duyệt 2026-12-08, quy trình nhanh cho nhân vật mới PROPOSED): xem `WALK_CYCLE.md`.**
+> Trạng thái: **đi bộ frame-by-frame có quy trình (DL-550; Player duyệt 2026-12-08, quy trình nhanh cho nhân vật mới PROPOSED): xem `WALK_CYCLE.md`.**
 > Phần còn lại (đổi tư thế, chuyển động UI, parallax) vẫn là KHUNG.
 > Trước khi làm: đọc `.claude/skills/fe-common/SKILL.md`, `fe-common/PROMPT_GUIDE.md` và `Documentation/Design/FRONTEND_GUIDE.md` §1.1, §2–§4, §7.
 
-## Đầu vào từ user (DL-535)
+## Đầu vào từ user (DL-542)
 Trước khi làm, **hỏi user template** `templates/ANIMATION_TEMPLATE.md` (quy tắc: `fe-common/SKILL.md` mục "Đầu vào từ user").
 
 ## Phạm vi
@@ -17,7 +17,7 @@ Trước khi làm, **hỏi user template** `templates/ANIMATION_TEMPLATE.md` (qu
 
 ## Ai làm (FRONTEND_GUIDE §1.1)
 - **Claude (C):** đổi tư thế (Stand ↔ Sit), chuyển động nhẹ (nhún, tàu rung), chuyển động UI, cuộn parallax — cấu hình/Animator/tween; ảnh lấy từ WorldArt.
-- **Hoạt ảnh nhiều khung (đi bộ):** **frame-by-frame, ChatGPT vẽ toàn bộ khung** (DL-543); Claude viết prompt, kiểm bằng số, hậu kỳ
+- **Hoạt ảnh nhiều khung (đi bộ):** **frame-by-frame, ChatGPT vẽ toàn bộ khung** (DL-550); Claude viết prompt, kiểm bằng số, hậu kỳ
   (cắt, chuẩn cỡ, căn thân, chỉnh màu theo Stand), gắn vào `PlayerWalkAnimator`. Không rig, không ảnh dáng mẫu do Claude vẽ. Chi tiết: `WALK_CYCLE.md`.
 
 ## Tóm tắt đi bộ (đọc `WALK_CYCLE.md` §0, §3, §7 trước khi làm)

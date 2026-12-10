@@ -15,11 +15,11 @@ MonoBehaviour:
   _orthographicSize:
     _value: 3.45
     _status: 2
-    _source: 'DL-541: match REF framing (adult 2.9 u = 42% of the view height). Was 2.925 (DL-412, DL-423).'
+    _source: 'DL-548: match REF framing (adult 2.9 u = 42% of the view height). Was 2.925 (DL-412, DL-423).'
   _viewCenterY:
     _value: 2.14
     _status: 1
-    _source: 'DL-541: floor visible below the feet = 19% of the view, as in REF. Was 2.2 (half the ceiling height).'
+    _source: 'DL-548: floor visible below the feet = 19% of the view, as in REF. Was 2.2 (half the ceiling height).'
   _smoothTime:
     _value: 0.1
     _status: 1
@@ -27,4 +27,4 @@ MonoBehaviour:
   _endMargin:
     _value: 2.6
     _status: 2
-    _source: DL-539 (camera clamps at train ends) + end-wall art width 2.6 u (user 2026-12-07)
+    _source: DL-546 (camera clamps at train ends) + end-wall art width 2.6 u (user 2026-12-07)

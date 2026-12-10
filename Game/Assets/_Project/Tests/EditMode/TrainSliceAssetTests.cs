@@ -61,7 +61,7 @@ namespace CongQuaExpress.Tests.EditMode
             // 23 train-slice values + 3 Investigate values added by P1-30 (attempt budget, Focus View size and offset)
             // + 2 Investigate screen values added by P1-31 (NPC height share, NPC screen position)
             // − 11 Stamina values (stamina removed, DL-505)
-            // + 1 Camera EndMargin (end-wall art visible at the train ends, DL-539, 2026-12-07).
+            // + 1 Camera EndMargin (end-wall art visible at the train ends, DL-546, 2026-12-07).
             Assert.That(count, Is.EqualTo(18));
         }
 
@@ -74,7 +74,7 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(tuning.Player.StandUpSeconds.Value, Is.EqualTo(0.5f));
             Assert.That(tuning.Interaction.GetRange(false), Is.EqualTo(1.5f).Within(1e-5f));
             Assert.That(tuning.Interaction.GetRange(true), Is.EqualTo(3.4f).Within(1e-5f));
-            Assert.That(tuning.Camera.OrthographicSize.Value, Is.EqualTo(3.45f)); // DL-541 (was 2.925, DL-412)
+            Assert.That(tuning.Camera.OrthographicSize.Value, Is.EqualTo(3.45f)); // DL-548 (was 2.925, DL-412)
             Assert.That(tuning.Investigate.SpotHoldSeconds.Value, Is.EqualTo(0.4f));
             Assert.That(tuning.Timer.DurationSeconds.Value, Is.EqualTo(180f));
             Assert.That(tuning.Ui.ToastDurationSeconds, Is.EqualTo(1.2f));

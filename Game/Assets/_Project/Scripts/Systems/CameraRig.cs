@@ -10,7 +10,7 @@ namespace CongQuaExpress.Systems
     /// <item>Follow: horizontal only (DL-202); the centre x is clamped so the view never leaves the train's inner ends
     /// (<see cref="TrainLayout.MinX"/> … <see cref="TrainLayout.MaxX"/>), using the real aspect ratio. Size, centre height and
     /// smoothing come from <see cref="CameraConfig"/>. The clamp is widened by <see cref="CameraConfig.EndMargin"/> at both
-    /// ends so the end-wall art is visible (DL-539).</item>
+    /// ends so the end-wall art is visible (DL-546).</item>
     /// <item>Override: <see cref="Overrides"/> (<see cref="ICameraOverride"/>). The newest override is shown unclamped; when the
     /// last one is disposed the camera returns to the follow view, so it can never stay on a Focus/Ending view.</item>
     /// </list>

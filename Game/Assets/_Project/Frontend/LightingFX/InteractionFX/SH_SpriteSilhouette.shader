@@ -1,4 +1,4 @@
-// Flat-colour sprite silhouette for the hover outline (DL-549): draws the sprite's shape in the renderer colour (tint), ignoring the
+// Flat-colour sprite silhouette for the hover outline (DL-556): draws the sprite's shape in the renderer colour (tint), ignoring the
 // sprite's own colours. Unlit, so the outline keeps the same brightness in sun and shade. Used by Interaction/SpriteOutline, which
 // draws a few offset copies behind the character to form a soft rim.
 Shader "CongQuaExpress/Sprite/Silhouette"

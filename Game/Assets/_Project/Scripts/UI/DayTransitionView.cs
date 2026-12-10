@@ -136,7 +136,7 @@ namespace CongQuaExpress.UI
             _group.blocksRaycasts = false;
             _group.interactable = false;
 
-            // UI skin (DL-549): deep night indigo instead of pure black (art bible: no absolute black), off-white title, a short
+            // UI skin (DL-556): deep night indigo instead of pure black (art bible: no absolute black), off-white title, a short
             // warm amber rule and an amber subtitle.
             var black = new GameObject("Black", typeof(RectTransform));
             black.transform.SetParent(transform, false);

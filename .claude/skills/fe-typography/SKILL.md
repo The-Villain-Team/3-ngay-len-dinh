@@ -8,7 +8,7 @@ description: Fonts for "3 Ngày lên đỉnh" — Vietnamese-capable font files 
 > Trạng thái: **KHUNG — chưa có nội dung.** Sẽ được xây khi user (Art Lead) và Claude thử nghiệm loại này.
 > Trước khi làm: đọc `.claude/skills/fe-common/SKILL.md` và `Documentation/Design/FRONTEND_GUIDE.md` §1.1, §2–§4.
 
-## Đầu vào từ user (DL-535)
+## Đầu vào từ user (DL-542)
 Trước khi làm, **hỏi user template** `templates/TYPOGRAPHY_TEMPLATE.md` (quy tắc: `fe-common/SKILL.md` mục "Đầu vào từ user").
 
 ## Phạm vi

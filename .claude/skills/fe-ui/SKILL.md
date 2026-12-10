@@ -5,10 +5,10 @@ description: UI skinning for "3 Ngày lên đỉnh" — 9-slice UI kit, HUD, dia
 
 # Frontend: UI
 
-> Trạng thái: **UI skin v1 đã làm (DL-548, 2026-12-09)** — xem mục cuối. Vai trò theo workflow ChatGPT (DL-532) đã có; thông số chi tiết xây khi thử nghiệm.
+> Trạng thái: **UI skin v1 đã làm (DL-555, 2026-12-09)** — xem mục cuối. Vai trò theo workflow ChatGPT (DL-539) đã có; thông số chi tiết xây khi thử nghiệm.
 > Trước khi làm: đọc `.claude/skills/fe-common/SKILL.md`, `fe-common/PROMPT_GUIDE.md` và `Documentation/Design/FRONTEND_GUIDE.md` §1.1, §2–§4.
 
-## Đầu vào từ user (DL-535)
+## Đầu vào từ user (DL-542)
 Trước khi làm, **hỏi user template** (quy tắc: `fe-common/SKILL.md` mục "Đầu vào từ user"):
 - Màn hình / khối UI (mockup, 9-slice, bố cục HUD, hội thoại, suy nghĩ, toast, xác nhận, khung Focus View, PhotoMinigame, WorldText): `templates/UI_SCREEN_TEMPLATE.md`
 - Icon (minh họa và chức năng): `templates/UI_ICON_TEMPLATE.md`
@@ -37,7 +37,7 @@ Hud, icon kính lúp, PhotoMinigame, WorldText đang **vẽ bằng code** → xe
   trong Prototype 1). Không xin ChatGPT viết chữ thật; chữ là khối giữ chỗ (chữ do TextMeshPro vẽ).
 - Mockup chỉ là khuôn: không cắt mockup làm sprite.
 
-## UI skin v1 (DL-548, 2026-12-09) — đã làm, thông số PROPOSED
+## UI skin v1 (DL-555, 2026-12-09) — đã làm, thông số PROPOSED
 Lần này user cho tự do: **Claude tự điền template, tự vẽ mockup và kit** (không qua ChatGPT); mockup đặt lên ảnh chụp game → user duyệt → dựng.
 Hồ sơ: `fe-experiment\work\ui_kit\` (`INPUT.md`, `MOCKUP_0x.png`, `SESSION_NOTE.md`).
 
@@ -61,7 +61,7 @@ Nunito cao dòng hơn Liberation: ô chữ một dòng phải cao ≥ 1.35 × c�
 `GetComponent<T>() ?? AddComponent<T>()` hỏng với component Unity (null giả) trong script Editor. Toast / popup Công đức chỉ hiện ~1.5 s:
 muốn chụp thì tạm dừng Play Mode vài frame sau khi hiện.
 
-**Vòng 2 (DL-549):** FocusView (nền dim navy, cửa sổ panel, banner viên, "Lượt điều tra" + gợi ý thành chip trên cùng, **ô manh mối = chip
+**Vòng 2 (DL-556):** FocusView (nền dim navy, cửa sổ panel, banner viên, "Lượt điều tra" + gợi ý thành chip trên cùng, **ô manh mối = chip
 hổ phách cao 312 px trên đáy** để không bị bong bóng suy nghĩ đè); viền hover theo dáng sprite (`Interaction/SpriteOutline`, kem `#FFE9C4`,
 rộng 0.022 u, thở nhẹ; ghế giữ viền vẽ sẵn); màn "Ngày N" nền `#1B1F48`; `UI/UiFadeIn` (0.1–0.2 s, lựa chọn lần lượt 0.05 s) + `UI/UiBob` mũi tên.
 **Kiểm tra chồng lấn:** bong bóng suy nghĩ ở đáy (cao tới ~300 px) → không đặt chữ nào khác ở dải đáy khi suy nghĩ có thể hiện.

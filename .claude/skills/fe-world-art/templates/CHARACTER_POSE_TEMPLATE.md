@@ -28,5 +28,5 @@
 ---
 ## Dành cho Claude (user không cần điền)
 - **Dùng vào:** `PROMPT_GUIDE.md` §2.2-A2 (chưa thử), đính REF + bảng thiết kế đã duyệt (+ cậu trai ngồi trong `Character_REF.png` cho Sit); B → câu tả dáng; C → "same design except…"; D → dòng cấm.
-- **Claude tự lo:** góc 3/4 (PROVISIONAL, DL-534), khung dọc, nền xám, "no bench", chiều cao/pivot/hậu kỳ (`SKILL.md` §2.3–§2.4).
+- **Claude tự lo:** góc 3/4 (PROVISIONAL, DL-541), khung dọc, nền xám, "no bench", chiều cao/pivot/hậu kỳ (`SKILL.md` §2.3–§2.4).
 - Ô B trống → dáng thả lỏng mặc định, ghi rõ trong gói prompt để user xem.

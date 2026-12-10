@@ -6,7 +6,7 @@ using UnityEngine;
 namespace CongQuaExpress.UI
 {
     /// <summary>
-    /// Hover hint above the world object under the mouse (UI skin, DL-548; the "Nói chuyện" bubble of the REF image, with a left-mouse
+    /// Hover hint above the world object under the mouse (UI skin, DL-555; the "Nói chuyện" bubble of the REF image, with a left-mouse
     /// icon instead of a key): "Nói chuyện" for an NPC, "Xem" for a prop, "Ngồi xuống" for a seat (texts PROPOSED). Display only: it
     /// reads <see cref="PointerPicker.HoveredTarget"/>, so it appears exactly when the hover highlight does (never while input is
     /// locked, never over UI), and it never blocks clicks (no raycast targets).
@@ -20,7 +20,7 @@ namespace CongQuaExpress.UI
         [SerializeField] private RectTransform _bubble;
         [SerializeField] private TMP_Text _label;
 
-        [Header("Texts (PROPOSED, DL-548)")]
+        [Header("Texts (PROPOSED, DL-555)")]
         [SerializeField] private string _npcText = "Nói chuyện";
         [SerializeField] private string _propText = "Xem";
         [SerializeField] private string _seatText = "Ngồi xuống";

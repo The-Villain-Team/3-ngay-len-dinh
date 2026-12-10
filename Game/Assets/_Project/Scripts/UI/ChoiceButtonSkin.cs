@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace CongQuaExpress.UI
 {
     /// <summary>
-    /// Hover look of a dialogue choice button (UI skin, DL-548): swaps the background sprite, the label colour / weight, shows a small
+    /// Hover look of a dialogue choice button (UI skin, DL-555): swaps the background sprite, the label colour / weight, shows a small
     /// marker and scales the button up slightly while the pointer is over it. Presentation only; the click still goes through the
     /// <see cref="Button"/> and <see cref="DialogueBoxView"/>.
     /// </summary>

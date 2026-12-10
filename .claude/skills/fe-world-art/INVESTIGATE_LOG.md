@@ -119,5 +119,5 @@ Việc nên làm đầu tiên: chốt Q1 (sprite con hay liền), Q3 (ai sửa `
 | Ngày | Thay đổi |
 |---|---|
 | 2026-11-30 | Tạo `INVESTIGATE_STYLE.md` và `INVESTIGATE_LOG.md` từ bản nháp `INVESTIGATE_SKILL_DRAFT.md`; kế thừa `CHARACTER_STYLE.md` (không kế thừa `ENVIRONMENT_COMMON.md`). Tính thêm: hệ số phóng (cần cửa sổ > 1143 px mới phóng quá PNG gốc), và 6 vùng có đỉnh cao hơn mốc người lớn (trong đó `BAO_FACE_TAPE` và `GF_FACE` vượt nhiều) |
-| 2026-12-03 | DL-532/521: ChatGPT vẽ. Thêm §2.0 quy trình ChatGPT, §1.13 tầng cận cảnh theo M2, quy tắc câu prompt đều nhau (§1.3), bẫy BI12–BI14 |
-| 2026-12-03 | DL-534 (user duyệt): bỏ phần dự phòng SVG khỏi `INVESTIGATE_STYLE.md`: §1.12 (`data-part`/`data-light`), §2.3 (công cụ đo), §2.2 bước 3–5 (phác, vẽ SVG, cổng SVG), dòng blur nhóm ở §1.6, ghi chú "SVG cũ"/"(SVG, dự phòng)". Không đánh số lại. Bản cũ trong lịch sử Git. Số liệu và kiểm kê trong LOG giữ nguyên |
+| 2026-12-03 | DL-539/521: ChatGPT vẽ. Thêm §2.0 quy trình ChatGPT, §1.13 tầng cận cảnh theo M2, quy tắc câu prompt đều nhau (§1.3), bẫy BI12–BI14 |
+| 2026-12-03 | DL-541 (user duyệt): bỏ phần dự phòng SVG khỏi `INVESTIGATE_STYLE.md`: §1.12 (`data-part`/`data-light`), §2.3 (công cụ đo), §2.2 bước 3–5 (phác, vẽ SVG, cổng SVG), dòng blur nhóm ở §1.6, ghi chú "SVG cũ"/"(SVG, dự phòng)". Không đánh số lại. Bản cũ trong lịch sử Git. Số liệu và kiểm kê trong LOG giữ nguyên |

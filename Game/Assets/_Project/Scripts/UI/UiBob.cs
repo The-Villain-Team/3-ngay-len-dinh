@@ -3,7 +3,7 @@ using UnityEngine;
 namespace CongQuaExpress.UI
 {
     /// <summary>
-    /// Small idle bob for a UI hint (UI motion, DL-549), e.g. the dialogue "next" arrow: moves the rect up and down around its
+    /// Small idle bob for a UI hint (UI motion, DL-556), e.g. the dialogue "next" arrow: moves the rect up and down around its
     /// placed position on unscaled time. Visual only; it has no raycast target.
     /// </summary>
     [DisallowMultipleComponent]

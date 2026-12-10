@@ -214,7 +214,7 @@ namespace CongQuaExpress.Systems
         {
             if (_dayView == null)
             {
-                // Same font as the dialogue box (UI skin, DL-549); any text's font otherwise.
+                // Same font as the dialogue box (UI skin, DL-556); any text's font otherwise.
                 var dialogue = FindAnyObjectByType<DialogueBoxView>(FindObjectsInactive.Include);
                 TMP_Text any = dialogue != null ? dialogue.GetComponentInChildren<TMP_Text>(true) : null;
                 if (any == null) any = FindAnyObjectByType<TMP_Text>(FindObjectsInactive.Include);

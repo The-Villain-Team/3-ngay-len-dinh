@@ -17,7 +17,7 @@ namespace CongQuaExpress.Tests.EditMode
     {
         private const string FontPath = "Assets/_Project/UI/Fonts/LiberationSans-Vietnamese SDF.asset";
 
-        // UI skin font (DL-548): Nunito SemiBold, with ExtraBold / MediumItalic picked through its weight table.
+        // UI skin font (DL-555): Nunito SemiBold, with ExtraBold / MediumItalic picked through its weight table.
         private const string NunitoPath = "Assets/_Project/Frontend/Typography/FontAssets/FNT_NunitoSemiBold_SDF.asset";
         private const string NunitoBoldPath = "Assets/_Project/Frontend/Typography/FontAssets/FNT_NunitoExtraBold_SDF.asset";
         private const string NunitoItalicPath = "Assets/_Project/Frontend/Typography/FontAssets/FNT_NunitoMediumItalic_SDF.asset";

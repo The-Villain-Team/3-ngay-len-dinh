@@ -3,7 +3,7 @@ using UnityEngine;
 namespace CongQuaExpress.Interaction
 {
     /// <summary>
-    /// Hover outline that follows the shape of a sprite (DL-549; replaces the greybox rectangle behind NPCs and props). Lives on the
+    /// Hover outline that follows the shape of a sprite (DL-556; replaces the greybox rectangle behind NPCs and props). Lives on the
     /// object a <see cref="HoverHighlight"/> switches on: while active it copies the source sprite (pose swaps, walk frames, flips and
     /// the depth-lane offset included) into a few flat-colour copies drawn just behind the source, shifted a little in every direction,
     /// which reads as a soft warm rim. Presentation only.

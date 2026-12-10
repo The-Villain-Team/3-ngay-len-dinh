@@ -3,7 +3,7 @@ using UnityEngine;
 namespace CongQuaExpress.UI
 {
     /// <summary>
-    /// Soft appearance for a UI block (UI motion, DL-549): each time the object is enabled its <see cref="CanvasGroup"/> fades from 0 to
+    /// Soft appearance for a UI block (UI motion, DL-556): each time the object is enabled its <see cref="CanvasGroup"/> fades from 0 to
     /// 1 over a short unscaled time, optionally after a delay per sibling index (choices appear one after another). Opacity only: the
     /// block never moves and never stops clicks, so input and tests behave exactly as without it.
     /// </summary>

@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace CongQuaExpress.Tests.EditMode
 {
-    /// <summary>DL-544 seated pose rule: an NPC sits only while it occupies a seat and stands on that seat's anchor.</summary>
+    /// <summary>DL-551 seated pose rule: an NPC sits only while it occupies a seat and stands on that seat's anchor.</summary>
     public sealed class NpcSeatPoseTests
     {
         private static readonly SeatId A = new SeatId("T1-04");

@@ -7,7 +7,7 @@
 > (2) **mô tả trong game** (`Documentation/Design/CHARACTERDOCS.docx`, `Data/Investigate/<ID>.json`, `Data/Dialogue/*`, GDD `Documentation/Source/`, scene/code về vị trí NPC).
 > **Hai nguồn xung đột → KHÔNG tự chọn**: ghi vào mục 0 "CHƯA CHỐT" để AI dùng file này **hỏi lại user** trước khi chạy prompt. Quyết định user đã ghi ở `.prompt.md` của Sheet thì coi là đã chốt.
 > Nhãn: CONFIRMED (user) · PROPOSED (Claude đề xuất, chờ duyệt) · CHƯA CHỐT (xung đột / thiếu, phải hỏi).
-> Ảnh mốc chỉ dạy **cách vẽ**; nội dung nền, pose lấy từ bối cảnh riêng của nhân vật (DL-537).
+> Ảnh mốc chỉ dạy **cách vẽ**; nội dung nền, pose lấy từ bối cảnh riêng của nhân vật (DL-544).
 
 ```markdown
 # <NPC_ID> (<tên trong game>): đầu vào Investigate

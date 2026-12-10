@@ -43,7 +43,7 @@ namespace CongQuaExpress.Player
         [SerializeField] private float _standingHeight = 3.3f;
         [SerializeField] private float _seatedHeight = 2.45f;
 
-        [Header("Character art (presentation only, DL-541)")]
+        [Header("Character art (presentation only, DL-548)")]
         [Tooltip("Stand sprite (pivot at the soles). When set, Standing / StandingUp show it at scale 1; empty = greybox.")]
         [SerializeField] private Sprite _standingSprite;
         [Tooltip("Sit sprite (pivot at the soles). Empty = the greybox block while seated (no sit art yet).")]

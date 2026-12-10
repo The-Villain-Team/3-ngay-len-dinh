@@ -1,6 +1,6 @@
 # Walk cycle frame-by-frame (ChatGPT vẽ): sổ tay làm nhanh
 
-> Rút ra từ 13 vòng làm Player (2026-12-08, DL-543; user duyệt vòng 13). Nhãn: quy tắc §3 và kiểm tra §7 = **CONFIRMED bằng thực tế**
+> Rút ra từ 13 vòng làm Player (2026-12-08, DL-550; user duyệt vòng 13). Nhãn: quy tắc §3 và kiểm tra §7 = **CONFIRMED bằng thực tế**
 > (bỏ qua chúng là khựng); quy trình nhanh §4 = **PROPOSED** (ghép từ các bước đã chạy được ở vòng 12–13, chưa chạy trọn cho một nhân vật mới).
 > Nhật ký, prompt từng vòng, khung gốc: `fe-experiment/work/player_walk/` (ngoài repo). Công cụ: `fe-experiment/tools/` (ngoài repo).
 

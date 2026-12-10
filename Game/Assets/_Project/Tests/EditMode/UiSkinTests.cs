@@ -8,7 +8,7 @@ using UnityEngine.UI;
 
 namespace CongQuaExpress.Tests.EditMode
 {
-    /// <summary>UI skin (DL-548): kit wiring in the prefabs, choice hover look, hover hint texts.</summary>
+    /// <summary>UI skin (DL-555): kit wiring in the prefabs, choice hover look, hover hint texts.</summary>
     public sealed class UiSkinTests
     {
         private const string PrefabDir = "Assets/_Project/Prefabs/UI/";

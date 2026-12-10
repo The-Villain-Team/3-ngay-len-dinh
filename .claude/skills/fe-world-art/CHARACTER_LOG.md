@@ -9,7 +9,7 @@
 > **Cách dùng:** chỉ mở khi cần hiệu chỉnh ngưỡng/mốc, hoặc khi thêm một nhân vật thử nghiệm mới (ghi thêm vào đây).
 > Không chép số ở đây vào quy tắc chung. Mốc tham khảo trong `CHARACTER_STYLE.md` §1.2 là bản quy đổi tương đối từ các số này.
 >
-> Thử nghiệm 1–2 là lần Claude vẽ SVG (trước 2026-12-03); số IoU/ΔE chỉ còn là bằng chứng lịch sử. Giá trị riêng của công cụ SVG (§5 cũ) đã bỏ 2026-12-03 (DL-534), xem lịch sử Git.
+> Thử nghiệm 1–2 là lần Claude vẽ SVG (trước 2026-12-03); số IoU/ΔE chỉ còn là bằng chứng lịch sử. Giá trị riêng của công cụ SVG (§5 cũ) đã bỏ 2026-12-03 (DL-541), xem lịch sử Git.
 
 ## 1. Kết quả các lần thử
 
@@ -68,5 +68,5 @@ Lượng bóng đo trên REF1:
 | 2026-11-27 | Quy trình mới `CHARACTER_STYLE.md`: ba tầng, kiểm kê, mask REF, cổng theo bộ phận, Sổ bẫy B1–B11 |
 | 2026-11-30 | Tái cấu trúc thành Phần 1 (quy tắc thiết kế) / Phần 2 (làm việc với REF) / Phụ lục; sau đó tổng quát hoá: tách số đo REF1 sang file này, thêm §1.3 biến thể, §1.6 liền mạch và hợp lý (F1–F30, T1–T6), Phần 3 ánh sáng/animation chưa chốt, brief cho nhân vật không có REF, Sổ bẫy B12–B15 |
 | 2026-11-30 | Bố cục lại `SKILL.md` thành khung chung cho nhiều thành phần (thêm Train); chuyển ràng buộc ánh sáng/animation dùng chung lên `SKILL.md` §1.5; `CHARACTER_STYLE.md` Phần 3 chỉ giữ chỗ gắn thẻ riêng của Characters |
-| 2026-12-03 | DL-532/521: ChatGPT vẽ. Thêm Phần 2A (làm việc với ChatGPT: sheet → sprite, thẻ nội dung, chấm); §1.1–§1.2 viết lại theo REF (≈ 3.5–4 đầu, không mũi/miệng, tay tròn); Phần 2 cũ thành "(CŨ, SVG)"; bẫy B16–B18 |
-| 2026-12-03 | DL-534, user duyệt: bỏ phần dự phòng SVG. `CHARACTER_STYLE.md`: bỏ §1.8 `data-part`, Phần 2 bước 1–6, §2.2 công cụ, §2.3 cổng IoU/ΔE/onion, F26/F27/F30, T1, B10, B15; viết lại F28, F29, T4–T6, §2.4, B1/B4/B4b/B5/B8/B9/B11/B13/B14 cho ảnh PNG; Phần 2 giữ kiểm kê (§2.1 bước 0) và brief (§2.4). File này: bỏ §5 (giá trị công cụ), dòng blur/bóng chân SVG, bẫy B10 |
+| 2026-12-03 | DL-539/521: ChatGPT vẽ. Thêm Phần 2A (làm việc với ChatGPT: sheet → sprite, thẻ nội dung, chấm); §1.1–§1.2 viết lại theo REF (≈ 3.5–4 đầu, không mũi/miệng, tay tròn); Phần 2 cũ thành "(CŨ, SVG)"; bẫy B16–B18 |
+| 2026-12-03 | DL-541, user duyệt: bỏ phần dự phòng SVG. `CHARACTER_STYLE.md`: bỏ §1.8 `data-part`, Phần 2 bước 1–6, §2.2 công cụ, §2.3 cổng IoU/ΔE/onion, F26/F27/F30, T1, B10, B15; viết lại F28, F29, T4–T6, §2.4, B1/B4/B4b/B5/B8/B9/B11/B13/B14 cho ảnh PNG; Phần 2 giữ kiểm kê (§2.1 bước 0) và brief (§2.4). File này: bỏ §5 (giá trị công cụ), dòng blur/bóng chân SVG, bẫy B10 |
