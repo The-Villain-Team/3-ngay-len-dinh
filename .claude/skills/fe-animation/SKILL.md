@@ -1,11 +1,12 @@
 ---
 name: fe-animation
-description: Animation for "3 Ngày lên đỉnh" — character pose swaps (stand/sit/walk), frame-by-frame cycles, light motion (bob, train shake), UI motion (slide, fade), parallax background scrolling. Claude builds motion in Unity; frames would be drawn by ChatGPT from Claude's prompts (not decided yet). Use when adding or changing movement of characters, UI or backgrounds.
+description: Animation for "3 Ngày lên đỉnh" — character pose swaps (stand/sit/walk), frame-by-frame walk cycles (ChatGPT draws every frame from Claude's prompts; Claude checks by measurement, post-processes and attaches to PlayerWalkAnimator), light motion (bob, train shake), UI motion (slide, fade), parallax background scrolling. Use when adding or changing movement of characters, UI or backgrounds.
 ---
 
 # Frontend: Animation
 
-> Trạng thái: **KHUNG — chưa có nội dung.** Sẽ được xây khi user (Art Lead) và Claude thử nghiệm loại này.
+> Trạng thái: **đi bộ frame-by-frame có quy trình (DL-543; Player duyệt 2026-12-08, quy trình nhanh cho nhân vật mới PROPOSED): xem `WALK_CYCLE.md`.**
+> Phần còn lại (đổi tư thế, chuyển động UI, parallax) vẫn là KHUNG.
 > Trước khi làm: đọc `.claude/skills/fe-common/SKILL.md`, `fe-common/PROMPT_GUIDE.md` và `Documentation/Design/FRONTEND_GUIDE.md` §1.1, §2–§4, §7.
 
 ## Đầu vào từ user (DL-535)
@@ -16,14 +17,17 @@ Trước khi làm, **hỏi user template** `templates/ANIMATION_TEMPLATE.md` (qu
 
 ## Ai làm (FRONTEND_GUIDE §1.1)
 - **Claude (C):** đổi tư thế (Stand ↔ Sit), chuyển động nhẹ (nhún, tàu rung), chuyển động UI, cuộn parallax — cấu hình/Animator/tween; ảnh lấy từ WorldArt.
-- **Hoạt ảnh nhiều khung (đi bộ, cử chỉ): TBD** (FRONTEND_GUIDE §7). Hướng user nghiêng: **frame-by-frame do ChatGPT vẽ** (không rigging).
+- **Hoạt ảnh nhiều khung (đi bộ):** **frame-by-frame, ChatGPT vẽ toàn bộ khung** (DL-543); Claude viết prompt, kiểm bằng số, hậu kỳ
+  (cắt, chuẩn cỡ, căn thân, chỉnh màu theo Stand), gắn vào `PlayerWalkAnimator`. Không rig, không ảnh dáng mẫu do Claude vẽ. Chi tiết: `WALK_CYCLE.md`.
 
-## Hướng thử khi xây skill (PROPOSED, chưa chốt)
-- Xin ChatGPT **mọi khung của một chuyển động trong cùng một ảnh** (sprite sheet), đính `Stand` đã duyệt; Claude cắt, căn chân cùng một đường, cùng chiều cao.
-- Tốc độ khung: thử **8 và 12 khung/giây** (game vẫn chạy 60 fps); đi bộ 6 hoặc 8 khung, ngồi xuống 3–4 khung.
-- Dùng chung giữa các nhân vật: **khuôn dáng** (hình người trơn theo vóc dáng: người lớn, trẻ em, người già) đính vào prompt; cùng số khung, nhịp,
-  cách căn chân; cùng cấu trúc Animator (Animator Override Controller, mỗi nhân vật chỉ thay clip). Hình từng khung vẫn vẽ riêng cho từng nhân vật.
-- Rủi ro chính: nhân vật "rung" do các khung lệch nhau (bẫy GB3 trong `PROMPT_GUIDE.md` §8).
+## Tóm tắt đi bộ (đọc `WALK_CYCLE.md` §0, §3, §7 trước khi làm)
+- 12 khung, 12 fps, 1 bước = 6 khung, trượt đều. Player duyệt ở vòng 13 (2026-12-08).
+- Làm kiểu **pose-to-pose**: 1 ảnh 4 tư thế khoá → 4 ảnh in-between (2 khung × 2 bản) → chọn bằng số đo. Không xin cả vòng theo mô tả.
+- 3 lỗi gây khựng phải kiểm từ ảnh đầu: **chồng chân X/V ở góc ¾** (chân gần trước = X, chân xa trước = V, không đổi giữa chừng);
+  **bàn chân trụ lùi đều** mỗi khung; **mọi khung cùng tỉ lệ + độ dày nét** (không chỉ cùng chiều cao, cùng màu).
+- Bảng kiểm §7 + bảng "bệnh → sửa nhanh" §8; lệnh hậu kỳ §6.
+- User xem bằng mắt trước, test kỹ thuật sau.
+- Chưa thử: NPC đi bộ (cần đổi màu trong script đo), nhân vật khác vóc dáng, ngồi xuống / đứng dậy.
 
 ## Đặc thù (TBD)
 - Cách đổi tư thế (Animator hay code), tween

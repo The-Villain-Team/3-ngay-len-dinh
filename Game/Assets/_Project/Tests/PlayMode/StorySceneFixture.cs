@@ -210,20 +210,29 @@ namespace CongQuaExpress.Tests.PlayMode
         }
 
         /// <summary>Holds A or D until the player stands within <paramref name="tolerance"/> of <paramref name="x"/>.</summary>
+        /// The key is held (like a player) and released as soon as the target is reached or passed; the time allowed grows with
+        /// the distance (2 s per unit, at least <see cref="DefaultTimeout"/>) so a slower tuned walk speed does not fail the walk.
         protected IEnumerator WalkTo(float x, float tolerance = 0.2f)
         {
-            float end = Time.realtimeSinceStartup + DefaultTimeout;
+            float distance = Mathf.Abs(Player.transform.position.x - x);
+            float end = Time.realtimeSinceStartup + Mathf.Max(DefaultTimeout, distance * 2f + 10f);
             while (Mathf.Abs(Player.transform.position.x - x) > tolerance)
             {
-                KeyControl key = Player.transform.position.x < x ? Keyboard.dKey : Keyboard.aKey;
+                bool right = Player.transform.position.x < x;
+                KeyControl key = right ? Keyboard.dKey : Keyboard.aKey;
                 Press(key, queueEventOnly: true);
-                yield return null;
+                while (Mathf.Abs(Player.transform.position.x - x) > tolerance && (Player.transform.position.x < x) == right)
+                {
+                    yield return null;
+                    if (Time.realtimeSinceStartup > end)
+                    {
+                        Release(key, queueEventOnly: true);
+                        Assert.Fail($"Player could not walk to x {x} (at {Player.transform.position.x})");
+                    }
+                }
+
                 Release(key, queueEventOnly: true);
                 yield return null;
-                if (Time.realtimeSinceStartup > end)
-                {
-                    Assert.Fail($"Player could not walk to x {x} (at {Player.transform.position.x})");
-                }
             }
         }
 

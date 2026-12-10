@@ -3,6 +3,7 @@
     "rootNamespace": "CongQuaExpress",
     "references": [
         "Unity.InputSystem",
+        "Unity.RenderPipelines.Universal.2D.Runtime",
         "Unity.TextMeshPro",
         "UnityEngine.UI"
     ],

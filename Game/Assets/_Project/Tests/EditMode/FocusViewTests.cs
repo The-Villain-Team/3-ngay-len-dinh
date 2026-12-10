@@ -37,6 +37,7 @@ namespace CongQuaExpress.Tests.EditMode
         private FocusView _view;
         private ThoughtView _thought;
         private float _hold;
+        private InvestigateVisual[] _prefabVisuals;
 
         [SetUp]
         public void SetUp()
@@ -56,6 +57,10 @@ namespace CongQuaExpress.Tests.EditMode
             GameObject instance = Object.Instantiate(asset, canvasObject.transform);
             _created.Add(instance);
             _view = instance.GetComponent<FocusView>();
+
+            // These tests cover the greybox window path: drop the prefab's graphic B videos (covered by the Video_ tests).
+            _prefabVisuals = ReadVisuals(_view);
+            SetVisuals(_view);
             var thoughtAsset = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/UI/ThoughtPanel.prefab");
             GameObject thoughtInstance = Object.Instantiate(thoughtAsset, canvasObject.transform);
             _created.Add(thoughtInstance);
@@ -440,6 +445,91 @@ namespace CongQuaExpress.Tests.EditMode
             serialized.ApplyModifiedPropertiesWithoutUndo();
             _stageCamera.enabled = false;
             return stage;
+        }
+
+        private static InvestigateVisual[] ReadVisuals(FocusView view)
+        {
+            SerializedProperty list = new SerializedObject(view).FindProperty("_visuals");
+            var visuals = new InvestigateVisual[list.arraySize];
+            for (int i = 0; i < visuals.Length; i++)
+            {
+                visuals[i] = (InvestigateVisual)list.GetArrayElementAtIndex(i).objectReferenceValue;
+            }
+
+            return visuals;
+        }
+
+        private static void SetVisuals(FocusView view, params InvestigateVisual[] visuals)
+        {
+            var serialized = new SerializedObject(view);
+            SerializedProperty list = serialized.FindProperty("_visuals");
+            list.arraySize = visuals.Length;
+            for (int i = 0; i < visuals.Length; i++)
+            {
+                list.GetArrayElementAtIndex(i).objectReferenceValue = visuals[i];
+            }
+
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        // ---------- Graphic B video (investigate-video trial) ----------
+
+        [Test]
+        public void Video_ThePrefabHasBaosVisual_WithASpotRectForEveryDataSpot()
+        {
+            InvestigateVisual bao = _prefabVisuals.FirstOrDefault(v => v != null && v.Npc == Bao);
+            Assert.That(bao, Is.Not.Null, "FocusView prefab lists Báo's graphic B visual");
+            Assert.That(bao.Overview, Is.Not.Null);
+            foreach (string spot in new[] { Outfit, Watch, "BAO_FACE_TAPE" })
+            {
+                Assert.That(bao.TryGetSpotRect(spot, out Rect rect), Is.True, spot);
+                Assert.That(rect.xMin >= 0f && rect.yMin >= 0f && rect.xMax <= 1f && rect.yMax <= 1f, Is.True, spot + " inside the picture");
+            }
+
+            Assert.That(bao.GetDetail(Watch), Is.Not.Null, "the watch has its detail loop");
+        }
+
+        [Test]
+        public void Video_WithAVisual_ReplacesTheWindow_AndPlacesSpotsOnThePicture()
+        {
+            // A copy of Báo's real asset (keeps its overview clip) with known spot rectangles.
+            InvestigateVisual visual = Object.Instantiate(_prefabVisuals.First(v => v != null && v.Npc == Bao));
+            _created.Add(visual);
+            visual.Configure(NpcIds.Bao, 16f / 9f, new Rect(0f, 0.5f, 1f, 0.4f),
+                new InvestigateVisual.SpotVisual(Outfit, Rect.MinMaxRect(0.4f, 0.3f, 0.6f, 0.8f)),
+                new InvestigateVisual.SpotVisual(Watch, Rect.MinMaxRect(0.62f, 0.45f, 0.66f, 0.5f)),
+                new InvestigateVisual.SpotVisual("BAO_FACE_TAPE", Rect.MinMaxRect(0.48f, 0.82f, 0.52f, 0.86f)));
+            SetVisuals(_view, visual);
+
+            _session.Start(Bao);
+
+            Assert.That(_view.IsShowing, Is.True);
+            Assert.That(_view.IsVideoShowing, Is.True);
+            Assert.That(Find<RectTransform>("Window").gameObject.activeSelf, Is.False, "the greybox window is replaced by the video");
+            Assert.That(_stageCamera.enabled, Is.False, "no NPC copy is rendered for a video NPC");
+            Assert.That(_view.SpotWidgetCount, Is.EqualTo(3));
+
+            Rect picture = Object.FindAnyObjectByType<InvestigateVideoView>().PictureScreenRect;
+            Rect watch = _view.GetSpotScreenRect(Watch).Value;
+            Rect expected = InvestigateVisual.MapToScreen(Rect.MinMaxRect(0.62f, 0.45f, 0.66f, 0.5f), picture);
+            Assert.That(watch.xMin, Is.EqualTo(expected.xMin).Within(0.01f));
+            Assert.That(watch.yMax, Is.EqualTo(expected.yMax).Within(0.01f));
+
+            _session.Exit();
+
+            Assert.That(_view.IsVideoShowing, Is.False);
+            Assert.That(Find<RectTransform>("Window").gameObject.activeSelf, Is.True, "the window is back for greybox NPCs");
+        }
+
+        [Test]
+        public void Video_MapToScreen_ScalesANormalizedRectIntoThePicture()
+        {
+            Rect mapped = InvestigateVisual.MapToScreen(Rect.MinMaxRect(0.25f, 0.5f, 0.75f, 1f), new Rect(100f, 50f, 400f, 200f));
+
+            Assert.That(mapped.xMin, Is.EqualTo(200f).Within(1e-3f));
+            Assert.That(mapped.xMax, Is.EqualTo(400f).Within(1e-3f));
+            Assert.That(mapped.yMin, Is.EqualTo(150f).Within(1e-3f));
+            Assert.That(mapped.yMax, Is.EqualTo(250f).Within(1e-3f));
         }
 
         private static void AddSprite(Transform parent, string name, Sprite sprite, Vector3 position, Vector3 scale, bool active)

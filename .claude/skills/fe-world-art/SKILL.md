@@ -186,7 +186,7 @@ chi tiết điều tra thấy được nhưng không nổi hơn quần áo · đ
 - `Sit`: GPT (§2.2-A2, chưa thử), đính bảng thiết kế đã duyệt; REF có mẫu ngồi (cậu trai trong `Character_REF.png`) nên đính kèm làm mẫu dáng; nói rõ
   "draw only the character, no bench"; chiều cao mặt ghế lấy từ ghế đã duyệt / `SEAT_STYLE.md`. Trong game — TBD (NPC chưa có dáng ngồi trong code; cần sửa code nhỏ → hỏi user).
 - Pivot dáng ngồi: TBD.
-- `Walk` và hoạt ảnh nhiều khung: **TBD** (FRONTEND_GUIDE §7; user nghiêng về frame-by-frame do ChatGPT vẽ, xin các khung trong **một ảnh**). Chờ `fe-animation`.
+- `Walk` và hoạt ảnh nhiều khung: **làm theo `fe-animation/WALK_CYCLE.md`** (DL-543: frame-by-frame do ChatGPT vẽ, 4 hình to/ảnh, KHÔNG nhiều khung trong một ảnh). Sprite đi bộ: Mesh Tight.
 
 ## 2.5 Công cụ
 

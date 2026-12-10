@@ -5,7 +5,7 @@ description: UI skinning for "3 Ngày lên đỉnh" — 9-slice UI kit, HUD, dia
 
 # Frontend: UI
 
-> Trạng thái: **KHUNG — chưa thử.** Vai trò theo workflow ChatGPT (DL-532) đã có; thông số chi tiết xây khi thử nghiệm.
+> Trạng thái: **UI skin v1 đã làm (DL-548, 2026-12-09)** — xem mục cuối. Vai trò theo workflow ChatGPT (DL-532) đã có; thông số chi tiết xây khi thử nghiệm.
 > Trước khi làm: đọc `.claude/skills/fe-common/SKILL.md`, `fe-common/PROMPT_GUIDE.md` và `Documentation/Design/FRONTEND_GUIDE.md` §1.1, §2–§4.
 
 ## Đầu vào từ user (DL-535)
@@ -37,7 +37,33 @@ Hud, icon kính lúp, PhotoMinigame, WorldText đang **vẽ bằng code** → xe
   trong Prototype 1). Không xin ChatGPT viết chữ thật; chữ là khối giữ chỗ (chữ do TextMeshPro vẽ).
 - Mockup chỉ là khuôn: không cắt mockup làm sprite.
 
-## Đặc thù (TBD, chốt khi thử)
-- Bảng màu, kích thước, bo góc, viền 9-slice của UI kit
-- Prefab nào dùng sprite nào
-- Checklist kiểm tra
+## UI skin v1 (DL-548, 2026-12-09) — đã làm, thông số PROPOSED
+Lần này user cho tự do: **Claude tự điền template, tự vẽ mockup và kit** (không qua ChatGPT); mockup đặt lên ảnh chụp game → user duyệt → dựng.
+Hồ sơ: `fe-experiment\work\ui_kit\` (`INPUT.md`, `MOCKUP_0x.png`, `SESSION_NOTE.md`).
+
+**Cách vẽ:** SVG viết tay (gradient + viền sáng trong + bóng đổ mềm) → PNG @2x bằng resvg (node, ngoài repo). Import: Sprite, **PPU 200**
+(canvas reference PPU 100 → hiện đúng cỡ 1x), không mip, Clamp, Uncompressed, FullRect, 9-slice border = (bóng + bo) × 2.
+**Bóng đổ nằm trong sprite** (lề trong suốt P = 18 cho viên/nút tròn, 28 cho panel) → rect = phần nhìn thấy + 2P; layout bù bằng
+spacing âm (14 − 2P), padding cộng P, và `Image.raycastPadding = P` để vùng bấm đúng phần nhìn thấy.
+
+| Màu | Giá trị |
+|---|---|
+| Panel / viên | gradient `#3B4381 → #2B3166` 94 %, viền sáng trong 2 px `#FFF1E6` 20 % |
+| Nhấn (tên người nói, nút đồng ý, +Công đức) | `#F8CD9E → #EFAE76`, chữ `#2D346C` |
+| Hover lựa chọn | `#FFF1E6 → #F3D9C6`, chữ navy đậm, ▸ hổ phách |
+| Suy nghĩ | `#7A6AA3 → #5F5088`, chữ nghiêng |
+| Chữ thường | `#FFF1E6` |
+
+Font: `FNT_NunitoSemiBold_SDF` (Bold → ExtraBold, Italic → MediumItalic qua weight table; atlas tĩnh 1024 có đủ tiếng Việt).
+Nunito cao dòng hơn Liberation: ô chữ một dòng phải cao ≥ 1.35 × cỡ chữ, nếu không TMP (Ellipsis) không vẽ gì.
+
+**Bẫy đã gặp:** scene ghi đè kích thước/vị trí root prefab (Toast, ConfirmPrompt) → sửa prefab không thấy đổi; kiểm tra override sau mỗi lần sửa.
+`GetComponent<T>() ?? AddComponent<T>()` hỏng với component Unity (null giả) trong script Editor. Toast / popup Công đức chỉ hiện ~1.5 s:
+muốn chụp thì tạm dừng Play Mode vài frame sau khi hiện.
+
+**Vòng 2 (DL-549):** FocusView (nền dim navy, cửa sổ panel, banner viên, "Lượt điều tra" + gợi ý thành chip trên cùng, **ô manh mối = chip
+hổ phách cao 312 px trên đáy** để không bị bong bóng suy nghĩ đè); viền hover theo dáng sprite (`Interaction/SpriteOutline`, kem `#FFE9C4`,
+rộng 0.022 u, thở nhẹ; ghế giữ viền vẽ sẵn); màn "Ngày N" nền `#1B1F48`; `UI/UiFadeIn` (0.1–0.2 s, lựa chọn lần lượt 0.05 s) + `UI/UiBob` mũi tên.
+**Kiểm tra chồng lấn:** bong bóng suy nghĩ ở đáy (cao tới ~300 px) → không đặt chữ nào khác ở dải đáy khi suy nghĩ có thể hiện.
+
+**Chưa làm:** mini game, font mặc định TMP (Dev Panel, mini game vẫn Liberation Sans).

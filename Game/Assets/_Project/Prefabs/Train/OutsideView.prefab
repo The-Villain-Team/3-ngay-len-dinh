@@ -42,6 +42,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8655023478704648984}
   - component: {fileID: 8700212732332145017}
+  - component: {fileID: 5252548489420710105}
   m_Layer: 0
   m_Name: BG_Outside_Day
   m_TagString: Untagged
@@ -118,9 +119,25 @@ SpriteRenderer:
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 2
-  m_Size: {x: 13.6, y: 2.357143}
+  m_Size: {x: 18, y: 2.357143}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &5252548489420710105
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8452665235200419578}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b86e02a20ad891340b9ed8b79c35888a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.Train.OutsideViewScroller
+  _cruiseSpeed: 0.45
+  _brakeSeconds: 2.5
+  _dwellSeconds: 3
+  _accelerateSeconds: 3

@@ -1,0 +1,302 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d8cf2cc8f89e2f748baf3236bef0a7b1, type: 3}
+  m_Name: SeatSetup_Day3
+  m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.Train.SeatSetupConfig
+  _playerStartSeat:
+    _value: T1-04
+  _playerStartStatus: 4
+  _initialSeatCountsAsPlayerFirstSit:
+    _value: 0
+    _status: 0
+    _source: 'GD-09: whether the seated start (DL-206) counts as the first sit.'
+  _entries:
+  - _seat:
+      _value: T1-01
+    _kind: 0
+    _npc:
+      _value: BG_T1_01
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T1-05
+    _kind: 0
+    _npc:
+      _value: BG_T1_05
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13. Took the former T1-03 background NPC (DL-498)'
+  - _seat:
+      _value: T1-06
+    _kind: 0
+    _npc:
+      _value: BG_T1_06
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T1-07
+    _kind: 0
+    _npc:
+      _value: BG_T1_07
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T1-08
+    _kind: 0
+    _npc:
+      _value: BG_T1_08
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T1-10
+    _kind: 0
+    _npc:
+      _value: BG_T1_10
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T1-11
+    _kind: 1
+    _npc:
+      _value: NPC_CHI_XUAN
+    _status: 4
+    _source: 'User decision 2026-12-09 (DL-544): Chi Xuan + Be Bi sit side by side on day 3'
+  - _seat:
+      _value: T1-12
+    _kind: 1
+    _npc:
+      _value: NPC_BE_BI
+    _status: 4
+    _source: 'User decision 2026-12-09 (DL-544): Chi Xuan + Be Bi sit side by side on day 3'
+  - _seat:
+      _value: T2-01
+    _kind: 0
+    _npc:
+      _value: BG_T2_01
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T2-02
+    _kind: 0
+    _npc:
+      _value: BG_T2_02
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T2-03
+    _kind: 0
+    _npc:
+      _value: BG_T2_03
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T2-07
+    _kind: 0
+    _npc:
+      _value: BG_T2_07
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T2-08
+    _kind: 0
+    _npc:
+      _value: BG_T2_08
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T2-09
+    _kind: 0
+    _npc:
+      _value: BG_T2_09
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T2-10
+    _kind: 0
+    _npc:
+      _value: BG_T2_10
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T2-11
+    _kind: 0
+    _npc:
+      _value: BG_T2_11
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T2-12
+    _kind: 0
+    _npc:
+      _value: BG_T2_12
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T3-01
+    _kind: 0
+    _npc:
+      _value: BG_T3_01
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T3-02
+    _kind: 0
+    _npc:
+      _value: BG_T3_02
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T3-03
+    _kind: 0
+    _npc:
+      _value: BG_T3_03
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T3-07
+    _kind: 0
+    _npc:
+      _value: BG_T3_07
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T3-08
+    _kind: 0
+    _npc:
+      _value: BG_T3_08
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T3-09
+    _kind: 0
+    _npc:
+      _value: BG_T3_09
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T3-10
+    _kind: 0
+    _npc:
+      _value: BG_T3_10
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T3-11
+    _kind: 0
+    _npc:
+      _value: BG_T3_11
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T3-12
+    _kind: 0
+    _npc:
+      _value: BG_T3_12
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T4-01
+    _kind: 0
+    _npc:
+      _value: BG_T4_01
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T4-02
+    _kind: 0
+    _npc:
+      _value: BG_T4_02
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T4-04
+    _kind: 0
+    _npc:
+      _value: BG_T4_04
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T4-05
+    _kind: 0
+    _npc:
+      _value: BG_T4_05
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T4-06
+    _kind: 0
+    _npc:
+      _value: BG_T4_06
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T4-07
+    _kind: 0
+    _npc:
+      _value: BG_T4_07
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T4-08
+    _kind: 0
+    _npc:
+      _value: BG_T4_08
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T4-09
+    _kind: 0
+    _npc:
+      _value: BG_T4_09
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T4-10
+    _kind: 0
+    _npc:
+      _value: BG_T4_10
+    _status: 2
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T1-02
+    _kind: 0
+    _npc:
+      _value: BG_T1_02
+    _status: 1
+    _source: "DL-505 (user rule): car 1 is full, so B\xE1o's and Qu\xE2n's seat requests make sense; which seats: PROPOSED"
+  - _seat:
+      _value: T1-09
+    _kind: 0
+    _npc:
+      _value: BG_T1_09
+    _status: 1
+    _source: "DL-505 (user rule): car 1 is full, so B\xE1o's and Qu\xE2n's seat requests make sense; which seats: PROPOSED"
+  - _seat:
+      _value: T2-06
+    _kind: 0
+    _npc:
+      _value: BG_T2_06
+    _status: 1
+    _source: 'DL-505: one free seat left in this car, so the worker''s request makes sense once the player sits there; which seats: PROPOSED'
+  - _seat:
+      _value: T3-06
+    _kind: 0
+    _npc:
+      _value: BG_T3_06
+    _status: 1
+    _source: 'DL-505: one free seat left in this car, so the worker''s request makes sense once the player sits there; which seats: PROPOSED'
+  - _seat:
+      _value: T4-11
+    _kind: 0
+    _npc:
+      _value: BG_T4_11
+    _status: 1
+    _source: 'DL-505: one free seat left in this car, so the worker''s request makes sense once the player sits there; which seats: PROPOSED'

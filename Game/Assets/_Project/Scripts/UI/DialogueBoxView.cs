@@ -38,9 +38,19 @@ namespace CongQuaExpress.UI
         [SerializeField] private Button _choiceTemplate;
         [SerializeField] private InputActionReference _advanceAction;
 
+        [Tooltip("Optional holder of the speaker name (UI skin, DL-548): hidden when a line has no speaker.")]
+        [SerializeField] private GameObject _speakerTag;
+
         [Header("Investigate icon (DL-505, reference 1920 × 1080)")]
+        [SerializeField] private Vector2 _investigateIconAnchor = new Vector2(1f, 0f);
         [SerializeField] private Vector2 _investigateIconOffset = new Vector2(-96f, 352f);
         [SerializeField] private float _investigateIconSize = 88f;
+        [Tooltip("Inset of the glyph inside the icon button, in reference pixels.")]
+        [SerializeField] private float _investigateGlyphInset = 14f;
+        [Tooltip("Optional art (DL-548). Empty = the code-drawn placeholder magnifier, tinted like the choice text.")]
+        [SerializeField] private Sprite _investigateGlyph;
+        [Tooltip("Optional background of the icon button (DL-548). Empty = the choice button's own background.")]
+        [SerializeField] private Sprite _investigateButton;
 
         private readonly List<Button> _choiceButtons = new List<Button>();
         private RectTransform _iconSlot;
@@ -67,6 +77,11 @@ namespace CongQuaExpress.UI
             ClearChoices();
             _root.SetActive(true);
             _speaker.text = speaker ?? string.Empty;
+            if (_speakerTag != null)
+            {
+                _speakerTag.SetActive(!string.IsNullOrEmpty(speaker));
+            }
+
             _text.text = text ?? string.Empty;
             SetAcceptsAdvance(true);
             _shownFrame = Time.frameCount;
@@ -153,7 +168,8 @@ namespace CongQuaExpress.UI
                 go.layer = _choiceContainer.gameObject.layer;
                 _iconSlot = (RectTransform)go.transform;
                 _iconSlot.SetParent(_choiceContainer.parent, false);
-                _iconSlot.anchorMin = _iconSlot.anchorMax = _iconSlot.pivot = new Vector2(1f, 0f);
+                _iconSlot.anchorMin = _iconSlot.anchorMax = _investigateIconAnchor;
+                _iconSlot.pivot = new Vector2(1f, 0f);
                 _iconSlot.anchoredPosition = _investigateIconOffset;
                 _iconSlot.sizeDelta = new Vector2(_investigateIconSize, _investigateIconSize);
             }
@@ -171,6 +187,13 @@ namespace CongQuaExpress.UI
             rect.anchorMax = Vector2.one;
             rect.offsetMin = rect.offsetMax = Vector2.zero;
             label.enabled = false;
+            if (button.TryGetComponent(out ChoiceButtonSkin skin)) skin.UseScaleOnly();
+            if (_investigateButton != null && button.targetGraphic is Image background)
+            {
+                background.sprite = _investigateButton;
+                background.type = Image.Type.Simple;
+                background.preserveAspect = true;
+            }
 
             var glyph = new GameObject("Icon", typeof(RectTransform), typeof(Image));
             glyph.layer = button.gameObject.layer;
@@ -178,13 +201,13 @@ namespace CongQuaExpress.UI
             glyphRect.SetParent(rect, false);
             glyphRect.anchorMin = Vector2.zero;
             glyphRect.anchorMax = Vector2.one;
-            glyphRect.offsetMin = new Vector2(14f, 14f);
-            glyphRect.offsetMax = new Vector2(-14f, -14f);
+            glyphRect.offsetMin = new Vector2(_investigateGlyphInset, _investigateGlyphInset);
+            glyphRect.offsetMax = new Vector2(-_investigateGlyphInset, -_investigateGlyphInset);
             Image image = glyph.GetComponent<Image>();
-            image.sprite = Magnifier();
+            image.sprite = _investigateGlyph != null ? _investigateGlyph : Magnifier();
             image.preserveAspect = true;
             image.raycastTarget = false;
-            image.color = label.color;
+            image.color = _investigateGlyph != null ? Color.white : label.color;
         }
 
         /// <summary>Placeholder magnifier (ring + handle), drawn once in code until the art exists.</summary>

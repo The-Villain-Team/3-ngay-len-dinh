@@ -48,6 +48,9 @@ namespace CongQuaExpress.Systems
         [SerializeField] private NpcDialogueEntry[] _npcDialogues = new NpcDialogueEntry[0];
         [Tooltip("Optional screen of the photo mini game (DL-507). Empty: it is created at run time on the dialogue box's canvas.")]
         [SerializeField] private PhotoMinigameView _photoView;
+        [Tooltip("Background passenger art (sole pivot), used in turn for the seats filled after the station change (DL-502). " +
+                 "Empty: the passengers copy the pink-haired girl's sprite, greyed.")]
+        [SerializeField] private Sprite[] _crowdSprites = new Sprite[0];
 
         private bool _built;
         private NpcDialogueHandler _npcHandler;
@@ -211,7 +214,10 @@ namespace CongQuaExpress.Systems
         {
             if (_dayView == null)
             {
-                TMP_Text any = FindAnyObjectByType<TMP_Text>(FindObjectsInactive.Include);
+                // Same font as the dialogue box (UI skin, DL-549); any text's font otherwise.
+                var dialogue = FindAnyObjectByType<DialogueBoxView>(FindObjectsInactive.Include);
+                TMP_Text any = dialogue != null ? dialogue.GetComponentInChildren<TMP_Text>(true) : null;
+                if (any == null) any = FindAnyObjectByType<TMP_Text>(FindObjectsInactive.Include);
                 _dayView = DayTransitionView.Create(transform, any != null ? any.font : null);
             }
 
@@ -687,11 +693,12 @@ namespace CongQuaExpress.Systems
             return best;
         }
 
-        /// <summary>Background passengers on the seats freed by the station change (DL-502): plain sprites copied from the girl's look,
-        /// greyed, not clickable.</summary>
+        /// <summary>Background passengers on the seats freed by the station change (DL-502), not clickable: the crowd sprites in
+        /// turn, or (none assigned) plain sprites copied from the girl's look, greyed.</summary>
         private void SpawnCrowd(IReadOnlyList<KeyValuePair<SeatId, SeatOccupant>> seats)
         {
             NpcActor girl = FindActor(GirlSeatChangeFlow.Girl);
+            int next = 0;
             foreach (KeyValuePair<SeatId, SeatOccupant> entry in seats)
             {
                 if (!_seatSystem.Registry.TryGetAnchorPosition(entry.Key, out Vector2 anchor))
@@ -701,7 +708,17 @@ namespace CongQuaExpress.Systems
 
                 var passenger = new GameObject(entry.Value.ToString());
                 passenger.transform.SetParent(transform, false);
-                if (_crowdTemplate != null && girl != null)
+                Sprite art = _crowdSprites.Length > 0 ? _crowdSprites[next++ % _crowdSprites.Length] : null;
+                if (art != null && _crowdTemplate != null && girl != null)
+                {
+                    passenger.transform.position = new Vector3(anchor.x, girl.transform.position.y, girl.transform.position.z);
+                    passenger.transform.localScale = girl.transform.lossyScale;
+                    SpriteRenderer renderer = passenger.AddComponent<SpriteRenderer>();
+                    renderer.sprite = art;
+                    renderer.sortingLayerID = _crowdTemplate.sortingLayerID;
+                    renderer.sortingOrder = _crowdTemplate.sortingOrder - 1;
+                }
+                else if (_crowdTemplate != null && girl != null)
                 {
                     Vector3 offset = _crowdTemplate.transform.position - girl.transform.position;
                     passenger.transform.position = new Vector3(anchor.x, girl.transform.position.y, girl.transform.position.z) + offset;

@@ -230,8 +230,8 @@ Các chỗ dưới đây tạo hình/màu **bằng code**, không lấy từ pre
 
 | Loại FE | Script | Hiện tại |
 |---|---|---|
-| UI/Hud | `Scripts/UI/HudView.cs` | Khung + chữ Công đức dựng lúc `Awake`, màu viết cứng |
-| UI/Dialogue | `Scripts/UI/DialogueBoxView.cs` | Icon kính lúp Investigate vẽ bằng code (`Sprite.Create`) |
+| UI/Hud | `Scripts/UI/HudView.cs` | Dựng lúc `Awake`; **DL-548:** sprite chip/icon + font là ô trên component (trong `UiRoot.prefab`) |
+| UI/Dialogue | `Scripts/UI/DialogueBoxView.cs` | **DL-548:** kính lúp lấy sprite từ ô `_investigateGlyph` / `_investigateButton` (trống = hình vẽ bằng code) |
 | UI/PhotoMinigame | `Scripts/UI/PhotoMinigameView.cs` | Toàn bộ giao diện dựng bằng code |
 | UI/WorldText | `Scripts/NPC/AmbientChatter.cs` | Chữ TextMeshPro tạo bằng code, màu viết cứng |
 | WorldArt/Characters (đám đông) | `Scripts/Systems/StorySystemsHost.cs` | NPC đám đông tạo bằng code, màu xám viết cứng |
@@ -268,19 +268,20 @@ CONFIRMED (user, 2026-11-26): **chưa có thứ tự làm chung**; mỗi ngườ
 Danh sách chưa chốt của Frontend nằm **ở mục này** (chưa chép sang `OPEN_QUESTIONS.md`). Chưa được coi là quy định:
 - **Thang nhân vật:** người lớn cao 3.3 unit (DL-204, Rev B) hay ~2.47 unit (REF1, greybox Ánh Dương/Khánh)? Chặn bước scale nhân vật (`fe-world-art` Phần 10). **Tạm theo REF ~2.47 (PROVISIONAL, DL-538)**, chốt sau khi ghép thử nhân vật + toa + ghế.
 - **Pivot nhân vật:** Bottom Center (bảng Import Settings §4) hay Custom có chừa đáy cho bóng (`fe-world-art` §2.3) — chờ `fe-lighting-fx`.
-- **Ánh sáng (TBD, thử khi xây `fe-lighting-fx`):** user nghiêng về để **Claude làm ánh sáng bằng Unity** (URP 2D Light, Volume),
-  không vẽ sẵn ánh sáng vào ảnh tĩnh, vì ánh sáng ảnh hưởng nhiều loại FE. Cần thử xem Unity có tái tạo được ánh sáng của art bible không.
-  Tạm thời: prompt ChatGPT dùng dòng ánh sáng trung tính (`PROMPT_GUIDE.md` §2.3): sáng đều, mềm, không bóng đổ, không vệt nắng, không phản chiếu.
-  Vì vậy ảnh ra phẳng và trời tươi hơn REF (REF có lớp nắng/bloom): phần đó chờ `fe-lighting-fx`.
+- **Ánh sáng (PROVISIONAL, DL-542, 2026-12-08):** Claude làm bằng Unity (URP 2D Light, Shadow Caster 2D, Volume), không vẽ sẵn vào ảnh; pass 1 đã dựng, user duyệt tạm bằng mắt.
+  Quy tắc: một hướng sáng, bóng chỉ ở chỗ nắng rơi vào, chuyển động ánh sáng nhỏ/chậm/mượt. Cách làm + bẫy: skill `fe-lighting-fx`, `fe-experiment/work/lighting/SESSION_NOTE.md`.
+  Prompt ChatGPT vẫn dùng dòng ánh sáng trung tính (`PROMPT_GUIDE.md` §2.3) vì ánh sáng do Unity thêm. Còn mở: giờ khác trong ngày, vệt nắng tự bám cửa, bóng của animation frame-by-frame, pivot nhân vật chừa đáy cho bóng.
 - **Độ phân giải cảnh ngoài** (1536 px ≈ thiếu 2.5 lần cho @2x): phóng to / chấp nhận mềm / ghép nhiều ảnh — quyết khi làm thật (DL-534).
 - Tên file bảng thiết kế nhân vật: đề xuất `<NPC_ID>_Sheet.png` (PROPOSED).
 - Đã trả lời (DL-534): kết quả thử ChatGPT chỉ là thử nghiệm · sprite nhân vật góc **3/4** như REF (PROVISIONAL) · ảnh cắt tham chiếu ở `ArtSource/_Reference/WorldArt/`.
-- **Animation (TBD, thử khi xây `fe-animation`):** user nghiêng về **frame-by-frame do ChatGPT vẽ** (không rigging). Còn mở: số khung/giây,
-  số khung mỗi chuyển động, có dùng chung "khuôn chuyển động" cho mọi nhân vật được không.
+- **Animation:** đi bộ đã có cách làm (DL-543): **frame-by-frame, ChatGPT vẽ toàn bộ khung**, 12 khung / 12 fps, trượt đều; Player duyệt 2026-12-08; quy trình nhanh (pose-to-pose) + bảng kiểm trong
+  skill `fe-animation/WALK_CYCLE.md`. Còn mở: NPC đi bộ, ngồi xuống / đứng dậy, bóng của khung đi bộ,
+  dùng chung kế hoạch khung cho nhân vật khác vóc dáng.
 - **Investigate đồ họa B (DL-536):** (1) nền màn investigate: **đã chốt DL-537** (riêng từng nhân vật, style ảnh mốc `InvestigateBackground_REF.png`); còn mở: dáng ngồi, ngoài cửa sổ, tách lớp, đặt trên màn 16:9; (2) cận cảnh đồ họa B (chưa có prompt);
   (3) hiển thị ảnh B và ô `region` trên ảnh B trong Focus View (cần sửa code/UI); (4) pose, animation, juice, chuyển A ↔ B; (5) tên file (đề xuất `<NPC_ID>_Investigate.png`, PROPOSED).
   Chi tiết: `fe-world-art/INVESTIGATE_CHARACTER_STYLE.md` Phần 3.
-- Đổi font Liberation Sans (DL-454) sang Nunito.
-- Thành phần UI mới theo REF1 (khung "Nói chuyện", ô tên ga, ô lượt điều tra, gợi ý phím) – cần code.
+- **UI skin v1 (DL-548, 2026-12-09):** hội thoại, lựa chọn, suy nghĩ, xác nhận, toast, HUD (ô ga + Công đức), bong bóng "Nói chuyện" đã thay áo theo REF,
+  font Nunito cho các prefab đó. **DL-549:** thêm FocusView, viền hover theo dáng nhân vật, màn "Ngày N", chuyển động UI (fade, mũi tên nhún).
+  Còn mở: màu/cỡ/chữ/thời gian (PROPOSED); mini game; font mặc định TMP (Dev Panel, mini game vẫn Liberation Sans). Cách làm + thông số: skill `fe-ui`.
 - Dáng ngồi NPC – cần code nhỏ.
 - Màn hình hệ thống (menu chính) – TBD; Pause, ba lô không có trong Prototype 1.

@@ -53,6 +53,7 @@ namespace CongQuaExpress.Player
         private Rigidbody2D _rigidbody;
         private BoxCollider2D _collider;
         private PlayerPoseMachine _machine;
+        private PlayerWalkAnimator _walk;
         private InputLockHandle _standingUpLock;
         private ISeatSystem _seats;
         private bool _greyboxCaptured;
@@ -147,6 +148,7 @@ namespace CongQuaExpress.Player
         private void Awake()
         {
             _rigidbody = GetComponent<Rigidbody2D>();
+            _walk = GetComponent<PlayerWalkAnimator>(); // optional: walk art with root motion
             _rigidbody.bodyType = RigidbodyType2D.Kinematic;
             _collider = GetComponent<BoxCollider2D>();
             if (_tuning == null || PlayerTuning == null)
@@ -235,8 +237,20 @@ namespace CongQuaExpress.Player
 
             if (step.MoveAxis != 0)
             {
-                float speed = PlayerTuning.MoveSpeed.Value;
-                if (!MoveHorizontally(step.MoveAxis * speed * Time.deltaTime))
+                // Root motion (user 2026-12-08): with walk art that carries per-frame distances the body moves by
+                // what the planted foot covers, so it never glides; otherwise the constant PlayerConfig speed.
+                float delta;
+                if (_walk != null && _walk.HasRootMotion)
+                {
+                    delta = Mathf.Sign(step.MoveAxis) * _walk.Advance(Time.deltaTime);
+                }
+                else
+                {
+                    delta = step.MoveAxis * PlayerTuning.MoveSpeed.Value * Time.deltaTime;
+                }
+
+                // a zero step (root motion between frame changes) is not a wall
+                if (!Mathf.Approximately(delta, 0f) && !MoveHorizontally(delta))
                 {
                     _machine.NotifyBlocked();
                 }

@@ -49,6 +49,12 @@ namespace CongQuaExpress.UI
         [SerializeField] private InputActionReference _point;
         [SerializeField] private InputActionReference _click;
         [SerializeField] private InputActionReference _cancel;
+        [Header("Graphic B video (optional, per NPC)")]
+        [Tooltip("Full-screen video presentation; used instead of the window + stage for NPCs listed in Visuals.")]
+        [SerializeField] private InvestigateVideoView _videoView;
+        [Tooltip("The centred greybox window (hidden while a video is shown).")]
+        [SerializeField] private GameObject _window;
+        [SerializeField] private InvestigateVisual[] _visuals;
         [SerializeField] private Color _availableColor = new Color(0.35f, 0.9f, 1f, 0.08f);
         [SerializeField] private Color _blockedColor = new Color(0.55f, 0.55f, 0.55f, 0.05f);
         [SerializeField] private Color _investigatedColor = new Color(0.4f, 0.85f, 0.5f, 0.08f);
@@ -122,7 +128,20 @@ namespace CongQuaExpress.UI
         /// <summary>Screen-space rectangle of a spot (null when the spot or the NPC position is unknown). Also used by tests.</summary>
         public Rect? GetSpotScreenRect(string spotId)
         {
-            if (_session == null || !_session.IsActive || !_sets.TryGetValue(_session.Npc, out InvestigateSet set)
+            if (_session == null || !_session.IsActive)
+            {
+                return null;
+            }
+
+            if (IsVideoShowing)
+            {
+                // Graphic B video: the spot's own rectangle in the video picture (Frontend data, not the JSON region).
+                return _videoView.Visual.TryGetSpotRect(spotId, out Rect normalized)
+                    ? InvestigateVisual.MapToScreen(normalized, _videoView.PictureScreenRect)
+                    : (Rect?)null;
+            }
+
+            if (!_sets.TryGetValue(_session.Npc, out InvestigateSet set)
                 || !set.TryGetSpot(spotId, out SpotDefinition spot) || _stage == null || !_stage.TryGetAnchor(out Vector2 npc))
             {
                 return null;
@@ -230,6 +249,27 @@ namespace CongQuaExpress.UI
 
         private bool IsThoughtShowing => _thought != null && _thought.IsShowing;
 
+        /// <summary>True while the NPC is shown by its graphic B video instead of the greybox window.</summary>
+        public bool IsVideoShowing => _videoView != null && _videoView.IsShowing;
+
+        private InvestigateVisual FindVisual(NpcId npc)
+        {
+            if (_visuals == null)
+            {
+                return null;
+            }
+
+            foreach (InvestigateVisual visual in _visuals)
+            {
+                if (visual != null && visual.Npc == npc && visual.Overview != null)
+                {
+                    return visual;
+                }
+            }
+
+            return null;
+        }
+
         private void SetHovered(string spotId)
         {
             if (_hoveredSpotId == spotId)
@@ -307,7 +347,28 @@ namespace CongQuaExpress.UI
 
             if (_point != null && _point.action != null && _click != null && _click.action != null)
             {
-                HandlePointer(_point.action.ReadValue<Vector2>(), _click.action.WasPressedThisFrame(), _click.action.IsPressed());
+                Vector2 pointer = _point.action.ReadValue<Vector2>();
+                if (IsVideoShowing)
+                {
+                    _videoView.SetPointer(pointer);
+                }
+
+                HandlePointer(pointer, _click.action.WasPressedThisFrame(), _click.action.IsPressed());
+            }
+
+            // The detail video stays while the spot's thought is open, then fades back to the overview.
+            if (IsVideoShowing && _videoView.IsDetailShowing && !IsThoughtShowing)
+            {
+                _videoView.HideDetail();
+            }
+
+            if (_spotContainer != null)
+            {
+                bool showSpots = !(IsVideoShowing && _videoView.IsDetailShowing);
+                if (_spotContainer.gameObject.activeSelf != showSpots)
+                {
+                    _spotContainer.gameObject.SetActive(showSpots);
+                }
             }
         }
 
@@ -330,7 +391,17 @@ namespace CongQuaExpress.UI
             ClearWidgets();
             _root.SetActive(true);
             Canvas.ForceUpdateCanvases();
-            if (_stage != null)
+            InvestigateVisual visual = _videoView != null ? FindVisual(npc) : null;
+            if (_window != null)
+            {
+                _window.SetActive(visual == null);
+            }
+
+            if (visual != null)
+            {
+                _videoView.Show(visual);
+            }
+            else if (_stage != null)
             {
                 Rect picture = NpcViewScreenRect;
                 _stage.Show(npc, new Vector2Int(Mathf.RoundToInt(picture.width), Mathf.RoundToInt(picture.height)));
@@ -375,6 +446,10 @@ namespace CongQuaExpress.UI
             {
                 _thought.ShowThought(result.ThoughtText);
                 _thoughtOpenedByView = true;
+                if (IsVideoShowing)
+                {
+                    _videoView.ShowDetail(result.SpotId);
+                }
             }
 
             RefreshAll();
@@ -396,6 +471,21 @@ namespace CongQuaExpress.UI
             if (_npcView != null)
             {
                 _npcView.texture = null;
+            }
+
+            if (_videoView != null)
+            {
+                _videoView.Hide();
+            }
+
+            if (_window != null)
+            {
+                _window.SetActive(true);
+            }
+
+            if (_spotContainer != null)
+            {
+                _spotContainer.gameObject.SetActive(true);
             }
 
             Hide();
@@ -506,11 +596,14 @@ namespace CongQuaExpress.UI
                     : _blockedColor;
 
                 // A light tint keeps the character visible; the solid outline in the same colour marks the spot.
-                widget.Frame.color = color;
+                // Over a graphic B video the tint is dropped (it would recolour the art) and only a soft outline marks the spot.
+                bool video = IsVideoShowing;
+                bool emphasised = held || (canInvestigate && _hoveredSpotId == spotId);
+                widget.Frame.color = video ? new Color(color.r, color.g, color.b, 0f) : color;
                 Outline outline = widget.Rect.GetComponent<Outline>();
                 if (outline != null)
                 {
-                    outline.effectColor = new Color(color.r, color.g, color.b, 1f);
+                    outline.effectColor = new Color(color.r, color.g, color.b, video && !emphasised ? 0.45f : 1f);
                 }
                 if (widget.Fill != null)
                 {
