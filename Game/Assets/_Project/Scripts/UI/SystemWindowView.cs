@@ -8,10 +8,29 @@ using UnityEngine.UI;
 
 namespace CongQuaExpress.UI
 {
+    /// <summary>DL-564: sprites of the game's UI kit (UI skin v1, DL-555) used by the system window. Missing sprites fall back to flat
+    /// colours.</summary>
+    [Serializable]
+    public sealed class SystemWindowSkin
+    {
+        [Tooltip("UI_Kit_Panel (9-slice, 28 px shadow margin at 1x).")]
+        public Sprite Panel;
+        [Tooltip("UI_Kit_PillAmber (9-slice, 18 px shadow margin).")]
+        public Sprite PillAmber;
+        [Tooltip("UI_Kit_PillOutline.")]
+        public Sprite PillOutline;
+        [Tooltip("UI_Hud_IconMerit (lotus).")]
+        public Sprite Lotus;
+        [Tooltip("UI_Kit_IconMouseLeft.")]
+        public Sprite Mouse;
+        [Tooltip("UI_Thought_Panel.")]
+        public Sprite ThoughtPanel;
+    }
+
     /// <summary>
-    /// The opening "Hệ thống Tích Đức" scene (DL-530): "Ting!" chimes, a manhwa-style system window that pops open with an error
+    /// The opening "Hệ thống Tích Đức" scene (DL-530): "Ting!" chimes, a system window that pops open with an error
     /// sound and a glitch, typed text, an activation bar, protagonist thoughts at the bottom, a "Bỏ qua" button. Mouse only: a click
-    /// finishes the typing or goes on. Unscaled time. Built in code on its own overlay canvas (greybox look, timings PROPOSED).
+    /// finishes the typing or goes on. Unscaled time. Built in code on its own overlay canvas, skinned with the game's UI kit (DL-564; timings PROPOSED).
     /// </summary>
     public sealed class SystemWindowView : MonoBehaviour, IOpeningSystemView
     {
@@ -20,7 +39,24 @@ namespace CongQuaExpress.UI
         private const float OpenSeconds = 0.35f;
         private const float CloseSeconds = 0.25f;
         private const float ActivationSeconds = 1.5f;
-        private const float DimAlpha = 0.45f;
+        private const float DimAlpha = 0.5f;
+
+        // UI skin v1 palette (DL-555).
+        private static readonly Color Cream = new Color32(0xFF, 0xF1, 0xE6, 0xFF);
+        internal static readonly Color Amber = new Color32(0xF8, 0xCD, 0x9E, 0xFF);
+        private static readonly Color InkNavy = new Color32(0x2D, 0x34, 0x6C, 0xFF);
+        private static readonly Color DimNavy = new Color32(0x1B, 0x1F, 0x48, 0xFF);
+        private static readonly Color PanelNavy = new Color32(0x33, 0x3A, 0x73, 0xF0);
+
+        /// <summary>DL-563: the mascot shows up this long before the window opens.</summary>
+        public const float MascotLeadSeconds = 3f;
+
+        /// <summary>DL-563: in a thought right before a window, the mascot pops in this long after the thought starts; the window then
+        /// opens by itself <see cref="MascotLeadSeconds"/> later (no click).</summary>
+        public const float MascotAfterThoughtSeconds = 2.2f;
+
+        /// <summary>The mascot starts rising to its spot above the window this long before the window opens.</summary>
+        public const float MascotRiseSeconds = 0.9f;
 
         internal static readonly Color Cyan = new Color(0.35f, 0.88f, 1f);
         internal static readonly Color Navy = new Color(0.02f, 0.07f, 0.16f, 0.94f);
@@ -37,7 +73,8 @@ namespace CongQuaExpress.UI
         private RectTransform _barRoot;
         private RectTransform _barFill;
         private TMP_Text _barPercent;
-        private TMP_Text _hint;
+        private CanvasGroup _hintGroup;
+        private SystemWindowSkin _skin;
         private GameObject _thoughtRoot;
         private TMP_Text _thought;
         private SystemMascotView _mascot;
@@ -51,6 +88,8 @@ namespace CongQuaExpress.UI
         private TMP_Text _typing;
         private bool _windowOpen;
         private bool _quickChime;
+        private bool _summonInThought;
+        private float _stepTime;
         private float _startDelay = StartDelay;
         private Stage _stage;
 
@@ -59,6 +98,7 @@ namespace CongQuaExpress.UI
             Idle,
             Delay,
             Chime,
+            Summoning,
             Opening,
             Typing,
             Filling,
@@ -70,10 +110,13 @@ namespace CongQuaExpress.UI
 
         public bool IsPlaying => _stage != Stage.Idle;
 
+        /// <summary>Raised when a step begins (presentation hooks, e.g. the protagonist's acting in the opening scene).</summary>
+        public event Action<OpeningSystemStep> StepStarted;
+
         /// <summary>Index of the current step (tests / debugging).</summary>
         public int StepIndex => _index;
 
-        public static SystemWindowView Create(Transform parent, TMP_FontAsset font)
+        public static SystemWindowView Create(Transform parent, TMP_FontAsset font, SystemMascotArt mascotArt = null, SystemWindowSkin skin = null)
         {
             var go = new GameObject("SystemWindowCanvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             go.transform.SetParent(parent, false);
@@ -85,7 +128,8 @@ namespace CongQuaExpress.UI
             scaler.referenceResolution = new Vector2(1920f, 1080f);
             scaler.matchWidthOrHeight = 0.5f;
             SystemWindowView view = go.AddComponent<SystemWindowView>();
-            view.Build(font);
+            view._skin = skin;
+            view.Build(font, mascotArt);
             go.SetActive(false);
             return view;
         }
@@ -150,10 +194,33 @@ namespace CongQuaExpress.UI
 
             float dt = Time.unscaledDeltaTime;
             _time += dt;
+            _stepTime += dt;
             AnimateTings();
+            // DL-563: shortly before the window opens the mascot rises (and grows) to its spot above the window, so the opening
+            // window never runs into it.
+            if (_mascot.IsShown && !_windowOpen && (_stage == Stage.Summoning || _summonInThought)
+                && _mascot.ShownSeconds >= MascotLeadSeconds - MascotRiseSeconds)
+            {
+                _mascot.MoveTo(SystemMascotView.RestPosition, SystemMascotView.RestSwing, SystemMascotView.RestScale);
+            }
+
+            if (_summonInThought)
+            {
+                if (!_mascot.IsShown && _stepTime >= MascotAfterThoughtSeconds)
+                {
+                    _mascot.Appear(SystemMascotView.FreePosition, SystemMascotView.FreeSwing);
+                }
+
+                if (_stage == Stage.WaitClick && _mascot.IsShown && _mascot.ShownSeconds >= MascotLeadSeconds)
+                {
+                    NextStep(); // the window comes by itself
+                    return;
+                }
+            }
+
             if (_windowOpen && _stage != Stage.Opening && _stage != Stage.Closing)
             {
-                _hint.alpha = _stage == Stage.WaitClick ? 0.55f + 0.45f * Mathf.Sin(_time * 5f) : 0f;
+                _hintGroup.alpha = _stage == Stage.WaitClick ? 0.6f + 0.4f * Mathf.Sin(_time * 4f) : 0f;
             }
 
             switch (_stage)
@@ -168,6 +235,13 @@ namespace CongQuaExpress.UI
                 case Stage.Chime:
                     UpdateChime();
                     break;
+                case Stage.Summoning:
+                    if (_mascot.ShownSeconds >= MascotLeadSeconds || !_mascot.IsShown)
+                    {
+                        OpenWindow();
+                    }
+
+                    break;
                 case Stage.Opening:
                     UpdateOpening();
                     break;
@@ -180,7 +254,7 @@ namespace CongQuaExpress.UI
                     break;
                 case Stage.Closing:
                     float k = Mathf.Clamp01(_time / CloseSeconds);
-                    _window.localScale = new Vector3(1f + 0.08f * k, Mathf.Lerp(1f, 0.02f, k), 1f);
+                    _window.localScale = Vector3.one * Mathf.Lerp(1f, 0.9f, k);
                     _windowGroup.alpha = 1f - k;
                     SetDim(DimAlpha * (1f - k));
                     if (k >= 1f)
@@ -212,10 +286,15 @@ namespace CongQuaExpress.UI
             }
 
             OpeningSystemStep step = _steps[_index];
+            _stepTime = 0f;
+            _summonInThought = step.Kind == OpeningSystemStepKind.Thought && !_windowOpen && _index + 1 < _steps.Count
+                && (_steps[_index + 1].Kind == OpeningSystemStepKind.Window || _steps[_index + 1].Kind == OpeningSystemStepKind.Activation);
             if (step.Kind != OpeningSystemStepKind.Thought)
             {
                 _thoughtRoot.SetActive(false);
             }
+
+            StepStarted?.Invoke(step);
 
             switch (step.Kind)
             {
@@ -236,7 +315,7 @@ namespace CongQuaExpress.UI
                     if (_windowOpen)
                     {
                         PlaySound(SystemSound.Close);
-                        _mascot.FlyOut(); // DL-561
+                        _mascot.Disappear(); // DL-563
                         Enter(Stage.Closing);
                     }
                     else
@@ -261,11 +340,28 @@ namespace CongQuaExpress.UI
                 return;
             }
 
+            // DL-563: the mascot comes first (it pops in after the "Ting!"); the window opens once it has been on screen for a while.
+            if (!_mascot.IsShown)
+            {
+                _mascot.Appear(SystemMascotView.FreePosition, SystemMascotView.FreeSwing);
+            }
+
+            if (_mascot.ShownSeconds < MascotLeadSeconds)
+            {
+                Enter(Stage.Summoning);
+                return;
+            }
+
+            OpenWindow();
+        }
+
+        private void OpenWindow()
+        {
             _window.gameObject.SetActive(true);
             _windowOpen = true;
             PlaySound(SystemSound.Error);
             PlaySound(SystemSound.Glitch);
-            _mascot.FlyIn(); // DL-561: the winged tyre comes with every system window
+            _mascot.MoveTo(SystemMascotView.RestPosition, SystemMascotView.RestSwing, SystemMascotView.RestScale); // above the window, bigger
             Enter(Stage.Opening);
         }
 
@@ -308,14 +404,14 @@ namespace CongQuaExpress.UI
 
         private void UpdateOpening()
         {
+            // DL-564: a soft pop like the game's other panels (no glitch flicker): fades in, grows from 0.85 with a small overshoot.
             float k = Mathf.Clamp01(_time / OpenSeconds);
-            float eased = 1f - (1f - k) * (1f - k);
-            _window.localScale = new Vector3(Mathf.Lerp(1.12f, 1f, eased), Mathf.Lerp(0.02f, 1f, eased), 1f);
-            bool flicker = k < 1f && Mathf.Repeat(_time * 37f, 1f) < 0.35f;
-            _windowGroup.alpha = flicker ? 0.35f : 1f;
-            float jitter = k < 1f ? (Mathf.PerlinNoise(_time * 60f, 0.3f) - 0.5f) * 36f * (1f - k) : 0f;
-            _window.anchoredPosition = new Vector2(jitter, WindowY);
-            SetDim(DimAlpha * eased);
+            float t = k - 1f;
+            float pop = 1f + 2.6f * t * t * t + 1.6f * t * t;
+            _window.localScale = Vector3.one * Mathf.LerpUnclamped(0.85f, 1f, pop);
+            _windowGroup.alpha = Mathf.Clamp01(k * 2.5f);
+            _window.anchoredPosition = new Vector2(0f, WindowY);
+            SetDim(DimAlpha * (1f - (1f - k) * (1f - k)));
             if (k >= 1f)
             {
                 _window.localScale = Vector3.one;
@@ -392,13 +488,20 @@ namespace CongQuaExpress.UI
 
         private void SetBar(float value)
         {
-            _barFill.anchorMax = new Vector2(Mathf.Clamp01(value), 1f);
+            // The amber pill grows from a round dot (as wide as it is tall) to the full track.
+            const float inset = 6f;
+            float track = 1000f - 2f * 70f - 120f - 2f * inset;
+            float thick = 46f - 2f * inset;
+            _barFill.anchorMin = Vector2.zero;
+            _barFill.anchorMax = new Vector2(0f, 1f);
+            _barFill.offsetMin = new Vector2(inset, inset);
+            _barFill.offsetMax = new Vector2(inset + Mathf.Lerp(thick, track, Mathf.Clamp01(value)), -inset);
             _barPercent.text = Mathf.RoundToInt(value * 100f) + "%";
         }
 
         private void SetDim(float alpha)
         {
-            _dim.color = new Color(0f, 0f, 0f, alpha);
+            _dim.color = new Color(DimNavy.r, DimNavy.g, DimNavy.b, alpha); // the Focus View's navy dim (DL-556)
         }
 
         private void PlaySound(SystemSound sound)
@@ -411,9 +514,12 @@ namespace CongQuaExpress.UI
 
         // ----- building -----
 
-        private const float WindowY = 70f;
+        /// <summary>Window centre (y), size and outer glow in canvas units (DL-563: lowered so the mascot sits centred above it).</summary>
+        public const float WindowY = -30f;
+        public const float WindowHeight = 400f;
+        public const float WindowGlow = 34f;
 
-        private void Build(TMP_FontAsset font)
+        private void Build(TMP_FontAsset font, SystemMascotArt mascotArt)
         {
             _audio = gameObject.AddComponent<AudioSource>();
             _audio.playOnAwake = false;
@@ -429,7 +535,7 @@ namespace CongQuaExpress.UI
             Vector2[] tingSpots = { new Vector2(-420f, 260f), new Vector2(380f, 300f) };
             foreach (Vector2 spot in tingSpots)
             {
-                TMP_Text ting = Label("Ting", transform, font, 64f, Cyan, TextAlignmentOptions.Center);
+                TMP_Text ting = Label("Ting", transform, font, 64f, Amber, TextAlignmentOptions.Center); // DL-564: kit amber
                 ting.text = "Ting!";
                 ting.fontStyle = FontStyles.Bold | FontStyles.Italic;
                 ting.rectTransform.sizeDelta = new Vector2(400f, 100f);
@@ -439,115 +545,162 @@ namespace CongQuaExpress.UI
             }
 
             BuildWindow(font);
-            _mascot = SystemMascotView.Create(transform);
+            _mascot = SystemMascotView.Create(transform, mascotArt);
             BuildThought(font);
             BuildSkip(font);
         }
 
+        // DL-564: the window in the game's UI kit (UI skin v1): the navy panel, an amber title chip with the lotus, cream text,
+        // an outlined pill bar with an amber fill, amber result line and the mouse hint.
         private void BuildWindow(TMP_FontAsset font)
         {
             const float width = 1000f;
-            const float height = 470f;
+            const float height = WindowHeight;
+            const float pad = 70f;
             _window = Rect("Window", transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(width, height));
             _window.anchoredPosition = new Vector2(0f, WindowY);
             _windowGroup = _window.gameObject.AddComponent<CanvasGroup>();
             _windowGroup.blocksRaycasts = false;
 
-            Fill("Glow2", _window, new Color(Cyan.r, Cyan.g, Cyan.b, 0.07f), -34f);
-            Fill("Glow", _window, new Color(Cyan.r, Cyan.g, Cyan.b, 0.16f), -14f);
-            Fill("Border", _window, Cyan, -3f);
-            Fill("Background", _window, Navy, 0f);
+            // A solid navy backing inside the rounded corners: the kit panel alone lets the busy carriage show through.
+            RectTransform backing = Rect("Backing", _window, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            Stretch(backing, 24f);
+            Image backingImage = backing.gameObject.AddComponent<Image>();
+            backingImage.color = new Color32(0x2E, 0x34, 0x6C, 0xE6);
+            backingImage.raycastTarget = false;
+            Skinned("Panel", _window, _skin?.Panel, PanelNavy, PanelShadow);
 
-            // Header strip with a "!" badge and the title.
-            RectTransform header = Rect("Header", _window, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -70f), Vector2.zero);
-            header.gameObject.AddComponent<Image>().color = HeaderColor;
-            RectTransform line = Rect("Line", header, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 0f), new Vector2(0f, 3f));
-            line.gameObject.AddComponent<Image>().color = Cyan;
+            // Title chip sitting on the top edge, like the HUD chips.
+            const float chipHeight = 66f;
+            RectTransform chip = Rect("TitleChip", _window, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(560f, chipHeight));
+            Skinned("Back", chip, _skin?.PillAmber, Amber, PillShadow);
+            if (_skin?.Lotus != null)
+            {
+                RectTransform lotus = Rect("Lotus", chip, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(52f, 0f), new Vector2(50f, 50f));
+                Image icon = lotus.gameObject.AddComponent<Image>();
+                icon.sprite = _skin.Lotus;
+                icon.preserveAspect = true;
+                icon.raycastTarget = false;
+            }
 
-            RectTransform badge = Rect("Badge", header, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), Vector2.zero, new Vector2(38f, 38f));
-            badge.anchoredPosition = new Vector2(48f, 0f);
-            badge.localRotation = Quaternion.Euler(0f, 0f, 45f);
-            badge.gameObject.AddComponent<Image>().color = Cyan;
-            TMP_Text mark = Label("Mark", header, font, 34f, Navy, TextAlignmentOptions.Center);
-            mark.text = "!";
-            mark.fontStyle = FontStyles.Bold;
-            mark.rectTransform.anchorMin = mark.rectTransform.anchorMax = new Vector2(0f, 0.5f);
-            mark.rectTransform.sizeDelta = new Vector2(40f, 50f);
-            mark.rectTransform.anchoredPosition = new Vector2(48f, 0f);
-
-            TMP_Text title = Label("Title", header, font, 40f, Cyan, TextAlignmentOptions.Center);
-            title.text = "[ " + OpeningSystemFlow.Title + " ]";
+            TMP_Text title = Label("Title", chip, font, 32f, InkNavy, TextAlignmentOptions.Center);
+            title.text = OpeningSystemFlow.Title.ToUpperInvariant();
             title.fontStyle = FontStyles.Bold;
+            title.characterSpacing = 4f;
+            title.textWrappingMode = TextWrappingModes.NoWrap;
             Stretch(title.rectTransform, 0f);
+            title.rectTransform.offsetMin = new Vector2(_skin?.Lotus != null ? 70f : 20f, 0f);
+            title.rectTransform.offsetMax = new Vector2(-24f, 0f);
 
             // Body.
-            _body = Label("Body", _window, font, 36f, Color.white, TextAlignmentOptions.TopLeft);
+            _body = Label("Body", _window, font, 36f, Cream, TextAlignmentOptions.TopLeft);
             Stretch(_body.rectTransform, 0f);
-            _body.rectTransform.offsetMin = new Vector2(60f, 140f);
-            _body.rectTransform.offsetMax = new Vector2(-60f, -100f);
-            _body.lineSpacing = 12f;
+            _body.rectTransform.offsetMin = new Vector2(pad, 150f);
+            _body.rectTransform.offsetMax = new Vector2(-pad, -70f);
+            _body.lineSpacing = 14f;
 
-            _after = Label("After", _window, font, 38f, Cyan, TextAlignmentOptions.Left);
+            _after = Label("After", _window, font, 38f, Amber, TextAlignmentOptions.Center);
             _after.fontStyle = FontStyles.Bold;
             _after.rectTransform.anchorMin = new Vector2(0f, 0f);
             _after.rectTransform.anchorMax = new Vector2(1f, 0f);
-            _after.rectTransform.offsetMin = new Vector2(60f, 60f);
-            _after.rectTransform.offsetMax = new Vector2(-60f, 110f);
+            _after.rectTransform.offsetMin = new Vector2(pad, 52f);
+            _after.rectTransform.offsetMax = new Vector2(-pad, 110f);
 
-            // Activation bar.
-            _barRoot = Rect("Bar", _window, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(60f, 130f), new Vector2(-60f, 160f));
-            _barRoot.offsetMin = new Vector2(60f, 125f);
-            _barRoot.offsetMax = new Vector2(-170f, 155f);
-            Fill("BarBorder", _barRoot, Cyan, -2f);
-            Fill("BarBack", _barRoot, new Color(0.01f, 0.03f, 0.07f, 1f), 0f);
-            _barFill = Rect("BarFill", _barRoot, Vector2.zero, new Vector2(0f, 1f), new Vector2(3f, 3f), new Vector2(-3f, -3f));
-            _barFill.offsetMin = new Vector2(3f, 3f);
-            _barFill.offsetMax = new Vector2(-3f, -3f);
-            _barFill.gameObject.AddComponent<Image>().color = Cyan;
-            _barPercent = Label("Percent", _barRoot, font, 32f, Cyan, TextAlignmentOptions.Left);
+            // Activation bar: outlined pill track, amber pill fill that grows from a dot, percent on the right.
+            const float barHeight = 46f;
+            _barRoot = Rect("Bar", _window, new Vector2(0f, 0f), new Vector2(1f, 0f), Vector2.zero, Vector2.zero);
+            _barRoot.offsetMin = new Vector2(pad, 122f);
+            _barRoot.offsetMax = new Vector2(-pad - 120f, 122f + barHeight);
+            Skinned("Track", _barRoot, _skin?.PillOutline, new Color(Cream.r, Cream.g, Cream.b, 0.25f), PillShadow);
+            _barFill = Rect("Fill", _barRoot, Vector2.zero, new Vector2(0f, 1f), Vector2.zero, Vector2.zero);
+            _barFill.offsetMin = new Vector2(6f, 6f);
+            _barFill.offsetMax = new Vector2(0f, -6f);
+            Skinned("Back", _barFill, _skin?.PillAmber, Amber, PillShadow);
+            _barPercent = Label("Percent", _barRoot, font, 32f, Amber, TextAlignmentOptions.Left);
+            _barPercent.fontStyle = FontStyles.Bold;
             _barPercent.rectTransform.anchorMin = new Vector2(1f, 0f);
             _barPercent.rectTransform.anchorMax = new Vector2(1f, 1f);
-            _barPercent.rectTransform.offsetMin = new Vector2(16f, -10f);
-            _barPercent.rectTransform.offsetMax = new Vector2(120f, 10f);
+            _barPercent.rectTransform.offsetMin = new Vector2(20f, -12f);
+            _barPercent.rectTransform.offsetMax = new Vector2(130f, 12f);
             _barRoot.gameObject.SetActive(false);
 
-            _hint = Label("Hint", _window, font, 24f, new Color(0.7f, 0.85f, 0.95f), TextAlignmentOptions.BottomRight);
-            _hint.text = "Nhấn chuột để tiếp tục";
-            _hint.rectTransform.anchorMin = new Vector2(1f, 0f);
-            _hint.rectTransform.anchorMax = new Vector2(1f, 0f);
-            _hint.rectTransform.sizeDelta = new Vector2(420f, 40f);
-            _hint.rectTransform.anchoredPosition = new Vector2(-230f, 28f);
-            _hint.alpha = 0f;
+            // "Click to go on": mouse icon + cream text, bottom right, breathing.
+            RectTransform hint = Rect("Hint", _window, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-190f, 34f), new Vector2(330f, 44f));
+            _hintGroup = hint.gameObject.AddComponent<CanvasGroup>();
+            _hintGroup.blocksRaycasts = false;
+            _hintGroup.alpha = 0f;
+            TMP_Text hintText = Label("Text", hint, font, 24f, new Color(Cream.r, Cream.g, Cream.b, 0.8f), TextAlignmentOptions.Right);
+            hintText.text = "Nhấn chuột để tiếp tục";
+            hintText.textWrappingMode = TextWrappingModes.NoWrap;
+            Stretch(hintText.rectTransform, 0f);
+            if (_skin?.Mouse != null)
+            {
+                // Just left of the (right-aligned) text: 10 units gap + half the icon width.
+                float textWidth = hintText.GetPreferredValues(hintText.text).x;
+                RectTransform mouse = Rect("Mouse", hint, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-(textWidth + 10f + 12f), 0f),
+                    new Vector2(24f, 32f));
+                Image icon = mouse.gameObject.AddComponent<Image>();
+                icon.sprite = _skin.Mouse;
+                icon.preserveAspect = true;
+                icon.raycastTarget = false;
+            }
 
             _window.gameObject.SetActive(false);
         }
 
         private void BuildThought(TMP_FontAsset font)
         {
+            // The protagonist's thoughts, in the game's thought panel colours (DL-555).
             RectTransform root = Rect("Thought", transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(1200f, 130f));
             root.anchoredPosition = new Vector2(0f, 110f);
-            Image back = root.gameObject.AddComponent<Image>();
-            back.color = new Color(0f, 0f, 0f, 0.72f);
-            back.raycastTarget = false;
-            _thought = Label("Text", root, font, 38f, new Color(0.88f, 0.88f, 0.92f), TextAlignmentOptions.Center);
+            Skinned("Back", root, _skin?.ThoughtPanel, new Color32(0x6B, 0x5C, 0x95, 0xF0), PanelShadow);
+            _thought = Label("Text", root, font, 38f, Cream, TextAlignmentOptions.Center);
             _thought.fontStyle = FontStyles.Italic;
-            Stretch(_thought.rectTransform, 20f);
+            Stretch(_thought.rectTransform, 24f);
             _thoughtRoot = root.gameObject;
             _thoughtRoot.SetActive(false);
         }
 
         private void BuildSkip(TMP_FontAsset font)
         {
-            RectTransform rect = Rect("Skip", transform, new Vector2(1f, 1f), new Vector2(1f, 1f), Vector2.zero, new Vector2(200f, 60f));
-            rect.anchoredPosition = new Vector2(-130f, -60f);
-            Image image = rect.gameObject.AddComponent<Image>();
-            image.color = new Color(0.02f, 0.07f, 0.16f, 0.8f);
+            // An outlined pill like the dialogue's secondary button, under the HUD chips so it never covers them.
+            RectTransform rect = Rect("Skip", transform, new Vector2(1f, 1f), new Vector2(1f, 1f), Vector2.zero, new Vector2(200f, 58f));
+            rect.anchoredPosition = new Vector2(-150f, -170f);
+            Image image = Skinned("Back", rect, _skin?.PillOutline, new Color(DimNavy.r, DimNavy.g, DimNavy.b, 0.8f), PillShadow);
+            image.raycastTarget = true;
             Button button = rect.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
             button.onClick.AddListener(Skip);
-            TMP_Text label = Label("Text", rect, font, 28f, Cyan, TextAlignmentOptions.Center);
-            label.text = "Bỏ qua  >>";
+            TMP_Text label = Label("Text", rect, font, 28f, Cream, TextAlignmentOptions.Center);
+            label.text = "Bỏ qua  ›";
+            label.fontStyle = FontStyles.Bold;
             Stretch(label.rectTransform, 0f);
+        }
+
+        // Shadow margins baked into the kit sprites, in canvas units (fe-ui: 28 for panels, 18 for pills).
+        private const float PanelShadow = 28f;
+        private const float PillShadow = 18f;
+
+        /// <summary>A kit sprite (9-slice) filling the parent; its baked shadow margin hangs outside. Without the sprite: a flat colour.</summary>
+        private static Image Skinned(string name, Transform parent, Sprite sprite, Color fallback, float shadow)
+        {
+            RectTransform rect = Rect(name, parent, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            Image image = rect.gameObject.AddComponent<Image>();
+            image.raycastTarget = false;
+            if (sprite != null)
+            {
+                Stretch(rect, -shadow);
+                image.sprite = sprite;
+                image.type = Image.Type.Sliced;
+                image.color = Color.white;
+            }
+            else
+            {
+                Stretch(rect, 0f);
+                image.color = fallback;
+            }
+
+            return image;
         }
 
         internal static RectTransform Rect(string name, Transform parent, Vector2 anchorMin, Vector2 anchorMax, Vector2 offsetMin, Vector2 offsetMaxOrSize)

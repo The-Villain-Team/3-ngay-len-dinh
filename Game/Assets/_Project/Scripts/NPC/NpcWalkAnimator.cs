@@ -1,0 +1,171 @@
+using UnityEngine;
+
+namespace CongQuaExpress.NPC
+{
+    /// <summary>
+    /// Frame-by-frame walk for a story NPC (first user: Báo, 2026-12-10; based on <c>Player/PlayerWalkAnimator</c>). While the NPC's
+    /// transform moves sideways it cycles <c>_walkFrames</c> on the <c>Body</c> sprite and mirrors <c>Body</c> (negative X scale, not
+    /// <c>flipX</c>: ShadowCaster2D ignores flipX) to face the way it walks; the art is drawn facing the viewer's LEFT. When it stops,
+    /// the Stand sprite (the Body sprite at Awake) comes back and the NPC keeps facing its last direction (unmirrored while seated;
+    /// no walk while <see cref="NpcSeatPose"/> says seated).
+    /// <para>Movement is read from the transform, so it works with <see cref="NpcMoverHost"/> and with flows that move the NPC
+    /// themselves; a jump larger than <c>_teleportDistance</c> in one frame (a <c>Place</c>) is not a step. Runs before
+    /// <see cref="NpcSeatPose"/>, so a sit swap on the arrival frame wins over the last walk frame. Visual only.</para>
+    /// </summary>
+    [DisallowMultipleComponent]
+    [DefaultExecutionOrder(-10)]
+    public sealed class NpcWalkAnimator : MonoBehaviour
+    {
+        [SerializeField] private SpriteRenderer _body;
+        [Tooltip("Walk cycle frames in order (pivot at the soles, same drawn height as the Stand sprite). Drawn facing the viewer's left.")]
+        [SerializeField] private Sprite[] _walkFrames = new Sprite[0];
+        [Tooltip("Walk cycle speed in frames per second.")]
+        [Range(1f, 30f)] [SerializeField] private float _framesPerSecond = 5f;
+        [Tooltip("Seconds the walk keeps playing after the last movement (covers frames where the mover did not tick).")]
+        [SerializeField] private float _stopDelay = 0.08f;
+        [Tooltip("A sideways jump larger than this (units) in one frame is a teleport (Place), not walking.")]
+        [SerializeField] private float _teleportDistance = 0.5f;
+        [Tooltip("Smallest sideways move per frame (units) that counts as walking and turns the NPC around.")]
+        [SerializeField] private float _moveThreshold = 0.0005f;
+        [Tooltip("On: when the NPC stops walking it turns to face the protagonist (Báo, user 2026-12-10).")]
+        [SerializeField] private bool _facePlayerWhenStopped = true;
+
+        private NpcSeatPose _seatPose;
+        private Transform _player;
+        private Sprite _restSprite;
+        private float _lastX;
+        private float _sinceMove = float.PositiveInfinity;
+        private float _clock;
+        private bool _walking;
+        private bool _facingRight;
+
+        public bool IsWalking => _walking;
+
+        public bool FacingRight => _facingRight;
+
+        /// <summary>Frame shown after <paramref name="seconds"/> of walking (the cycle loops; starts on frame 0; -1 without frames).</summary>
+        public static int FrameAt(float seconds, float framesPerSecond, int frameCount)
+        {
+            if (frameCount <= 0)
+            {
+                return -1;
+            }
+
+            int index = Mathf.FloorToInt(Mathf.Max(0f, seconds) * Mathf.Max(0.01f, framesPerSecond));
+            return index % frameCount;
+        }
+
+        /// <summary>True when a sideways move of <paramref name="dx"/> in one frame is a walking step (not still, not a teleport).</summary>
+        public static bool IsStep(float dx, float moveThreshold, float teleportDistance)
+        {
+            float d = Mathf.Abs(dx);
+            return d > moveThreshold && d <= teleportDistance;
+        }
+
+        private void Awake()
+        {
+            if (_body == null)
+            {
+                Transform body = transform.Find("Body");
+                _body = body != null ? body.GetComponent<SpriteRenderer>() : null;
+            }
+
+            _seatPose = GetComponent<NpcSeatPose>();
+            _restSprite = _body != null ? _body.sprite : null; // the Stand sprite set in the scene
+            _lastX = transform.position.x;
+            if (_body == null || _walkFrames == null || _walkFrames.Length == 0)
+            {
+                Debug.LogWarning($"[NpcWalkAnimator] {name}: Body sprite or walk frames missing; the NPC glides without walking.", this);
+            }
+        }
+
+        private void OnEnable()
+        {
+            // Hidden NPCs reappear at a new place (Place + SetActive): that jump is not a step.
+            _lastX = transform.position.x;
+            _sinceMove = float.PositiveInfinity;
+        }
+
+        private void OnDisable()
+        {
+            StopWalking();
+        }
+
+        private void LateUpdate()
+        {
+            if (_body == null || _walkFrames == null || _walkFrames.Length == 0)
+            {
+                return;
+            }
+
+            float x = transform.position.x;
+            float dx = x - _lastX;
+            _lastX = x;
+            if (IsStep(dx, _moveThreshold, _teleportDistance))
+            {
+                _sinceMove = 0f;
+                _facingRight = dx > 0f;
+            }
+            else
+            {
+                _sinceMove += Time.deltaTime;
+            }
+
+            bool sitting = _seatPose != null && _seatPose.IsSitting;
+            bool walk = _sinceMove <= _stopDelay && !sitting;
+            if (walk && !_walking)
+            {
+                _walking = true;
+                _clock = 0f;
+            }
+            else if (!walk && _walking)
+            {
+                StopWalking();
+            }
+
+            if (_walking)
+            {
+                _clock += Time.deltaTime;
+                Sprite frame = _walkFrames[FrameAt(_clock, _framesPerSecond, _walkFrames.Length)];
+                if (frame != null)
+                {
+                    _body.sprite = frame;
+                }
+            }
+
+            Transform bodyTransform = _body.transform;
+            Vector3 scale = bodyTransform.localScale;
+            scale.x = Mathf.Abs(scale.x) * (_facingRight && !sitting ? -1f : 1f);
+            bodyTransform.localScale = scale;
+        }
+
+        private void StopWalking()
+        {
+            if (!_walking)
+            {
+                return;
+            }
+
+            _walking = false;
+            if (_facePlayerWhenStopped)
+            {
+                if (_player == null)
+                {
+                    var player = FindAnyObjectByType<CongQuaExpress.Player.PlayerController>();
+                    _player = player != null ? player.transform : null;
+                }
+
+                if (_player != null && Mathf.Abs(_player.position.x - transform.position.x) > 0.01f)
+                {
+                    _facingRight = _player.position.x > transform.position.x;
+                }
+            }
+
+            // Put the resting sprite back only if a walk frame is still showing: NpcSeatPose may already have swapped in the sit sprite.
+            if (_body != null && _restSprite != null && _walkFrames != null && System.Array.IndexOf(_walkFrames, _body.sprite) >= 0)
+            {
+                _body.sprite = _restSprite;
+            }
+        }
+    }
+}
