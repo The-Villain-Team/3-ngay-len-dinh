@@ -111,8 +111,8 @@ namespace CongQuaExpress.Tests.PlayMode
             yield return Choose(GiveBaoSeat);
             yield return AdvanceUntilClosed();
 
-            // Hold the mouse on the player to stand up (DL-529); Báo then walks to the freed seat.
-            yield return HoldOnPlayer(() => !Player.CurrentSeat.HasValue, "the player to stand up");
+            // Giving the seat stands the player up; Báo then walks to the freed seat.
+            yield return WaitUntil(() => !Player.CurrentSeat.HasValue, "the player to stand up");
             yield return WaitUntil(() => Story.BaoEvent.Outcome == "seat given", "Báo to take the seat");
             Assert.That(Story.StoryState.Get(StoryFlags.BaoSeatGiven), Is.True);
             Assert.That(Station, Is.EqualTo(1), "giving the seat costs no time");
@@ -139,7 +139,7 @@ namespace CongQuaExpress.Tests.PlayMode
             yield return ClickSeat("T2-04");
             yield return WaitUntil(() => Prompt.IsShowing, "the prompt again", 5f);
             yield return ClickPromptButton("Ngồi xuống (-1 ga)");
-            yield return WaitUntil(() => Player.CurrentSeat.HasValue && Player.CurrentSeat.Value.ToString() == "T2-04", "the player to sit on T2-04");
+            yield return WaitUntil(() => Player.CurrentSeat.HasValue && Player.CurrentSeat.Value.ToString() == "T2-04", "the player to walk to T2-04 and sit");
             Assert.That(Player.CurrentSeat.Value, Is.Not.EqualTo(original));
             Assert.That(Station, Is.EqualTo(2), "confirm: exactly one station");
             yield return WaitUntil(() => Story.QuanEvent.IsCameo, "Quân to become a cameo (Báo got the seat)");

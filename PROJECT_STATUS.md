@@ -2,7 +2,7 @@
 
 > Concise snapshot (target ≤ 4 KB) for a fresh Claude Code session. Replace outdated content; no history (that lives in Git,
 > DECISION_LOG and `Documentation/Archive/`). Details: ARCHITECTURE §1, TASK_INDEX, DECISION_LOG, OPEN_QUESTIONS.
-> **Last updated:** 2026-12-06
+> **Last updated:** 2026-12-10
 
 ## Repository state
 
@@ -35,6 +35,7 @@
 | **DL-557 (new, 2026-12-10):** Investigate locked on day 1 until Báo's first line; then a "Hệ thống" window unlocks it (5 uses/day) and Báo's choices follow. **DL-558:** window right after the line (quick chime) + pulsing "Bấm vào đây để Investigate" hint on the magnifier until first use. **DL-559:** first Investigate (day 1) = system guide window; the Focus View banner over the character is gone | Done, rebased on main `cb340e2`; EditMode 653/654 (old ClockRepairTests failure); PlayMode 9/9 (+2 Unity-ignored); Play Mode checked by script with screenshots (unlock window, hint, guide over Báo's graphic B video, screen free afterwards). **Not yet played by the user**; wording/look PROPOSED (ST-24) |
 | **DL-560 (new, 2026-12-10):** game start fades from black to the seated scene, then the opening system; train music (synth stand-in until `Audio/Resources/TrainMusic.mp3` exists) + synthesised rumble for the whole game; camera sway (small vibration + jolt every 6 – 12 s while running) | Code done (intro now plain black; the user saw the fade work). **DL-561:** winged-tyre mascot (greybox) flies in beside every system window; music starts louder and settles when the system appears. **Not compiled / tested by Claude** (Unity MCP bridge off); new `TrainAmbienceTests`, `SystemMascotTests`; values PROPOSED (ST-25) |
 | **DL-562 (new, 2026-12-10, branch `ui/implement_v2`):** intro gameplay video shot: protagonist acts during the opening system (startled → looks around → looks at the system → calm); Nhi scrolls her phone whenever seated; new background passengers Chị Thư (laptop, T1-05) and Ông Tư (newspaper, T1-06) with idle loops; phone / laptop screen glow; `TEST_NPC_T1` removed from `BaoEvent_Test` | Done; `OpeningActingTests` 4/4; Play Mode checked by script + screenshots (look-around, window, end, four seated). Startle at the chime not caught on screenshot (1.5 s), covered by the test. **Full EditMode suite not run** (user stopped it). Not committed; timings / glow PROPOSED |
+| **DL-566 (new, 2026-12-10, replaces the DL-565 click-to-move / tutorial):** A/D walk, W stand up, S sit (nearest free seat); mouse = interaction (a seat click asks "Bạn có muốn ngồi ghế này không?" then walks there and sits, DL-565); faint white controls line on the floor under the seats (keycap icons, Quicksand Bold, new `FNT_QuicksandBold_SDF`) | Done; `BaoEvent_Test` Player wired to the Input Actions; EditMode 663/665 (2 failures not from this work: old `ClockRepairTests`, and DL-560 `TrainAmbienceTests.Shake_…` 0.00617 > 0.00601); PlayMode 9/9 (+2 Unity-ignored); line position checked in Play Mode by screenshot. **Not yet played by the user**; values PROPOSED (ST-26) |
 | **DL-519:** Day End = final station, station time only (no Timer) | Built by DL-534 |
 | Timer (dropped by DL-519), Day End, An Phú events, endings (P1-36 – P1-41), Main-scene integration (P1-45) | Not implemented |
 
@@ -60,6 +61,7 @@ EditMode 595 pass, 1 fail not from this work (`ClockRepairTests.Flow_…` expect
 
 ## Needs the user's decision (see OPEN_QUESTIONS)
 
+- **ST-26 / DL-566 (new):** W press vs hold, S without prompt, controls line position / opacity / every day, plain sit prompt.
 - **ST-25 / DL-560 (new):** music file to download, volumes, sway strength.
 
 - **ST-24 / DL-557 – DL-559 (new):** unlock window look (glitch sound), unlock rule without a story flag, magnifier hint look, guide window day 1 only + wording.

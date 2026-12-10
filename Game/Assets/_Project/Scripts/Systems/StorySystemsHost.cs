@@ -52,6 +52,9 @@ namespace CongQuaExpress.Systems
                  "Empty: the passengers copy the pink-haired girl's sprite, greyed.")]
         [SerializeField] private Sprite[] _crowdSprites = new Sprite[0];
 
+        [Tooltip("DL-566: font of the controls line at the bottom (Quicksand Bold). Empty = the scene's UI font.")]
+        [SerializeField] private TMP_FontAsset _controlsHintFont;
+
         [Tooltip("DL-530: play the opening \"Hệ thống Tích Đức\" scene at the start of day 1.")]
         [SerializeField] private bool _playOpeningSystem = true;
 
@@ -155,6 +158,9 @@ namespace CongQuaExpress.Systems
 
         /// <summary>DL-559: the "Hệ thống" guide window the first time the Investigate screen opens on day 1.</summary>
         public InvestigateGuide InvestigateGuide { get; private set; }
+
+        /// <summary>DL-566: the faint controls line at the bottom of the screen; null when the scene has no player.</summary>
+        public MovementHintView ControlsHint { get; private set; }
 
         private SystemWindowView _systemWindow;
 
@@ -619,9 +625,12 @@ namespace CongQuaExpress.Systems
 
             if (_confirmPrompt != null)
             {
+                // DL-565: every seat click asks first; confirming walks the player to the seat, then sits. DL-566: the S key asks
+                // only when sitting costs time (DL-492).
                 SeatChange = new SeatChangeConfirmation(StoryState, _gameStateHost.GameState, _seatSystem.Seats, Journey, _player.TrySit,
-                    _confirmPrompt, _tuning.Events);
+                    _confirmPrompt, _tuning.Events, _player.ApproachAndSit);
                 _player.SitConfirmation = SeatChange.Intercept;
+                _player.PointerSitConfirmation = seat => SeatChange.Intercept(seat, true);
             }
 
             BuildDayTwo();
@@ -654,6 +663,7 @@ namespace CongQuaExpress.Systems
                 _focusView.InputBlocked = () => InvestigateGuide.IsPlaying;
             }
 
+            BuildControlsHint();
             _built = true;
             DayEnd = new DayEndFlow(Journey, _gameStateHost.GameState, ShowDayEndSummary, FinishDay);
             ApplyDayRoster();
@@ -864,6 +874,24 @@ namespace CongQuaExpress.Systems
             _gamerKidInteractable = _gamerKidActor.InteractableSetting;
         }
 
+        /// <summary>DL-566: "W/S đứng lên ngồi xuống | A/D di chuyển | (mouse) tương tác", shown while gameplay input is free.</summary>
+        private void BuildControlsHint()
+        {
+            if (_player == null)
+            {
+                return;
+            }
+
+            TMP_FontAsset font = _controlsHintFont;
+            if (font == null)
+            {
+                TMP_Text any = FindAnyObjectByType<TMP_Text>(FindObjectsInactive.Include);
+                font = any != null ? any.font : null;
+            }
+
+            ControlsHint = MovementHintView.Create(transform, font);
+        }
+
         private void Update()
         {
             if (!_built)
@@ -872,6 +900,7 @@ namespace CongQuaExpress.Systems
             }
 
             Director.Tick();
+            ControlsHint?.SetVisible(!_gameStateHost.GameState.InputLock.IsLocked);
             InvestigateGuide?.Tick(Time.deltaTime);
             BaoEvent?.Tick(Time.deltaTime);
             QuanEvent?.Tick(Time.deltaTime);
@@ -925,6 +954,7 @@ namespace CongQuaExpress.Systems
             if (_player != null && SeatChange != null)
             {
                 _player.SitConfirmation = null;
+                _player.PointerSitConfirmation = null;
             }
 
             SeatChange?.Dispose();

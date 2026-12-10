@@ -16,6 +16,9 @@ namespace CongQuaExpress.Systems
     /// Seat System accepts is the cost charged, exactly once per confirmation. A rejected sit (the seat was taken meanwhile) costs nothing.</item>
     /// <item><b>Cancel</b> (button or Esc): nothing happens; no time, no seat.</item>
     /// <item>Before the player has given a seat away, or for a seat that is not Free, the request passes through unchanged.</item>
+    /// <item><b>DL-565</b> (user 2026-12-10): with <see cref="AskAlways"/> every click on a Free seat asks first; when no time is charged the
+    /// prompt is the plain "Bạn có muốn ngồi ghế này không?" [Ngồi xuống] [Không]. With an <c>approach</c> delegate, confirming walks the
+    /// player to the seat and sits there (the cost is charged only once the Seat System accepts the sit at the seat).</item>
     /// </list>
     /// </summary>
     public sealed class SeatChangeConfirmation : IDisposable
@@ -27,12 +30,18 @@ namespace CongQuaExpress.Systems
         private readonly Func<SeatId, SeatRequestResult> _sit;
         private readonly IConfirmPromptView _view;
         private readonly EventConfig _config;
+        private readonly Func<SeatId, Action<SeatRequestResult>, bool> _approach;
         private GameModeHandle _mode;
+        private int _pendingCost;
 
         /// <param name="sit">Sits the player without asking again (PlayerController.TrySit).</param>
+        /// <param name="approach">Optional (DL-565): walks the player to the seat, sits, then reports the result (PlayerController.ApproachAndSit).
+        /// Returns false when the walk could not start. Null = sit at once with <paramref name="sit"/>.</param>
         public SeatChangeConfirmation(IStoryState story, IGameState gameState, ISeatSystem seats, TrainJourney journey,
-            Func<SeatId, SeatRequestResult> sit, IConfirmPromptView view, EventConfig config)
+            Func<SeatId, SeatRequestResult> sit, IConfirmPromptView view, EventConfig config,
+            Func<SeatId, Action<SeatRequestResult>, bool> approach = null)
         {
+            _approach = approach;
             _story = story ?? throw new ArgumentNullException(nameof(story));
             _gameState = gameState ?? throw new ArgumentNullException(nameof(gameState));
             _seats = seats ?? throw new ArgumentNullException(nameof(seats));
@@ -55,28 +64,45 @@ namespace CongQuaExpress.Systems
 
         public int Cost => EventConfig.Stations(_config, c => c.SeatChangeStationCost, 1);
 
+        /// <summary>DL-565: ask before every sit on a Free seat, not only after a seat was given away (plain prompt when free of charge).</summary>
+        public bool AskAlways { get; set; }
+
+        /// <summary>True when sitting now costs station time (a seat was given away, cost > 0, not at the final station).</summary>
+        private bool Charges => RequiresConfirmation && Cost > 0 && !_journey.IsAtFinalStation;
+
         /// <summary>
         /// Player sit request hook (PlayerController.SitConfirmation). Returns true when the request was taken over (the prompt is shown, or
         /// already open); false lets the sit go ahead unchanged.
         /// </summary>
-        public bool Intercept(SeatId seat)
+        public bool Intercept(SeatId seat) => Intercept(seat, AskAlways);
+
+        /// <summary>Like <see cref="Intercept(SeatId)"/>; <paramref name="always"/> also asks when sitting is free of charge (seat click, DL-565).</summary>
+        public bool Intercept(SeatId seat, bool always)
         {
             if (IsOpen)
             {
                 return true;
             }
 
-            if (!RequiresConfirmation || Cost <= 0 || _seats.GetState(seat) != SeatState.Free || _journey.IsAtFinalStation)
+            if (_seats.GetState(seat) != SeatState.Free || (!Charges && !always))
             {
                 return false;
             }
 
             PendingSeat = seat;
             _mode = _gameState.EnterMode(GameMode.Dialogue, this);
-            int cost = Cost;
-            _view.Show(UiMessages.SeatChangeTitle, string.Format(UiMessages.SeatChangeBodyFormat, cost),
-                string.Format(UiMessages.SeatChangeConfirmFormat, cost), UiMessages.SeatChangeCancel, Confirm, Cancel);
-            Debug.Log($"[SeatChange] Asking before sitting on {seat} ({cost} station(s)).");
+            _pendingCost = Charges ? Cost : 0;
+            if (_pendingCost > 0)
+            {
+                _view.Show(UiMessages.SeatChangeTitle, string.Format(UiMessages.SeatChangeBodyFormat, _pendingCost),
+                    string.Format(UiMessages.SeatChangeConfirmFormat, _pendingCost), UiMessages.SeatChangeCancel, Confirm, Cancel);
+            }
+            else
+            {
+                _view.Show(UiMessages.SeatChangeTitle, string.Empty, UiMessages.SitConfirm, UiMessages.SeatChangeCancel, Confirm, Cancel);
+            }
+
+            Debug.Log($"[SeatChange] Asking before sitting on {seat} ({_pendingCost} station(s)).");
             return true;
         }
 
@@ -89,15 +115,29 @@ namespace CongQuaExpress.Systems
             }
 
             SeatId seat = PendingSeat.Value;
+            int cost = _pendingCost;
             Close();
-            LastResult = _sit(seat);
-            if (LastResult == SeatRequestResult.Accepted)
+            if (_approach != null && _approach(seat, result => OnSat(seat, cost, result)))
             {
-                _journey.Spend(Cost, $"Đổi chỗ ngồi sang {seat}");
+                return; // walking there; charged when the sit is accepted
+            }
+
+            OnSat(seat, cost, _sit(seat));
+        }
+
+        private void OnSat(SeatId seat, int cost, SeatRequestResult result)
+        {
+            LastResult = result;
+            if (result == SeatRequestResult.Accepted)
+            {
+                if (cost > 0)
+                {
+                    _journey.Spend(cost, $"Đổi chỗ ngồi sang {seat}");
+                }
             }
             else
             {
-                Debug.LogWarning($"[SeatChange] Sitting on {seat} was rejected ({LastResult}); no time is charged.");
+                Debug.LogWarning($"[SeatChange] Sitting on {seat} was rejected ({result}); no time is charged.");
             }
         }
 

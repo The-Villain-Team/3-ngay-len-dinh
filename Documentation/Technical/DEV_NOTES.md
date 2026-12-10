@@ -114,10 +114,14 @@ with a negative X scale (not `flipX`: ShadowCaster2D ignores it). With `_frameAd
 Pure helpers `FrameAt`, `Step` are tested in `PlayerWalkAnimatorTests`. Frames/settings are written by an Editor `script eval` (see skill `fe-animation/WALK_CYCLE.md` §6).
 NPC art: `Body` = `<ID>_Stand` sprite at scale 1; collider (0.8 × h, offset h/2), `HoverOutline` (0.98 × h+0.18), `Label` at h+0.25,
 `AmbientChatter._offset.y` = h+0.95 (DL-548 heights).
-Mouse-only control (DL-529): `PointerPicker.Press` decides per press (NPC / prop = interact; seated player = stand hold; seat = seat
-hold → router; else walk toward the pointer's side of the player) with the plain-C# `Interaction/PointerGesture`, then feeds
-`PlayerController.SetPointerInput(axis, standHeld)` every frame. `PointerPicker.Click` = immediate click for tools. PlayMode helpers:
-`WalkTo`, `HoldOnPlayer`, `ClickSeat` (holds) in `StorySceneFixture`.
+Keyboard + mouse (DL-566): `PlayerController` reads Input Actions `_move` / `_stand` / `_sit` (`InputSystem_Actions`, wired in
+`BaoEvent_Test`, `TrainSlice_Test`, `BaoInvestigate_Test`; empty = A/D/arrows, W/Up, S/Down read from `Keyboard.current`): A/D walk, W press =
+`RequestStandUp()`, S press = `RequestSit(TryFindFreeSeatNear(x, SitReach))` (`SitConfirmation` = cost prompt only). Mouse (`PointerPicker.Press`
+→ `PointerGesture.Classify`): NPC / prop = interact; seated player clicked = stand up; seat clicked while standing = `RequestSitFromPointer`
+→ `PointerSitConfirmation` (story host: `SeatChange.Intercept(seat, true)`, plain or cost prompt) → confirm → `ApproachAndSit` (walk, then
+`TrySit`; cost charged after). Empty floor does nothing. A/D, an input lock or a wall cancels the walk to a seat.
+Controls line: `UI/MovementHintView` (code-built overlay: keycaps + labels + mouse icon in a HorizontalLayoutGroup, faint white, fades out while input is locked), `StorySystemsHost.ControlsHint`; font = host field `_controlsHintFont` (`FNT_QuicksandBold_SDF`).
+PlayMode helpers: `WalkTo` (holds A/D), `ClickOnPlayer`, `ClickSeat` in `StorySceneFixture`.
 
 ## NPCs
 `NPC/NpcActor` = scene GameObject (`_npcId`, `_interactable`). **All NPCs are placed in the scene**; `NpcMoverHost` registers them at start;

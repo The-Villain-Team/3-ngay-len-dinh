@@ -217,7 +217,7 @@ namespace CongQuaExpress.Tests.PlayMode
             Assert.That(seat, Is.Not.Null, $"seat {seatId} in the scene");
             Collider2D collider = seat.GetComponent<Collider2D>();
             Vector2 world = collider != null ? (Vector2)collider.bounds.center : seat.AnchorPosition;
-            yield return HoldScreen(Camera.main.WorldToScreenPoint(world), HoldSeconds + 0.3f); // DL-529: hold on a seat to sit
+            yield return ClickScreen(Camera.main.WorldToScreenPoint(world)); // DL-565: one click on a seat asks to sit
         }
 
         /// <summary>Hold time for stand-up and seat holds (config).</summary>
@@ -239,38 +239,28 @@ namespace CongQuaExpress.Tests.PlayMode
             yield return Frames(2);
         }
 
-        /// <summary>Presses and holds the mouse on the protagonist until <paramref name="until"/> holds (DL-529 stand-up).</summary>
-        protected IEnumerator HoldOnPlayer(Func<bool> until, string what)
+        /// <summary>Clicks the protagonist (DL-565: one click stands up) and waits until <paramref name="until"/> holds.</summary>
+        protected IEnumerator ClickOnPlayer(Func<bool> until, string what)
         {
             Collider2D body = Player.GetComponent<Collider2D>();
-            Set(Mouse.position, (Vector2)Camera.main.WorldToScreenPoint(body.bounds.center), queueEventOnly: true);
-            yield return Frames(2);
-            Press(Mouse.leftButton, queueEventOnly: true);
+            yield return ClickScreen(Camera.main.WorldToScreenPoint(body.bounds.center));
             yield return WaitUntil(until, what, 10f);
-            Release(Mouse.leftButton, queueEventOnly: true);
-            yield return Frames(2);
         }
 
         /// <summary>
-        /// Holds the left button on empty floor beside the player (DL-529: the side of the player decides the direction) until
-        /// the player stands within <paramref name="tolerance"/> of <paramref name="x"/>. The time allowed grows with
-        /// the distance (2 s per unit, at least <see cref="DefaultTimeout"/>) so a slower tuned walk speed does not fail the walk.
+        /// Holds D or A (DL-566 keyboard walking) until the player stands within <paramref name="tolerance"/> of <paramref name="x"/>.
+        /// The time allowed grows with the distance (2 s per unit, at least <see cref="DefaultTimeout"/>).
         /// </summary>
         protected IEnumerator WalkTo(float x, float tolerance = 0.2f)
         {
             float distance = Mathf.Abs(Player.transform.position.x - x);
             float end = Time.realtimeSinceStartup + Mathf.Max(DefaultTimeout, distance * 2f + 10f); // longer train (DL-553): 2 s per unit
-            Camera camera = Camera.main;
             while (Mathf.Abs(Player.transform.position.x - x) > tolerance)
             {
-                float direction = Player.transform.position.x < x ? 1f : -1f;
-                Vector2 screen = camera.WorldToScreenPoint(Player.transform.position);
-                screen.x = Mathf.Clamp(screen.x + direction * 60f, 1f, Screen.width - 1f);
-                screen.y = Mathf.Clamp(screen.y - 20f, 1f, Screen.height - 1f); // just below the feet: no NPC, seat or UI there
-                Set(Mouse.position, screen, queueEventOnly: true);
-                Press(Mouse.leftButton, queueEventOnly: true);
+                KeyControl key = Player.transform.position.x < x ? Keyboard.dKey : Keyboard.aKey;
+                Press(key, queueEventOnly: true);
                 yield return null;
-                Release(Mouse.leftButton, queueEventOnly: true);
+                Release(key, queueEventOnly: true); // one frame at a time, so the walk stops within the tolerance
                 yield return null;
                 if (Time.realtimeSinceStartup > end)
                 {

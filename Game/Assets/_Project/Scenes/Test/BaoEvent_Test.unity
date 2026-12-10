@@ -1238,6 +1238,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 5012fc4279958c0488de106933c0e56c, type: 3}
   - {fileID: 21300000, guid: 312274adbc1c23c4c917f9ab88647bfd, type: 3}
   - {fileID: 21300000, guid: 637187e2062d53641acbf574cc5af6f7, type: 3}
+  _controlsHintFont: {fileID: 11400000, guid: 6dc75d36a98192f4ba592fc8b190e507, type: 2}
   _playOpeningSystem: 1
   _systemMascotArt:
     Body: {fileID: 21300000, guid: 9dad6d485c5d82d44828a568cac55b5d, type: 3}
@@ -27867,6 +27868,9 @@ MonoBehaviour:
   _gameStateHost: {fileID: 580666281}
   _seatSystem: {fileID: 580666280}
   _tuning: {fileID: 11400000, guid: 79bf01a501e6f654f8cdbf58ae4d6f48, type: 2}
+  _move: {fileID: -1680190386980627800, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
+  _stand: {fileID: -4289243783608735858, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
+  _sit: {fileID: -3113438030748480076, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   _body: {fileID: 1480891537}
   _bodySprite: {fileID: 1480891538}
   _standingHeight: 3.3
