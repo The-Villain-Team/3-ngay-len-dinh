@@ -82,7 +82,12 @@ namespace CongQuaExpress.Tests.PlayMode
             Npcs = Find<NpcMoverHost>();
             GameState = Find<GameStateHost>();
             Assert.That(Story.StoryState, Is.Not.Null, "StorySystemsHost built its systems");
+            Story.SkipIntroFade(); // DL-560: the black-to-game fade holds input and then starts the opening system
             Story.OpeningSystem?.Skip(); // DL-530: the opening system scene would hold the Cutscene mode
+            foreach (TrainCameraShake shake in UnityEngine.Object.FindObjectsByType<TrainCameraShake>(FindObjectsInactive.Include))
+            {
+                shake.enabled = false; // DL-560: the sway would move world points a few pixels between frames; tested on its own
+            }
             if (Story.InvestigateGuide != null)
             {
                 Story.InvestigateGuide.Enabled = false; // DL-559: its window would block the Focus View; tested on its own

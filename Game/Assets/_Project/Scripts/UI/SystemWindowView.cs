@@ -40,6 +40,7 @@ namespace CongQuaExpress.UI
         private TMP_Text _hint;
         private GameObject _thoughtRoot;
         private TMP_Text _thought;
+        private SystemMascotView _mascot;
 
         private IReadOnlyList<OpeningSystemStep> _steps;
         private Action<bool> _finished;
@@ -99,6 +100,7 @@ namespace CongQuaExpress.UI
             gameObject.SetActive(true);
             _window.gameObject.SetActive(false);
             _thoughtRoot.SetActive(false);
+            _mascot.Hide();
             SetDim(0f);
             Enter(Stage.Delay);
         }
@@ -234,6 +236,7 @@ namespace CongQuaExpress.UI
                     if (_windowOpen)
                     {
                         PlaySound(SystemSound.Close);
+                        _mascot.FlyOut(); // DL-561
                         Enter(Stage.Closing);
                     }
                     else
@@ -262,6 +265,7 @@ namespace CongQuaExpress.UI
             _windowOpen = true;
             PlaySound(SystemSound.Error);
             PlaySound(SystemSound.Glitch);
+            _mascot.FlyIn(); // DL-561: the winged tyre comes with every system window
             Enter(Stage.Opening);
         }
 
@@ -435,6 +439,7 @@ namespace CongQuaExpress.UI
             }
 
             BuildWindow(font);
+            _mascot = SystemMascotView.Create(transform);
             BuildThought(font);
             BuildSkip(font);
         }

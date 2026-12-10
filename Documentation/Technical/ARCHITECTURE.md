@@ -289,7 +289,7 @@ Assets/_Project/Data/             ScriptableObject assets (tuning, Merit baselin
 
 ### 2.10 Deferred (CONFIRMED, DL-217)
 - Dialogue Camera View (GDD §12.3).
-- Audio implementation (GDD §13.2). The empty `_Project/Audio/` folders stay as they are.
+- Audio implementation (GDD §13.2), except the train music / rumble of DL-560 (`Train/TrainAmbience`; music file in `_Project/Audio/Resources/`).
 
 ## 3. Technical questions: open and settled
 
