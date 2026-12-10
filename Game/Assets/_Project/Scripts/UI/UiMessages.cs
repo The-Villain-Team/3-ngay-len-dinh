@@ -32,5 +32,8 @@ namespace CongQuaExpress.UI
 
         /// <summary>Seat-change cancel button (CONFIRMED copy, DL-492).</summary>
         public const string SeatChangeCancel = "Không";
+
+        /// <summary>Confirm label of the plain sit prompt (no time charged, DL-565, PROPOSED wording).</summary>
+        public const string SitConfirm = "Ngồi xuống";
     }
 }

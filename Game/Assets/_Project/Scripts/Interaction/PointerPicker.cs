@@ -12,13 +12,12 @@ namespace CongQuaExpress.Interaction
     /// <c>NPC</c> and <c>Interactable</c> (DL-418), chooses one with <see cref="PickRules"/>, shows hover on it if it is
     /// interactable, and on a left press passes exactly that target to the router (P1-20). It never checks range, never
     /// opens dialogue and never shows Too Far (P1-19 boundary). No E key.
-    /// <para>Mouse-only control (DL-529, user 2026-12-05), decided at the press with <see cref="PointerGesture"/>:</para>
+    /// <para>The mouse is for interaction (DL-566: walking is A/D, W / S stand and sit), decided at the press with <see cref="PointerGesture"/>:</para>
     /// <list type="bullet">
     /// <item>Press on an NPC or prop: interaction at once (as before).</item>
-    /// <item>Press on the seated player: hold to stand up (<c>HoldToStandSeconds</c>, pose machine).</item>
-    /// <item>Press on a seat: hold the same time, then the seat goes to the router (range check, Too Far toast, sit).</item>
-    /// <item>Press anywhere else: walk while held, toward the side of the player the pointer is on (screen x).</item>
-    /// <item>The standing player's own body does nothing; release or an input lock ends the gesture.</item>
+    /// <item>Click on the seated player: stand up at once (DL-565).</item>
+    /// <item>Click on a seat while standing: the player's sit request (prompt "sit here?", then walk there and sit, DL-565).</item>
+    /// <item>Empty space, the standing player's own body, and seats while seated do nothing.</item>
     /// </list>
     /// <list type="bullet">
     /// <item>A pointer over UI picks nothing (SHARED_INTERFACES v1.3 §11 rule; checked with <see cref="UiPointerGuard"/>).</item>
@@ -38,8 +37,6 @@ namespace CongQuaExpress.Interaction
 
         private readonly List<Collider2D> _colliders = new List<Collider2D>();
         private readonly List<IInteractable> _candidates = new List<IInteractable>();
-        private readonly PointerGesture _gesture = new PointerGesture();
-        private IInteractable _heldSeat;
         private HoverHighlight _shownHighlight;
         private bool _lockedLastFrame;
         private int _mask;
@@ -51,9 +48,6 @@ namespace CongQuaExpress.Interaction
         public IInteractable HoveredTarget { get; private set; }
 
         public bool PointerOverUi { get; private set; }
-
-        /// <summary>The gesture started by the current press (DL-529).</summary>
-        public PointerPressKind ActiveGesture => _gesture.Active;
 
         /// <summary>Resolves the target at a screen position, exactly as a real pointer would (also used by tools).</summary>
         public IInteractable Pick(Vector2 screenPosition)
@@ -91,11 +85,9 @@ namespace CongQuaExpress.Interaction
             return target != null ? _router.Router.TryInteract(target) : (InteractionResult?)null;
         }
 
-        /// <summary>A real left press (DL-529): interacts now, or starts a walk / stand / seat hold. Returns the started gesture.</summary>
+        /// <summary>A real left press: interacts, stands up or asks to sit (DL-565 / DL-566). Returns what it did.</summary>
         public PointerPressKind Press(Vector2 screenPosition)
         {
-            _gesture.Cancel();
-            _heldSeat = null;
             if (!AcceptsPress(screenPosition))
             {
                 return PointerPressKind.None;
@@ -112,29 +104,39 @@ namespace CongQuaExpress.Interaction
                 return PointerPressKind.None;
             }
 
-            if (target != null && target.Kind != InteractableKind.Seat)
+            bool hitSeat = target != null && target.Kind == InteractableKind.Seat;
+            if (target != null && !hitSeat)
             {
                 _router.Router.TryInteract(target);
                 return PointerPressKind.None;
             }
 
             PlayerController player = _router.Player;
-            bool onPlayer = player != null && player.TryGetComponent(out Collider2D body) && body.OverlapPoint(ToWorld(screenPosition));
-            if (onPlayer && player.CurrentSeat.HasValue)
+            if (player == null)
             {
-                _gesture.Begin(PointerPressKind.Stand);
-            }
-            else if (target != null)
-            {
-                _heldSeat = target;
-                _gesture.Begin(PointerPressKind.Seat);
-            }
-            else if (!onPlayer)
-            {
-                _gesture.Begin(PointerPressKind.Walk);
+                return PointerPressKind.None;
             }
 
-            return _gesture.Active;
+            Vector2 world = ToWorld(screenPosition);
+            bool onPlayer = player.TryGetComponent(out Collider2D body) && body.OverlapPoint(world);
+            bool seated = player.CurrentSeat.HasValue || player.Pose == PlayerPose.Sitting || player.Pose == PlayerPose.StandingUp;
+            PointerPressKind kind = PointerGesture.Classify(false, hitSeat, onPlayer, seated);
+            switch (kind)
+            {
+                case PointerPressKind.Stand:
+                    player.RequestStandUp(); // one click stands up (DL-565)
+                    break;
+
+                case PointerPressKind.Seat:
+                    if (target.IsInteractable)
+                    {
+                        player.RequestSitFromPointer(target.Seat); // prompt, then walk there and sit (DL-565)
+                    }
+
+                    break;
+            }
+
+            return kind;
         }
 
         private void Awake()
@@ -155,12 +157,6 @@ namespace CongQuaExpress.Interaction
         private void OnDisable()
         {
             ShowHover(null);
-            _gesture.Cancel();
-            _heldSeat = null;
-            if (_router != null && _router.Player != null)
-            {
-                _router.Player.SetPointerInput(0, false);
-            }
         }
 
         private void Update()
@@ -183,38 +179,11 @@ namespace CongQuaExpress.Interaction
                 Press(screen);
             }
 
-            TickGesture(screen, locked);
         }
 
         private void LateUpdate()
         {
             _lockedLastFrame = _gameStateHost != null && _gameStateHost.InputLock.IsLocked;
-        }
-
-        private void TickGesture(Vector2 screen, bool locked)
-        {
-            if (locked)
-            {
-                _gesture.Cancel();
-                _heldSeat = null;
-            }
-
-            PlayerController player = _router.Player;
-            bool held = _click != null && _click.action.IsPressed();
-            float playerScreenX = player != null ? _camera.WorldToScreenPoint(player.transform.position).x : screen.x;
-            float threshold = player != null ? Mathf.Max(0f, player.HoldToStandSeconds) : 0f;
-            PointerGestureStep step = _gesture.Tick(Time.deltaTime, held, screen.x, playerScreenX, threshold);
-            if (player != null)
-            {
-                player.SetPointerInput(step.MoveAxis, step.StandHeld);
-            }
-
-            if (step.SeatHoldCompleted && _heldSeat != null)
-            {
-                IInteractable seat = _heldSeat;
-                _heldSeat = null;
-                _router.Router.TryInteract(seat); // range check, Too Far toast, then SeatClickHandler sits
-            }
         }
 
         private bool AcceptsPress(Vector2 screenPosition)

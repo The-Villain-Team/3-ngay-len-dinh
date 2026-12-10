@@ -400,6 +400,12 @@ PROPOSED values, in code constants: fade 2.5 s (`StorySystemsHost.IntroFadeSecon
 (`TrainAmbience`); sway 0.006 u vibration, 0.05 u jolt every 6 – 12 s (`TrainCameraShake`; full table: [TRAIN_SHAKE_VALUES.md](TRAIN_SHAKE_VALUES.md)). Open: which music file (user downloads one to
 `_Project/Audio/Resources/TrainMusic.mp3`); a volume setting / mute; whether minigame screens should hush the music. Mascot (DL-561): real art, name, does it speak / react, size 190 px at the window's right.
 
+### ST-26: WASD and the controls line (DL-566), seat click (DL-565) — **Open (new, 2026-12-10)**
+PROPOSED, please confirm or change: W = one press stands up (no hold); S sits on the nearest free seat in reach without the plain prompt
+(only the station-cost prompt); the controls line at the bottom-left (48, 112 ref px), white at 32 %, text 42 / keys 56 ref px, shown on every day whenever input is free;
+code-drawn keycap and mouse icons until real art; Quicksand Bold only on this line (other UI keeps Nunito); plain seat-click prompt with an empty body line and the button "Ngồi xuống"; arrive tolerance 0.04 u.
+- **Affects:** Day 1 start, all seat changes. **Blocks:** nothing.
+
 ### ST-24: Investigate unlock window (DL-557) — **Open (new, 2026-12-10)**
 
 PROPOSED (Claude), please confirm or change:

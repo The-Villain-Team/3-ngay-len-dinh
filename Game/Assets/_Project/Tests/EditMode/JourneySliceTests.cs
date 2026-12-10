@@ -334,6 +334,43 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(_seatChange.Intercept(GirlSeat), Is.False, "the Seat System rejects it as usual; no prompt for a seat that is not free");
         }
 
+        [Test]
+        public void AskAlways_BeforeGivingASeat_PlainPrompt_NoTime()
+        {
+            _seatChange.AskAlways = true; // DL-565
+            Assert.That(_seatChange.Intercept(SpareSeat), Is.True);
+            Assert.That(_prompt.Title, Is.EqualTo("Bạn có muốn ngồi ghế này không?"));
+            Assert.That(_prompt.Body, Is.Empty);
+            Assert.That(_prompt.ConfirmLabel, Is.EqualTo("Ngồi xuống"));
+
+            _seats.Release(PlayerSeat, SeatOccupant.Player); // standing, as a seat click requires
+            _player.CurrentSeat = null;
+            _prompt.Confirm();
+            Assert.That(_seats.GetState(SpareSeat), Is.EqualTo(SeatState.OccupiedByPlayer));
+            Assert.That(_journey.StationsSpent, Is.Zero, "a plain sit costs nothing");
+        }
+
+        [Test]
+        public void Approach_ChargesOnlyWhenTheSitAtTheSeatIsAccepted()
+        {
+            System.Action<SeatRequestResult> arrived = null;
+            SeatId? walkedTo = null;
+            using var seatChange = new SeatChangeConfirmation(_story, _gameState, _seats, _journey, _player.Sit, _prompt, _events,
+                (seat, done) => { walkedTo = seat; arrived = done; return true; }) { AskAlways = true };
+            GiveBaoTheSeat();
+            _seatChange.Dispose(); // only the approaching confirmation answers
+
+            Assert.That(seatChange.Intercept(FarSeat), Is.True);
+            _prompt.Confirm();
+            Assert.That(walkedTo, Is.EqualTo(FarSeat), "confirming walks to the seat");
+            Assert.That(_journey.StationsSpent, Is.Zero, "no time before sitting");
+            Assert.That(_gameState.CurrentMode, Is.EqualTo(GameMode.Gameplay), "free to walk");
+
+            arrived(_player.Sit(FarSeat));
+            Assert.That(_player.CurrentSeat, Is.EqualTo(FarSeat));
+            Assert.That(_journey.StationsSpent, Is.EqualTo(1));
+        }
+
         // ---------- Quân ----------
 
         [Test]

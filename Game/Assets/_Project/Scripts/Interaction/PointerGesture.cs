@@ -1,96 +1,42 @@
 namespace CongQuaExpress.Interaction
 {
-    /// <summary>What a left press started (mouse-only control, DL-529).</summary>
+    /// <summary>What a left press does (DL-565 / DL-566: the mouse interacts; walking is on the keyboard).</summary>
     public enum PointerPressKind
     {
-        /// <summary>Nothing to keep doing (press on UI, an NPC / prop click, the standing player's own body).</summary>
+        /// <summary>Nothing more (press on UI, an NPC / prop click, empty space, the standing player's own body).</summary>
         None,
 
-        /// <summary>Press on empty space: walk toward the pointer's side of the player while held.</summary>
-        Walk,
-
-        /// <summary>Press on the seated player: hold to stand up (the pose machine times the hold).</summary>
+        /// <summary>Click on the seated player: stand up at once.</summary>
         Stand,
 
-        /// <summary>Press on a seat: hold for the hold threshold, then ask to sit there.</summary>
+        /// <summary>Click on a seat while standing: ask "sit here?", then walk there and sit.</summary>
         Seat,
     }
 
-    /// <summary>One frame of pointer intent for the player.</summary>
-    public struct PointerGestureStep
-    {
-        /// <summary>-1 left, 0 none, 1 right.</summary>
-        public int MoveAxis;
-
-        /// <summary>The stand-up hold is still held.</summary>
-        public bool StandHeld;
-
-        /// <summary>The seat hold reached the threshold this frame (fires once per press).</summary>
-        public bool SeatHoldCompleted;
-    }
-
     /// <summary>
-    /// Mouse-only control rules (DL-529), plain C# so they are EditMode-testable. A press starts one gesture
-    /// (<see cref="Begin"/>); it lasts until the button is released or gameplay input is locked (<see cref="Cancel"/>).
-    /// <list type="bullet">
-    /// <item><b>Walk:</b> pointer right of the player (on screen) = right, left of the player = left, re-read every frame; within
-    /// <see cref="WalkDeadZonePixels"/> of the player the walk pauses, so the player stops under the pointer instead of jittering.</item>
-    /// <item><b>Stand:</b> reports the hold; the existing pose machine counts <c>HoldToStandSeconds</c>.</item>
-    /// <item><b>Seat:</b> counts the same threshold, then reports completion once; range is checked afterwards by the router.</item>
-    /// </list>
+    /// Mouse rules (DL-565, DL-566), plain C# so they are EditMode-testable. The mouse interacts: NPC / prop clicks, a click on the seated
+    /// protagonist stands up, a click on a seat while standing asks to sit. Walking is A/D (DL-566, user 2026-12-10), so empty space does nothing.
     /// </summary>
-    public sealed class PointerGesture
+    public static class PointerGesture
     {
-        /// <summary>Horizontal screen distance (pixels) from the player inside which a held walk pauses. PROPOSED (DL-529).</summary>
-        public const float WalkDeadZonePixels = 8f;
-
-        public PointerPressKind Active { get; private set; }
-
-        /// <summary>Seconds the current seat hold has lasted.</summary>
-        public float SeatHoldSeconds { get; private set; }
-
-        public void Begin(PointerPressKind kind)
+        /// <summary>
+        /// What a press does. <paramref name="hitNonSeat"/>: an NPC or prop is under the pointer (it is interacted with, as before).
+        /// <paramref name="hitSeat"/>: a seat is under the pointer. <paramref name="onPlayer"/>: the pointer is on the protagonist.
+        /// </summary>
+        public static PointerPressKind Classify(bool hitNonSeat, bool hitSeat, bool onPlayer, bool playerSeated)
         {
-            Active = kind;
-            SeatHoldSeconds = 0f;
-        }
-
-        public void Cancel() => Begin(PointerPressKind.None);
-
-        /// <param name="pointerX">Pointer screen x.</param>
-        /// <param name="playerScreenX">The player's screen x (the left / right reference).</param>
-        public PointerGestureStep Tick(float deltaTime, bool held, float pointerX, float playerScreenX, float holdThreshold)
-        {
-            var step = new PointerGestureStep();
-            if (!held)
+            if (hitNonSeat)
             {
-                Cancel();
-                return step;
+                return PointerPressKind.None;
             }
 
-            switch (Active)
+            if (playerSeated)
             {
-                case PointerPressKind.Walk:
-                    float offset = pointerX - playerScreenX;
-                    step.MoveAxis = offset > WalkDeadZonePixels ? 1 : offset < -WalkDeadZonePixels ? -1 : 0;
-                    break;
-
-                case PointerPressKind.Stand:
-                    step.StandHeld = true;
-                    break;
-
-                case PointerPressKind.Seat:
-                    SeatHoldSeconds += deltaTime;
-                    if (SeatHoldSeconds >= holdThreshold)
-                    {
-                        step.SeatHoldCompleted = true;
-                        Cancel();
-                    }
-
-                    break;
+                // Seated: only a click on the protagonist does something (stand up); other seats do nothing (user 2026-12-10).
+                return onPlayer ? PointerPressKind.Stand : PointerPressKind.None;
             }
 
-            return step;
+            return hitSeat ? PointerPressKind.Seat : PointerPressKind.None;
         }
     }
 }
