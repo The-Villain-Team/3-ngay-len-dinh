@@ -15,13 +15,22 @@ namespace CongQuaExpress.UI
     {
         private const float FadeSeconds = 0.8f;
         private const float HoldSeconds = 1.6f;
+        private const float IntroHoldSeconds = 0.5f;
+
+        // Longest step one frame may take. Entering Play Mode or loading a scene makes the first frames take a second or more; without
+        // the cap a whole fade would pass during that hitch and never be seen (DL-560 playtest).
+        private const float MaxFrameStep = 1f / 15f;
 
         private CanvasGroup _group;
         private TMP_Text _title;
         private TMP_Text _subtitle;
+        private Image _background;
+        private GameObject _rule;
         private Phase _phase;
         private float _time;
         private Action _done;
+        private float _fadeOutSeconds = FadeSeconds;
+        private float _holdSeconds = HoldSeconds;
 
         private enum Phase
         {
@@ -63,7 +72,33 @@ namespace CongQuaExpress.UI
         {
             SetText(title, subtitle);
             _done = done;
+            _fadeOutSeconds = FadeSeconds;
+            _holdSeconds = HoldSeconds;
             Begin(Phase.Holding, 1f);
+        }
+
+        /// <summary>
+        /// Game start (user 2026-12-10, DL-560): a plain black screen (no text) held for a moment, then a slow fade to the game over
+        /// <paramref name="seconds"/>, then calls <paramref name="done"/>.
+        /// </summary>
+        public void FadeFromBlack(float seconds, Action done)
+        {
+            SetText(string.Empty, string.Empty);
+            _done = done;
+            _fadeOutSeconds = Mathf.Max(0.01f, seconds);
+            _holdSeconds = IntroHoldSeconds;
+            Begin(Phase.Holding, 1f);
+        }
+
+        /// <summary>Ends a fade to the game at once (tests, skip); a darkening fade is left alone.</summary>
+        public void FinishFadeOut()
+        {
+            if (_phase == Phase.Holding || _phase == Phase.FadingOut)
+            {
+                _phase = Phase.FadingOut;
+                _time = _fadeOutSeconds;
+                Update();
+            }
         }
 
         private void Begin(Phase phase, float alpha)
@@ -82,7 +117,7 @@ namespace CongQuaExpress.UI
                 return;
             }
 
-            _time += Time.unscaledDeltaTime;
+            _time += Mathf.Min(Time.unscaledDeltaTime, MaxFrameStep);
             switch (_phase)
             {
                 case Phase.FadingIn:
@@ -95,7 +130,7 @@ namespace CongQuaExpress.UI
 
                     break;
                 case Phase.Holding:
-                    if (_time >= HoldSeconds)
+                    if (_time >= _holdSeconds)
                     {
                         _phase = Phase.FadingOut;
                         _time = 0f;
@@ -103,8 +138,9 @@ namespace CongQuaExpress.UI
 
                     break;
                 case Phase.FadingOut:
-                    _group.alpha = 1f - Mathf.Clamp01(_time / FadeSeconds);
-                    if (_time >= FadeSeconds)
+                    // Ease-in-out so the scene appears gently out of the dark.
+                    _group.alpha = 1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(_time / _fadeOutSeconds));
+                    if (_time >= _fadeOutSeconds)
                     {
                         _phase = Phase.Hidden;
                         _group.alpha = 0f;
@@ -123,10 +159,16 @@ namespace CongQuaExpress.UI
             done?.Invoke();
         }
 
+        private static readonly Color32 DayBackground = new Color32(0x1B, 0x1F, 0x48, 0xFF);
+
+        /// <summary>Day screen: indigo, amber rule and the texts. Game start (DL-560, user): plain black, nothing on it.</summary>
         private void SetText(string title, string subtitle)
         {
             _title.text = title ?? string.Empty;
             _subtitle.text = subtitle ?? string.Empty;
+            bool plain = string.IsNullOrEmpty(_title.text) && string.IsNullOrEmpty(_subtitle.text);
+            _background.color = plain ? (Color)Color.black : (Color)DayBackground;
+            _rule.SetActive(!plain);
         }
 
         private void Build(TMP_FontAsset font)
@@ -144,7 +186,8 @@ namespace CongQuaExpress.UI
             rect.anchorMin = Vector2.zero;
             rect.anchorMax = Vector2.one;
             rect.offsetMin = rect.offsetMax = Vector2.zero;
-            black.AddComponent<Image>().color = new Color32(0x1B, 0x1F, 0x48, 0xFF);
+            _background = black.AddComponent<Image>();
+            _background.color = DayBackground;
 
             var rule = new GameObject("Rule", typeof(RectTransform));
             rule.transform.SetParent(transform, false);
@@ -155,6 +198,7 @@ namespace CongQuaExpress.UI
             Image ruleImage = rule.AddComponent<Image>();
             ruleImage.color = new Color32(0xF4, 0xBE, 0x8A, 0xFF);
             ruleImage.raycastTarget = false;
+            _rule = rule;
 
             _title = Text("Title", font, 110f, new Vector2(0f, 60f), new Color32(0xFF, 0xF1, 0xE6, 0xFF));
             _title.fontStyle = FontStyles.Bold;

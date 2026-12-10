@@ -395,6 +395,11 @@ PROPOSED (Claude), please confirm or change after playing it:
 5. Later: what the reward and the punishment are and the end-of-day system result window (ST-05, GD-17).
 - **Affects:** the start of Day 1. **Blocks:** nothing.
 
+### ST-25: Train sound and sway (DL-560), system mascot (DL-561) — **Open (new, 2026-12-10)**
+PROPOSED values, in code constants: fade 2.5 s (`StorySystemsHost.IntroFadeSeconds`); music volume 0.6 at start (no fade-in) → 0.15, rumble 0.3 running / 0.08 stopped
+(`TrainAmbience`); sway 0.006 u vibration, 0.05 u jolt every 6 – 12 s (`TrainCameraShake`; full table: [TRAIN_SHAKE_VALUES.md](TRAIN_SHAKE_VALUES.md)). Open: which music file (user downloads one to
+`_Project/Audio/Resources/TrainMusic.mp3`); a volume setting / mute; whether minigame screens should hush the music. Mascot (DL-561): real art, name, does it speak / react, size 190 px at the window's right.
+
 ### ST-24: Investigate unlock window (DL-557) — **Open (new, 2026-12-10)**
 
 PROPOSED (Claude), please confirm or change:

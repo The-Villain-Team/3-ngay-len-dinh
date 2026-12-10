@@ -27,10 +27,18 @@ namespace CongQuaExpress.Systems
         private Camera _camera;
         private Vector2 _velocity;
         private float _sizeVelocity;
+        private Vector2 _center;
+        private bool _hasCenter;
 
         public ICameraOverride Overrides => _overrides;
 
         public CameraOverrideStack OverrideStack => _overrides;
+
+        /// <summary>
+        /// Visual sway added on top of the computed view (train shake, DL-560). Not part of the follow / smoothing state, so it never
+        /// drifts the camera; zero when nothing shakes.
+        /// </summary>
+        public Vector2 ShakeOffset { get; set; }
 
         /// <summary>The view the camera is moving to this frame (debug / tests).</summary>
         public CameraView DesiredView { get; private set; }
@@ -75,7 +83,7 @@ namespace CongQuaExpress.Systems
                 return;
             }
 
-            Vector2 current = transform.position;
+            Vector2 current = _hasCenter ? _center : (Vector2)transform.position;
             Vector2 center = Vector2.SmoothDamp(current, DesiredView.Center, ref _velocity, smooth, Mathf.Infinity, Time.unscaledDeltaTime);
             float size = Mathf.SmoothDamp(_camera.orthographicSize, DesiredView.OrthographicSize, ref _sizeVelocity, smooth,
                 Mathf.Infinity, Time.unscaledDeltaTime);
@@ -116,7 +124,9 @@ namespace CongQuaExpress.Systems
 
         private void Apply(Vector2 center, float size)
         {
-            transform.position = new Vector3(center.x, center.y, transform.position.z);
+            _center = center;
+            _hasCenter = true;
+            transform.position = new Vector3(center.x + ShakeOffset.x, center.y + ShakeOffset.y, transform.position.z);
             if (size > 0f)
             {
                 _camera.orthographicSize = size;

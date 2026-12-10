@@ -636,7 +636,43 @@ namespace CongQuaExpress.Systems
             }
             else if (_playOpeningSystem && OpeningSystemFlow.ShouldPlay(CurrentDay, false))
             {
-                StartOpeningSystem();
+                // DL-560: the game opens on a black screen that slowly fades to the seated scene; the opening system follows.
+                _transitionLock = _gameStateHost.GameState.InputLock.Acquire(InputLockReason.Transition, this);
+                IsIntroFading = true;
+                DayView().FadeFromBlack(IntroFadeSeconds, () =>
+                {
+                    IsIntroFading = false;
+                    ReleaseTransitionLock();
+                    TrainAmbience.Instance?.SettleMusic(); // user: the music eases down as the system is about to appear
+                    StartOpeningSystem();
+                });
+            }
+
+            // DL-560: train music + rumble for the whole game, and the camera sway. Without the opening the music settles at once.
+            TrainAmbience ambience = TrainAmbience.Ensure();
+            if (ambience != null && !IsIntroFading)
+            {
+                ambience.SettleMusic();
+            }
+
+            if (_camera != null && _camera.GetComponent<TrainCameraShake>() == null)
+            {
+                _camera.gameObject.AddComponent<TrainCameraShake>();
+            }
+        }
+
+        /// <summary>Seconds of the black-to-game fade when the game starts (DL-560, PROPOSED).</summary>
+        public const float IntroFadeSeconds = 2.5f;
+
+        /// <summary>True while the game-start fade from black runs (the opening system starts after it).</summary>
+        public bool IsIntroFading { get; private set; }
+
+        /// <summary>Ends the game-start fade at once; the opening system then starts (tests, dev panel).</summary>
+        public void SkipIntroFade()
+        {
+            if (IsIntroFading && _dayView != null)
+            {
+                _dayView.FinishFadeOut();
             }
         }
 

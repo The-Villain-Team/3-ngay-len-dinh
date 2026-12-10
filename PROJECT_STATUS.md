@@ -33,6 +33,7 @@
 | **DL-533 (new, 2026-12-09):** Anh Dũng rewritten from the new draw.io: "Chào hỏi..." → "Chị Xuân bé Bi..." → 6 endings; only hòa giải gives Merit; hòa giải / BAD END send him to Chị Xuân with a mood line; other endings: "..." | Done; Day 3 tests pass; EditMode 617/618 (1 old ClockRepairTests failure) |
 | **DL-531 (new, 2026-12-06):** end-of-day Merit summary window (system style, PHẦN THƯỞNG / HÌNH PHẠT, threshold 7); opened only from the F1 dev panel | Done; `DaySummaryTests` 8/8; EditMode 605/606 (pre-existing clock test); Play Mode checked by script (both results, "Tiếp tục" closes and returns to Gameplay). **Not yet played by the user**; labels/wording PROPOSED |
 | **DL-557 (new, 2026-12-10):** Investigate locked on day 1 until Báo's first line; then a "Hệ thống" window unlocks it (5 uses/day) and Báo's choices follow. **DL-558:** window right after the line (quick chime) + pulsing "Bấm vào đây để Investigate" hint on the magnifier until first use. **DL-559:** first Investigate (day 1) = system guide window; the Focus View banner over the character is gone | Done, rebased on main `cb340e2`; EditMode 653/654 (old ClockRepairTests failure); PlayMode 9/9 (+2 Unity-ignored); Play Mode checked by script with screenshots (unlock window, hint, guide over Báo's graphic B video, screen free afterwards). **Not yet played by the user**; wording/look PROPOSED (ST-24) |
+| **DL-560 (new, 2026-12-10):** game start fades from black to the seated scene, then the opening system; train music (synth stand-in until `Audio/Resources/TrainMusic.mp3` exists) + synthesised rumble for the whole game; camera sway (small vibration + jolt every 6 – 12 s while running) | Code done (intro now plain black; the user saw the fade work). **DL-561:** winged-tyre mascot (greybox) flies in beside every system window; music starts louder and settles when the system appears. **Not compiled / tested by Claude** (Unity MCP bridge off); new `TrainAmbienceTests`, `SystemMascotTests`; values PROPOSED (ST-25) |
 | **DL-519:** Day End = final station, station time only (no Timer) | Built by DL-534 |
 | Timer (dropped by DL-519), Day End, An Phú events, endings (P1-36 – P1-41), Main-scene integration (P1-45) | Not implemented |
 
@@ -57,6 +58,8 @@ EditMode 595 pass, 1 fail not from this work (`ClockRepairTests.Flow_…` expect
 - **PlayMode:** 8 passed, 2 skipped, 0 failed.
 
 ## Needs the user's decision (see OPEN_QUESTIONS)
+
+- **ST-25 / DL-560 (new):** music file to download, volumes, sway strength.
 
 - **ST-24 / DL-557 – DL-559 (new):** unlock window look (glitch sound), unlock rule without a story flag, magnifier hint look, guide window day 1 only + wording.
 
