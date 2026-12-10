@@ -9,7 +9,7 @@ namespace CongQuaExpress.Systems
         /// <summary>Báo's first seat request (GDD §8.1 "Event ID: D1-E01"). Trigger: arrival at station index 1 (DL-209).</summary>
         public const string BaoSeatRequest = "D1-E01";
 
-        /// <summary>Station index of Nhà hát Thành phố, the station after Bến Thành (index 0), which triggers Báo (DL-209, DL-119).</summary>
+        /// <summary>Station index 1 (the station after the first; An Phú since the 9-station route, DL-534), which triggers Báo (DL-209).</summary>
         public const int BaoTriggerStation = 1;
 
         /// <summary>Quân's conditional seat request (GDD §6.1 / §8.2 "Event ID: D1-E02"; DL-490).</summary>
@@ -30,5 +30,9 @@ namespace CongQuaExpress.Systems
         public const string NguyenSeatRequest = "D2-E02";
         public const string ChuBaySeatRequest = "D2-E03";
         public const string LanSeatRequest = "D2-E04";
+
+        /// <summary>Day 3 seat requests (DL-528): Gia Huy opens the day, then Chị Xuân with Bé Bi. IDs PROPOSED.</summary>
+        public const string GiaHuySeatRequest = "D3-E01";
+        public const string XuanSeatRequest = "D3-E02";
     }
 }

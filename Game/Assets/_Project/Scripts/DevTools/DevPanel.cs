@@ -161,6 +161,51 @@ namespace CongQuaExpress.DevTools
             Say(_story.GamerKid.StartForDebug() ? "Game điện thoại: bắt đầu." : "Game điện thoại đang mở.");
         }
 
+        private void StartOpeningSystem()
+        {
+            if (_story.Runner.IsRunning)
+            {
+                Say("Đang có hội thoại: đóng hội thoại trước.");
+                return;
+            }
+
+            Say(_story.StartOpeningSystem() ? "Mở đầu Hệ thống: bắt đầu." : "Mở đầu Hệ thống đang chạy.");
+        }
+
+        private void ShowDaySummary(int sampleMerit)
+        {
+            if (_story.Runner.IsRunning)
+            {
+                Say("Đang có hội thoại: đóng hội thoại trước.");
+                return;
+            }
+
+            DaySummary summary = sampleMerit < 0
+                ? DaySummary.FromLedger(_story.CurrentDay, _story.Merit, _story.RewardThreshold)
+                : SampleDaySummary(sampleMerit);
+            Say(_story.ShowDaySummary(summary) ? "Tổng kết ngày: hiện." : "Tổng kết ngày đang mở.");
+        }
+
+        /// <summary>A fake summary that only the dev panel shows (never touches the ledger): Merit rows adding up to <paramref name="merit"/>.</summary>
+        private DaySummary SampleDaySummary(int merit)
+        {
+            var rows = new List<DaySummaryRow>();
+            if (merit >= _story.RewardThreshold)
+            {
+                rows.Add(new DaySummaryRow("Nhường ghế cho Báo", 1));
+                rows.Add(new DaySummaryRow("Cảnh báo Nhi về Quân", 3));
+                rows.Add(new DaySummaryRow("Khuyên anh Khánh cầu hôn", 3));
+            }
+            else
+            {
+                rows.Add(new DaySummaryRow("Nhường ghế cho Báo", 1));
+                rows.Add(new DaySummaryRow("Nhường ghế cho Quân", -2));
+                rows.Add(new DaySummaryRow("An ủi anh Khánh", 1));
+            }
+
+            return new DaySummary(_story.CurrentDay, rows, _story.RewardThreshold);
+        }
+
         private void NextStation()
         {
             TrainJourney journey = _story.Journey;
@@ -506,7 +551,8 @@ namespace CongQuaExpress.DevTools
             Header("Hội thoại / mini game");
             Row(("Đóng hội thoại", AbortDialogue), ("Chơi chụp ảnh", StartPhotoGame));
             Row(("Reset chụp ảnh", ResetPhotoGame), ("Chơi đồng hồ (anh Hưng)", StartClockGame));
-            Row(("Game điện thoại (nhóc)", StartPhoneGame));
+            Row(("Game điện thoại (nhóc)", StartPhoneGame), ("Mở đầu Hệ thống", StartOpeningSystem));
+            Row(("Tổng kết ngày (thật)", () => ShowDaySummary(-1)), ("Tổng kết mẫu: đủ", () => ShowDaySummary(7)), ("Tổng kết mẫu: thiếu", () => ShowDaySummary(0)));
 
             Header("Tốc độ game");
             RectTransform speedRow = Row(("×1", () => SetSpeed(1f)), ("×2", () => SetSpeed(2f)), ("×4", () => SetSpeed(4f)));

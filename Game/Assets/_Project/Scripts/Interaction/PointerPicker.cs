@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using CongQuaExpress.Core;
+using CongQuaExpress.Player;
 using CongQuaExpress.UI;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -11,6 +12,14 @@ namespace CongQuaExpress.Interaction
     /// <c>NPC</c> and <c>Interactable</c> (DL-418), chooses one with <see cref="PickRules"/>, shows hover on it if it is
     /// interactable, and on a left press passes exactly that target to the router (P1-20). It never checks range, never
     /// opens dialogue and never shows Too Far (P1-19 boundary). No E key.
+    /// <para>Mouse-only control (DL-529, user 2026-12-05), decided at the press with <see cref="PointerGesture"/>:</para>
+    /// <list type="bullet">
+    /// <item>Press on an NPC or prop: interaction at once (as before).</item>
+    /// <item>Press on the seated player: hold to stand up (<c>HoldToStandSeconds</c>, pose machine).</item>
+    /// <item>Press on a seat: hold the same time, then the seat goes to the router (range check, Too Far toast, sit).</item>
+    /// <item>Press anywhere else: walk while held, toward the side of the player the pointer is on (screen x).</item>
+    /// <item>The standing player's own body does nothing; release or an input lock ends the gesture.</item>
+    /// </list>
     /// <list type="bullet">
     /// <item>A pointer over UI picks nothing (SHARED_INTERFACES v1.3 §11 rule; checked with <see cref="UiPointerGuard"/>).</item>
     /// <item>While gameplay input is locked there is no hover. A click while locked is passed on, so the router rejects it
@@ -29,6 +38,8 @@ namespace CongQuaExpress.Interaction
 
         private readonly List<Collider2D> _colliders = new List<Collider2D>();
         private readonly List<IInteractable> _candidates = new List<IInteractable>();
+        private readonly PointerGesture _gesture = new PointerGesture();
+        private IInteractable _heldSeat;
         private HoverHighlight _shownHighlight;
         private bool _lockedLastFrame;
         private int _mask;
@@ -41,10 +52,13 @@ namespace CongQuaExpress.Interaction
 
         public bool PointerOverUi { get; private set; }
 
+        /// <summary>The gesture started by the current press (DL-529).</summary>
+        public PointerPressKind ActiveGesture => _gesture.Active;
+
         /// <summary>Resolves the target at a screen position, exactly as a real pointer would (also used by tools).</summary>
         public IInteractable Pick(Vector2 screenPosition)
         {
-            Vector2 world = _camera.ScreenToWorldPoint(new Vector3(screenPosition.x, screenPosition.y, -_camera.transform.position.z));
+            Vector2 world = ToWorld(screenPosition);
             _colliders.Clear();
             _candidates.Clear();
             var filter = new ContactFilter2D { useTriggers = true };
@@ -62,27 +76,65 @@ namespace CongQuaExpress.Interaction
             return PickRules.Select(_candidates, world);
         }
 
-        /// <summary>Handles one left press at a screen position (the real input path; also used by tools).</summary>
+        /// <summary>
+        /// Handles one left press at a screen position as an immediate click (also used by tools): the target goes straight to the
+        /// router, seats included. The real input path is <see cref="Press"/>.
+        /// </summary>
         public InteractionResult? Click(Vector2 screenPosition)
         {
-            if (UiPointerGuard.IsOverUi(screenPosition))
-            {
-                return null;
-            }
-
-            bool locked = _gameStateHost.InputLock.IsLocked;
-            if (!locked && _lockedLastFrame)
+            if (!AcceptsPress(screenPosition))
             {
                 return null;
             }
 
             IInteractable target = Pick(screenPosition);
-            if (target == null)
+            return target != null ? _router.Router.TryInteract(target) : (InteractionResult?)null;
+        }
+
+        /// <summary>A real left press (DL-529): interacts now, or starts a walk / stand / seat hold. Returns the started gesture.</summary>
+        public PointerPressKind Press(Vector2 screenPosition)
+        {
+            _gesture.Cancel();
+            _heldSeat = null;
+            if (!AcceptsPress(screenPosition))
             {
-                return null;
+                return PointerPressKind.None;
             }
 
-            return _router.Router.TryInteract(target);
+            IInteractable target = Pick(screenPosition);
+            if (_gameStateHost.InputLock.IsLocked)
+            {
+                if (target != null)
+                {
+                    _router.Router.TryInteract(target); // rejected as RejectedInputLocked, as before
+                }
+
+                return PointerPressKind.None;
+            }
+
+            if (target != null && target.Kind != InteractableKind.Seat)
+            {
+                _router.Router.TryInteract(target);
+                return PointerPressKind.None;
+            }
+
+            PlayerController player = _router.Player;
+            bool onPlayer = player != null && player.TryGetComponent(out Collider2D body) && body.OverlapPoint(ToWorld(screenPosition));
+            if (onPlayer && player.CurrentSeat.HasValue)
+            {
+                _gesture.Begin(PointerPressKind.Stand);
+            }
+            else if (target != null)
+            {
+                _heldSeat = target;
+                _gesture.Begin(PointerPressKind.Seat);
+            }
+            else if (!onPlayer)
+            {
+                _gesture.Begin(PointerPressKind.Walk);
+            }
+
+            return _gesture.Active;
         }
 
         private void Awake()
@@ -103,6 +155,12 @@ namespace CongQuaExpress.Interaction
         private void OnDisable()
         {
             ShowHover(null);
+            _gesture.Cancel();
+            _heldSeat = null;
+            if (_router != null && _router.Player != null)
+            {
+                _router.Player.SetPointerInput(0, false);
+            }
         }
 
         private void Update()
@@ -122,14 +180,56 @@ namespace CongQuaExpress.Interaction
 
             if (_click != null && _click.action.WasPressedThisFrame())
             {
-                Click(screen);
+                Press(screen);
             }
+
+            TickGesture(screen, locked);
         }
 
         private void LateUpdate()
         {
             _lockedLastFrame = _gameStateHost != null && _gameStateHost.InputLock.IsLocked;
         }
+
+        private void TickGesture(Vector2 screen, bool locked)
+        {
+            if (locked)
+            {
+                _gesture.Cancel();
+                _heldSeat = null;
+            }
+
+            PlayerController player = _router.Player;
+            bool held = _click != null && _click.action.IsPressed();
+            float playerScreenX = player != null ? _camera.WorldToScreenPoint(player.transform.position).x : screen.x;
+            float threshold = player != null ? Mathf.Max(0f, player.HoldToStandSeconds) : 0f;
+            PointerGestureStep step = _gesture.Tick(Time.deltaTime, held, screen.x, playerScreenX, threshold);
+            if (player != null)
+            {
+                player.SetPointerInput(step.MoveAxis, step.StandHeld);
+            }
+
+            if (step.SeatHoldCompleted && _heldSeat != null)
+            {
+                IInteractable seat = _heldSeat;
+                _heldSeat = null;
+                _router.Router.TryInteract(seat); // range check, Too Far toast, then SeatClickHandler sits
+            }
+        }
+
+        private bool AcceptsPress(Vector2 screenPosition)
+        {
+            if (UiPointerGuard.IsOverUi(screenPosition))
+            {
+                return false;
+            }
+
+            // The click that closes a dialogue cannot also act on the world behind it.
+            return _gameStateHost.InputLock.IsLocked || !_lockedLastFrame;
+        }
+
+        private Vector2 ToWorld(Vector2 screen) =>
+            _camera.ScreenToWorldPoint(new Vector3(screen.x, screen.y, -_camera.transform.position.z));
 
         private void ShowHover(IInteractable target)
         {

@@ -9,13 +9,18 @@ using UnityEngine;
 
 namespace CongQuaExpress.Systems
 {
-    /// <summary>What differs between the Day 2 seat requesters (DL-517). See <see cref="Day2SeatRequestFlow"/>.</summary>
+    /// <summary>What differs between the Day 2 and Day 3 seat requesters (DL-517, DL-528). See <see cref="Day2SeatRequestFlow"/>.</summary>
     public sealed class SeatRequestSpec
     {
         public SeatRequestSpec(string eventId, string npcId, string introDialogue, string requestDialogue, string giveCommand,
             string leaveCommand, StoryFlagId? givenFlag, MeritAwardId? givenAward, int triggerStation, string previousEventId,
-            bool leaveIsRefusal, string label)
+            bool leaveIsRefusal, string label, string companionNpc = null, float seatedFallbackSeconds = 0f,
+            bool continueTalkAfterSeat = false, Vector2? companionLapOffset = null, float? playerStepAsideOffsetX = null)
         {
+            PlayerStepAsideOffsetX = playerStepAsideOffsetX;
+            SeatedFallbackSeconds = Mathf.Max(0f, seatedFallbackSeconds);
+            ContinueTalkAfterSeat = continueTalkAfterSeat;
+            CompanionLapOffset = companionLapOffset;
             EventId = eventId;
             Npc = new NpcId(npcId);
             IntroDialogue = string.IsNullOrEmpty(introDialogue) ? (DialogueId?)null : new DialogueId(introDialogue);
@@ -28,6 +33,7 @@ namespace CongQuaExpress.Systems
             PreviousEventId = previousEventId;
             LeaveIsRefusal = leaveIsRefusal;
             Label = label;
+            Companion = string.IsNullOrEmpty(companionNpc) ? (NpcId?)null : new NpcId(companionNpc);
         }
 
         public string EventId { get; }
@@ -53,6 +59,46 @@ namespace CongQuaExpress.Systems
         /// <summary>Name used in logs and journey reasons.</summary>
         public string Label { get; }
 
+        /// <summary>
+        /// Optional NPC who walks in and out with the requester and stays standing beside the seat (DL-528: Bé Bi with Chị Xuân;
+        /// Bi asks, her mother takes the seat). Null = none.
+        /// </summary>
+        public NpcId? Companion { get; }
+
+        /// <summary>
+        /// 0 = off. Otherwise a chained request also comes after this many seconds of the player waiting seated in a full car, even if no
+        /// station passed (like the worker, DL-526: time passes only on player actions, so a player who just sits would wait forever).
+        /// Day 3 Chị Xuân (user 2026-12-07: "ngồi đợi mãi mà vẫn không thấy").
+        /// </summary>
+        public float SeatedFallbackSeconds { get; }
+
+        /// <summary>Seconds of seated waiting after which Chị Xuân comes without a station passing (user 2026-12-07: 10 s).</summary>
+        public const float Day3XuanSeatedFallbackSeconds = 10f;
+
+        /// <summary>
+        /// True: once the NPC sits, the request dialogue starts again by itself (its opening after the seat), so the talk goes on after
+        /// the seat change (user 2026-12-07, Chị Xuân: thanks → the player stands up → she sits, Bi on her lap → the talk continues).
+        /// </summary>
+        public bool ContinueTalkAfterSeat { get; }
+
+        /// <summary>
+        /// Where the companion sits once the requester has the seat: offset from the seat anchor (feet on the floor line). Null = the
+        /// companion stays standing beside the seat. Chị Xuân: Bé Bi on her lap (user 2026-12-07).
+        /// </summary>
+        public Vector2? CompanionLapOffset { get; }
+
+        /// <summary>
+        /// Once the player has stood up from the given seat, they walk this far from the seat anchor so they do not hide the NPC who
+        /// sits there (user 2026-12-07, Chị Xuân and Bé Bi). Null = the player stays where they stood up.
+        /// </summary>
+        public float? PlayerStepAsideOffsetX { get; }
+
+        /// <summary>Chị Xuân: the player steps this far to the right of the seat (PROPOSED).</summary>
+        public const float Day3XuanStepAsideOffsetX = 1.4f;
+
+        /// <summary>Bé Bi on Chị Xuân's lap, from the seat anchor (greybox placeholder, PROPOSED).</summary>
+        public static readonly Vector2 Day3BiLapOffset = new Vector2(0.2f, 1.0f);
+
         /// <summary>The four Day 2 requesters in order (user 2026-11-28): Cô Hạnh opens the day, then Nguyên, Chú Bảy, Cô Lan.</summary>
         public static SeatRequestSpec[] Day2() => new[]
         {
@@ -64,6 +110,21 @@ namespace CongQuaExpress.Systems
                 CommandIds.ChuBayLeave, null, null, -1, EventIds.NguyenSeatRequest, false, "Chú Bảy"),
             new SeatRequestSpec(EventIds.LanSeatRequest, NpcIds.CoLan, "D2_LAN_INTRO", "D2_LAN_REQUEST", CommandIds.LanGiveSeat,
                 CommandIds.LanLeave, StoryFlags.LanSeatGiven, MeritAwards.LanSeatGiven, -1, EventIds.ChuBaySeatRequest, true, "Cô Lan"),
+        };
+
+        /// <summary>
+        /// Day 3 (DL-528, user 2026-12-05: "như Ngày 2"): Gia Huy opens the day at station index 1, then Chị Xuân with Bé Bi at a later
+        /// station. Both request dialogues continue the click dialogue of the draw.io design, so the request dialogue is the NPC's own
+        /// file. Merit for Xuân's seat comes with the transfer; Huy's seat gives none (PROPOSED).
+        /// </summary>
+        public static SeatRequestSpec[] Day3() => new[]
+        {
+            new SeatRequestSpec(EventIds.GiaHuySeatRequest, NpcIds.GiaHuy, null, "D3_GIA_HUY", CommandIds.HuyGiveSeat, CommandIds.HuyLeave,
+                StoryFlags.HuySeatGiven, null, EventIds.BaoTriggerStation, null, true, "Gia Huy"),
+            new SeatRequestSpec(EventIds.XuanSeatRequest, NpcIds.ChiXuan, null, "D3_CHI_XUAN", CommandIds.XuanGiveSeat, CommandIds.XuanLeave,
+                StoryFlags.XuanSeatGiven, MeritAwards.XuanSeatGiven, -1, EventIds.GiaHuySeatRequest, true, "Chị Xuân", NpcIds.BeBi,
+                Day3XuanSeatedFallbackSeconds, continueTalkAfterSeat: true, companionLapOffset: Day3BiLapOffset,
+                playerStepAsideOffsetX: Day3XuanStepAsideOffsetX),
         };
     }
 
@@ -107,6 +168,8 @@ namespace CongQuaExpress.Systems
         private DialogueId? _ourDialogue;
         private float _timer;
         private int? _boardFromStation;
+        private float _seatedWait;
+        private bool _steppedAside;
 
         public Day2SeatRequestFlow(SeatRequestSpec spec, EventDirector director, IDialogueRunner runner, IStoryState story, IMeritLedger merit,
             SeatRegistry seats, IPlayer player, INpcMover mover, IInvestigateSession investigate, IGameState gameState, EventConfig config,
@@ -163,6 +226,12 @@ namespace CongQuaExpress.Systems
 
         public EventRunState State => _director.GetState(_spec.EventId);
 
+        /// <summary>
+        /// Set by the host: makes the standing player walk to the given x (<see cref="SeatRequestSpec.PlayerStepAsideOffsetX"/>).
+        /// Null = no step aside.
+        /// </summary>
+        public Action<float> StepPlayerAside { get; set; }
+
         /// <summary>Extra start condition set by the host (day 2 only). Null = always allowed.</summary>
         public Func<bool> StartAllowed { get; set; }
 
@@ -171,6 +240,20 @@ namespace CongQuaExpress.Systems
             if (!_boardFromStation.HasValue && _spec.TriggerStation < 0 && Done(_spec.PreviousEventId))
             {
                 _boardFromStation = (_journey != null ? _journey.CurrentStationIndex : 0) + 1;
+            }
+
+            TickSeatedFallback(deltaTime);
+
+            if (Step == WorkerEventStep.Transfer && !_steppedAside && _spec.PlayerStepAsideOffsetX.HasValue && !_player.CurrentSeat.HasValue)
+            {
+                _steppedAside = true;
+                StepPlayerAside?.Invoke(_anchor.x + _spec.PlayerStepAsideOffsetX.Value);
+            }
+
+            // A queued re-open is stale once the request moved on (seat transfer, leaving, done): never ask again.
+            if (_nextDialogue.HasValue && Step != WorkerEventStep.Intro && Step != WorkerEventStep.Request)
+            {
+                _nextDialogue = null;
             }
 
             if (_nextDialogue.HasValue && !_runner.IsRunning && !_investigate.IsActive)
@@ -215,8 +298,35 @@ namespace CongQuaExpress.Systems
             ReleaseOwnHandles();
         }
 
+        /// <summary>Sideways distance between the requester's stop point and the companion's (DL-528, PROPOSED).</summary>
+        public const float CompanionOffsetX = 0.9f;
+
         public string Describe() =>
             $"{_spec.Label} ({_spec.EventId}): {State}, step {Step}{(Outcome.Length > 0 ? ", outcome " + Outcome : string.Empty)}";
+
+        /// <summary>
+        /// True while a click on the requester (or the companion) must not open its click dialogue: after a choice until its command ran,
+        /// during the seat transfer and while it walks away. Without this, clicking Gia Huy as he leaves after "Hình xăm..." / "Từ chối"
+        /// opened his request choices again (user 2026-12-05: a branch that ends the talk does not come back to the choices).
+        /// </summary>
+        public bool BlocksClickOn(NpcId npc)
+        {
+            if (!IsOurs(npc))
+            {
+                return false;
+            }
+
+            return Step == WorkerEventStep.Approaching || Step == WorkerEventStep.AfterChoice || Step == WorkerEventStep.Transfer
+                   || Step == WorkerEventStep.Leaving;
+        }
+
+        /// <summary>
+        /// True while this request re-opens its own dialogue after Investigate on the requester (or the companion), so the NPC click
+        /// handler must not open it a second time (user 2026-12-05: Gia Huy's request came back after the seat was given).
+        /// </summary>
+        public bool ReopensAfterInvestigate(NpcId npc) => IsOurs(npc) && State == EventRunState.Running;
+
+        private bool IsOurs(NpcId npc) => npc == _spec.Npc || (_spec.Companion.HasValue && npc == _spec.Companion.Value);
 
         // ---------- Start ----------
 
@@ -232,6 +342,32 @@ namespace CongQuaExpress.Systems
 
             return Done(_spec.PreviousEventId) && _boardFromStation.HasValue
                 && (_journey == null || (_journey.CurrentStationIndex >= _boardFromStation.Value && !_journey.IsAtFinalStation));
+        }
+
+        /// <summary>
+        /// <see cref="SeatRequestSpec.SeatedFallbackSeconds"/>: while the request waits only for a later station, seconds in which it could
+        /// otherwise start are counted; when they reach the limit, the current station counts as the later one.
+        /// </summary>
+        private void TickSeatedFallback(float deltaTime)
+        {
+            if (_spec.SeatedFallbackSeconds <= 0f || !(deltaTime > 0f) || !_boardFromStation.HasValue || _journey == null
+                || State != EventRunState.NotRun || _journey.CurrentStationIndex >= _boardFromStation.Value || _journey.IsAtFinalStation)
+            {
+                return;
+            }
+
+            if ((StartAllowed != null && !StartAllowed()) || !PlayerSeatedInFullCar() || _gameState.CurrentMode != GameMode.Gameplay
+                || _gameState.InputLock.IsLocked || _runner.IsRunning || _investigate.IsActive)
+            {
+                return;
+            }
+
+            _seatedWait += deltaTime;
+            if (_seatedWait >= _spec.SeatedFallbackSeconds)
+            {
+                _boardFromStation = _journey.CurrentStationIndex;
+                Debug.Log($"[Day2SeatRequest] {_spec.Label}: the player waited seated {_spec.SeatedFallbackSeconds:0.#} s; comes at this station.");
+            }
         }
 
         private bool PlayerSeatedInFullCar() =>
@@ -256,6 +392,12 @@ namespace CongQuaExpress.Systems
             {
                 Recover("the NPC could not be placed");
                 return;
+            }
+
+            if (_spec.Companion.HasValue && (!_mover.Place(_spec.Companion.Value, new Vector2(doorX, _floorY))
+                                             || !_mover.MoveTo(_spec.Companion.Value, stopX + CompanionOffsetX)))
+            {
+                Debug.LogWarning($"[Day2SeatRequest] {_spec.Label}: the companion {_spec.Companion.Value} could not walk in; the request goes on.");
             }
 
             Step = WorkerEventStep.Approaching;
@@ -362,7 +504,34 @@ namespace CongQuaExpress.Systems
                 Debug.LogError($"[Day2SeatRequest] {_spec.GivenAward.Value} is not configured; the transfer stays done.");
             }
 
+            SeatCompanionOnLap();
             Finish("seat given");
+            if (_spec.ContinueTalkAfterSeat)
+            {
+                DialogueStartResult result = _runner.StartDialogue(_spec.RequestDialogue, new DialogueContext(_spec.Npc, DialogueStartSource.EventDirector));
+                if (result != DialogueStartResult.Started)
+                {
+                    Debug.LogWarning($"[Day2SeatRequest] {_spec.Label}: the talk after the seat could not start ({result}); a click opens it.");
+                }
+            }
+        }
+
+        /// <summary>Raised when the companion has been put on the requester's lap (the host draws it in front).</summary>
+        public event Action<NpcId> CompanionSeated;
+
+        private void SeatCompanionOnLap()
+        {
+            if (!_spec.Companion.HasValue || !_spec.CompanionLapOffset.HasValue || !_mover.TryGetPosition(_spec.Companion.Value, out _))
+            {
+                return;
+            }
+
+            Vector2 offset = _spec.CompanionLapOffset.Value;
+            _mover.Stop(_spec.Companion.Value);
+            if (_mover.Place(_spec.Companion.Value, new Vector2(_anchor.x + offset.x, _floorY + offset.y)))
+            {
+                CompanionSeated?.Invoke(_spec.Companion.Value);
+            }
         }
 
         // ---------- Leave ----------
@@ -372,6 +541,11 @@ namespace CongQuaExpress.Systems
             Outcome = outcome;
             Step = WorkerEventStep.Leaving;
             float? connector = _nearestConnectorX(_seat);
+            if (_spec.Companion.HasValue && (!connector.HasValue || !_mover.MoveTo(_spec.Companion.Value, connector.Value)))
+            {
+                _mover.Remove(_spec.Companion.Value);
+            }
+
             if (connector.HasValue && _mover.MoveTo(_spec.Npc, connector.Value))
             {
                 _timer = ArrivalTimeout();
@@ -386,6 +560,16 @@ namespace CongQuaExpress.Systems
 
         private void OnArrived(NpcId npc)
         {
+            if (_spec.Companion.HasValue && npc == _spec.Companion.Value)
+            {
+                if (Step == WorkerEventStep.Leaving || Step == WorkerEventStep.Done)
+                {
+                    _mover.Remove(npc); // the companion left with the requester
+                }
+
+                return;
+            }
+
             if (npc != _spec.Npc)
             {
                 return;
@@ -413,7 +597,17 @@ namespace CongQuaExpress.Systems
             else if (Step == WorkerEventStep.Leaving)
             {
                 _mover.Remove(_spec.Npc);
+                RemoveCompanion();
                 Finish(Outcome);
+            }
+        }
+
+        private void RemoveCompanion()
+        {
+            if (_spec.Companion.HasValue)
+            {
+                _mover.Stop(_spec.Companion.Value);
+                _mover.Remove(_spec.Companion.Value);
             }
         }
 
@@ -454,6 +648,7 @@ namespace CongQuaExpress.Systems
 
             _mover.Stop(_spec.Npc);
             _mover.Remove(_spec.Npc);
+            RemoveCompanion();
             Finish("aborted: " + reason);
         }
 

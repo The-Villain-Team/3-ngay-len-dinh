@@ -86,6 +86,12 @@ namespace CongQuaExpress.Tests.EditMode
             Choose("Xin lỗi em nha.");
             Advance();
             Advance();
+            Assert.That(_view.Lines.Last().Text, Is.EqualTo("(Cậu nhóc vẫn dán mắt vào điện thoại, mặt còn hậm hực.)"),
+                "user 2026-12-07: after \"chơi lại từ đầu\" the talk goes on to his menu, no break");
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Đâu, để anh chơi cho.", "Thôi, không phiền em nữa." }));
+            Choose("Thôi, không phiền em nữa.");
+            Assert.That(_view.Lines.Last().Text, Is.EqualTo("Ừa."));
+            Advance();
             Assert.That(_runner.IsRunning, Is.False);
             Assert.That(_flow.IntroDone, Is.True);
             _director.Tick();

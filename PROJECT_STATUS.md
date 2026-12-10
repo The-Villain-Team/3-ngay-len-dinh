@@ -2,11 +2,11 @@
 
 > Concise snapshot (target ≤ 4 KB) for a fresh Claude Code session. Replace outdated content; no history (that lives in Git,
 > DECISION_LOG and `Documentation/Archive/`). Details: ARCHITECTURE §1, TASK_INDEX, DECISION_LOG, OPEN_QUESTIONS.
-> **Last updated:** 2026-11-30
+> **Last updated:** 2026-12-06
 
 ## Repository state
 
-- **Branch:** `main` (DL-525 clock repair from PR #24 and DL-526 / DL-527 from PR #23 merged; their DL-520 / DL-521 were renumbered to DL-526 / DL-527 because the clock repair already used those numbers).
+- **Branch:** `feature/Day03` (from `main` after PR #23 / #24); DL-528 Day 3 work uncommitted.
 - Unity `6000.6.9f1`, controlled through Unity MCP. Test scene: `Game/Assets/_Project/Scenes/Test/BaoEvent_Test.unity` (whole Day 1 slice).
 
 ## Current work: Day 1 playable story slice
@@ -26,7 +26,13 @@
 | **DL-520 – DL-525 (2026-11-29 – 30):** Anh Hưng's clock repair: a real round clock (4 screws open the back, flips to the face for stage 3), little text + big stamps, train visible behind (88 % dark); gears (2 solver-made levels), oiling (5 holes, 3 on a meshed wheel train, tube gauges, train jolts, sneeze / cuckoo jokes), hands (exact minute, no numbers, 60 s; DL-525 skewed linkage 1/3 · −2×, hour hand ±6°); synthesised sounds | Done; EditMode 555/555. DL-523 / DL-524 look **not checked in Play Mode** (only compiled + tests); user to play. Values/texts PROPOSED (ST-19 item 8) |
 | **DL-526 (new, 2026-11-30):** Day 1 worker bug (he also comes after 15 s seated, no station needed); Khang Investigate (belly, badge → LC choice needs badge + Chương); Anh Hưng and Chú Trần talks rewritten (notebook picture, `image` field in dialogue nodes); Cô Hạnh shorter thoughts + Investigate (bag → "Túi đồ?") | Done; EditMode 533/533; PlayMode 8 pass / 2 skipped; Play Mode checked by script (worker comes at the same station; notebook shown and hidden). **Not yet played by the user**; wording/values PROPOSED (ST-19 item 8) |
 | **DL-527 (new, 2026-11-30):** Day 3 gamer kid: walking past bumps him; "Xin lỗi" or "Để anh chơi cho" → 20 s phone sword game (A/D dodge rocks, mouse sword cuts fireballs, 3 lives, 5/10/5 s phases); win → thanks + sister flag, lose → "gà", retry by click, no Merit | Done: kid placed in `BaoEvent_Test` (Day3NPCs, x 65, also in the NPC host list); F1 dev panel got a scrollbar; `TEST_NPC_T1` marker made non-clickable (no "no dialogue" warning); `Day3GamerKidTests` 11/11 pass; Play Mode checked by script (day 3: kid visible, walking up starts the bump; game screen runs; loss → "gà"). **Not yet played by the user**; values PROPOSED (ST-20) |
-| **DL-519:** Day End = final station, station time only (no Timer) | Decided, **not implemented** (user: keep code as is for now) |
+| **DL-529 (new, 2026-12-05):** mouse-only control: hold the left button beside the protagonist to walk that way, hold on the seated protagonist to stand, hold on a seat to sit; NPC / prop clicks unchanged; keyboard movement removed | Done; `PointerGestureTests` 8/8; PlayMode seat test now stands / walks / sits with the mouse. **Not yet played by the user** |
+| **DL-530 (new, 2026-12-05):** opening "Hệ thống Tích Đức" scene at the start of day 1 (ting sounds, manhwa system window, Merit mission, reward / punishment announced; skippable; dev panel "Mở đầu Hệ thống") | Done; EditMode 597/598 (the 1 failure is the older `ClockRepairTests.Flow_DialogueStartsTheRepairAtStageOne_AndAWinSetsTheFlag`: "Để em thử" is no longer in `D2_ANH_HUNG`); PlayMode 8 pass / 2 skipped; Play Mode checked by script (thought, window, bar, last page, then Báo starts). **Not yet played by the user**; look / sounds / timings PROPOSED (ST-22) |
+| **DL-528 (new, 2026-12-05):** Day 3 from `3_ngay_len_dinyh.drawio`: Gia Huy and Chị Xuân + Bé Bi seat requests (like Day 2), Thiên Bảo / Tân / Chú Chương arrest, wallet back to Thiên Ân, Bi's drawing and sun badge, Anh Dũng's magic (needs badge meaning AND his badge), greybox pictures; old placeholders and the Thiên Ân referral removed | Done; EditMode 574/575 (the 1 failure is the pre-existing clock test, see below); PlayMode 8 pass / 2 skipped; Play Mode checked by script (day 3: Huy arrives at station 1 with his request). **Not yet played by the user**; choices listed in ST-21 PROPOSED |
+| **DL-534 (new, 2026-12-09):** day = 9 stations (Thảo Điền → Bến xe Suối Tiên); Day End built: final station → Merit summary → next day; after the last day the end screen "Kết thúc hành trình" | Done; `DayEndFlowTests` 5/5; EditMode 622/623 (old ClockRepairTests failure); PlayMode 8/8 (+2 Unity-ignored) |
+| **DL-533 (new, 2026-12-09):** Anh Dũng rewritten from the new draw.io: "Chào hỏi..." → "Chị Xuân bé Bi..." → 6 endings; only hòa giải gives Merit; hòa giải / BAD END send him to Chị Xuân with a mood line; other endings: "..." | Done; Day 3 tests pass; EditMode 617/618 (1 old ClockRepairTests failure) |
+| **DL-531 (new, 2026-12-06):** end-of-day Merit summary window (system style, PHẦN THƯỞNG / HÌNH PHẠT, threshold 7); opened only from the F1 dev panel | Done; `DaySummaryTests` 8/8; EditMode 605/606 (pre-existing clock test); Play Mode checked by script (both results, "Tiếp tục" closes and returns to Gameplay). **Not yet played by the user**; labels/wording PROPOSED |
+| **DL-519:** Day End = final station, station time only (no Timer) | Built by DL-534 |
 | Timer (dropped by DL-519), Day End, An Phú events, endings (P1-36 – P1-41), Main-scene integration (P1-45) | Not implemented |
 
 **Frontend:** ChatGPT draws, Claude prompts / evaluates / implements (DL-539 – DL-544; investigate graphic B: character DL-543, background DL-544); see `Documentation/Design/FRONTEND_GUIDE.md`.
@@ -34,7 +40,7 @@ Style target: `ArtSource/_Reference/REF.png`. Train art, characters (DL-545 – 
 2026-12-08)** and the **Player walk (DL-550: 12 ChatGPT frames, 12 fps)** are in the test scenes, not yet committed.
 **Player walk approved by the user (round 13, 2026-12-08)**; lessons + fast pose-to-pose process for other characters in skill `fe-animation/WALK_CYCLE.md`.
 **Seated poses (DL-551, DL-552, 2026-12-09):** 25 sit sprites (Player, 12 story NPCs, 12 passengers) in `BaoEvent_Test` via `NpcSeatPose`;
-new `SeatSetup_Day3` (Chị Xuân + Bé Bi seated). Checked by script in Play Mode; **not yet played by the user**, not committed.
+`SeatSetup_Day3` (Chị Xuân + Bé Bi seated) unused since the PR #26 merge: day 3 seating follows `main` (DL-532). Checked by script in Play Mode; **not yet played by the user**, not committed.
 **Carriage v2 (DL-553, 2026-12-09):** door-side wall panels 1.5 u (carriage 37.4 u, train 0 – 157.4) in all 3 test scenes; new panel + wall-kit
 art waiting for ChatGPT (`fe-experiment/work/train_v2/PROMPT_01–02.md`). **DL-554:** `CharacterDepthLane` (draw order by state + front lane when walking past).
 New Quỳnh Anh / strap poses: template proposal waiting for the user (`train_v2/POSE_INPUT.md`). Not yet played by the user, not committed.
@@ -44,16 +50,15 @@ thought), shape-following hover outline, "Ngày N" screen, UI fades. Play Mode c
 EditMode 595 pass, 1 fail not from this work (`ClockRepairTests.Flow_…` expects the old Anh Hưng choice "Để em thử"); PlayMode 7 pass / 1 flaky in the full run (passes alone) / 2 skipped.
 **Next FE step:** technical tests for the walk (EditMode + PlayMode, also whether 2D shadows follow animated frames), then the user commits.
 
-## Latest test results (2026-11-30)
+## Latest test results (2026-12-05, DL-529)
 
-- **EditMode:** 555 / 555 on PR #24 (DL-525, incl. `ClockRepairTests`); 544 / 544 on PR #23 (DL-527; `JourneySliceTests` updated for the DL-526 worker trigger). **Not yet rerun after both were merged.**
-- **PlayMode (PR #23 run):** 7 passed, 2 skipped, 1 flaky (`GiveBaoTheSeat_SittingElsewhereAsksFirst_CancelThenConfirm` failed once in the full run, passed alone).
-- **PlayMode:** 8 passed (incl. Day 2 roster visibility), 2 skipped (Input System package tests), 0 failed.
-- **Not tested:** the user's playthrough; how the Investigate icon looks; talk time in the scene.
+- **EditMode:** 582 / 583. Failing: `ClockRepairTests.Flow_DialogueStartsTheRepairAtStageOne_AndAWinSetsTheFlag` (pre-existing since the PR #23 / #24 merge: it picks "Để em thử", no longer in the rewritten `D2_ANH_HUNG.json`).
+- **PlayMode:** 8 passed, 2 skipped, 0 failed.
 
 ## Needs the user's decision (see OPEN_QUESTIONS)
 
-- **ST-20 / DL-527 (new):** gamer kid wording, game numbers, position, the sister.
+- **ST-21 / DL-528 (new):** Day 3 draw.io gaps (missing arrows, Huy menus, Bảo's opener, Xuân / Bi details, pictures, Merit values).
+- **ST-20 / DL-527:** gamer kid wording, game numbers, position, the sister.
 - **ST-19 / DL-517, DL-518:** Day 2 wording, Merit values, NPC positions; Investigate spots, Day 3 notebook event, +30 s Timer, Achievements.
 - **ST-15 / DL-505:** talk-time topic rule, which seats are filled, Nhi's position, pronouns, icon. **ST-14:** flirt wording, HUD layout. **Art plan §6:** outline, PNG vs SVG, animation, sorting layers.
 - **DL-503:** approve the thought wording; may SHARED_INTERFACES §5 list the new optional dialogue fields `firstNode` / `openings`?

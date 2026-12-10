@@ -86,10 +86,15 @@ events `Started`, `SpotCompleted`, `Exited(npc)`. Spots: `Data/Investigate/<NPC>
 (Free / Reserved / OccupiedByNpc / player), `GetOccupant`, `TryGetSeatOf(occupant)`, `TryGetPlayerSeat`, `TryGetAnchorPosition`.
 Changes: `TryOccupy`, `PlaceInitial(seat, who, false)` (no first-sit event), `Reserve`, `Release`, `BeginTransfer`/`CompleteTransfer`/`CancelTransfer`
 (NPC takes the player's seat). Occupants: `SeatOccupant.ForNpc(npcId)`. An NPC holds one seat at most; never leave a seat Reserved.
-Initial seating: `Data/SeatSetup_Day1.asset` (car 1 full, cars 2–4 one free seat, DL-505); per day via `SeatSystemHost._setupsByDay` (day 2 = `SeatSetup_Day2`, DL-517), chosen by `DayCarryOver.PendingDay` in `Awake`.
+Initial seating: `Data/SeatSetup_Day1.asset` (car 1 full, cars 2–4 one free seat, DL-505); per day via `SeatSystemHost._setupsByDay` (day 2 = `SeatSetup_Day2`, DL-517; day 3 reuses it, DL-532), chosen by `DayCarryOver.PendingDay` in `Awake`.
 Layout (DL-553): carriage inner 37.4 u, pitch 40.0 (train 0 – 157.4); door-side wall panels 1.5 u; seat anchors per car 1.5, 2.5,
 11.55 – 14.55, 22.85 – 25.85, 34.9, 35.9; doors at 7.4 / 18.7 / 30.0. All in `Carriage.prefab` (no length in code). Moving a seat/door
 means moving scene NPCs, markers and the scene-added `RulesSign` too (remap script pattern: `fe-experiment/work/train_v2/SESSION_NOTE.md`).
+Chained seat requests may set `SeatRequestSpec.SeatedFallbackSeconds` (Day 3 Chị Xuân 10 s, DL-532): seated waiting in a full car also brings them.
+`ContinueTalkAfterSeat` restarts the request dialogue (its after-seat opening) once the NPC sits; `CompanionLapOffset` puts the companion
+on the lap and raises `CompanionSeated` (the host draws it in front); `PlayerStepAsideOffsetX` + `StepPlayerAside` (host →
+`PlayerController.WalkToX`, a scripted walk that ignores locks, cancelled by pointer walking / sitting). Chị Xuân + Bé Bi use all three.
+Day 3 `Day3DungFindsFamily`: after `D3_ANH_DUNG` ends with `D3_DUNG_CONVINCED` (hòa giải) or `D3_DUNG_GOES_UNADVISED` (BAD END), Anh Dũng walks beside Chị Xuân and sets `D3_DUNG_WITH_FAMILY` (else leaves) (DL-532, DL-533). `D3_ANH_DUNG` / `D3_CHI_XUAN` pick the after-talk line by `openings` on those flags.
 Seat requests (Báo, Quân, worker) require `SeatRequestRule.PlayerCarIsFull(seats)` (DL-505). Nhi stands beside Quân (no seat).
 
 ## Player
@@ -104,6 +109,10 @@ with a negative X scale (not `flipX`: ShadowCaster2D ignores it). With `_frameAd
 Pure helpers `FrameAt`, `Step` are tested in `PlayerWalkAnimatorTests`. Frames/settings are written by an Editor `script eval` (see skill `fe-animation/WALK_CYCLE.md` §6).
 NPC art: `Body` = `<ID>_Stand` sprite at scale 1; collider (0.8 × h, offset h/2), `HoverOutline` (0.98 × h+0.18), `Label` at h+0.25,
 `AmbientChatter._offset.y` = h+0.95 (DL-548 heights).
+Mouse-only control (DL-529): `PointerPicker.Press` decides per press (NPC / prop = interact; seated player = stand hold; seat = seat
+hold → router; else walk toward the pointer's side of the player) with the plain-C# `Interaction/PointerGesture`, then feeds
+`PlayerController.SetPointerInput(axis, standHeld)` every frame. `PointerPicker.Click` = immediate click for tools. PlayMode helpers:
+`WalkTo`, `HoldOnPlayer`, `ClickSeat` (holds) in `StorySceneFixture`.
 
 ## NPCs
 `NPC/NpcActor` = scene GameObject (`_npcId`, `_interactable`). **All NPCs are placed in the scene**; `NpcMoverHost` registers them at start;
@@ -122,9 +131,12 @@ characters. Pure rules `OrderFor` / `WantsFront` in `CharacterDepthLaneTests`.
 
 ## Story state, Merit, time
 - Flags: `Systems/StoryFlags.cs` (catalog; unknown flags rejected; a new flag also goes into `StoryStateTests.Catalog_ContainsExactlyTheApprovedFlags`), `StoryState.Get/Set`, `FlagChanged`.
-- Multi-flag clues (AND): `Systems/Day3StoryRules` (host-built, listens to `FlagChanged`, sets derived stored flags; Phase D adds the thieves link and the Thiên Ân referral; the host calls `Evaluate()` when Merit or the day changes; day Merit = `StorySystemsHost.DayMerit`). Composite flags are OR only.
+- Multi-flag clues (AND): `Systems/Day3StoryRules` (host-built, listens to `FlagChanged`; only `D3_DUNG_IS_BI_FATHER` since DL-528). Dialogue conditions also accept `&&` / `||` / `!` directly. Day Merit = `StorySystemsHost.DayMerit`. Composite flags are OR only.
+- "Used" choices (DL-528 and earlier): a `SetFlag` effect on the choice plus `!FLAG` in its condition (e.g. "Cầu vồng", Bi's "Hỏi thăm"). A node whose choices can all be hidden logs a warning: give it an always-visible choice or a copy without choices.
 - Merit: `Systems/MeritAwards.cs` IDs + values in `Data/MeritConfig.asset`; `MeritLedger.Award(id)`, `DailyMerit`.
 - Time = stations, not seconds (DL-488): `TrainJourney.Spend(stations, reason, onceKey)`, `CurrentStationIndex`, `StationArrived`.
+  9 stations a day (`TrainJourney.Day1Stations`, Thảo Điền → Bến xe Suối Tiên, DL-534). Day End: `DayEndFlow` (host `DayEnd`, ticked in
+  `Update`) opens the Merit summary at the final station once free play resumes (+1.5 s), then `FinishDay` → `GoToNextDay` or the end screen.
   Costs live in `Data/EventConfig.asset` (`EventConfig.Stations(config, c => c.X, default)`). Worker (DL-503): triggered at
   construction, starts at a later station than Quân's end **or** after `EventConfig.WorkerSeatedDelaySeconds` of free seated
   gameplay (DL-526: without a Timer no station may ever pass), only while the player is seated and not at the final station; no cameo.
@@ -134,6 +146,7 @@ characters. Pure rules `OrderFor` / `WantsFront` in `CharacterDepthLaneTests`.
 follow clamp = `TrainLayout.MinX/MaxX` widened by `CameraConfig.EndMargin` (2.6 u = end-wall art width, DL-546); adding a tuned value
 means updating the count in `TrainSliceAssetTests.EveryTunedValue_HasASource_AndPositiveTimesAndRates`.
 `IGameState.EnterMode(GameMode, owner)` / `CurrentMode` / `InputLock`. Always release by owner when finishing.
+Opening system scene (DL-530): `Systems/OpeningSystemFlow` (text = `DefaultScript()`, step kinds Chime / Thought / Window / Activation / CloseWindow) + `UI/SystemWindowView` (built in code, overlay canvas order 940, click = finish typing / next) + `UI/SystemSounds` (synthesised). The host starts it in `Start` only on a fresh day 1 (`_playOpeningSystem`, no `DayCarryOver`); it holds Cutscene, so station events wait. `StartOpeningSystem()` (dev panel "Mở đầu Hệ thống"), `OpeningSystem.Skip()` (the PlayMode fixture skips it after loading).
 
 ## HUD (temporary, DL-504)
 `UI/HudView` on `Prefabs/UI/UiRoot.prefab` (child `Hud`) builds its own children at `Awake` (no scene set-up); finds
@@ -156,7 +169,7 @@ Don't set TMP outline/underlay from code: it edits the shared font material asse
 - Run: see [Tooling](#tooling).
 
 ## Tooling
-- Day 2 seat requests (DL-517): one `Day2SeatRequestFlow` per `SeatRequestSpec.Day2()` entry (chained by the previous event). Play Mode driven from the CLI freezes when the Editor is unfocused: `unity command editor.playmode set_run_in_background --enabled true` (then `false`).
+- Day 2 seat requests (DL-517): one `Day2SeatRequestFlow` per `SeatRequestSpec.Day2()` entry (chained by the previous event). Day 3 (DL-528): `SeatRequestSpec.Day3()` (Gia Huy, then Chị Xuân with companion Bé Bi, who walks in / out with her and stays beside the seat); host list `Day3Requests`. Day 2 and Day 3: the host's `NpcDialogueHandler.Intercept` swallows clicks on a requester / companion while `Day2SeatRequestFlow.BlocksClickOn` (approach, after a choice, transfer, leaving), so an ending branch (Day 2 refusals; Huy "Hình xăm..." / "Từ chối", Xuân "Không để tâm") never reopens a click dialogue or the request choices (user 2026-12-05). After Investigate on a running requester only the flow re-opens the request (`NpcDialogueHandler.SkipReopenAfterInvestigate` ← `ReopensAfterInvestigate`); a queued re-open is dropped once the step left Intro / Request. Before this, Day 3 opened the request twice and it came back after the seat was given. A request dialogue that continues into topics must not offer Investigate after the give choice (the deferred transfer would clash). Chú Chương's arrest: `Day3ThiefFlow` (command `D3_THIEF_CAUGHT` after Bảo's "..." → Bảo runs toward the connector nearest him while the greybox `NPC_D3_CHUONG` comes from beyond it and blocks him (Cutscene; both walk to a computed meeting point, the mover has one speed) → `D3_CHUONG_CATCH` (his two lines + the protagonist's answer) → he leads Bảo out through that connector; `NPC_D3_TAN` (sits beside Bảo on day 3; separate from day 1's `NPC_TAN`) stays; Huy is removed if `D3_HUY_EXPOSED`, freeing his seat; the host ticks it). New day-only NPCs must also be added to `NpcMoverHost._npcs` in the scene. "Chúc may mắn" at Thiên Ân sets `D3_AN_LUCK_WISHED`, which hides both of Bảo's wallet options ("Hỏi về cái ví...", "Cái ví đó !?"). Day 3 EditMode rig: `Tests/EditMode/Day3TestRig`. Play Mode driven from the CLI freezes when the Editor is unfocused: `unity command editor.playmode set_run_in_background --enabled true` (then `false`).
 - Khang's scene (DL-518): `KhangScamFlow.Tick` starts `D2_KHANG` (its `firstNode` = the argument) when the player is within `EventConfig.KhangSceneRangeX` of Khang or Hoa Mai; the host keeps both non-interactive until `IntroDone`. Day-only NPCs are hidden at `Start`, so read `NpcActor.InteractableSetting`, not `IsInteractable`, when you store their default.
 - Clickable props (DL-518): `Interaction/DialogueProp` (kind Prop, collider on the "Interactable" layer, optional `HoverHighlight`) opens its `_dialogueId` via `Dialogue/PropDialogueHandler`; list the JSON in the story host's `_dialogueFiles`. Range is x-only, so wall props work. Example: `RulesSign` in every carriage.
 - Clock repair (DL-520 – DL-522): `ClockMinigameFlow` runs a `ClockRepairSession` (`GearPuzzle.LevelCount` = 2 levels → `OilPuzzle` → `ClockPuzzle`, all plain C#; level 3 data kept unused, DL-524). `GearPuzzle` is geometric and live: gears mesh when radii add up to the shaft distance (±`MeshTolerance`), overlap = jam; `Report` (incl. per-output state) is re-evaluated on every Place / Remove / Clear. Level coordinates in `CreateLevel` came from a solver; if you move a shaft, `ClockRepairTests.Gears_EveryLevel_HasExactlyOneWorkingSetOfGears` re-checks uniqueness. `OilPuzzle.Tick(dt, pouring, spout)` drives the oiling. Tunables: `ClockRepairSettings` (`Oil`, stage 3 countdown, hand ratios + hour tolerance). Hands (DL-525): `ClockPuzzle` keeps the hour hand in `Minutes` plus a private minute-hand offset; the default ratios are a real clock (offset stays 0, old behaviour), ratios whose product is 1 throw; tests solve the 2 × 2 linkage in `ClockRepairTests.SolveHands`. View: `ClockMinigameView` + `ClockGearStage` / `ClockOilStage` (code-built, sprites and the round case `AddClockCase` in `ClockRepairUi`, sounds synthesised in `ClockRepairSounds`). DL-523: the view's phases are Opening (screws) → Intro → Playing → Cleared → Flipping (oil → hands) → Closing; feedback goes through `Stamp(text, color)`; oil jolts / sneeze / cuckoo live in `ClockOilStage` (view-only, not in `OilPuzzle`); if you move an oil wheel, `Oil_DefaultWheels_MeshLikeAGearTrain_AndStayOnThePlate` checks the meshing. Dev Panel "Chơi đồng hồ" starts at gear level 1; `StartForDebug(stage)` starts at any stage.

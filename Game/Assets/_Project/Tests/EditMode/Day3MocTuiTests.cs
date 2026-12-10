@@ -1,66 +1,327 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using CongQuaExpress.Core;
 using CongQuaExpress.Dialogue;
 using CongQuaExpress.Interaction;
 using CongQuaExpress.Systems;
+using CongQuaExpress.Train;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
 
 namespace CongQuaExpress.Tests.EditMode
 {
-    /// <summary>Plan Day 3, Phase D (DL-513): the "Móc túi" story. Clue flags, the derived rules, the accusation, Thiên Ân referral.</summary>
+    /// <summary>
+    /// Day 3 pickpockets as in the draw.io design (DL-528, replaces the DL-513 accusation tests): Gia Huy's seat request (bandage
+    /// question = exposed, tattoo question = prejudice), Thiên Bảo's wallet, Tân's testimony, Chú Chương's arrest, the wallet back to
+    /// Thiên Ân. Used choices disappear; nothing needs the player to expose Gia Huy first.
+    /// </summary>
     public sealed class Day3MocTuiTests
     {
-        private static readonly DialogueId Huy = new DialogueId("D3_GIA_HUY");
-        private static readonly DialogueId Bao = new DialogueId("D3_THIEN_BAO");
-        private static readonly DialogueId An = new DialogueId("D3_THIEN_AN");
-        private const string WrongChoice = "Tôi nghĩ anh là kẻ móc túi.";
-        private const string BaoAccuse = "Hình xăm giống nhau, ví của Thiên Ân nằm trong túi anh. Tôi tố cáo hai người.";
-        private const string HuyAccuse = "Hình xăm giống nhau, ví của Thiên Ân nằm trong túi đồng bọn anh. Tôi tố cáo hai người.";
-        private const string ReferralChoice = "Anh có chuyện gì muốn nói với em không?";
-
-        private TuningConfig _tuning;
-        private StoryState _story;
-        private MeritLedger _merit;
-        private int _meritAtDayStart;
-        private Day3StoryRules _rules;
-        private EventDirector _director;
-        private DialogueRunner _runner;
-        private RecordingView _view;
+        private Day3TestRig _rig;
 
         [SetUp]
-        public void SetUp()
-        {
-            _tuning = AssetDatabase.LoadAssetAtPath<TuningConfig>("Assets/_Project/Data/TuningConfig.asset");
-            _story = new StoryState();
-            _merit = new MeritLedger(_tuning.Merit);
-            _meritAtDayStart = 0;
-            _merit.DailyMeritChanged += _ => _rules.Evaluate();
-            _rules = new Day3StoryRules(_story, () => _merit.DailyMerit - _meritAtDayStart, _tuning.Merit.ThienAnReferralThreshold);
-            _director = new EventDirector(new ConditionEvaluator(_story));
-            DialogueLibrary library = DialogueLibrary.Build(DialogueLoader.CreateDefault(_tuning.Merit),
-                new[] { "D3_GIA_HUY", "D3_THIEN_BAO", "D3_THIEN_AN" }.Select(f => AssetDatabase.LoadAssetAtPath<TextAsset>($"Assets/_Project/Data/Dialogue/{f}.json")).ToArray(),
-                out IReadOnlyList<DialogueIssue> issues);
-            Assert.That(issues, Is.Empty, string.Join("\n", issues));
-            _view = new RecordingView();
-            _runner = new DialogueRunner(library, new GameState(new InputLock()), _view, _story, new ConditionEvaluator(_story), _merit,
-                _director.Commands);
-            _director.BindDialogueRunner(_runner);
-        }
+        public void SetUp() => _rig = new Day3TestRig();
 
         [TearDown]
-        public void TearDown()
+        public void TearDown() => _rig.Dispose();
+
+        // ---------- Gia Huy ----------
+
+        [Test]
+        public void Huy_OpensDayThree_OnlyHoiThamFirst_ThenGiveOrRefuse()
         {
-            _runner.Dispose();
-            _director.Dispose();
-            _rules.Dispose();
+            _rig.ArriveAtFirstStation();
+            Assert.That(_rig.HuyFlow.Step, Is.EqualTo(WorkerEventStep.Approaching));
+            _rig.ReachRequest();
+            Assert.That(_rig.View.Lines.Last().Text, Is.EqualTo("Bạn ơi, tôi đang bị thương, có thể nhường ghế không."));
+            Assert.That(_rig.Choices, Is.EqualTo(new[] { "Hỏi thăm", "Investigate" }));
+
+            _rig.Choose("Hỏi thăm");
+            Assert.That(_rig.View.Lines.Last().Text, Is.EqualTo("Ngã ra đường, nên tay phải bị trầy nặng."));
+            Assert.That(_rig.Choices, Is.EqualTo(new[] { "Nhường ghế", "Từ chối", "Investigate" }), "no clue yet: no bandage / tattoo question");
         }
 
         [Test]
-        public void SpotData_LoadsAndSetsTheClueFlags()
+        public void Huy_ClueQuestions_NeedTheirInvestigateSpots()
+        {
+            _rig.Story.Set(StoryFlags.HuyBandageMismatch, true);
+            _rig.Story.Set(StoryFlags.HuyTattoo, true);
+            _rig.HuyAsksAndExplains();
+            Assert.That(_rig.Choices, Is.EqualTo(new[] { "Nhường ghế", "Từ chối", "Băng gạc...", "Hình xăm...", "Investigate" }));
+        }
+
+        [Test]
+        public void Huy_BandageQuestion_ExposesHim_BackToGiveOrRefuse_MeritOnce()
+        {
+            _rig.Story.Set(StoryFlags.HuyBandageMismatch, true);
+            _rig.Story.Set(StoryFlags.HuyTattoo, true);
+            _rig.HuyAsksAndExplains();
+            _rig.Choose("Băng gạc...");
+            Assert.That(_rig.View.Lines.Last().Text, Is.EqualTo("Ừm, tôi đau quá nên nhớ nhầm"));
+            Assert.That(_rig.Choices, Is.EqualTo(new[] { "Nhường ghế", "Từ chối", "Investigate" }), "the arrows lead back to give / refuse");
+            Assert.That(_rig.Story.Get(StoryFlags.HuyExposed), Is.True);
+            Assert.That(_rig.Merit.DailyMerit, Is.EqualTo(_rig.Value(MeritAwards.HuyExposed)));
+
+            _rig.Choose("Từ chối");
+            Assert.That(_rig.View.Lines.Last().Text, Is.EqualTo("..."));
+            _rig.AdvanceToEnd();
+            _rig.FinishLeaving();
+            Assert.That(_rig.HuyFlow.Outcome, Is.EqualTo("refused"));
+            Assert.That(_rig.Mover.IsPresent(Day3TestRig.Huy), Is.False, "he walked off");
+            Assert.That(_rig.Merit.DailyMerit, Is.EqualTo(_rig.Value(MeritAwards.HuyExposed)));
+        }
+
+        [Test]
+        public void Huy_TattooQuestion_IsPrejudice_MinusOne_HeLeaves()
+        {
+            _rig.Story.Set(StoryFlags.HuyTattoo, true);
+            _rig.HuyAsksAndExplains();
+            _rig.Choose("Hình xăm...");
+            _rig.AdvanceToEnd();
+            Assert.That(_rig.View.Lines.Last(), Is.EqualTo(("Mọi người xung quanh", "Ban đầu nhìn thấy cũng sáng sủa, đẹp trai ai dè...")));
+            _rig.FinishLeaving();
+            Assert.That(_rig.HuyFlow.Outcome, Is.EqualTo("refused"));
+            Assert.That(_rig.Merit.DailyMerit, Is.EqualTo(-1));
+            Assert.That(_rig.Story.Get(StoryFlags.HuyExposed), Is.False);
+        }
+
+        [Test]
+        public void Huy_GiveSeat_SeatsHim_NoMerit_HisLaterClickIsOnlyDots()
+        {
+            _rig.HuyAsksAndExplains();
+            _rig.Choose("Nhường ghế");
+            _rig.AdvanceToEnd();
+            Assert.That(_rig.View.Lines.Last(), Is.EqualTo(("NVC (nghĩ)", "Không cảm ơn gì luôn à")));
+            _rig.FinishTransfer();
+            Assert.That(_rig.Seats.GetOccupant(Day3TestRig.PlayerSeat), Is.EqualTo(SeatOccupant.ForNpc(Day3TestRig.Huy)));
+            Assert.That(_rig.Story.Get(StoryFlags.HuySeatGiven), Is.True);
+            Assert.That(_rig.Merit.DailyMerit, Is.EqualTo(0));
+
+            _rig.Start("D3_GIA_HUY", Day3TestRig.Huy); // a single line, so the helper already advanced past it
+            Assert.That(_rig.View.Lines.Last(), Is.EqualTo(("Gia Huy", "...")));
+            Assert.That(_rig.Runner.IsRunning, Is.False, "no choices: the request is not offered again");
+            Assert.That(_rig.HuyFlow.BlocksClickOn(Day3TestRig.Huy), Is.False, "seated: his click shows the '...' line");
+        }
+
+        [Test]
+        public void Huy_InvestigateThenGiveSeat_TheRequestIsNotAskedAgain()
+        {
+            _rig.ArriveAtFirstStation();
+            _rig.ReachRequest();
+            _rig.Choose("Investigate");
+            _rig.Tick(); // OPEN_INVESTIGATE runs
+            Assert.That(_rig.Investigate.IsActive, Is.True);
+
+            _rig.Investigate.Exit();
+            Assert.That(_rig.Runner.IsRunning, Is.False, "the click handler leaves the re-open to the request (no second copy)");
+            _rig.Tick();
+            Assert.That(_rig.Runner.IsRunning, Is.True, "the request re-opens once");
+            _rig.AdvanceToChoices();
+            _rig.Choose("Hỏi thăm");
+            _rig.Choose("Nhường ghế");
+            _rig.AdvanceToEnd();
+            int lines = _rig.View.Lines.Count;
+            _rig.FinishTransfer();
+            for (int i = 0; i < 5; i++)
+            {
+                _rig.Tick();
+            }
+
+            Assert.That(_rig.HuyFlow.Outcome, Is.EqualTo("seat given"));
+            Assert.That(_rig.Seats.GetOccupant(Day3TestRig.PlayerSeat), Is.EqualTo(SeatOccupant.ForNpc(Day3TestRig.Huy)));
+            Assert.That(_rig.Runner.IsRunning, Is.False, "the request does not come back after the seat was given");
+            Assert.That(_rig.View.Lines.Count, Is.EqualTo(lines));
+        }
+
+        [TestCase("Hình xăm...")]
+        [TestCase("Từ chối")]
+        public void Huy_EndingBranch_DoesNotComeBackToTheChoices_HisClickIsBlockedWhileHeLeaves(string choice)
+        {
+            _rig.Story.Set(StoryFlags.HuyTattoo, true);
+            _rig.HuyAsksAndExplains();
+            Assert.That(_rig.HuyFlow.BlocksClickOn(Day3TestRig.Huy), Is.False, "during the request the click dialogue is the request");
+            _rig.Choose(choice);
+            _rig.AdvanceToEnd();
+            Assert.That(_rig.HuyFlow.BlocksClickOn(Day3TestRig.Huy), Is.True, "after the ending choice, before he walks");
+
+            _rig.Tick(); // HUY_LEAVE runs: he walks to the connector
+            Assert.That(_rig.HuyFlow.Step, Is.EqualTo(WorkerEventStep.Leaving));
+            Assert.That(_rig.Runner.IsRunning, Is.False, "the request choices are not shown again");
+            Assert.That(_rig.HuyFlow.BlocksClickOn(Day3TestRig.Huy), Is.True, "a click on him while he leaves does nothing");
+            Assert.That(_rig.HuyFlow.BlocksClickOn(Day3TestRig.Bao), Is.False);
+
+            _rig.Walk();
+            _rig.Tick();
+            _rig.Tick();
+            Assert.That(_rig.HuyFlow.Outcome, Is.EqualTo("refused"));
+            Assert.That(_rig.Mover.IsPresent(Day3TestRig.Huy), Is.False, "he is gone");
+            Assert.That(_rig.Runner.IsRunning, Is.False, "the flow does not reopen the request after he left");
+        }
+
+        // ---------- Thiên Bảo, Thiên Ân ----------
+
+        [Test]
+        public void Bao_BeforeTalkingToAn_OnlyTheThoughtAndInvestigate()
+        {
+            _rig.Story.Set(StoryFlags.BaoWallet, true);
+            _rig.Start("D3_THIEN_BAO", Day3TestRig.Bao);
+            Assert.That(_rig.View.Lines.Last(), Is.EqualTo(("NVC (nghĩ)", "Người gì mà ăn mặc kín mít thế")));
+            Assert.That(_rig.Choices, Is.EqualTo(new[] { "Investigate" }), "seeing the wallet is not knowing whose it is");
+        }
+
+        [Test]
+        public void An_Talk_TellsAboutTheWallet_TheTopicIsUsedOnce()
+        {
+            _rig.Start("D3_THIEN_AN");
+            Assert.That(_rig.Choices, Is.EqualTo(new[] { "Hỏi chuyện" }));
+            _rig.Choose("Hỏi chuyện");
+            Assert.That(_rig.View.Lines.Last().Text, Is.EqualTo("Nó là một cái ví màu đen có hình con mèo"));
+            Assert.That(_rig.Choices, Is.EqualTo(new[] { "Chúc may mắn", "Khi nào" }));
+            _rig.Choose("Khi nào");
+            _rig.AdvanceToEnd();
+            Assert.That(_rig.Story.Get(StoryFlags.WalletIsAn), Is.True);
+
+            _rig.Start("D3_THIEN_AN");
+            Assert.That(_rig.View.Lines.Last().Text, Is.EqualTo("Một anh chàng hiền lành đang buồn"));
+            Assert.That(_rig.Choices, Is.Empty, "no topic left until the wallet is found");
+        }
+
+        [Test]
+        public void An_WishLuck_NoWalletOptionsAtBao_EvenWithTheWalletInvestigated()
+        {
+            _rig.Start("D3_THIEN_AN");
+            _rig.Choose("Hỏi chuyện");
+            _rig.Choose("Chúc may mắn");
+            _rig.AdvanceToEnd();
+            Assert.That(_rig.Story.Get(StoryFlags.WalletIsAn), Is.True);
+            Assert.That(_rig.Story.Get(StoryFlags.AnLuckWished), Is.True);
+
+            _rig.Start("D3_THIEN_BAO", Day3TestRig.Bao);
+            Assert.That(_rig.Choices, Is.EqualTo(new[] { "Investigate" }), "only wished luck: no \"Hỏi về cái ví...\" (user 2026-12-05)");
+            _rig.Runner.RequestLeave();
+
+            _rig.Story.Set(StoryFlags.BaoWallet, true);
+            _rig.Start("D3_THIEN_BAO", Day3TestRig.Bao);
+            Assert.That(_rig.Choices, Is.EqualTo(new[] { "Investigate" }),
+                "no help asked for the wallet: no \"Cái ví đó !?\" even after investigating it (user 2026-12-05)");
+        }
+
+        [Test]
+        public void Bao_WalletQuestion_AfterAn_IsRejected_ThenHidden_ConfrontationNeedsTheWalletSpot()
+        {
+            _rig.Story.Set(StoryFlags.WalletIsAn, true);
+            _rig.Start("D3_THIEN_BAO", Day3TestRig.Bao);
+            Assert.That(_rig.Choices, Is.EqualTo(new[] { "Hỏi về cái ví...", "Investigate" }));
+            _rig.Choose("Hỏi về cái ví...");
+            Assert.That(_rig.View.Lines.Last().Text, Is.EqualTo("Đúng là cái đồ thấy ghét mà..."));
+            Assert.That(_rig.Choices, Is.EqualTo(new[] { "Investigate" }));
+            _rig.Runner.RequestLeave();
+
+            _rig.Story.Set(StoryFlags.BaoWallet, true);
+            _rig.Start("D3_THIEN_BAO", Day3TestRig.Bao);
+            Assert.That(_rig.Choices, Is.EqualTo(new[] { "Cái ví đó !?", "Investigate" }), "the used question is gone");
+        }
+
+        [Test]
+        public void Confrontation_TanTestifies_ChuongArrests_WalletRecovered_HuyStaysWhenNotExposed()
+        {
+            _rig.Story.Set(StoryFlags.WalletIsAn, true);
+            _rig.Story.Set(StoryFlags.BaoWallet, true);
+            _rig.Mover.Place(Day3TestRig.Huy, new Vector2(5f, 0f));
+            _rig.Start("D3_THIEN_BAO", Day3TestRig.Bao);
+            _rig.Choose("Cái ví đó !?");
+            _rig.AdvanceToEnd();
+            List<string> speakers = _rig.View.Lines.Select(l => l.Speaker).ToList();
+            Assert.That(speakers, Does.Contain("Tân"));
+            Assert.That(_rig.View.Lines.Last(), Is.EqualTo(("Thiên Bảo", "...")), "Chú Chương speaks once he is there");
+            Assert.That(_rig.Merit.DailyMerit, Is.EqualTo(_rig.Value(MeritAwards.ThievesAccused)));
+            Assert.That(_rig.Mover.IsPresent(Day3TestRig.Tan), Is.True, "Tân sits beside Thiên Bảo");
+
+            // Bảo runs toward the nearest connector; Chú Chương comes from beyond it and blocks him (user 2026-12-05).
+            _rig.Tick();
+            Assert.That(_rig.Mover.IsMoving(Day3TestRig.Bao), Is.True, "Bảo runs");
+            Assert.That(_rig.Mover.IsPresent(Day3TestRig.Chuong), Is.True);
+            Assert.That(_rig.Mover.TryGetPosition(Day3TestRig.Chuong, out Vector2 chuongStart), Is.True);
+            Assert.That(chuongStart.x, Is.EqualTo(Day3TestRig.ConnectorX + Day3ThiefFlow.ChuongStartBeyondConnector).Within(0.01f),
+                "he comes from the next car, in front of Bảo");
+            Assert.That(_rig.GameState.CurrentMode, Is.EqualTo(GameMode.Cutscene));
+            Assert.That(_rig.Runner.IsRunning, Is.False, "he talks only once he blocked the way");
+            _rig.Walk();
+            Assert.That(_rig.Mover.TryGetPosition(Day3TestRig.Bao, out Vector2 bao), Is.True);
+            Assert.That(_rig.Mover.TryGetPosition(Day3TestRig.Chuong, out Vector2 chuong), Is.True);
+            Assert.That(bao.x, Is.GreaterThan(Day3TestRig.BaoX + 1f), "Bảo ran toward the connector");
+            Assert.That(chuong.x - bao.x, Is.EqualTo(Day3ThiefFlow.BlockGapX).Within(0.05f), "Chú Chương stands in his way");
+            Assert.That(_rig.Runner.IsRunning, Is.True);
+            _rig.AdvanceToChoices();
+            Assert.That(_rig.View.Lines.Skip(_rig.View.Lines.Count - 3), Is.EqualTo(new[]
+            {
+                ("Chú Chương", "Đứng yên, đã ăn cắp còn đòi chạy trốn hả."), ("Chú Chương", "Trả lại đồ đã lấy và đi theo tôi"),
+                ("NVC", "Cảm ơn chú"),
+            }), "never met him on day 1");
+            _rig.AdvanceToEnd();
+            Assert.That(_rig.Thief.Done, Is.True);
+            Assert.That(_rig.Story.Get(StoryFlags.WalletRecovered), Is.True);
+
+            // He leads Bảo away; Tân stays (user 2026-12-05).
+            Assert.That(_rig.Mover.IsMoving(Day3TestRig.Chuong) && _rig.Mover.IsMoving(Day3TestRig.Bao), Is.True);
+            Assert.That(_rig.Mover.IsMoving(Day3TestRig.Tan), Is.False);
+            _rig.Walk();
+            Assert.That(_rig.Mover.IsPresent(Day3TestRig.Chuong), Is.False);
+            Assert.That(_rig.Mover.IsPresent(Day3TestRig.Bao), Is.False);
+            Assert.That(_rig.Mover.IsPresent(Day3TestRig.Tan), Is.True, "Tân is not taken away");
+            Assert.That(_rig.Thief.IsRunning, Is.False);
+            Assert.That(_rig.GameState.CurrentMode, Is.EqualTo(GameMode.Gameplay));
+            Assert.That(_rig.Mover.IsPresent(Day3TestRig.Huy), Is.True, "not exposed: Chú Chương does not take him");
+        }
+
+        [Test]
+        public void Confrontation_KnownChuong_SaysLc07_AndTakesTheExposedHuyFromHisSeat()
+        {
+            _rig.Story.Set(StoryFlags.HuyBandageMismatch, true);
+            _rig.HuyAsksAndExplains();
+            _rig.Choose("Băng gạc...");
+            _rig.Choose("Nhường ghế");
+            _rig.AdvanceToEnd();
+            _rig.FinishTransfer();
+            Assert.That(_rig.Seats.GetOccupant(Day3TestRig.PlayerSeat), Is.EqualTo(SeatOccupant.ForNpc(Day3TestRig.Huy)));
+
+            _rig.Story.Set(StoryFlags.ChuongLcKnowledge, true);
+            _rig.Story.Set(StoryFlags.WalletIsAn, true);
+            _rig.Story.Set(StoryFlags.BaoWallet, true);
+            _rig.Start("D3_THIEN_BAO", Day3TestRig.Bao);
+            _rig.Choose("Cái ví đó !?");
+            _rig.AdvanceToEnd();
+            _rig.ChuongArrives();
+            Assert.That(_rig.View.Lines.Last(), Is.EqualTo(("NVC", "Chú LC-07!!")));
+            Assert.That(_rig.View.Lines[_rig.View.Lines.Count - 2], Is.EqualTo(("Chú Chương", "Trả lại đồ đã lấy và đi theo tôi")));
+            _rig.AdvanceToEnd();
+            Assert.That(_rig.Mover.IsPresent(Day3TestRig.Huy), Is.False);
+            Assert.That(_rig.Seats.GetState(Day3TestRig.PlayerSeat), Is.EqualTo(SeatState.Free), "his seat is freed");
+        }
+
+        [Test]
+        public void An_ReturnWallet_OnlyAfterTheArrest_MeritOnce_ThenThanks()
+        {
+            _rig.Story.Set(StoryFlags.WalletIsAn, true);
+            _rig.Story.Set(StoryFlags.WalletRecovered, true);
+            _rig.Start("D3_THIEN_AN");
+            Assert.That(_rig.Choices, Is.EqualTo(new[] { "Trả ví" }));
+            _rig.Choose("Trả ví");
+            _rig.AdvanceToEnd();
+            Assert.That(_rig.View.Lines.Last(), Is.EqualTo(("NVC", "Hmmm ok")));
+            Assert.That(_rig.Story.Get(StoryFlags.AnHelped), Is.True);
+            Assert.That(_rig.Merit.DailyMerit, Is.EqualTo(_rig.Value(MeritAwards.AnHelped)));
+
+            _rig.Start("D3_THIEN_AN");
+            Assert.That(_rig.View.Lines.Last(), Is.EqualTo(("Thiên Ân", "Mình cảm ơn.")));
+            Assert.That(_rig.Choices, Is.Empty, "the wallet cannot be returned twice");
+        }
+
+        // ---------- Data ----------
+
+        [Test]
+        public void SpotData_LoadsWithTheDrawIoThoughtsAndPictures()
         {
             TextAsset[] assets = new[] { "GIA_HUY", "THIEN_BAO" }.Select(f => AssetDatabase.LoadAssetAtPath<TextAsset>($"Assets/_Project/Data/Investigate/{f}.json")).ToArray();
             Assert.That(assets, Has.None.Null);
@@ -68,218 +329,11 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(issues, Is.Empty, string.Join("\n", issues));
             Assert.That(sets.Count, Is.EqualTo(2));
             string all = string.Concat(assets.Select(a => a.text));
-            foreach (string flag in new[] { "D3_HUY_BANDAGE_MISMATCH", "D3_HUY_TATTOO", "D3_BAO_TATTOO", "D3_BAO_WALLET" })
+            foreach (string text in new[] { "D3_HUY_BANDAGE_MISMATCH", "D3_HUY_TATTOO", "D3_BAO_TATTOO", "D3_BAO_WALLET", "GIA_HUY_TATTOO", "BAO_WALLET",
+                         "Sao anh ta lại quấn băng tay trái", "Cái ví này, không lẽ.." })
             {
-                Assert.That(all, Does.Contain(flag));
+                Assert.That(all, Does.Contain(text));
             }
-        }
-
-        [Test]
-        public void LinkedFlag_NeedsBothTattoosAndTheWalletAndItsOwner()
-        {
-            foreach (StoryFlagId flag in new[] { StoryFlags.HuyTattoo, StoryFlags.BaoTattoo, StoryFlags.BaoWallet })
-            {
-                _story.Set(flag, true);
-                Assert.That(_story.Get(StoryFlags.ThievesLinked), Is.False, "the owner of the wallet is still unknown");
-            }
-
-            _story.Set(StoryFlags.WalletIsAn, true);
-            Assert.That(_story.Get(StoryFlags.ThievesLinked), Is.True);
-
-            var other = new StoryState();
-            using (new Day3StoryRules(other))
-            {
-                other.Set(StoryFlags.HuyBandageMismatch, true);
-                other.Set(StoryFlags.BaoTattoo, true);
-                other.Set(StoryFlags.BaoWallet, true);
-                other.Set(StoryFlags.WalletIsAn, true);
-                Assert.That(other.Get(StoryFlags.ThievesLinked), Is.False, "the bandage clue does not replace the tattoo on Huy");
-            }
-        }
-
-        [Test]
-        public void Bao_EarlyAccusation_IsDeniedWithoutEffects_AndTheProofChoiceIsHidden()
-        {
-            Start(Bao);
-            string[] choices = _view.Choices.Last();
-            Assert.That(choices.Contains(WrongChoice), Is.True);
-            Assert.That(choices.Contains(BaoAccuse), Is.False);
-            Choose(WrongChoice);
-            AdvanceToChoices();
-            Assert.That(_story.Get(StoryFlags.ThievesAccused), Is.False);
-            Assert.That(_merit.DailyMerit, Is.EqualTo(0));
-        }
-
-        [Test]
-        public void Accusing_WithProof_AwardsMeritOnce_SetsFlags_AndTanTestifies()
-        {
-            SetAllClues();
-            Start(Bao);
-            string[] choices = _view.Choices.Last();
-            Assert.That(choices.Contains(BaoAccuse), Is.True);
-            Assert.That(choices.Contains(WrongChoice), Is.False, "the unproven version disappears once the proof exists");
-            Choose(BaoAccuse);
-            AdvanceToEnd();
-            Assert.That(_view.Lines.Any(l => l.Speaker == "Tân"), Is.True);
-            Assert.That(_story.Get(StoryFlags.ThievesAccused), Is.True);
-            Assert.That(_story.Get(StoryFlags.AnHelped), Is.True);
-            int expected = Value(MeritAwards.ThievesAccused) + Value(MeritAwards.AnHelped);
-            Assert.That(_merit.DailyMerit, Is.EqualTo(expected));
-
-            Start(Bao);
-            AdvanceToEnd();
-            Start(Huy); // first click on Huy: a menu, but no second accusation
-            Assert.That(_view.Choices.Last().Contains(HuyAccuse), Is.False);
-            Choose("Mà thôi.");
-            AdvanceToEnd();
-            Assert.That(_merit.DailyMerit, Is.EqualTo(expected), "both thieves are done; no second award");
-        }
-
-        [Test]
-        public void Accusing_ThroughGiaHuy_WorksTheSame()
-        {
-            SetAllClues();
-            Start(Huy);
-            Choose(HuyAccuse);
-            AdvanceToEnd();
-            Assert.That(_story.Get(StoryFlags.ThievesAccused), Is.True);
-            Assert.That(_merit.DailyMerit, Is.EqualTo(Value(MeritAwards.ThievesAccused) + Value(MeritAwards.AnHelped)));
-        }
-
-        [Test]
-        public void Huy_BandageTalk_Works()
-        {
-            Start(Huy);
-            Choose("Anh bị sao vậy?");
-            AdvanceToChoices();
-            Assert.That(_view.Lines.Any(l => l.Text.Contains("tay phải")), Is.True);
-        }
-
-        [Test]
-        public void An_StartsSad_AskingSetsTheWalletFlag_AndAfterHelpIsHappier()
-        {
-            Start(An);
-            Assert.That(_view.Lines.First().Speaker, Is.EqualTo("NVC (nghĩ)"));
-            Assert.That(_view.Choices.Last().Contains(ReferralChoice), Is.False);
-            Choose("Anh sao vậy? Trông anh buồn quá.");
-            Assert.That(_story.Get(StoryFlags.WalletIsAn), Is.True);
-            AdvanceToChoices();
-            Choose("Mà thôi.");
-            AdvanceToEnd();
-
-            _story.Set(StoryFlags.AnHelped, true);
-            Start(An);
-            Assert.That(_view.Choices.Last().Contains("Anh làm nghề gì vậy?"), Is.True, "the happy menu");
-            Assert.That(_view.Choices.Last().Contains(ReferralChoice), Is.False, "helped but not enough Merit");
-        }
-
-        [Test]
-        public void Referral_NeedsHelpingAndEnoughMeritOfTheDay()
-        {
-            Assert.That(_tuning.Merit.ThienAnReferralThreshold, Is.EqualTo(3));
-            Start(An); // the first click shows the first impression and the sad menu
-            Choose("Mà thôi.");
-            AdvanceToEnd();
-            _merit.Award(MeritAwards.DungConvinced);
-            Assert.That(Value(MeritAwards.DungConvinced), Is.EqualTo(2));
-            Assert.That(_story.Get(StoryFlags.ThienAnReferralOk), Is.False, "merit alone, without helping An");
-
-            _story.Set(StoryFlags.AnHelped, true);
-            Assert.That(_story.Get(StoryFlags.ThienAnReferralOk), Is.False, "2 < 3");
-            _merit.Award(MeritAwards.AnHelped);
-            Assert.That(_story.Get(StoryFlags.ThienAnReferralOk), Is.True, "2 + 1 = 3");
-
-            Start(An);
-            Assert.That(_view.Choices.Last().Contains(ReferralChoice), Is.True);
-            Choose(ReferralChoice);
-            AdvanceToEnd();
-            Assert.That(_view.Lines.Last().Text, Does.Contain("ứng tuyển"));
-        }
-
-        [Test]
-        public void Referral_UsesTheMeritOfTheDayOnly()
-        {
-            _merit.Award(MeritAwards.DungConvinced);
-            _merit.Award(MeritAwards.DungConvinced);
-            _meritAtDayStart = _merit.DailyMerit; // a new day starts: earlier Merit no longer counts
-            _story.Set(StoryFlags.AnHelped, true);
-            _rules.Evaluate();
-            Assert.That(_story.Get(StoryFlags.ThienAnReferralOk), Is.False);
-            _merit.Award(MeritAwards.ThievesAccused);
-            _merit.Award(MeritAwards.AnHelped);
-            Assert.That(_story.Get(StoryFlags.ThienAnReferralOk), Is.True, "2 + 1 earned today");
-        }
-
-        private int Value(MeritAwardId id) => _tuning.Merit.Awards.Single(a => a.Award == id).Value;
-
-        private void SetAllClues()
-        {
-            foreach (StoryFlagId flag in new[] { StoryFlags.HuyTattoo, StoryFlags.BaoTattoo, StoryFlags.BaoWallet, StoryFlags.WalletIsAn })
-            {
-                _story.Set(flag, true);
-            }
-        }
-
-        private void Start(DialogueId dialogue)
-        {
-            Assert.That(_runner.StartDialogue(dialogue, new DialogueContext(new NpcId("NPC_TEST"), DialogueStartSource.PlayerInteraction)),
-                Is.EqualTo(DialogueStartResult.Started));
-            AdvanceToChoices();
-        }
-
-        private void Choose(string text)
-        {
-            string[] choices = _view.Choices.Last();
-            int index = Array.IndexOf(choices, text);
-            Assert.That(index, Is.GreaterThanOrEqualTo(0), $"'{text}' in [{string.Join(" | ", choices)}]");
-            _view.RaiseChoice(index);
-        }
-
-        private void AdvanceToChoices()
-        {
-            for (int i = 0; i < 100 && _runner.IsRunning && !_view.AwaitingChoice; i++)
-            {
-                _view.RaiseAdvance();
-            }
-        }
-
-        private void AdvanceToEnd()
-        {
-            AdvanceToChoices();
-            Assert.That(_runner.IsRunning, Is.False, "the dialogue ends without another menu");
-        }
-
-        private sealed class RecordingView : IDialogueView
-        {
-            public event Action AdvanceRequested;
-
-            public event Action<int> ChoiceSelected;
-
-            public List<(string Speaker, string Text)> Lines { get; } = new List<(string, string)>();
-
-            public List<string[]> Choices { get; } = new List<string[]>();
-
-            public bool AwaitingChoice { get; private set; }
-
-            public void ShowLine(string speaker, string text)
-            {
-                Lines.Add((speaker, text));
-                AwaitingChoice = false;
-            }
-
-            public void ShowChoices(IReadOnlyList<string> choiceTexts)
-            {
-                Choices.Add(choiceTexts.ToArray());
-                AwaitingChoice = true;
-            }
-
-            public void Hide()
-            {
-            }
-
-            public void RaiseAdvance() => AdvanceRequested?.Invoke();
-
-            public void RaiseChoice(int index) => ChoiceSelected?.Invoke(index);
         }
     }
 }

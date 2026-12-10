@@ -1,0 +1,1169 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Page-1" id="LaE7OIKCD3TdUWcqB7XU">
+    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="uUl0qx_D5zr0sY5tipTG-15" edge="1" parent="1" source="uUl0qx_D5zr0sY5tipTG-2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="uUl0qx_D5zr0sY5tipTG-3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-67" edge="1" parent="1" source="uUl0qx_D5zr0sY5tipTG-2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.3333333333333333;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="VBLgQ2LnqOZdZ0s0dVA4-58">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-68" edge="1" parent="1" source="uUl0qx_D5zr0sY5tipTG-2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.3333333333333333;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="VBLgQ2LnqOZdZ0s0dVA4-59">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uUl0qx_D5zr0sY5tipTG-2" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;labelPerimeter=1;rounded=0;" value="Gia Huy" vertex="1">
+          <mxGeometry height="60" width="30" x="110" y="190" as="geometry" />
+        </mxCell>
+        <mxCell id="uUl0qx_D5zr0sY5tipTG-3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="&lt;span style=&quot;font-size:12.0pt;line-height:115%; font-family:&amp;quot;Aptos&amp;quot;,sans-serif;mso-ascii-theme-font:minor-latin;mso-fareast-font-family: Aptos;mso-fareast-theme-font:minor-latin;mso-hansi-theme-font:minor-latin; mso-bidi-font-family:&amp;quot;Times New Roman&amp;quot;;mso-bidi-theme-font:minor-bidi; mso-ansi-language:EN-US;mso-fareast-language:EN-US;mso-bidi-language:AR-SA&quot;&gt;“Bạn&lt;br/&gt;ơi, tôi đang bị thương, có thể nhường ghế không.”&lt;/span&gt;" vertex="1">
+          <mxGeometry height="90" width="200" x="180" y="175" as="geometry" />
+        </mxCell>
+        <mxCell id="IiwtwqZ5kh2wZG24uMQV-2" edge="1" parent="1" source="uUl0qx_D5zr0sY5tipTG-5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="IiwtwqZ5kh2wZG24uMQV-1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uUl0qx_D5zr0sY5tipTG-5" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;labelPerimeter=1;rounded=0;" value="NVC" vertex="1">
+          <mxGeometry height="60" width="30" x="425" y="190" as="geometry" />
+        </mxCell>
+        <mxCell id="uUl0qx_D5zr0sY5tipTG-14" edge="1" parent="1" source="uUl0qx_D5zr0sY5tipTG-6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="uUl0qx_D5zr0sY5tipTG-13">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uUl0qx_D5zr0sY5tipTG-6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Nhường ghế" vertex="1">
+          <mxGeometry height="25" width="100" x="1560" y="128.5" as="geometry" />
+        </mxCell>
+        <mxCell id="uUl0qx_D5zr0sY5tipTG-23" edge="1" parent="1" source="uUl0qx_D5zr0sY5tipTG-12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;hachureGap=4;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;fontFamily=Architects Daughter;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DArchitects%2BDaughter;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="uUl0qx_D5zr0sY5tipTG-22">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uUl0qx_D5zr0sY5tipTG-12" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Từ chối" vertex="1">
+          <mxGeometry height="25" width="100" x="1560" y="186" as="geometry" />
+        </mxCell>
+        <mxCell id="uUl0qx_D5zr0sY5tipTG-38" edge="1" parent="1" source="uUl0qx_D5zr0sY5tipTG-13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="uUl0qx_D5zr0sY5tipTG-35">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uUl0qx_D5zr0sY5tipTG-13" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Ồ, bạn ngồi đi. Nhớ cẩn thận nhé" vertex="1">
+          <mxGeometry height="40" width="120" x="1730" y="121" as="geometry" />
+        </mxCell>
+        <mxCell id="uUl0qx_D5zr0sY5tipTG-16" edge="1" parent="1" source="uUl0qx_D5zr0sY5tipTG-3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="uUl0qx_D5zr0sY5tipTG-5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uUl0qx_D5zr0sY5tipTG-42" edge="1" parent="1" source="uUl0qx_D5zr0sY5tipTG-22" style="rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.25;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="uUl0qx_D5zr0sY5tipTG-36">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uUl0qx_D5zr0sY5tipTG-22" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Xin lỗi nhé. Mình cũng đang mỏi chân." vertex="1">
+          <mxGeometry height="40" width="120" x="1730" y="178.5" as="geometry" />
+        </mxCell>
+        <mxCell id="uUl0qx_D5zr0sY5tipTG-28" edge="1" parent="1" source="uUl0qx_D5zr0sY5tipTG-24" style="rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="uUl0qx_D5zr0sY5tipTG-27">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uUl0qx_D5zr0sY5tipTG-24" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Băng gạc... (nếu investigate băng gạc)" vertex="1">
+          <mxGeometry height="40" width="120" x="1060" y="251" as="geometry" />
+        </mxCell>
+        <mxCell id="uUl0qx_D5zr0sY5tipTG-30" edge="1" parent="1" source="uUl0qx_D5zr0sY5tipTG-27" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="uUl0qx_D5zr0sY5tipTG-29">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uUl0qx_D5zr0sY5tipTG-27" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="&quot;Bạn vừa nói bị thương ở tay phải mà, sao giờ lại băng tay trái&quot;" vertex="1">
+          <mxGeometry height="60" width="140" x="1220" y="251" as="geometry" />
+        </mxCell>
+        <mxCell id="IiwtwqZ5kh2wZG24uMQV-26" edge="1" parent="1" source="uUl0qx_D5zr0sY5tipTG-29" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="uUl0qx_D5zr0sY5tipTG-12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="IiwtwqZ5kh2wZG24uMQV-27" edge="1" parent="1" source="uUl0qx_D5zr0sY5tipTG-29" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="uUl0qx_D5zr0sY5tipTG-6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="IiwtwqZ5kh2wZG24uMQV-30" edge="1" parent="1" source="uUl0qx_D5zr0sY5tipTG-29" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.75;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="uUl0qx_D5zr0sY5tipTG-12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uUl0qx_D5zr0sY5tipTG-29" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="G.Huy: Ừm, tôi đau quá nên nhớ nhầm" vertex="1">
+          <mxGeometry height="60" width="150" x="1390" y="251" as="geometry" />
+        </mxCell>
+        <mxCell id="uUl0qx_D5zr0sY5tipTG-39" edge="1" parent="1" source="uUl0qx_D5zr0sY5tipTG-35" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="uUl0qx_D5zr0sY5tipTG-37">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uUl0qx_D5zr0sY5tipTG-35" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="G.Huy: &quot;...&quot;" vertex="1">
+          <mxGeometry height="40" width="120" x="1890" y="121" as="geometry" />
+        </mxCell>
+        <mxCell id="uUl0qx_D5zr0sY5tipTG-36" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="&lt;span style=&quot;line-height: 115%;&quot;&gt;&lt;font face=&quot;Helvetica&quot; style=&quot;font-size: 14px;&quot;&gt;Hình vẽ nhân vật hoặc 1 tấm ảnh thật hắn ta lườm mình rồi bỏ đi&lt;/font&gt;&lt;/span&gt;" vertex="1">
+          <mxGeometry height="60" width="190" x="1890" y="172.5" as="geometry" />
+        </mxCell>
+        <mxCell id="uUl0qx_D5zr0sY5tipTG-37" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="NVC nghĩ: (Không cảm ơn gì luôn à)" vertex="1">
+          <mxGeometry height="40" width="120" x="2030" y="121" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-76" edge="1" parent="1" source="VBLgQ2LnqOZdZ0s0dVA4-3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="VBLgQ2LnqOZdZ0s0dVA4-69">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-77" edge="1" parent="1" source="VBLgQ2LnqOZdZ0s0dVA4-3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.013;entryY=0.616;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="VBLgQ2LnqOZdZ0s0dVA4-70">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-100" edge="1" parent="1" source="VBLgQ2LnqOZdZ0s0dVA4-3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="VBLgQ2LnqOZdZ0s0dVA4-4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-101" edge="1" parent="1" source="VBLgQ2LnqOZdZ0s0dVA4-3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="VBLgQ2LnqOZdZ0s0dVA4-6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-3" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;labelPerimeter=1;rounded=0;" value="Thiên Bảo" vertex="1">
+          <mxGeometry height="60" width="30" x="110" y="460" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="NVC suy nghĩ: (Người gì mà ăn mặt kín mít thế)" vertex="1">
+          <mxGeometry height="60" width="120" x="190" y="410" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-5" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Nếu chưa nói chuyện với Thiên Ân" vertex="1">
+          <mxGeometry height="25" width="130" x="190" y="370" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-103" edge="1" parent="1" source="VBLgQ2LnqOZdZ0s0dVA4-6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="VBLgQ2LnqOZdZ0s0dVA4-23">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Hỏi về cái ví..." vertex="1">
+          <mxGeometry height="60" width="120" x="190" y="550" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-8" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Nếu đã nói chuyện với Thiên Ân" vertex="1">
+          <mxGeometry height="25" width="130" x="190" y="510" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-28" edge="1" parent="1" source="VBLgQ2LnqOZdZ0s0dVA4-9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="VBLgQ2LnqOZdZ0s0dVA4-10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-9" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;labelPerimeter=1;rounded=0;" value="Thiên Ân" vertex="1">
+          <mxGeometry height="60" width="30" x="110" y="880" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-29" edge="1" parent="1" source="VBLgQ2LnqOZdZ0s0dVA4-10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="VBLgQ2LnqOZdZ0s0dVA4-11">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-10" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="NVC suy nghĩ: (Một anh chàng hiền lành đang buồn)" vertex="1">
+          <mxGeometry height="60" width="120" x="190" y="880" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-30" edge="1" parent="1" source="VBLgQ2LnqOZdZ0s0dVA4-11" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="VBLgQ2LnqOZdZ0s0dVA4-13">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-11" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Hỏi chuyện" vertex="1">
+          <mxGeometry height="60" width="120" x="365" y="880" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-31" edge="1" parent="1" source="VBLgQ2LnqOZdZ0s0dVA4-13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="VBLgQ2LnqOZdZ0s0dVA4-14">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-13" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="NVC: &quot;Này&amp;nbsp; anh ổn chứ? Có càn tôi giúp gì không&quot;" vertex="1">
+          <mxGeometry height="80" width="160" x="540" y="870" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-32" edge="1" parent="1" source="VBLgQ2LnqOZdZ0s0dVA4-14" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="VBLgQ2LnqOZdZ0s0dVA4-15">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-14" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="T.Ân: &quot;Mình làm mất cái ví, bạn có nhìn thấy thì cho mình biết với nhế&quot;" vertex="1">
+          <mxGeometry height="80" width="160" x="755" y="870" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-34" edge="1" parent="1" source="VBLgQ2LnqOZdZ0s0dVA4-15" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="VBLgQ2LnqOZdZ0s0dVA4-18">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="IiwtwqZ5kh2wZG24uMQV-32" edge="1" parent="1" source="VBLgQ2LnqOZdZ0s0dVA4-15" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="IiwtwqZ5kh2wZG24uMQV-31">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-15" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="T.Ân: &quot;Nó là một cái ví màu đen có hình con mèo&quot;" vertex="1">
+          <mxGeometry height="80" width="160" x="960" y="870" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-36" edge="1" parent="1" source="VBLgQ2LnqOZdZ0s0dVA4-18" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="VBLgQ2LnqOZdZ0s0dVA4-21">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-18" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Chúc may mắn" vertex="1">
+          <mxGeometry height="60" width="120" x="1190" y="780" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-38" edge="1" parent="1" source="VBLgQ2LnqOZdZ0s0dVA4-21" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="VBLgQ2LnqOZdZ0s0dVA4-22">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-21" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="NVC: &quot;Ồ, vậy chúc bạn tìm lại được nhé&quot;" vertex="1">
+          <mxGeometry height="60" width="140" x="1380" y="780" as="geometry" />
+        </mxCell>
+        <mxCell id="5BihxZQ0jbez7JYYcSQi-10" edge="1" parent="1" source="VBLgQ2LnqOZdZ0s0dVA4-22" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="5BihxZQ0jbez7JYYcSQi-2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-22" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="T.Ân: &quot;Mình cảm ơn.:" vertex="1">
+          <mxGeometry height="60" width="140" x="1550" y="780" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-104" edge="1" parent="1" source="VBLgQ2LnqOZdZ0s0dVA4-23" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="VBLgQ2LnqOZdZ0s0dVA4-43">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-23" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="NVC: &quot;Bạn ơi, bạn có thấy ...&quot;" vertex="1">
+          <mxGeometry height="60" width="120" x="350" y="550" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-27" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Hiện hình ảnh cái ví lên&lt;br&gt;(Cái ví này, không lẽ..)" vertex="1">
+          <mxGeometry height="60" width="130" x="-240" y="530" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-105" edge="1" parent="1" source="VBLgQ2LnqOZdZ0s0dVA4-43" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="VBLgQ2LnqOZdZ0s0dVA4-44">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-43" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="T.Bảo: &quot;Tránh ra chỗ khác đi, tôi không muốn nói chuyện&quot;" vertex="1">
+          <mxGeometry height="60" width="120" x="490" y="550" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-106" edge="1" parent="1" source="VBLgQ2LnqOZdZ0s0dVA4-44" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="VBLgQ2LnqOZdZ0s0dVA4-45">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-44" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="NVC: &quot;Ờm, được thôi&quot;" vertex="1">
+          <mxGeometry height="60" width="120" x="630" y="550" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-125" edge="1" parent="1" source="VBLgQ2LnqOZdZ0s0dVA4-45" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.25;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="VBLgQ2LnqOZdZ0s0dVA4-78">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="910" y="580" />
+              <mxPoint x="910" y="630" />
+              <mxPoint x="170" y="630" />
+              <mxPoint x="170" y="675" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-45" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="NVC suy nghĩ: (Đúng là cái đồ thấy ghét mà...&quot;" vertex="1">
+          <mxGeometry height="60" width="120" x="770" y="550" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-62" edge="1" parent="1" source="VBLgQ2LnqOZdZ0s0dVA4-58" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="VBLgQ2LnqOZdZ0s0dVA4-61">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-58" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="Băng gạc" vertex="1">
+          <mxGeometry height="60" width="120" x="-60" y="134" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-64" edge="1" parent="1" source="VBLgQ2LnqOZdZ0s0dVA4-59" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="VBLgQ2LnqOZdZ0s0dVA4-63">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-59" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="Hình xăm (nó sẽ hiển thị kiểu lấp ló, lộ một phần khi đang investigate)" vertex="1">
+          <mxGeometry height="65" width="130" x="-65" y="220" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-60" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Investigate" vertex="1">
+          <mxGeometry height="30" width="60" x="-30" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-61" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="(Sao anh ta lại quấn băng tay trái)" vertex="1">
+          <mxGeometry height="60" width="120" x="-230" y="134" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-63" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="(Một hình xăm kì lạ)&lt;div&gt;Hiển thị hình ảnh hình xăm, một vị vua ngồi trên ngai vàng trong mảnh đất hoang tàng)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="90" width="130" x="-235" y="207.5" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-74" edge="1" parent="1" source="VBLgQ2LnqOZdZ0s0dVA4-69" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="VBLgQ2LnqOZdZ0s0dVA4-71">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-69" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="Hình xăm (Nhưng sẽ lộ rõ hơn so với G.Huy)" vertex="1">
+          <mxGeometry height="60" width="120" x="-55" y="395" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-73" edge="1" parent="1" source="VBLgQ2LnqOZdZ0s0dVA4-70" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="VBLgQ2LnqOZdZ0s0dVA4-27">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-70" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="Ví (nó sẽ cái ví bị lồi ra từ túi áo khoác, màu đen và có con mèo màu xanh" vertex="1">
+          <mxGeometry height="100" width="120" x="-60" y="510" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-71" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="(Hình xăm này trong quen quen)" vertex="1">
+          <mxGeometry height="60" width="120" x="-230" y="395" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-107" edge="1" parent="1" source="VBLgQ2LnqOZdZ0s0dVA4-78" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="VBLgQ2LnqOZdZ0s0dVA4-80">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-78" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Cái ví đó !?" vertex="1">
+          <mxGeometry height="60" width="120" x="190" y="660" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-79" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Nếu đã investigate cái ví" vertex="1">
+          <mxGeometry height="30" width="100" x="200" y="630" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-108" edge="1" parent="1" source="VBLgQ2LnqOZdZ0s0dVA4-80" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="VBLgQ2LnqOZdZ0s0dVA4-81">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-80" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="NVC: &quot;Cái ví trong túi áo bạn. Trông có vẻ giống miêu tả&quot;" vertex="1">
+          <mxGeometry height="60" width="120" x="350" y="660" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-109" edge="1" parent="1" source="VBLgQ2LnqOZdZ0s0dVA4-81" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="VBLgQ2LnqOZdZ0s0dVA4-82">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-81" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="NVC: &quot;Bạn nhặt được nó à&quot;" vertex="1">
+          <mxGeometry height="60" width="120" x="490" y="660" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-110" edge="1" parent="1" source="VBLgQ2LnqOZdZ0s0dVA4-82" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="VBLgQ2LnqOZdZ0s0dVA4-83">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-82" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="T.Bảo: &quot;Hum, à không, này ví của mình. Này là nhân vật anime mình yêu thích&quot;" vertex="1">
+          <mxGeometry height="60" width="140" x="630" y="660" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-111" edge="1" parent="1" source="VBLgQ2LnqOZdZ0s0dVA4-83" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="VBLgQ2LnqOZdZ0s0dVA4-84">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-83" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="NVC: &quot;Nhưng mà...&quot;" vertex="1">
+          <mxGeometry height="60" width="120" x="795" y="660" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-112" edge="1" parent="1" source="VBLgQ2LnqOZdZ0s0dVA4-84" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="VBLgQ2LnqOZdZ0s0dVA4-85">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-84" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Tân: &quot;ĐÚNG RỒI!!&quot;" vertex="1">
+          <mxGeometry height="60" width="120" x="940" y="660" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-113" edge="1" parent="1" source="VBLgQ2LnqOZdZ0s0dVA4-85" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="VBLgQ2LnqOZdZ0s0dVA4-86">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-85" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="(T.Bảo nhìn chằm chằm vào Tân)" vertex="1">
+          <mxGeometry height="60" width="120" x="1085" y="660" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-114" edge="1" parent="1" source="VBLgQ2LnqOZdZ0s0dVA4-86" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="VBLgQ2LnqOZdZ0s0dVA4-87">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-86" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Tân: &quot;Tôi, tôi có thể anh ta nhận được cái ví từ một người khác.&quot;" vertex="1">
+          <mxGeometry height="60" width="120" x="1230" y="660" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-115" edge="1" parent="1" source="VBLgQ2LnqOZdZ0s0dVA4-87" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="VBLgQ2LnqOZdZ0s0dVA4-88">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-87" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Tân: &quot;Người đó đã... đã lén lấy cái ví từ anh bạn nhút nhát kia&quot;" vertex="1">
+          <mxGeometry height="60" width="120" x="1360" y="660" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-116" edge="1" parent="1" source="VBLgQ2LnqOZdZ0s0dVA4-88" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="VBLgQ2LnqOZdZ0s0dVA4-89">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-88" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="NVC: &quot;Vậy sao không nói từ đầu.&quot;" vertex="1">
+          <mxGeometry height="60" width="120" x="1500" y="660" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-117" edge="1" parent="1" source="VBLgQ2LnqOZdZ0s0dVA4-89" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="VBLgQ2LnqOZdZ0s0dVA4-90">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-89" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="NVC: &quot;Mà thôi, giờ anh mau trả lại cái ví đây.&quot;" vertex="1">
+          <mxGeometry height="60" width="120" x="1640" y="660" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-118" edge="1" parent="1" source="VBLgQ2LnqOZdZ0s0dVA4-90" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="VBLgQ2LnqOZdZ0s0dVA4-91">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-90" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="T.Bảo: &quot;...&quot;" vertex="1">
+          <mxGeometry height="60" width="120" x="1780" y="660" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-119" edge="1" parent="1" source="VBLgQ2LnqOZdZ0s0dVA4-91" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="VBLgQ2LnqOZdZ0s0dVA4-92">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-91" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Lúc này, nhân vật T.Bảo quay đầu chạy đi nhưng bị chú Chương đang bắt tên G.Huy chặn lại" vertex="1">
+          <mxGeometry height="60" width="160" x="1940" y="660" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-120" edge="1" parent="1" source="VBLgQ2LnqOZdZ0s0dVA4-92" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="VBLgQ2LnqOZdZ0s0dVA4-93">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-92" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Chú Chương: &quot;Đứng yên, đã ăn cấp còn đòi chạy trốn hả.&quot;" vertex="1">
+          <mxGeometry height="60" width="120" x="2150" y="660" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-121" edge="1" parent="1" source="VBLgQ2LnqOZdZ0s0dVA4-93" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="VBLgQ2LnqOZdZ0s0dVA4-94">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-122" edge="1" parent="1" source="VBLgQ2LnqOZdZ0s0dVA4-93" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="VBLgQ2LnqOZdZ0s0dVA4-97">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-93" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Chú Chương: &quot;Trả lại đồ đã lấy và đi theo tôi&quot;" vertex="1">
+          <mxGeometry height="60" width="120" x="2290" y="660" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-123" edge="1" parent="1" source="VBLgQ2LnqOZdZ0s0dVA4-94" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="VBLgQ2LnqOZdZ0s0dVA4-99">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-94" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="NVC: &quot;Chú LC-07!!&quot;" vertex="1">
+          <mxGeometry height="60" width="120" x="2460" y="600" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-96" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Nếu đã nói chuyện với chú Chương trước đó" vertex="1">
+          <mxGeometry height="30" width="140" x="2450" y="560" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-124" edge="1" parent="1" source="VBLgQ2LnqOZdZ0s0dVA4-97" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="VBLgQ2LnqOZdZ0s0dVA4-99">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-97" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="NVC: &quot;Cảm ơn chú&quot;" vertex="1">
+          <mxGeometry height="60" width="120" x="2460" y="740" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-98" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Nếu chưa nói chuyện với chú Chương" vertex="1">
+          <mxGeometry height="30" width="120" x="2460" y="700" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-99" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Chú Chương dẫn hai người đó đi với aura liêm chính" vertex="1">
+          <mxGeometry height="30" width="210" x="2650" y="675" as="geometry" />
+        </mxCell>
+        <mxCell id="VBLgQ2LnqOZdZ0s0dVA4-102" edge="1" parent="1" source="VBLgQ2LnqOZdZ0s0dVA4-3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.582;entryDx=0;entryDy=0;entryPerimeter=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="VBLgQ2LnqOZdZ0s0dVA4-78">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5BihxZQ0jbez7JYYcSQi-11" edge="1" parent="1" source="5BihxZQ0jbez7JYYcSQi-2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="5BihxZQ0jbez7JYYcSQi-3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5BihxZQ0jbez7JYYcSQi-2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Trả ví (nếu tìm lại được ví cho T.Ân)" vertex="1">
+          <mxGeometry height="90" width="200" x="2260" y="890" as="geometry" />
+        </mxCell>
+        <mxCell id="5BihxZQ0jbez7JYYcSQi-12" edge="1" parent="1" source="5BihxZQ0jbez7JYYcSQi-3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="5BihxZQ0jbez7JYYcSQi-4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5BihxZQ0jbez7JYYcSQi-3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Nè, ví của bạn đây&amp;nbsp; đúng không" vertex="1">
+          <mxGeometry height="60" width="120" x="2530" y="905" as="geometry" />
+        </mxCell>
+        <mxCell id="5BihxZQ0jbez7JYYcSQi-13" edge="1" parent="1" source="5BihxZQ0jbez7JYYcSQi-4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="5BihxZQ0jbez7JYYcSQi-5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5BihxZQ0jbez7JYYcSQi-4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="T.Ân: &quot;Đúng rồi, mình cảm ơn bạn nhiều&quot;" vertex="1">
+          <mxGeometry height="60" width="120" x="2695" y="905" as="geometry" />
+        </mxCell>
+        <mxCell id="5BihxZQ0jbez7JYYcSQi-14" edge="1" parent="1" source="5BihxZQ0jbez7JYYcSQi-5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="5BihxZQ0jbez7JYYcSQi-6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5BihxZQ0jbez7JYYcSQi-5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="T.Ân: &quot;Trong đây toàn giấy tờ quan trọng. Không biết cảm ơn bạn sao cho hết&quot;" vertex="1">
+          <mxGeometry height="75" width="140" x="2850" y="897.5" as="geometry" />
+        </mxCell>
+        <mxCell id="5BihxZQ0jbez7JYYcSQi-15" edge="1" parent="1" source="5BihxZQ0jbez7JYYcSQi-6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="5BihxZQ0jbez7JYYcSQi-7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5BihxZQ0jbez7JYYcSQi-6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="NVC: &quot;Thôi không có gì đâu. Sau này nhớ cẩn thận nha&quot;" vertex="1">
+          <mxGeometry height="75" width="140" x="3010" y="897.5" as="geometry" />
+        </mxCell>
+        <mxCell id="5BihxZQ0jbez7JYYcSQi-16" edge="1" parent="1" source="5BihxZQ0jbez7JYYcSQi-7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="5BihxZQ0jbez7JYYcSQi-8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5BihxZQ0jbez7JYYcSQi-7" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="T.Ân: &quot;Vậy đâu được. Hay mình kết bạn trước đi&quot;" vertex="1">
+          <mxGeometry height="75" width="140" x="3170" y="897.5" as="geometry" />
+        </mxCell>
+        <mxCell id="5BihxZQ0jbez7JYYcSQi-8" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="NVC: &quot;Hmmm ok&quot;" vertex="1">
+          <mxGeometry height="75" width="140" x="3330" y="897.5" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-83" edge="1" parent="1" source="JxXIKsAL7r7ZiuOct7Bn-1" style="rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.3333333333333333;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.01;entryY=0.44;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="JxXIKsAL7r7ZiuOct7Bn-73">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-84" edge="1" parent="1" source="JxXIKsAL7r7ZiuOct7Bn-1" style="rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.3333333333333333;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.022;entryY=0.398;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="JxXIKsAL7r7ZiuOct7Bn-74">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-85" edge="1" parent="1" source="JxXIKsAL7r7ZiuOct7Bn-1" style="rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.3333333333333333;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="JxXIKsAL7r7ZiuOct7Bn-75">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-1" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;labelPerimeter=1;rounded=0;" value="Mẹ Xuân" vertex="1">
+          <mxGeometry height="60" width="30" x="77.5" y="1320" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-38" edge="1" parent="1" source="JxXIKsAL7r7ZiuOct7Bn-2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="JxXIKsAL7r7ZiuOct7Bn-4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-2" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;labelPerimeter=1;rounded=0;" value="Bé Bi" vertex="1">
+          <mxGeometry height="30" width="20" x="137.5" y="1350" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-39" edge="1" parent="1" source="JxXIKsAL7r7ZiuOct7Bn-4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="JxXIKsAL7r7ZiuOct7Bn-5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-4" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Bé Bi chạy tới chỗ NVC chính đang ngồi, Mẹ xuân chạy theo sau" vertex="1">
+          <mxGeometry height="50" width="100" x="212.5" y="1340" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-40" edge="1" parent="1" source="JxXIKsAL7r7ZiuOct7Bn-5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="JxXIKsAL7r7ZiuOct7Bn-6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Bé Bi: &quot;Anh ơi, em với mẹ đứng nãy giờ mỏi chân quá, anh nhường ghế cho mẹ em ngồi với ạ&quot;" vertex="1">
+          <mxGeometry height="80" width="150" x="332.5" y="1325" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-41" edge="1" parent="1" source="JxXIKsAL7r7ZiuOct7Bn-6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="JxXIKsAL7r7ZiuOct7Bn-7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Mẹ Xuân: &quot;Bi, không có chạy lung tung trên tàu.&quot;" vertex="1">
+          <mxGeometry height="80" width="150" x="502.5" y="1325" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-42" edge="1" parent="1" source="JxXIKsAL7r7ZiuOct7Bn-7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="JxXIKsAL7r7ZiuOct7Bn-8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-43" edge="1" parent="1" source="JxXIKsAL7r7ZiuOct7Bn-7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="JxXIKsAL7r7ZiuOct7Bn-9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-7" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="Mẹ Xuân: &quot;Xin lỗi cậu nhe, cháu nó còn nhỏ, cậu đừng để bụng.&quot;" vertex="1">
+          <mxGeometry height="80" width="150" x="672.5" y="1325" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-44" edge="1" parent="1" source="JxXIKsAL7r7ZiuOct7Bn-8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="JxXIKsAL7r7ZiuOct7Bn-10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-8" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Không để tâm" vertex="1">
+          <mxGeometry height="60" width="120" x="882.5" y="1290" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-45" edge="1" parent="1" source="JxXIKsAL7r7ZiuOct7Bn-9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="JxXIKsAL7r7ZiuOct7Bn-11">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-9" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Nhường ghế" vertex="1">
+          <mxGeometry height="60" width="120" x="882.5" y="1390" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-10" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="NVC &quot;...&quot;&amp;nbsp;" vertex="1">
+          <mxGeometry height="60" width="120" x="1032.5" y="1290" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-46" edge="1" parent="1" source="JxXIKsAL7r7ZiuOct7Bn-11" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="JxXIKsAL7r7ZiuOct7Bn-12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-11" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="NVC: &quot;Dạ không sao, chị với bé cứ ngồi đi.&quot;" vertex="1">
+          <mxGeometry height="60" width="120" x="1032.5" y="1390" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-47" edge="1" parent="1" source="JxXIKsAL7r7ZiuOct7Bn-12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="JxXIKsAL7r7ZiuOct7Bn-13">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-12" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="NVC: &quot;Để bé đứng rồi chạy lung tung cũng nguy hiểm.&quot;" vertex="1">
+          <mxGeometry height="60" width="120" x="1175" y="1390" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-48" edge="1" parent="1" source="JxXIKsAL7r7ZiuOct7Bn-13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="JxXIKsAL7r7ZiuOct7Bn-14">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-13" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Chị Xuân: &quot;Cảm ơn cậu nhé. Bi, cảm ơn anh đi con&quot;" vertex="1">
+          <mxGeometry height="60" width="120" x="1315" y="1390" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-49" edge="1" parent="1" source="JxXIKsAL7r7ZiuOct7Bn-14" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="JxXIKsAL7r7ZiuOct7Bn-15">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-14" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Bé Bi: &quot;Em cảm ơn anh&quot;" vertex="1">
+          <mxGeometry height="60" width="120" x="1455" y="1390" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-50" edge="1" parent="1" source="JxXIKsAL7r7ZiuOct7Bn-15" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="JxXIKsAL7r7ZiuOct7Bn-17">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-51" edge="1" parent="1" source="JxXIKsAL7r7ZiuOct7Bn-15" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="JxXIKsAL7r7ZiuOct7Bn-18">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-15" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="NVC suy nghĩ: (Hai mẹ con trông thật hạnh phúc)" vertex="1">
+          <mxGeometry height="60" width="120" x="1595" y="1390" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-52" edge="1" parent="1" source="JxXIKsAL7r7ZiuOct7Bn-17" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="JxXIKsAL7r7ZiuOct7Bn-25">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-17" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Bức tranh" vertex="1">
+          <mxGeometry height="60" width="120" x="1745" y="1340" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-53" edge="1" parent="1" source="JxXIKsAL7r7ZiuOct7Bn-18" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="JxXIKsAL7r7ZiuOct7Bn-19">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-18" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Hỏi thăm" vertex="1">
+          <mxGeometry height="60" width="120" x="1745" y="1430" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-56" edge="1" parent="1" source="JxXIKsAL7r7ZiuOct7Bn-19" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="JxXIKsAL7r7ZiuOct7Bn-20">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-19" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="NVC: &quot;Nay chị với bé đi đâu chơi hả.&quot;" vertex="1">
+          <mxGeometry height="60" width="120" x="1895" y="1430" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-59" edge="1" parent="1" source="JxXIKsAL7r7ZiuOct7Bn-20" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="JxXIKsAL7r7ZiuOct7Bn-21">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-20" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Bé Bi: &quot;ĐI SUỐI TIÊN!!&quot;" vertex="1">
+          <mxGeometry height="60" width="120" x="2045" y="1430" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-61" edge="1" parent="1" source="JxXIKsAL7r7ZiuOct7Bn-21" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="JxXIKsAL7r7ZiuOct7Bn-22">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-21" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Chị Xuân: &quot;Nói với anh đàng hoàng con.&quot;" vertex="1">
+          <mxGeometry height="60" width="120" x="2195" y="1430" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-63" edge="1" parent="1" source="JxXIKsAL7r7ZiuOct7Bn-22" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="JxXIKsAL7r7ZiuOct7Bn-23">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-22" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Chị Xuân: &quot;Nó thích đi Suối Tiên lắm. Một hai tuần là đòi dẫn đi à.&quot;" vertex="1">
+          <mxGeometry height="60" width="120" x="2335" y="1430" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-65" edge="1" parent="1" source="JxXIKsAL7r7ZiuOct7Bn-23" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.25;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="JxXIKsAL7r7ZiuOct7Bn-17">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-23" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="NVC: &quot;Dạ, con nít hay thích đi chơi mấy này.&quot;" vertex="1">
+          <mxGeometry height="60" width="130" x="2485" y="1430" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-24" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Chỉ có nếu investigate bức tranh bé Bi đang cầm" vertex="1">
+          <mxGeometry height="30" width="120" x="1745" y="1290" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-54" edge="1" parent="1" source="JxXIKsAL7r7ZiuOct7Bn-25" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="JxXIKsAL7r7ZiuOct7Bn-26">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-25" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="NVC: &quot;Em đang cầm gì vậy&quot;" vertex="1">
+          <mxGeometry height="60" width="120" x="1895" y="1340" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-57" edge="1" parent="1" source="JxXIKsAL7r7ZiuOct7Bn-26" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="JxXIKsAL7r7ZiuOct7Bn-27">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-26" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Bé Bi: &quot;Dạ tranh em vẽ&quot;" vertex="1">
+          <mxGeometry height="60" width="120" x="2045" y="1340" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-60" edge="1" parent="1" source="JxXIKsAL7r7ZiuOct7Bn-27" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="JxXIKsAL7r7ZiuOct7Bn-28">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-27" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="NVC: &quot;Giỏi vậy ta. Em vẽ gì thế&quot;" vertex="1">
+          <mxGeometry height="60" width="120" x="2195" y="1340" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-62" edge="1" parent="1" source="JxXIKsAL7r7ZiuOct7Bn-28" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="JxXIKsAL7r7ZiuOct7Bn-29">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-28" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Bé Bi: &quot;Em vẽ em, ba và mẹ. Anh thấy đẹp hong&quot;" vertex="1">
+          <mxGeometry height="60" width="120" x="2335" y="1340" as="geometry" />
+        </mxCell>
+        <mxCell id="HAHudOTs_JsB5hTB3Xdv-5" edge="1" parent="1" source="JxXIKsAL7r7ZiuOct7Bn-29" style="rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="HAHudOTs_JsB5hTB3Xdv-2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="HAHudOTs_JsB5hTB3Xdv-6" edge="1" parent="1" source="JxXIKsAL7r7ZiuOct7Bn-29" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="HAHudOTs_JsB5hTB3Xdv-3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-29" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="NVC: &quot;Đẹp. ban đầu anh tưởng tranh của họa sĩ đại tài nào không.&quot;" vertex="1">
+          <mxGeometry height="60" width="130" x="2485" y="1340" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-66" edge="1" parent="1" source="JxXIKsAL7r7ZiuOct7Bn-30" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="JxXIKsAL7r7ZiuOct7Bn-31">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-30" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="NVC: &quot;Mà tại sao trên áo ba lại có ông mặt trời, Bi có vẽ lộn hong&quot;" vertex="1">
+          <mxGeometry height="60" width="130" x="2830" y="1420" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-67" edge="1" parent="1" source="JxXIKsAL7r7ZiuOct7Bn-31" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="JxXIKsAL7r7ZiuOct7Bn-32">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-31" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Bé Bi: &quot;Dạ cái đó là huy hiệu mặt trời mà Bi tặng cho ba ạ.&quot;" vertex="1">
+          <mxGeometry height="60" width="130" x="2980" y="1420" as="geometry" />
+        </mxCell>
+        <mxCell id="HAHudOTs_JsB5hTB3Xdv-8" edge="1" parent="1" source="JxXIKsAL7r7ZiuOct7Bn-32" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="HAHudOTs_JsB5hTB3Xdv-2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-32" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="NVC: &quot;Àaaa, tại bé Bi vẽ ông mặt trời giống thật quá nên anh nhầm&quot;" vertex="1">
+          <mxGeometry height="60" width="130" x="3130" y="1420" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-69" edge="1" parent="1" source="JxXIKsAL7r7ZiuOct7Bn-33" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="JxXIKsAL7r7ZiuOct7Bn-34">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-33" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Bé Bi: &quot;Dạ...&quot;" vertex="1">
+          <mxGeometry height="60" width="130" x="3290" y="1340" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-70" edge="1" parent="1" source="JxXIKsAL7r7ZiuOct7Bn-34" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="JxXIKsAL7r7ZiuOct7Bn-35">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-34" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Chị Xuân: &quot;Ba bé hay bận chuyện công việc nên ít có dịp đi chung.&quot;" vertex="1">
+          <mxGeometry height="60" width="130" x="3450" y="1340" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-71" edge="1" parent="1" source="JxXIKsAL7r7ZiuOct7Bn-35" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="JxXIKsAL7r7ZiuOct7Bn-36">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-35" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="NVC: &quot;À dạ, em hiểu rồi&quot;" vertex="1">
+          <mxGeometry height="60" width="130" x="3600" y="1340" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-72" edge="1" parent="1" source="JxXIKsAL7r7ZiuOct7Bn-36" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="JxXIKsAL7r7ZiuOct7Bn-37">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-36" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="NVC: &quot;Vậy em chúc hai mẹ con đi chơi vui vẻ nha&quot;" vertex="1">
+          <mxGeometry height="60" width="130" x="3750" y="1340" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-37" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Chị Xuân: &quot;Chị cảm ơn em nhe&quot;" vertex="1">
+          <mxGeometry height="60" width="130" x="3900" y="1340" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-86" edge="1" parent="1" source="JxXIKsAL7r7ZiuOct7Bn-73" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="JxXIKsAL7r7ZiuOct7Bn-77">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-73" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="Nhẫn của chị Xuân" vertex="1">
+          <mxGeometry height="60" width="120" x="-75" y="1265" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-87" edge="1" parent="1" source="JxXIKsAL7r7ZiuOct7Bn-74" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="JxXIKsAL7r7ZiuOct7Bn-78">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-74" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="Bức tranh của bé Bi" vertex="1">
+          <mxGeometry height="60" width="120" x="-75" y="1360" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-88" edge="1" parent="1" source="JxXIKsAL7r7ZiuOct7Bn-75" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="JxXIKsAL7r7ZiuOct7Bn-76">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-75" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="Túi đồ/thức ăn" vertex="1">
+          <mxGeometry height="60" width="120" x="-75" y="1455" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-76" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="Trông giống như họ đang đi chơi đâu đó" vertex="1">
+          <mxGeometry height="60" width="120" x="-235" y="1455" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-77" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="Chiếc nhẫn thật đẹp, sau này mình cũng sẽ tặng vợ một chiếc như này" vertex="1">
+          <mxGeometry height="60" width="180" x="-295" y="1265" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-89" edge="1" parent="1" source="JxXIKsAL7r7ZiuOct7Bn-78" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-295" y="1389.7803468208092" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-78" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Hiện bức tranh vẽ gia đình vui vẽ với huy hiệu mặt trời trên áo ba" vertex="1">
+          <mxGeometry height="60" width="160" x="-275" y="1360" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-80" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="Một bức tranh dễ thương" vertex="1">
+          <mxGeometry height="60" width="120" x="-415" y="1360" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-81" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Investigate" vertex="1">
+          <mxGeometry height="30" width="60" x="-45" y="1235" as="geometry" />
+        </mxCell>
+        <mxCell id="JpC7C8nd4rLjLQjvXst5-20" edge="1" parent="1" source="JxXIKsAL7r7ZiuOct7Bn-90" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="JpC7C8nd4rLjLQjvXst5-9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="JpC7C8nd4rLjLQjvXst5-21" edge="1" parent="1" source="JxXIKsAL7r7ZiuOct7Bn-90" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="JpC7C8nd4rLjLQjvXst5-11">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="JpC7C8nd4rLjLQjvXst5-22" edge="1" parent="1" source="JxXIKsAL7r7ZiuOct7Bn-90" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="JpC7C8nd4rLjLQjvXst5-13">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="HAHudOTs_JsB5hTB3Xdv-29" edge="1" parent="1" source="JxXIKsAL7r7ZiuOct7Bn-90" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="ts3BWnF1Sj3IM9vlYSrK-3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="JxXIKsAL7r7ZiuOct7Bn-90" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;labelPerimeter=1;rounded=0;" value="Anh Dũng CT" vertex="1">
+          <mxGeometry height="60" width="30" x="110" y="1950" as="geometry" />
+        </mxCell>
+        <mxCell id="HAHudOTs_JsB5hTB3Xdv-51" edge="1" parent="1" source="IiwtwqZ5kh2wZG24uMQV-1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="IiwtwqZ5kh2wZG24uMQV-3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="IiwtwqZ5kh2wZG24uMQV-1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Hỏi thăm" vertex="1">
+          <mxGeometry height="40" width="100" x="480" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="HAHudOTs_JsB5hTB3Xdv-52" edge="1" parent="1" source="IiwtwqZ5kh2wZG24uMQV-3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="IiwtwqZ5kh2wZG24uMQV-4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="IiwtwqZ5kh2wZG24uMQV-3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="&quot;Bạn bị sao vậy&quot;" vertex="1">
+          <mxGeometry height="47.25" width="110" x="620" y="196.37" as="geometry" />
+        </mxCell>
+        <mxCell id="HAHudOTs_JsB5hTB3Xdv-53" edge="1" parent="1" source="IiwtwqZ5kh2wZG24uMQV-4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="IiwtwqZ5kh2wZG24uMQV-5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="IiwtwqZ5kh2wZG24uMQV-4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="G.Huy: &quot;Mình bị tai nạn, đang chạy xe bên trái tông 1 cái&quot;" vertex="1">
+          <mxGeometry height="47.25" width="110" x="750" y="196.37" as="geometry" />
+        </mxCell>
+        <mxCell id="IiwtwqZ5kh2wZG24uMQV-6" edge="1" parent="1" source="IiwtwqZ5kh2wZG24uMQV-5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="uUl0qx_D5zr0sY5tipTG-6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="IiwtwqZ5kh2wZG24uMQV-7" edge="1" parent="1" source="IiwtwqZ5kh2wZG24uMQV-5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="uUl0qx_D5zr0sY5tipTG-12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="IiwtwqZ5kh2wZG24uMQV-8" edge="1" parent="1" source="IiwtwqZ5kh2wZG24uMQV-5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="uUl0qx_D5zr0sY5tipTG-24">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="IiwtwqZ5kh2wZG24uMQV-10" edge="1" parent="1" source="IiwtwqZ5kh2wZG24uMQV-5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="IiwtwqZ5kh2wZG24uMQV-9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="IiwtwqZ5kh2wZG24uMQV-5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="G.Huy: &quot;Ngã ra đường, nên tay phải bị trầy nặng.&quot;" vertex="1">
+          <mxGeometry height="47.25" width="110" x="880" y="196.37" as="geometry" />
+        </mxCell>
+        <mxCell id="IiwtwqZ5kh2wZG24uMQV-18" edge="1" parent="1" source="IiwtwqZ5kh2wZG24uMQV-9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="IiwtwqZ5kh2wZG24uMQV-11">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="IiwtwqZ5kh2wZG24uMQV-9" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Hình xăm... (nếu investigate hình xăm)" vertex="1">
+          <mxGeometry height="40" width="120" x="1060" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="IiwtwqZ5kh2wZG24uMQV-19" edge="1" parent="1" source="IiwtwqZ5kh2wZG24uMQV-11" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="IiwtwqZ5kh2wZG24uMQV-12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="IiwtwqZ5kh2wZG24uMQV-11" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="&quot;Ủa, bạn có xăm hình hả.&quot;" vertex="1">
+          <mxGeometry height="60" width="140" x="1210" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="IiwtwqZ5kh2wZG24uMQV-20" edge="1" parent="1" source="IiwtwqZ5kh2wZG24uMQV-12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="IiwtwqZ5kh2wZG24uMQV-13">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="IiwtwqZ5kh2wZG24uMQV-12" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="G.Huy: &quot;Ùm đúng rồi&quot;" vertex="1">
+          <mxGeometry height="60" width="140" x="1380" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="IiwtwqZ5kh2wZG24uMQV-21" edge="1" parent="1" source="IiwtwqZ5kh2wZG24uMQV-13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="IiwtwqZ5kh2wZG24uMQV-14">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="IiwtwqZ5kh2wZG24uMQV-13" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="&quot;Vậy thôi, mình không nhường ghế.&quot;" vertex="1">
+          <mxGeometry height="60" width="140" x="1550" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="IiwtwqZ5kh2wZG24uMQV-22" edge="1" parent="1" source="IiwtwqZ5kh2wZG24uMQV-14" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="IiwtwqZ5kh2wZG24uMQV-15">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="IiwtwqZ5kh2wZG24uMQV-14" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="&quot;Định làm chuyện xấu chứ gì.&quot;" vertex="1">
+          <mxGeometry height="60" width="140" x="1720" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="IiwtwqZ5kh2wZG24uMQV-23" edge="1" parent="1" source="IiwtwqZ5kh2wZG24uMQV-15" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="IiwtwqZ5kh2wZG24uMQV-16">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="IiwtwqZ5kh2wZG24uMQV-15" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="G.Huy :&quot;Nói cái gì vậy. Chỉ là có hình xăm sao bạn định kiến như vây.&quot;" vertex="1">
+          <mxGeometry height="60" width="140" x="1890" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="IiwtwqZ5kh2wZG24uMQV-24" edge="1" parent="1" source="IiwtwqZ5kh2wZG24uMQV-16" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="IiwtwqZ5kh2wZG24uMQV-17">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="IiwtwqZ5kh2wZG24uMQV-16" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="G. Huy &quot;Thời nào rồi còn tư tưởng như thế thì chịu.&quot;" vertex="1">
+          <mxGeometry height="60" width="140" x="2050" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="IiwtwqZ5kh2wZG24uMQV-17" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Mọi người xung quanh: &quot;Ban đầu nhìn thấy cũng sáng sủa, đẹp trai ai dè...&quot;" vertex="1">
+          <mxGeometry height="60" width="140" x="2210" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="IiwtwqZ5kh2wZG24uMQV-25" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Trừ công đức" vertex="1">
+          <mxGeometry height="30" width="100" x="2230" y="300" as="geometry" />
+        </mxCell>
+        <mxCell id="IiwtwqZ5kh2wZG24uMQV-31" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Khi nào" vertex="1">
+          <mxGeometry height="60" width="120" x="1190" y="880" as="geometry" />
+        </mxCell>
+        <mxCell id="IiwtwqZ5kh2wZG24uMQV-33" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="NVC:&quot; Trời, bạn làm mất lúc nào đấy&quot;" vertex="1">
+          <mxGeometry height="60" width="140" x="1340" y="880" as="geometry" />
+        </mxCell>
+        <mxCell id="IiwtwqZ5kh2wZG24uMQV-36" edge="1" parent="1" source="IiwtwqZ5kh2wZG24uMQV-34" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="5BihxZQ0jbez7JYYcSQi-2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="IiwtwqZ5kh2wZG24uMQV-34" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="T.Ân: &quot;Mình nhớ rõ lúc nãy lên tàu mình còn lấy nó ra một lần. Nên mình nghĩ là làm rớt đâu đó trên tàu.&quot;" vertex="1">
+          <mxGeometry height="70" width="190" x="1500" y="880" as="geometry" />
+        </mxCell>
+        <mxCell id="IiwtwqZ5kh2wZG24uMQV-35" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Set up, cho T.Ân là một nhân vật đi qua lại trên tàu - có tể là đi loanh quanh hai ga cuối&amp;nbsp;" vertex="1">
+          <mxGeometry height="30" width="160" x="50" y="830" as="geometry" />
+        </mxCell>
+        <mxCell id="HAHudOTs_JsB5hTB3Xdv-30" edge="1" parent="1" source="ts3BWnF1Sj3IM9vlYSrK-3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="ts3BWnF1Sj3IM9vlYSrK-4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ts3BWnF1Sj3IM9vlYSrK-3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="NVC suy nghĩ: (một chú lớn tuổi...)" vertex="1">
+          <mxGeometry height="60" width="120" x="197.5" y="1950" as="geometry" />
+        </mxCell>
+        <mxCell id="HAHudOTs_JsB5hTB3Xdv-31" edge="1" parent="1" source="ts3BWnF1Sj3IM9vlYSrK-4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="kYomAxG4ceNgz12SR6oG-6">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="510" y="1980" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ts3BWnF1Sj3IM9vlYSrK-4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Chào hỏi..." vertex="1">
+          <mxGeometry height="60" width="120" x="352.5" y="1950" as="geometry" />
+        </mxCell>
+        <mxCell id="JpC7C8nd4rLjLQjvXst5-1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" value="Cho thêm option hỏi riêng về cái&amp;nbsp; mặt trời đi rồi hãy hỏi" vertex="1">
+          <mxGeometry height="90" width="200" x="2565" y="1030" as="geometry" />
+        </mxCell>
+        <mxCell id="JpC7C8nd4rLjLQjvXst5-2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="NVC &quot;Vậy nay ba không đi với em hả?&quot;" vertex="1">
+          <mxGeometry height="60" width="130" x="2810" y="1290" as="geometry" />
+        </mxCell>
+        <mxCell id="JpC7C8nd4rLjLQjvXst5-7" edge="1" parent="1" source="JpC7C8nd4rLjLQjvXst5-2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="JxXIKsAL7r7ZiuOct7Bn-33">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="JpC7C8nd4rLjLQjvXst5-8" edge="1" parent="1" source="JpC7C8nd4rLjLQjvXst5-9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="JpC7C8nd4rLjLQjvXst5-15">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="JpC7C8nd4rLjLQjvXst5-9" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="Nhẫn của ảnh" vertex="1">
+          <mxGeometry height="60" width="120" x="-75" y="1950" as="geometry" />
+        </mxCell>
+        <mxCell id="JpC7C8nd4rLjLQjvXst5-10" edge="1" parent="1" source="JpC7C8nd4rLjLQjvXst5-11" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="JpC7C8nd4rLjLQjvXst5-17">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="JpC7C8nd4rLjLQjvXst5-11" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="Huy hiệu" vertex="1">
+          <mxGeometry height="60" width="120" x="-75" y="2045" as="geometry" />
+        </mxCell>
+        <mxCell id="JpC7C8nd4rLjLQjvXst5-12" edge="1" parent="1" source="JpC7C8nd4rLjLQjvXst5-13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="JpC7C8nd4rLjLQjvXst5-14">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="JpC7C8nd4rLjLQjvXst5-13" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="đồng hồ" vertex="1">
+          <mxGeometry height="60" width="120" x="-75" y="2140" as="geometry" />
+        </mxCell>
+        <mxCell id="JpC7C8nd4rLjLQjvXst5-14" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="Một cái đồng hồ cổ điển" vertex="1">
+          <mxGeometry height="60" width="120" x="-235" y="2140" as="geometry" />
+        </mxCell>
+        <mxCell id="JpC7C8nd4rLjLQjvXst5-15" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="Có vẻ anh ấy đã kết hôn rồi" vertex="1">
+          <mxGeometry height="60" width="180" x="-295" y="1950" as="geometry" />
+        </mxCell>
+        <mxCell id="JpC7C8nd4rLjLQjvXst5-17" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="H...hả là một cái huy hiệu mặt trời sao" vertex="1">
+          <mxGeometry height="60" width="160" x="-275" y="2045" as="geometry" />
+        </mxCell>
+        <mxCell id="JpC7C8nd4rLjLQjvXst5-18" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Investigate" vertex="1">
+          <mxGeometry height="30" width="60" x="-45" y="1920" as="geometry" />
+        </mxCell>
+        <mxCell id="HAHudOTs_JsB5hTB3Xdv-4" edge="1" parent="1" source="HAHudOTs_JsB5hTB3Xdv-2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="JpC7C8nd4rLjLQjvXst5-2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="HAHudOTs_JsB5hTB3Xdv-2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Nay ba có đi không?" vertex="1">
+          <mxGeometry height="60" width="120" x="2660" y="1290" as="geometry" />
+        </mxCell>
+        <mxCell id="HAHudOTs_JsB5hTB3Xdv-3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Mặt trời?" vertex="1">
+          <mxGeometry height="60" width="120" x="2670" y="1370" as="geometry" />
+        </mxCell>
+        <mxCell id="HAHudOTs_JsB5hTB3Xdv-7" edge="1" parent="1" source="HAHudOTs_JsB5hTB3Xdv-3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="JxXIKsAL7r7ZiuOct7Bn-30">
+          <mxGeometry relative="1" x="0.08" as="geometry" />
+        </mxCell>
+        <mxCell id="HAHudOTs_JsB5hTB3Xdv-43" edge="1" parent="1" source="HAHudOTs_JsB5hTB3Xdv-20" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="HAHudOTs_JsB5hTB3Xdv-21">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="HAHudOTs_JsB5hTB3Xdv-20" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="NVC: &quot;Bé với chị nhớ anh lắm, sao anh không thử đi chơi với họ 1 ngày&quot;" vertex="1">
+          <mxGeometry height="60" width="120" x="3195" y="2265" as="geometry" />
+        </mxCell>
+        <mxCell id="HAHudOTs_JsB5hTB3Xdv-44" edge="1" parent="1" source="HAHudOTs_JsB5hTB3Xdv-21" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="HAHudOTs_JsB5hTB3Xdv-22">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="HAHudOTs_JsB5hTB3Xdv-21" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Anh Dũng: &quot;Nhưng công việc anh bận quá, anh cũng muốn lắm...&quot;" vertex="1">
+          <mxGeometry height="60" width="120" x="3345" y="2265" as="geometry" />
+        </mxCell>
+        <mxCell id="HAHudOTs_JsB5hTB3Xdv-45" edge="1" parent="1" source="HAHudOTs_JsB5hTB3Xdv-22" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="HAHudOTs_JsB5hTB3Xdv-23">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="HAHudOTs_JsB5hTB3Xdv-22" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="NVC: &quot;Em người ngoài cuộc thôi nhưng mà em thấy đôi lúc anh cũng cần gác lại công việc&quot;" vertex="1">
+          <mxGeometry height="70" width="130" x="3490" y="2260" as="geometry" />
+        </mxCell>
+        <mxCell id="HAHudOTs_JsB5hTB3Xdv-46" edge="1" parent="1" source="HAHudOTs_JsB5hTB3Xdv-23" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="HAHudOTs_JsB5hTB3Xdv-24">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="HAHudOTs_JsB5hTB3Xdv-23" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="NVC: &quot;Dành thời gian cho gia đình, cũng như cho chính anh&quot;" vertex="1">
+          <mxGeometry height="70" width="130" x="3645" y="2260" as="geometry" />
+        </mxCell>
+        <mxCell id="HAHudOTs_JsB5hTB3Xdv-47" edge="1" parent="1" source="HAHudOTs_JsB5hTB3Xdv-24" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="HAHudOTs_JsB5hTB3Xdv-25">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="HAHudOTs_JsB5hTB3Xdv-24" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="NVC: &quot;Đôi lúc mình chỉ lùi lại để lấy đà&quot;" vertex="1">
+          <mxGeometry height="70" width="130" x="3800" y="2260" as="geometry" />
+        </mxCell>
+        <mxCell id="HAHudOTs_JsB5hTB3Xdv-48" edge="1" parent="1" source="HAHudOTs_JsB5hTB3Xdv-25" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="HAHudOTs_JsB5hTB3Xdv-26">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="HAHudOTs_JsB5hTB3Xdv-25" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Anh Dũng: &quot;Anh cũng không biết có nên đi gặp họ không...&quot;" vertex="1">
+          <mxGeometry height="70" width="130" x="3955" y="2260" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-62" edge="1" parent="1" source="HAHudOTs_JsB5hTB3Xdv-26" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="5EZ7iq6Z25DWEWHpTEfx-57">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-72" edge="1" parent="1" source="HAHudOTs_JsB5hTB3Xdv-26" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="5EZ7iq6Z25DWEWHpTEfx-67">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-81" edge="1" parent="1" source="HAHudOTs_JsB5hTB3Xdv-26" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="5EZ7iq6Z25DWEWHpTEfx-77">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="HAHudOTs_JsB5hTB3Xdv-26" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Anh Dũng: &quot;Giờ con bé cũng ít hỏi khi nào anh vể nữa...&quot;" vertex="1">
+          <mxGeometry height="70" width="130" x="4110" y="2260" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-7" edge="1" parent="1" source="5EZ7iq6Z25DWEWHpTEfx-3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="5EZ7iq6Z25DWEWHpTEfx-4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Họ đang trên tàu..." vertex="1">
+          <mxGeometry height="60" width="120" x="1575" y="1780" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-8" edge="1" parent="1" source="5EZ7iq6Z25DWEWHpTEfx-4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="5EZ7iq6Z25DWEWHpTEfx-5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="NVC: &quot;Thật ra em vừa mới gặp họ. Họ đang ở trên tàu đấy&quot;" vertex="1">
+          <mxGeometry height="60" width="120" x="1720" y="1780" as="geometry" />
+        </mxCell>
+        <mxCell id="kYomAxG4ceNgz12SR6oG-25" edge="1" parent="1" source="5EZ7iq6Z25DWEWHpTEfx-5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="kYomAxG4ceNgz12SR6oG-23">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="kYomAxG4ceNgz12SR6oG-32" edge="1" parent="1" source="5EZ7iq6Z25DWEWHpTEfx-5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="5EZ7iq6Z25DWEWHpTEfx-11">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Anh Dũng: &quot;Sao cơ, họ đang ở trên tàu sao. Vậy để anh đi gặp họ&quot;" vertex="1">
+          <mxGeometry height="60" width="120" x="1865" y="1780" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-18" edge="1" parent="1" source="5EZ7iq6Z25DWEWHpTEfx-11" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="5EZ7iq6Z25DWEWHpTEfx-12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-11" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Họ có vẻ buồn..." vertex="1">
+          <mxGeometry height="60" width="120" x="1575" y="2110" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-19" edge="1" parent="1" source="5EZ7iq6Z25DWEWHpTEfx-12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="5EZ7iq6Z25DWEWHpTEfx-13">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-12" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="NVC: &quot;Em vừa thấy hai mẹ con đi chơi. Không có anh trông họ có vẻ buồn lắm&quot;" vertex="1">
+          <mxGeometry height="60" width="120" x="1715" y="2110" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-20" edge="1" parent="1" source="5EZ7iq6Z25DWEWHpTEfx-13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="5EZ7iq6Z25DWEWHpTEfx-14">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-13" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="NVC: &quot;Bộ anh hay phải đi làm lắm sao ạ&quot;" vertex="1">
+          <mxGeometry height="60" width="120" x="1855" y="2110" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-21" edge="1" parent="1" source="5EZ7iq6Z25DWEWHpTEfx-14" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="5EZ7iq6Z25DWEWHpTEfx-16">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-14" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Anh Dũng: &quot;Ừ... Anh cũng hay phải đi thật, tính chất công việc mà&quot;" vertex="1">
+          <mxGeometry height="60" width="130" x="1995" y="2110" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-23" edge="1" parent="1" source="5EZ7iq6Z25DWEWHpTEfx-16" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="5EZ7iq6Z25DWEWHpTEfx-22">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-16" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Anh Dũng: &quot;Anh nghĩ cứ cố vài năm. Thì sau này gia đình sẽ khỏe hơn&quot;" vertex="1">
+          <mxGeometry height="60" width="140" x="2145" y="2110" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-29" edge="1" parent="1" source="5EZ7iq6Z25DWEWHpTEfx-22" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="5EZ7iq6Z25DWEWHpTEfx-24">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-22" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Gia đình quan trọng hơn..." vertex="1">
+          <mxGeometry height="60" width="140" x="2335" y="2010" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-30" edge="1" parent="1" source="5EZ7iq6Z25DWEWHpTEfx-24" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="5EZ7iq6Z25DWEWHpTEfx-25">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-24" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="NVC: &quot;Nhưng mà gia đình quan trọng hơn mà anh&quot;" vertex="1">
+          <mxGeometry height="60" width="140" x="2495" y="2010" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-31" edge="1" parent="1" source="5EZ7iq6Z25DWEWHpTEfx-25" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="5EZ7iq6Z25DWEWHpTEfx-27">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-25" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Anh Dũng: &quot;Em nói thì dễ lắm. Cuộc đời chứ có phải phim đâu mà chỉ cần có nhau là đủ&quot;" vertex="1">
+          <mxGeometry height="60" width="190" x="2655" y="2010" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-32" edge="1" parent="1" source="5EZ7iq6Z25DWEWHpTEfx-27" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="5EZ7iq6Z25DWEWHpTEfx-28">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-27" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Nói xong anh Dũng khó chịu quay đi" vertex="1">
+          <mxGeometry height="30" width="115" x="2885" y="2025" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-28" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="STUPID END -&amp;gt; Nó chuyện chưa đủ tinh tế đụng trùng cái tôi anh Dũng" vertex="1">
+          <mxGeometry height="30" width="170" x="3055" y="2025" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-56" edge="1" parent="1" source="5EZ7iq6Z25DWEWHpTEfx-33" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="HAHudOTs_JsB5hTB3Xdv-20">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-33" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Họ cũng nhớ anh lắm..." vertex="1">
+          <mxGeometry height="60" width="140" x="3025" y="2265" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-40" edge="1" parent="1" source="5EZ7iq6Z25DWEWHpTEfx-34" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="5EZ7iq6Z25DWEWHpTEfx-35">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-34" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Cũng vất vả cho anh..." vertex="1">
+          <mxGeometry height="60" width="140" x="2335" y="2210" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-41" edge="1" parent="1" source="5EZ7iq6Z25DWEWHpTEfx-35" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="5EZ7iq6Z25DWEWHpTEfx-36">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-35" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="NVC: &quot;Em hiểu anh cũng vất vả vì muốn chăm lo cho gia đình&quot;" vertex="1">
+          <mxGeometry height="60" width="140" x="2495" y="2210" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-42" edge="1" parent="1" source="5EZ7iq6Z25DWEWHpTEfx-36" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="5EZ7iq6Z25DWEWHpTEfx-37">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-36" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="NVC: &quot;Nhưng đôi lúc điều đó lại tạo ra 1 khoảng trống trong gia đình&quot;" vertex="1">
+          <mxGeometry height="60" width="140" x="2655" y="2210" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-49" edge="1" parent="1" source="5EZ7iq6Z25DWEWHpTEfx-37" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="5EZ7iq6Z25DWEWHpTEfx-43">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-55" edge="1" parent="1" source="5EZ7iq6Z25DWEWHpTEfx-37" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="5EZ7iq6Z25DWEWHpTEfx-33">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-37" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Anh Dũng: &quot;...&quot;" vertex="1">
+          <mxGeometry height="60" width="140" x="2815" y="2210" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-39" edge="1" parent="1" source="5EZ7iq6Z25DWEWHpTEfx-16" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.606;entryDx=0;entryDy=0;entryPerimeter=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="5EZ7iq6Z25DWEWHpTEfx-34">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-50" edge="1" parent="1" source="5EZ7iq6Z25DWEWHpTEfx-43" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="5EZ7iq6Z25DWEWHpTEfx-44">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-43" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Đến lúc anh quyết định rồi..." vertex="1">
+          <mxGeometry height="60" width="140" x="3025" y="2130" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-51" edge="1" parent="1" source="5EZ7iq6Z25DWEWHpTEfx-44" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="5EZ7iq6Z25DWEWHpTEfx-45">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-44" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="NVC: &quot;Đến lúc anh phải chọn công việc hay gia đình rồi đấy&quot;" vertex="1">
+          <mxGeometry height="60" width="140" x="3185" y="2130" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-52" edge="1" parent="1" source="5EZ7iq6Z25DWEWHpTEfx-45" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="5EZ7iq6Z25DWEWHpTEfx-47">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-45" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Anh Dũng: &quot;Không đơn giản như vậy đâu em. Anh không thể cứ bỏ hết trách nhiệm của mình được&quot;" vertex="1">
+          <mxGeometry height="60" width="150" x="3345" y="2130" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-54" edge="1" parent="1" source="5EZ7iq6Z25DWEWHpTEfx-47" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="5EZ7iq6Z25DWEWHpTEfx-48">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-47" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Anh Dũng: &quot;Anh cảm ơn em đã nói, nhưng chuyện này để anh tự giải quyết&quot;" vertex="1">
+          <mxGeometry height="60" width="150" x="3515" y="2130" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-48" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="END Phòng thủ -&amp;gt; NPC tự xử lý việc mình -&amp;gt; Kết cục: Vô định" vertex="1">
+          <mxGeometry height="30" width="180" x="3715" y="2145" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-63" edge="1" parent="1" source="5EZ7iq6Z25DWEWHpTEfx-57" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="5EZ7iq6Z25DWEWHpTEfx-58">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-57" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Anh cứ đi đi..." vertex="1">
+          <mxGeometry height="70" width="130" x="4305" y="2070" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-64" edge="1" parent="1" source="5EZ7iq6Z25DWEWHpTEfx-58" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="5EZ7iq6Z25DWEWHpTEfx-59">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-58" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="NVC: &quot;Anh cứ đến đii. Lần này hãy nghe con bé nói trước&quot;" vertex="1">
+          <mxGeometry height="70" width="130" x="4455" y="2070" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-65" edge="1" parent="1" source="5EZ7iq6Z25DWEWHpTEfx-59" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="5EZ7iq6Z25DWEWHpTEfx-60">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-59" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Anh Dũng: &quot;Ừ... Có lẽ anh đã nói quá nhiều về những lời hứa của mình rồi&quot;" vertex="1">
+          <mxGeometry height="70" width="130" x="4605" y="2070" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-66" edge="1" parent="1" source="5EZ7iq6Z25DWEWHpTEfx-60" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="5EZ7iq6Z25DWEWHpTEfx-61">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-60" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Anh Dũng: &quot;Lần này anh nên nghe con bé muốn gì&quot;" vertex="1">
+          <mxGeometry height="70" width="130" x="4755" y="2070" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-61" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="END hòa giải -&amp;gt; Có lẽ họ sẽ thấu hiểu nhau hơn" vertex="1">
+          <mxGeometry height="30" width="140" x="4905" y="2090" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-73" edge="1" parent="1" source="5EZ7iq6Z25DWEWHpTEfx-67" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="5EZ7iq6Z25DWEWHpTEfx-68">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-67" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Anh nên xin lỗi..." vertex="1">
+          <mxGeometry height="70" width="130" x="4305" y="2190" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-74" edge="1" parent="1" source="5EZ7iq6Z25DWEWHpTEfx-68" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="5EZ7iq6Z25DWEWHpTEfx-69">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-68" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="NVC: &quot;Anh nên xin lỗi vợ con vì những lần thất hứa&quot;" vertex="1">
+          <mxGeometry height="70" width="130" x="4455" y="2190" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-75" edge="1" parent="1" source="5EZ7iq6Z25DWEWHpTEfx-69" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="5EZ7iq6Z25DWEWHpTEfx-70">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-69" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="NVC: &quot;Anh biết. Nhưng anh không muốn lại chỉ nói xin lỗi đâu lại đấy&quot;" vertex="1">
+          <mxGeometry height="70" width="130" x="4605" y="2190" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-76" edge="1" parent="1" source="5EZ7iq6Z25DWEWHpTEfx-70" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="4915" y="2225" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-70" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="NVC: &quot;Anh cần nghĩ xem mình thực sự thay đổi được điều gì&quot;" vertex="1">
+          <mxGeometry height="70" width="130" x="4755" y="2190" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-71" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="END suy ngẫm -&amp;gt; Việc này chắc sẽ cần một thời gian" vertex="1">
+          <mxGeometry height="30" width="150" x="7335" y="2080" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-82" edge="1" parent="1" source="5EZ7iq6Z25DWEWHpTEfx-77" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="5EZ7iq6Z25DWEWHpTEfx-78">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-77" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Anh cứ suy nghĩ..." vertex="1">
+          <mxGeometry height="70" width="130" x="4305" y="2320" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-83" edge="1" parent="1" source="5EZ7iq6Z25DWEWHpTEfx-78" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="5EZ7iq6Z25DWEWHpTEfx-79">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-78" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="NVC: &quot;Em nghĩ anh nên suy nghĩ kỹ. Em không ép anh quyết định ngay&quot;" vertex="1">
+          <mxGeometry height="70" width="130" x="4455" y="2320" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-84" edge="1" parent="1" source="5EZ7iq6Z25DWEWHpTEfx-79" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="5EZ7iq6Z25DWEWHpTEfx-80">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-79" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Anh Dũng: &quot;Cảm ơn em. Có lẽ anh cần bình tĩnh một chút trước khi gặp hai mẹ con&quot;" vertex="1">
+          <mxGeometry height="70" width="130" x="4605" y="2320" as="geometry" />
+        </mxCell>
+        <mxCell id="5EZ7iq6Z25DWEWHpTEfx-80" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="END trì hoãn -&amp;gt; Mong rằng họ sẽ lại cùng nhau" vertex="1">
+          <mxGeometry height="30" width="140" x="4765" y="2340" as="geometry" />
+        </mxCell>
+        <mxCell id="kYomAxG4ceNgz12SR6oG-20" edge="1" parent="1" source="kYomAxG4ceNgz12SR6oG-5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="kYomAxG4ceNgz12SR6oG-10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="kYomAxG4ceNgz12SR6oG-5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Chị Xuân bé Bi..." vertex="1">
+          <mxGeometry height="60" width="120" x="845" y="2050" as="geometry" />
+        </mxCell>
+        <mxCell id="kYomAxG4ceNgz12SR6oG-13" edge="1" parent="1" source="kYomAxG4ceNgz12SR6oG-6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="kYomAxG4ceNgz12SR6oG-7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="kYomAxG4ceNgz12SR6oG-6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="NVC: &quot;Dạ anh ơi...&quot;" vertex="1">
+          <mxGeometry height="60" width="120" x="510" y="1950" as="geometry" />
+        </mxCell>
+        <mxCell id="kYomAxG4ceNgz12SR6oG-18" edge="1" parent="1" source="kYomAxG4ceNgz12SR6oG-7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="kYomAxG4ceNgz12SR6oG-8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="kYomAxG4ceNgz12SR6oG-19" edge="1" parent="1" source="kYomAxG4ceNgz12SR6oG-7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="kYomAxG4ceNgz12SR6oG-5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="kYomAxG4ceNgz12SR6oG-7" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Anh Dũng: &quot;Anh đang không muốn nói chuyện em ơi&quot;" vertex="1">
+          <mxGeometry height="60" width="120" x="650" y="1950" as="geometry" />
+        </mxCell>
+        <mxCell id="kYomAxG4ceNgz12SR6oG-8" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Nếu chưa gặp chị Xuân bé Bi hoặc gặp rồi mà chưa biết về huy hiệu ông mặt trời thì kết thúc tại đây" vertex="1">
+          <mxGeometry height="30" width="190" x="810" y="1860" as="geometry" />
+        </mxCell>
+        <mxCell id="kYomAxG4ceNgz12SR6oG-9" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Nếu đã gặp bé Bi chị Xuân và đã biết về huy hiệu mặt trời" vertex="1">
+          <mxGeometry height="30" width="190" x="820" y="2000" as="geometry" />
+        </mxCell>
+        <mxCell id="kYomAxG4ceNgz12SR6oG-21" edge="1" parent="1" source="kYomAxG4ceNgz12SR6oG-10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="kYomAxG4ceNgz12SR6oG-12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="kYomAxG4ceNgz12SR6oG-10" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="NVC: &quot;Dạ em là người quen của chị Xuân&quot;" vertex="1">
+          <mxGeometry height="60" width="120" x="990" y="2050" as="geometry" />
+        </mxCell>
+        <mxCell id="kYomAxG4ceNgz12SR6oG-22" edge="1" parent="1" source="kYomAxG4ceNgz12SR6oG-12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="kYomAxG4ceNgz12SR6oG-15">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="kYomAxG4ceNgz12SR6oG-12" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Anh Dũng: &quot;Sao cậu lại biết tên vợ tôi&quot;" vertex="1">
+          <mxGeometry height="60" width="120" x="1130" y="2050" as="geometry" />
+        </mxCell>
+        <mxCell id="kYomAxG4ceNgz12SR6oG-16" edge="1" parent="1" source="kYomAxG4ceNgz12SR6oG-15" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="5EZ7iq6Z25DWEWHpTEfx-3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="kYomAxG4ceNgz12SR6oG-17" edge="1" parent="1" source="kYomAxG4ceNgz12SR6oG-15" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="5EZ7iq6Z25DWEWHpTEfx-11">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="kYomAxG4ceNgz12SR6oG-15" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="NVC: &quot;Anh cứ nghe em nói trước đã&quot;" vertex="1">
+          <mxGeometry height="60" width="120" x="1270" y="2050" as="geometry" />
+        </mxCell>
+        <mxCell id="kYomAxG4ceNgz12SR6oG-27" edge="1" parent="1" source="kYomAxG4ceNgz12SR6oG-23" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="kYomAxG4ceNgz12SR6oG-26">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="kYomAxG4ceNgz12SR6oG-23" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Anh đi đi..." vertex="1">
+          <mxGeometry height="60" width="120" x="2065" y="1660" as="geometry" />
+        </mxCell>
+        <mxCell id="kYomAxG4ceNgz12SR6oG-29" edge="1" parent="1" source="kYomAxG4ceNgz12SR6oG-26" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="kYomAxG4ceNgz12SR6oG-28">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="kYomAxG4ceNgz12SR6oG-26" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="NVC: &quot;Thì anh cứ đi đi, hãy cứ xa em và đừng ngẫm nghĩ&quot;" vertex="1">
+          <mxGeometry height="60" width="120" x="2215" y="1660" as="geometry" />
+        </mxCell>
+        <mxCell id="kYomAxG4ceNgz12SR6oG-28" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="BAD END -&amp;gt; Cho đi và không khuyên gì -&amp;gt; cook" vertex="1">
+          <mxGeometry height="30" width="140" x="2380" y="1675" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

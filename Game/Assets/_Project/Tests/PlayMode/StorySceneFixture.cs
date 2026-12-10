@@ -82,6 +82,7 @@ namespace CongQuaExpress.Tests.PlayMode
             Npcs = Find<NpcMoverHost>();
             GameState = Find<GameStateHost>();
             Assert.That(Story.StoryState, Is.Not.Null, "StorySystemsHost built its systems");
+            Story.OpeningSystem?.Skip(); // DL-530: the opening system scene would hold the Cutscene mode
         }
 
         public override void TearDown()
@@ -206,33 +207,66 @@ namespace CongQuaExpress.Tests.PlayMode
             Seat seat = UnityEngine.Object.FindObjectsByType<Seat>(FindObjectsInactive.Exclude).FirstOrDefault(s => s.Id.ToString() == seatId);
             Assert.That(seat, Is.Not.Null, $"seat {seatId} in the scene");
             Collider2D collider = seat.GetComponent<Collider2D>();
-            yield return ClickWorld(collider != null ? (Vector2)collider.bounds.center : seat.AnchorPosition);
+            Vector2 world = collider != null ? (Vector2)collider.bounds.center : seat.AnchorPosition;
+            yield return HoldScreen(Camera.main.WorldToScreenPoint(world), HoldSeconds + 0.3f); // DL-529: hold on a seat to sit
         }
 
-        /// <summary>Holds A or D until the player stands within <paramref name="tolerance"/> of <paramref name="x"/>.</summary>
-        /// The key is held (like a player) and released as soon as the target is reached or passed; the time allowed grows with
+        /// <summary>Hold time for stand-up and seat holds (config).</summary>
+        protected float HoldSeconds => Player.HoldToStandSeconds;
+
+        /// <summary>Presses the left button at a screen point, keeps it held for <paramref name="seconds"/>, then releases.</summary>
+        protected IEnumerator HoldScreen(Vector2 screen, float seconds)
+        {
+            Set(Mouse.position, screen, queueEventOnly: true);
+            yield return Frames(2);
+            Press(Mouse.leftButton, queueEventOnly: true);
+            float end = Time.time + seconds;
+            while (Time.time < end)
+            {
+                yield return null;
+            }
+
+            Release(Mouse.leftButton, queueEventOnly: true);
+            yield return Frames(2);
+        }
+
+        /// <summary>Presses and holds the mouse on the protagonist until <paramref name="until"/> holds (DL-529 stand-up).</summary>
+        protected IEnumerator HoldOnPlayer(Func<bool> until, string what)
+        {
+            Collider2D body = Player.GetComponent<Collider2D>();
+            Set(Mouse.position, (Vector2)Camera.main.WorldToScreenPoint(body.bounds.center), queueEventOnly: true);
+            yield return Frames(2);
+            Press(Mouse.leftButton, queueEventOnly: true);
+            yield return WaitUntil(until, what, 10f);
+            Release(Mouse.leftButton, queueEventOnly: true);
+            yield return Frames(2);
+        }
+
+        /// <summary>
+        /// Holds the left button on empty floor beside the player (DL-529: the side of the player decides the direction) until
+        /// the player stands within <paramref name="tolerance"/> of <paramref name="x"/>. The time allowed grows with
         /// the distance (2 s per unit, at least <see cref="DefaultTimeout"/>) so a slower tuned walk speed does not fail the walk.
+        /// </summary>
         protected IEnumerator WalkTo(float x, float tolerance = 0.2f)
         {
             float distance = Mathf.Abs(Player.transform.position.x - x);
-            float end = Time.realtimeSinceStartup + Mathf.Max(DefaultTimeout, distance * 2f + 10f);
+            float end = Time.realtimeSinceStartup + Mathf.Max(DefaultTimeout, distance * 2f + 10f); // longer train (DL-553): 2 s per unit
+            Camera camera = Camera.main;
             while (Mathf.Abs(Player.transform.position.x - x) > tolerance)
             {
-                bool right = Player.transform.position.x < x;
-                KeyControl key = right ? Keyboard.dKey : Keyboard.aKey;
-                Press(key, queueEventOnly: true);
-                while (Mathf.Abs(Player.transform.position.x - x) > tolerance && (Player.transform.position.x < x) == right)
-                {
-                    yield return null;
-                    if (Time.realtimeSinceStartup > end)
-                    {
-                        Release(key, queueEventOnly: true);
-                        Assert.Fail($"Player could not walk to x {x} (at {Player.transform.position.x})");
-                    }
-                }
-
-                Release(key, queueEventOnly: true);
+                float direction = Player.transform.position.x < x ? 1f : -1f;
+                Vector2 screen = camera.WorldToScreenPoint(Player.transform.position);
+                screen.x = Mathf.Clamp(screen.x + direction * 60f, 1f, Screen.width - 1f);
+                screen.y = Mathf.Clamp(screen.y - 20f, 1f, Screen.height - 1f); // just below the feet: no NPC, seat or UI there
+                Set(Mouse.position, screen, queueEventOnly: true);
+                Press(Mouse.leftButton, queueEventOnly: true);
                 yield return null;
+                Release(Mouse.leftButton, queueEventOnly: true);
+                yield return null;
+                if (Time.realtimeSinceStartup > end)
+                {
+                    Assert.Fail($"Player could not walk to x {x} (at {Player.transform.position.x})");
+                }
             }
         }
 

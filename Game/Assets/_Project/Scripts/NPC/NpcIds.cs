@@ -46,6 +46,14 @@ namespace CongQuaExpress.NPC
         /// <summary>Day 3: the kid playing a sword game on his phone (user 2026-11-30, DL-527; ID PROPOSED).</summary>
         public const string GamerKid = "NPC_GAMER_KID";
 
+        /// <summary>
+        /// Day 3 greyboxes of Tân (sits beside Thiên Bảo) and Chú Chương (walks in for the arrest and leads the thieves away), user
+        /// 2026-12-05. Separate from the day 1 NPCs so Tân's day 1 phone call and click dialogues do not show on day 3. IDs PROPOSED.
+        /// </summary>
+        public const string D3Tan = "NPC_D3_TAN";
+
+        public const string D3Chuong = "NPC_D3_CHUONG";
+
         /// <summary>The six Day 3 NPCs, in the user's list order.</summary>
         public static readonly string[] Day3 = { GiaHuy, ThienBao, ThienAn, ChiXuan, BeBi, AnhDung };
 

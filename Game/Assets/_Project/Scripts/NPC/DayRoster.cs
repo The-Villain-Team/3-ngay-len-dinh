@@ -24,15 +24,18 @@ namespace CongQuaExpress.NPC
 
         private static readonly string[] Day3Visible =
         {
-            NpcIds.GiaHuy, NpcIds.ThienBao, NpcIds.ThienAn, NpcIds.ChiXuan, NpcIds.BeBi, NpcIds.AnhDung, NpcIds.GamerKid, NpcIds.AnhDuong,
+            NpcIds.ThienBao, NpcIds.D3Tan, NpcIds.ThienAn, NpcIds.AnhDung, NpcIds.GamerKid, NpcIds.AnhDuong,
         };
+
+        /// <summary>Day 3 seat requesters (DL-528): Gia Huy, then Chị Xuân with Bé Bi; their events bring them in.</summary>
+        public static readonly string[] Day3Requesters = { NpcIds.GiaHuy, NpcIds.ChiXuan, NpcIds.BeBi };
 
         private static readonly string[] Day4Visible = { NpcIds.AnhDuong };
 
         /// <summary>Day 2 seat requesters, in the order they come (user 2026-11-28): Cô Hạnh first, then Nguyên, Chú Bảy, Cô Lan.</summary>
         public static readonly string[] Day2Requesters = { NpcIds.CoHanh, NpcIds.Nguyen, NpcIds.ChuBay, NpcIds.CoLan };
 
-        private static readonly string[] EventOnly = { NpcIds.Bao, NpcIds.Quan, NpcIds.Worker };
+        private static readonly string[] EventOnly = { NpcIds.Bao, NpcIds.Quan, NpcIds.Worker, NpcIds.D3Chuong };
 
         private static readonly HashSet<string> ManagedSet = BuildManaged();
 
@@ -68,7 +71,7 @@ namespace CongQuaExpress.NPC
         private static HashSet<string> BuildManaged()
         {
             var set = new HashSet<string>();
-            foreach (string[] list in new[] { Day1Visible, Day2Visible, Day3Visible, Day4Visible, Day2Requesters, EventOnly })
+            foreach (string[] list in new[] { Day1Visible, Day2Visible, Day3Visible, Day4Visible, Day2Requesters, Day3Requesters, EventOnly })
             {
                 set.UnionWith(list);
             }

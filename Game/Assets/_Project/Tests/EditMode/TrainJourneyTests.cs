@@ -25,12 +25,12 @@ namespace CongQuaExpress.Tests.EditMode
         }
 
         [Test]
-        public void StartsAtBenThanh_WithTheFourteenGddStations()
+        public void StartsAtThaoDien_WithTheNineStations()
         {
             Assert.That(_journey.CurrentStationIndex, Is.Zero);
-            Assert.That(_journey.CurrentStationName, Is.EqualTo("Bến Thành"));
-            Assert.That(TrainJourney.Day1Stations.Count, Is.EqualTo(14));
-            Assert.That(_journey.GetStationName(6), Is.EqualTo("An Phú"));
+            Assert.That(_journey.CurrentStationName, Is.EqualTo("Thảo Điền"));
+            Assert.That(TrainJourney.Day1Stations.Count, Is.EqualTo(9));
+            Assert.That(_journey.GetStationName(1), Is.EqualTo("An Phú"));
             Assert.That(_journey.GetStationName(_journey.FinalStationIndex), Is.EqualTo("Bến xe Suối Tiên"));
             Assert.That(_journey.StationsSpent, Is.Zero);
         }
@@ -84,11 +84,11 @@ namespace CongQuaExpress.Tests.EditMode
         {
             _journey.Spend(20, "far too much");
 
-            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(13));
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(8));
             Assert.That(_journey.IsAtFinalStation, Is.True);
-            Assert.That(_arrivals.Count, Is.EqualTo(13));
+            Assert.That(_arrivals.Count, Is.EqualTo(8));
             Assert.That(_journey.Spend(1, "after the end"), Is.EqualTo(JourneySpendResult.AtFinalStation));
-            Assert.That(_arrivals.Count, Is.EqualTo(13));
+            Assert.That(_arrivals.Count, Is.EqualTo(8));
         }
 
         [Test]

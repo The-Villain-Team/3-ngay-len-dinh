@@ -36,6 +36,6 @@ namespace CongQuaExpress.Systems
         public static string Title(int day) => "Ngày " + day;
 
         /// <summary>Small text under the title (PROPOSED wording).</summary>
-        public static string Subtitle(int day) => day == SecretDay ? "Một ngày không có trong lịch trình" : "Tuyến Metro số 1 · Bến Thành → Suối Tiên";
+        public static string Subtitle(int day) => day == SecretDay ? "Một ngày không có trong lịch trình" : "Tuyến Metro số 1 · Thảo Điền → Suối Tiên";
     }
 }
