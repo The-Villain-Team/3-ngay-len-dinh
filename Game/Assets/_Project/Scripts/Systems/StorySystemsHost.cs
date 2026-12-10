@@ -144,6 +144,14 @@ namespace CongQuaExpress.Systems
         /// <summary>The opening "Hệ thống Tích Đức" scene (DL-530); null unless it was started this run (day 1, no day change).</summary>
         public OpeningSystemFlow OpeningSystem { get; private set; }
 
+        /// <summary>The Investigate skill unlock (user 2026-12-10): locked on day 1 until the system window after Báo's first line.</summary>
+        public InvestigateUnlock InvestigateUnlock { get; private set; }
+
+        /// <summary>DL-559: the "Hệ thống" guide window the first time the Investigate screen opens on day 1.</summary>
+        public InvestigateGuide InvestigateGuide { get; private set; }
+
+        private SystemWindowView _systemWindow;
+
         /// <summary>Merit a day needs for the reward result (configuration, 7).</summary>
         public int RewardThreshold => _tuning.Merit.RewardThreshold;
 
@@ -254,11 +262,22 @@ namespace CongQuaExpress.Systems
 
             if (OpeningSystem == null)
             {
-                TMP_Text any = FindAnyObjectByType<TMP_Text>(FindObjectsInactive.Include);
-                OpeningSystem = new OpeningSystemFlow(_gameStateHost.GameState, SystemWindowView.Create(transform, any != null ? any.font : null));
+                OpeningSystem = new OpeningSystemFlow(_gameStateHost.GameState, SystemWindow());
             }
 
             return OpeningSystem.Start();
+        }
+
+        /// <summary>The one "Hệ thống Tích Đức" window view, shared by the opening scene and the Investigate unlock.</summary>
+        private SystemWindowView SystemWindow()
+        {
+            if (_systemWindow == null)
+            {
+                TMP_Text any = FindAnyObjectByType<TMP_Text>(FindObjectsInactive.Include);
+                _systemWindow = SystemWindowView.Create(transform, any != null ? any.font : null);
+            }
+
+            return _systemWindow;
         }
 
         /// <summary>
@@ -591,6 +610,22 @@ namespace CongQuaExpress.Systems
             if (GirlSeatChange != null) { GirlSeatChange.StartAllowed = IsDayOne; }
             if (WorkerEvent != null) { WorkerEvent.StartAllowed = IsDayOne; }
 
+            // Investigate unlock (user 2026-12-10): on day 1 the Investigate choices stay hidden until the system window that follows
+            // Báo's first line. Unlocked anyway from day 2, in scenes without Báo, and once Báo's event is over.
+            InvestigateUnlock = new InvestigateUnlock(_gameStateHost.GameState, SystemWindow(), InvestigateBudget.Limit,
+                () => CurrentDay >= 2 || BaoEvent == null || BaoEvent.State == EventRunState.Done, Investigate);
+            Runner.ChoiceFilter = InvestigateUnlock.IsChoiceAvailable;
+            if (_dialogueView != null) { _dialogueView.InvestigateHintWanted = () => InvestigateUnlock.HintWanted; } // DL-558
+            if (BaoEvent != null) { BaoEvent.AfterIntro = InvestigateUnlock.TryPlay; }
+
+            // DL-559: the system window explains the Investigate screen (first time, day 1) instead of the Focus View banner.
+            InvestigateGuide = new InvestigateGuide(_gameStateHost.GameState, SystemWindow(), Investigate, IsDayOne);
+            if (_focusView != null)
+            {
+                _focusView.ShowTutorialBanner = false;
+                _focusView.InputBlocked = () => InvestigateGuide.IsPlaying;
+            }
+
             _built = true;
             DayEnd = new DayEndFlow(Journey, _gameStateHost.GameState, ShowDayEndSummary, FinishDay);
             ApplyDayRoster();
@@ -773,6 +808,7 @@ namespace CongQuaExpress.Systems
             }
 
             Director.Tick();
+            InvestigateGuide?.Tick(Time.deltaTime);
             BaoEvent?.Tick(Time.deltaTime);
             QuanEvent?.Tick(Time.deltaTime);
             GirlSeatChange?.Tick(Time.deltaTime);
@@ -832,6 +868,8 @@ namespace CongQuaExpress.Systems
             ClockMinigame?.Dispose();
             GamerKid?.Dispose();
             OpeningSystem?.Dispose();
+            InvestigateUnlock?.Dispose();
+            InvestigateGuide?.Dispose();
             DayEnd?.Dispose();
             DaySummaryWindow?.Dispose();
             KhangScam?.Dispose();

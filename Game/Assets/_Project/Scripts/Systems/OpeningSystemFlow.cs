@@ -21,6 +21,9 @@ namespace CongQuaExpress.Systems
 
         /// <summary>The system window collapses; continues by itself.</summary>
         CloseWindow,
+
+        /// <summary>One short "Ting!" (about 0.4 s); as the first step it also skips the start delay (Investigate unlock, user 2026-12-10).</summary>
+        QuickChime,
     }
 
     /// <summary>One beat of the opening scene.</summary>

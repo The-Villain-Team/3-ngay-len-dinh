@@ -80,6 +80,11 @@ clickability at runtime (Quân during the girl's listen step).
 `Interaction/InvestigateSession`: `Start(npc)`, `BeginHold(spotId)`, `CancelHold()`, `Exit()`, `Tick(dt)`, `IsActive`;
 events `Started`, `SpotCompleted`, `Exited(npc)`. Spots: `Data/Investigate/<NPC>.json` (`npcId`, `spots[]`: `id`, `region`,
 `clue`, `info`, `thought`, `effects`). Daily budget shared by all NPCs: `InvestigateBudget` (5/day, DL-503; value in `InvestigateConfig.asset`). UI: `UI/FocusView`, `UI/InvestigateStage`.
+Unlock (DL-557): `Systems/InvestigateUnlock` (host `InvestigateUnlock`) hides every `OPEN_INVESTIGATE` choice through `DialogueRunner.ChoiceFilter` until the
+system window after `D1_BAO_INTRO` has played (`BaoEventFlow.AfterIntro`, step `SkillUnlock`); day 2+, no Báo, or Báo Done = unlocked. Text: `InvestigateUnlock.Script` (first step `QuickChime` = no start delay).
+Hint (DL-558): `DialogueBoxView.InvestigateHintWanted` (host: `InvestigateUnlock.HintWanted`, true after the window until the first `Investigate.Started`) adds a ring + label to the icon; `IsInvestigateHintShowing` for tests.
+Guide (DL-559): `Systems/InvestigateGuide` (host `InvestigateGuide`, ticked in `Update`) opens the system window 0.35 s after the first `Investigate.Started` on day 1; the host sets `FocusView.ShowTutorialBanner = false` and `FocusView.InputBlocked`. PlayMode fixture sets `InvestigateGuide.Enabled = false` (the Báo unlock test turns it on).
+PlayMode: `AdvanceUntilChoice` skips the window; tests without Báo unlock with `TryPlay(null)` + `Skip()`.
 
 ## Seats
 `Train/SeatRegistry` (via `_seatSystem.Registry`). Seat IDs `T<car>-<nn>` (e.g. `T1-03`); `Seats` (ordered), `GetState`

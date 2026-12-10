@@ -29,6 +29,9 @@ namespace CongQuaExpress.UI
         /// <summary>Choice text shown as the Investigate icon (DL-501 / DL-505).</summary>
         public const string InvestigateChoiceText = "Investigate";
 
+        /// <summary>Tutorial label beside the Investigate icon (DL-558, PROPOSED wording).</summary>
+        public const string InvestigateHintText = "Bấm vào đây\nđể Investigate";
+
         [SerializeField] private GameObject _root;
         [SerializeField] private Button _advanceArea;
         [SerializeField] private TMP_Text _speaker;
@@ -55,6 +58,10 @@ namespace CongQuaExpress.UI
         private readonly List<Button> _choiceButtons = new List<Button>();
         private RectTransform _iconSlot;
         private static Sprite _magnifier;
+        private static Sprite _hintRingSprite;
+        private RectTransform _hintRing;
+        private TMP_Text _hintLabel;
+        private RectTransform _hintBox;
         private bool _acceptsAdvance;
         private int _shownFrame = -1;
 
@@ -71,6 +78,15 @@ namespace CongQuaExpress.UI
         public string BodyText => _text != null ? _text.text : string.Empty;
 
         public int ChoiceCount => _choiceButtons.Count;
+
+        /// <summary>
+        /// Set by the story host (DL-558): true while the Investigate icon should carry the tutorial hint (a pulsing ring and
+        /// <see cref="InvestigateHintText"/>). Read each time choices are shown. Null = never.
+        /// </summary>
+        public Func<bool> InvestigateHintWanted { get; set; }
+
+        /// <summary>True while the tutorial hint is on the Investigate icon (tests).</summary>
+        public bool IsInvestigateHintShowing => _hintRing != null && _hintRing.gameObject.activeInHierarchy;
 
         public void ShowLine(string speaker, string text)
         {
@@ -104,6 +120,10 @@ namespace CongQuaExpress.UI
                 if (icon)
                 {
                     MakeIcon(button, label);
+                    if (InvestigateHintWanted != null && InvestigateHintWanted())
+                    {
+                        AddHint(button, label);
+                    }
                 }
 
                 button.onClick.AddListener(() => ChoiceSelected?.Invoke(index));
@@ -210,6 +230,115 @@ namespace CongQuaExpress.UI
             image.color = _investigateGlyph != null ? Color.white : label.color;
         }
 
+        /// <summary>DL-558: a pulsing ring over the icon and a label above it ("click here"); destroyed with the button.</summary>
+        private void AddHint(Button button, TMP_Text template)
+        {
+            var rect = (RectTransform)button.transform;
+            var ringGo = new GameObject("HintRing", typeof(RectTransform), typeof(Image));
+            ringGo.layer = button.gameObject.layer;
+            _hintRing = (RectTransform)ringGo.transform;
+            _hintRing.SetParent(rect, false);
+            _hintRing.anchorMin = _hintRing.anchorMax = new Vector2(0.5f, 0.5f);
+            _hintRing.sizeDelta = new Vector2(_investigateIconSize + 36f, _investigateIconSize + 36f);
+            Image ring = ringGo.GetComponent<Image>();
+            ring.sprite = HintRing();
+            ring.raycastTarget = false;
+            ring.color = HintColor;
+
+            // Above the icon, right-aligned (clear of the choice list): a dark plate, then the label on top of it. No TMP outline from
+            // code: it would edit the shared font material.
+            var boxGo = new GameObject("Hint", typeof(RectTransform));
+            boxGo.layer = button.gameObject.layer;
+            _hintBox = (RectTransform)boxGo.transform;
+            _hintBox.SetParent(rect, false);
+            _hintBox.anchorMin = _hintBox.anchorMax = new Vector2(1f, 1f);
+            _hintBox.pivot = new Vector2(1f, 0f);
+            _hintBox.anchoredPosition = new Vector2(HintLabelX, HintLabelY);
+
+            var backGo = new GameObject("HintBack", typeof(RectTransform), typeof(Image));
+            backGo.layer = button.gameObject.layer;
+            var backRect = (RectTransform)backGo.transform;
+            backRect.SetParent(_hintBox, false);
+            backRect.anchorMin = Vector2.zero;
+            backRect.anchorMax = Vector2.one;
+            backRect.offsetMin = backRect.offsetMax = Vector2.zero;
+            Image back = backGo.GetComponent<Image>();
+            back.color = new Color(0.05f, 0.07f, 0.12f, 0.85f);
+            back.raycastTarget = false;
+
+            var labelGo = new GameObject("HintLabel", typeof(RectTransform));
+            labelGo.layer = button.gameObject.layer;
+            var labelRect = (RectTransform)labelGo.transform;
+            labelRect.SetParent(_hintBox, false);
+            labelRect.anchorMin = Vector2.zero;
+            labelRect.anchorMax = Vector2.one;
+            labelRect.offsetMin = new Vector2(14f, 6f);
+            labelRect.offsetMax = new Vector2(-14f, -6f);
+            _hintLabel = labelGo.AddComponent<TextMeshProUGUI>();
+            _hintLabel.font = template.font;
+            UiText.ShowLiterally(_hintLabel);
+            _hintLabel.text = InvestigateHintText;
+            _hintLabel.fontSize = 34f;
+            _hintLabel.fontStyle = FontStyles.Bold;
+            _hintLabel.alignment = TextAlignmentOptions.Center;
+            _hintLabel.color = HintColor;
+            _hintLabel.raycastTarget = false;
+            _hintLabel.textWrappingMode = TextWrappingModes.NoWrap;
+            Vector2 size = _hintLabel.GetPreferredValues(InvestigateHintText);
+            _hintBox.sizeDelta = new Vector2(size.x + 28f, size.y + 12f);
+        }
+
+        private static readonly Color HintColor = new Color(1f, 0.86f, 0.25f);
+        private const float HintLabelX = 8f;
+        private const float HintLabelY = 22f;
+
+        private void Update()
+        {
+            if (_hintRing == null)
+            {
+                return;
+            }
+
+            float wave = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 6f);
+            float scale = 1f + 0.18f * wave;
+            _hintRing.localScale = new Vector3(scale, scale, 1f);
+            var ring = _hintRing.GetComponent<Image>();
+            ring.color = new Color(HintColor.r, HintColor.g, HintColor.b, 1f - 0.6f * wave);
+            if (_hintLabel != null && _hintBox != null)
+            {
+                _hintLabel.alpha = 0.65f + 0.35f * wave;
+                _hintBox.anchoredPosition = new Vector2(HintLabelX, HintLabelY + 8f * wave);
+            }
+        }
+
+        /// <summary>Placeholder ring for the hint, drawn once in code.</summary>
+        private static Sprite HintRing()
+        {
+            if (_hintRingSprite != null)
+            {
+                return _hintRingSprite;
+            }
+
+            const int size = 64;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false) { name = "InvestigateHintRing", hideFlags = HideFlags.DontSave };
+            var pixels = new Color32[size * size];
+            var center = new Vector2(size * 0.5f, size * 0.5f);
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float d = Mathf.Abs(Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), center) - 28f) - 2.5f;
+                    pixels[y * size + x] = new Color32(255, 255, 255, (byte)(Mathf.Clamp01(0.5f - d) * 255f));
+                }
+            }
+
+            texture.SetPixels32(pixels);
+            texture.Apply(false, true);
+            _hintRingSprite = Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f));
+            _hintRingSprite.hideFlags = HideFlags.DontSave;
+            return _hintRingSprite;
+        }
+
         /// <summary>Placeholder magnifier (ring + handle), drawn once in code until the art exists.</summary>
         private static Sprite Magnifier()
         {
@@ -313,6 +442,9 @@ namespace CongQuaExpress.UI
             }
 
             _choiceButtons.Clear();
+            _hintRing = null; // destroyed with its button
+            _hintLabel = null;
+            _hintBox = null;
         }
     }
 }

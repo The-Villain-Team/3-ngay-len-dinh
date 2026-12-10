@@ -49,6 +49,8 @@ namespace CongQuaExpress.UI
         private int _lastTick;
         private TMP_Text _typing;
         private bool _windowOpen;
+        private bool _quickChime;
+        private float _startDelay = StartDelay;
         private Stage _stage;
 
         private enum Stage
@@ -93,6 +95,7 @@ namespace CongQuaExpress.UI
             _finished = finished;
             _index = -1;
             _windowOpen = false;
+            _startDelay = _steps.Count > 0 && _steps[0].Kind == OpeningSystemStepKind.QuickChime ? 0f : StartDelay;
             gameObject.SetActive(true);
             _window.gameObject.SetActive(false);
             _thoughtRoot.SetActive(false);
@@ -154,7 +157,7 @@ namespace CongQuaExpress.UI
             switch (_stage)
             {
                 case Stage.Delay:
-                    if (_time >= StartDelay)
+                    if (_time >= _startDelay)
                     {
                         NextStep();
                     }
@@ -215,6 +218,8 @@ namespace CongQuaExpress.UI
             switch (step.Kind)
             {
                 case OpeningSystemStepKind.Chime:
+                case OpeningSystemStepKind.QuickChime:
+                    _quickChime = step.Kind == OpeningSystemStepKind.QuickChime;
                     Enter(Stage.Chime);
                     break;
                 case OpeningSystemStepKind.Thought:
@@ -262,8 +267,9 @@ namespace CongQuaExpress.UI
 
         private void UpdateChime()
         {
-            // "Ting!" at 0.0 s and 0.45 s, then on after 1.5 s.
-            for (int i = 0; i < _tings.Count; i++)
+            // "Ting!" at 0.0 s and 0.45 s, then on after 1.5 s; a quick chime: one "Ting!", on after 0.4 s.
+            int tings = _quickChime ? Mathf.Min(1, _tings.Count) : _tings.Count;
+            for (int i = 0; i < tings; i++)
             {
                 float at = i * 0.45f;
                 if (_time >= at && !_tings[i].gameObject.activeSelf)
@@ -274,7 +280,7 @@ namespace CongQuaExpress.UI
                 }
             }
 
-            if (_time >= 1.5f)
+            if (_time >= (_quickChime ? 0.4f : 1.5f))
             {
                 NextStep();
             }

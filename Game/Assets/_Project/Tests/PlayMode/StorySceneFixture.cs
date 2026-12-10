@@ -83,6 +83,10 @@ namespace CongQuaExpress.Tests.PlayMode
             GameState = Find<GameStateHost>();
             Assert.That(Story.StoryState, Is.Not.Null, "StorySystemsHost built its systems");
             Story.OpeningSystem?.Skip(); // DL-530: the opening system scene would hold the Cutscene mode
+            if (Story.InvestigateGuide != null)
+            {
+                Story.InvestigateGuide.Enabled = false; // DL-559: its window would block the Focus View; tested on its own
+            }
         }
 
         public override void TearDown()
@@ -278,8 +282,11 @@ namespace CongQuaExpress.Tests.PlayMode
         protected IEnumerator AdvanceUntilChoice(string choice, float timeoutSeconds = DefaultTimeout)
         {
             float end = Time.realtimeSinceStartup + timeoutSeconds;
+            bool skippedWindow = false;
             while (!(Dialogue.IsShowing && Choices.Contains(choice)))
             {
+                // The Investigate unlock window after Báo's first line (user 2026-12-10).
+                skippedWindow |= Story.InvestigateUnlock != null && Story.InvestigateUnlock.Skip();
                 if (Time.realtimeSinceStartup > end)
                 {
                     Assert.Fail($"Timed out waiting for the choice '{choice}' (shown: [{string.Join(" | ", Choices)}], line: '{Dialogue.BodyText}')");
@@ -293,6 +300,11 @@ namespace CongQuaExpress.Tests.PlayMode
                 {
                     yield return null;
                 }
+            }
+
+            if (skippedWindow)
+            {
+                yield return Frames(2); // the choices appeared in the same frame: let the layout place the buttons before a click
             }
         }
 

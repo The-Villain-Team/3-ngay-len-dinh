@@ -153,6 +153,12 @@ namespace CongQuaExpress.Systems
 
         private bool DayAllows() => StartAllowed == null || StartAllowed();
 
+        /// <summary>
+        /// Set by the host (user 2026-12-10): called when the intro ends; returns true when it started something (the Investigate unlock
+        /// window) that calls the given action once it ends, so the request waits for it. Null or false = the request starts at once.
+        /// </summary>
+        public Func<Action, bool> AfterIntro { get; set; }
+
         private bool CanStart() => DayAllows() &&
             _seats.TryGetPlayerSeat(out _) && _player.CurrentSeat.HasValue && _gameState.CurrentMode == GameMode.Gameplay
             && !_gameState.InputLock.IsLocked && !_runner.IsRunning && !_investigate.IsActive
@@ -224,11 +230,24 @@ namespace CongQuaExpress.Systems
 
             if (args.Dialogue == IntroDialogue)
             {
-                _nextDialogue = RequestDialogue;
+                Step = BaoEventStep.SkillUnlock;
+                if (AfterIntro == null || !AfterIntro(OnAfterIntroDone))
+                {
+                    OnAfterIntroDone();
+                }
             }
             else
             {
                 Step = BaoEventStep.AfterChoice; // the recorded command runs on the director's next Tick
+            }
+        }
+
+        private void OnAfterIntroDone()
+        {
+            if (Step == BaoEventStep.SkillUnlock) // not after a recovery
+            {
+                Step = BaoEventStep.Intro;
+                _nextDialogue = RequestDialogue;
             }
         }
 

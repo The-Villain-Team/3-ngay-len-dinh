@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using CongQuaExpress.Core;
@@ -73,6 +74,18 @@ namespace CongQuaExpress.UI
         private string _hoveredSpotId;
 
         public bool IsShowing => _root != null && _root.activeSelf;
+
+        /// <summary>
+        /// DL-559: the first-use tutorial banner (GDD §8.1). The story host turns it off: the "Hệ thống" guide window
+        /// (<c>Systems/InvestigateGuide</c>) explains Investigate instead, because the banner covered the character.
+        /// </summary>
+        public bool ShowTutorialBanner { get; set; } = true;
+
+        /// <summary>
+        /// DL-559: set by the story host; while it returns true (a system window is over the Focus View) the view ignores the pointer
+        /// and ESC. Null = never blocked.
+        /// </summary>
+        public Func<bool> InputBlocked { get; set; }
 
         public bool IsTutorialShowing => _tutorialBanner != null && _tutorialBanner.activeSelf;
 
@@ -331,7 +344,7 @@ namespace CongQuaExpress.UI
 
         private void Update()
         {
-            if (_session == null || !_session.IsActive)
+            if (_session == null || !_session.IsActive || (InputBlocked != null && InputBlocked()))
             {
                 return;
             }
@@ -417,7 +430,7 @@ namespace CongQuaExpress.UI
             }
 
             _infoPanel.SetActive(false);
-            _tutorialBanner.SetActive(!_tutorialUsed);
+            _tutorialBanner.SetActive(ShowTutorialBanner && !_tutorialUsed);
             _tutorialUsed = true;
             foreach (string spotId in _session.SpotIds)
             {

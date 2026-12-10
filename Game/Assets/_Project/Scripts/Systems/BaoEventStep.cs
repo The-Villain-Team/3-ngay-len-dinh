@@ -17,5 +17,7 @@ namespace CongQuaExpress.Systems
         TransferWalk = 7,
         Leaving = 8,
         Done = 9,
+        /// <summary>After the intro: the "Hệ thống" window unlocks Investigate (user 2026-12-10); the request follows when it ends.</summary>
+        SkillUnlock = 10,
     }
 }
