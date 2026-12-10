@@ -2,7 +2,6 @@ using System;
 using CongQuaExpress.Core;
 using CongQuaExpress.Train;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace CongQuaExpress.Player
 {
@@ -10,14 +9,15 @@ namespace CongQuaExpress.Player
     /// The protagonist (P1-12 movement and collision, P1-13 state and hold-to-stand, P1-14 sit/stand on seats), implementing
     /// <see cref="IPlayer"/>.
     /// <list type="bullet">
-    /// <item>A/D (Left/Right) move horizontally only, while standing (DL-202, DL-203). No depth movement, so no diagonal.
+    /// <item>Mouse only (DL-529): input comes from <see cref="SetPointerInput"/>, fed by <c>PointerPicker</c> (hold on empty space =
+    /// walk toward that screen half, hold on the seated player = stand, hold on a seat = sit). No keyboard movement.</item>
+    /// <item>Moves horizontally only, while standing (DL-202, DL-203). No depth movement, so no diagonal.
     /// Speed = config speed (stamina removed, DL-505). A kinematic body casts against layer <c>World</c> (end walls), so the
     /// player cannot pass through the train ends; the floor height is fixed (TA-07 recommendation).</item>
-    /// <item>W (Up) held for the configured threshold while seated starts the stand-up (DL-203, DL-407); the StandingUp lock is
+    /// <item>The stand hold kept for the configured threshold while seated starts the stand-up (DL-203, DL-407); the StandingUp lock is
     /// held for the stand-up duration; on completion the player calls <c>ISeatSystem.Release</c>, which is the
     /// "stand-up completed" signal (SHARED_INTERFACES §1). Player never writes occupancy itself (DL-110).</item>
-    /// <item>S (Down) asks the Seat System for the free seat in front (rule BASELINE FOR TESTING, DL-463); a click on a free seat comes
-    /// through <see cref="TrySit"/>. On acceptance the player snaps to the Seat Anchor and becomes Sitting.</item>
+    /// <item>A completed hold on a free seat comes through <see cref="RequestSit"/> / <see cref="TrySit"/>. On acceptance the player snaps to the Seat Anchor and becomes Sitting.</item>
     /// <item>All gameplay input is ignored while <c>IInputLock.IsLocked</c>. Dialogue / Focus View do not touch the pose, so a
     /// seated player is still on the same seat afterwards (P1-14).</item>
     /// </list>
@@ -32,11 +32,6 @@ namespace CongQuaExpress.Player
         [SerializeField] private SeatSystemHost _seatSystem;
         [SerializeField] private TuningConfig _tuning;
 
-        [Header("Input (DL-409)")]
-        [SerializeField] private InputActionReference _move;
-        [SerializeField] private InputActionReference _stand;
-        [SerializeField] private InputActionReference _sit;
-
         [Header("Greybox pose (presentation only)")]
         [SerializeField] private Transform _body;
         [SerializeField] private SpriteRenderer _bodySprite;
@@ -49,6 +44,9 @@ namespace CongQuaExpress.Player
         private PlayerPoseMachine _machine;
         private InputLockHandle _standingUpLock;
         private ISeatSystem _seats;
+        private int _pointerAxis;
+        private bool _pointerStandHeld;
+        private float? _scriptedTargetX;
 
         public SeatId? CurrentSeat { get; private set; }
 
@@ -73,12 +71,38 @@ namespace CongQuaExpress.Player
         }
 
         /// <summary>
-        /// Optional hook for player-initiated sit requests (S key, seat click): returns true when it takes the request over, for example
+        /// Optional hook for player-initiated sit requests (seat hold): returns true when it takes the request over, for example
         /// to ask for confirmation first (seat change, DL-492). Direct <see cref="TrySit"/> calls are not affected.
         /// </summary>
         public Func<SeatId, bool> SitConfirmation { get; set; }
 
         private PlayerConfig PlayerTuning => _tuning != null ? _tuning.Player : null;
+
+        /// <summary>Hold duration for stand-up and for the seat hold (config <c>HoldToStandSeconds</c>, DL-529).</summary>
+        public float HoldToStandSeconds => PlayerTuning != null ? PlayerTuning.HoldToStandSeconds.Value : 0f;
+
+        /// <summary>
+        /// Mouse-only input for this and following frames (DL-529): walk axis (-1, 0, 1) and whether the stand-up hold is held.
+        /// Kept until set again; <c>PointerPicker</c> sets it every frame and clears it when disabled.
+        /// </summary>
+        public void SetPointerInput(int moveAxis, bool standHeld)
+        {
+            _pointerAxis = moveAxis;
+            _pointerStandHeld = standHeld;
+        }
+
+        /// <summary>
+        /// Scripted walk (story steps, e.g. stepping aside after giving the seat, user 2026-12-07): while standing, the player walks to
+        /// <paramref name="x"/> at the normal speed, also during a dialogue or cutscene, and stops there or at a wall. Pointer walking or
+        /// sitting down cancels it.
+        /// </summary>
+        public void WalkToX(float x)
+        {
+            _scriptedTargetX = x;
+        }
+
+        /// <summary>True while a <see cref="WalkToX"/> walk is under way.</summary>
+        public bool IsScriptedWalking => _scriptedTargetX.HasValue;
 
         public void RequestStandUp()
         {
@@ -89,7 +113,7 @@ namespace CongQuaExpress.Player
         }
 
         /// <summary>
-        /// Sit on <paramref name="seat"/> through the Seat System (S key or seat click). Only while standing and not locked.
+        /// Sit on <paramref name="seat"/> through the Seat System (seat hold). Only while standing and not locked.
         /// The Seat System decides; the player only follows its result.
         /// </summary>
         public SeatRequestResult TrySit(SeatId seat)
@@ -119,7 +143,7 @@ namespace CongQuaExpress.Player
         }
 
         /// <summary>
-        /// A player-initiated sit (S key or seat click). If the player could sit on that Free seat now and <see cref="SitConfirmation"/>
+        /// A player-initiated sit (seat hold). If the player could sit on that Free seat now and <see cref="SitConfirmation"/>
         /// takes the request over, returns null (the player is still standing; the hook decides later). Otherwise the same as
         /// <see cref="TrySit"/>.
         /// </summary>
@@ -168,13 +192,6 @@ namespace CongQuaExpress.Player
             }
         }
 
-        private void OnEnable()
-        {
-            Enable(_move);
-            Enable(_stand);
-            Enable(_sit);
-        }
-
         private void OnDisable()
         {
             if (_gameStateHost != null)
@@ -201,11 +218,7 @@ namespace CongQuaExpress.Player
             }
 
             bool lockedByOthers = IsLockedByOthers();
-            float axis = _move != null ? _move.action.ReadValue<float>() : 0f;
-            bool standHeld = _stand != null && _stand.action.IsPressed();
-            bool sitPressed = _sit != null && _sit.action.WasPressedThisFrame();
-
-            PlayerPoseStep step = _machine.Tick(Time.deltaTime, axis, standHeld, sitPressed, lockedByOthers,
+            PlayerPoseStep step = _machine.Tick(Time.deltaTime, _pointerAxis, _pointerStandHeld, false, lockedByOthers,
                 PlayerTuning.HoldToStandSeconds.Value, PlayerTuning.StandUpSeconds.Value);
 
             if (step.StandUpStarted)
@@ -218,21 +231,51 @@ namespace CongQuaExpress.Player
                 CompleteStandUp();
             }
 
-            if (step.SitRequested && _seatSystem.TryFindFreeSeatNear(transform.position.x, PlayerTuning.SitReach.Value, out SeatId seat))
-            {
-                RequestSit(seat);
-            }
-
             if (step.MoveAxis != 0)
             {
+                _scriptedTargetX = null; // the player's own walking takes over
                 float speed = PlayerTuning.MoveSpeed.Value;
                 if (!MoveHorizontally(step.MoveAxis * speed * Time.deltaTime))
                 {
                     _machine.NotifyBlocked();
                 }
             }
+            else
+            {
+                TickScriptedWalk(Time.deltaTime);
+            }
 
             ApplyPoseVisual();
+        }
+
+        private void TickScriptedWalk(float deltaTime)
+        {
+            if (!_scriptedTargetX.HasValue)
+            {
+                return;
+            }
+
+            if (Pose == PlayerPose.Sitting || CurrentSeat.HasValue)
+            {
+                if (Pose == PlayerPose.Sitting)
+                {
+                    _scriptedTargetX = null; // sat down again: nothing to walk
+                }
+
+                return; // still standing up: walk once standing
+            }
+
+            if (Pose != PlayerPose.Standing)
+            {
+                return;
+            }
+
+            float remaining = _scriptedTargetX.Value - _rigidbody.position.x;
+            float stepLength = Mathf.Min(Mathf.Abs(remaining), PlayerTuning.MoveSpeed.Value * deltaTime);
+            if (Mathf.Abs(remaining) <= 0.01f || !MoveHorizontally(Mathf.Sign(remaining) * stepLength))
+            {
+                _scriptedTargetX = null;
+            }
         }
 
         private bool IsLockedByOthers()
@@ -349,14 +392,6 @@ namespace CongQuaExpress.Player
         {
             float duration = PlayerTuning != null ? PlayerTuning.StandUpSeconds.Value : 0f;
             return duration <= 0f ? 0f : Mathf.Clamp01(_machine.StandUpRemaining / duration);
-        }
-
-        private static void Enable(InputActionReference reference)
-        {
-            if (reference != null && reference.action != null)
-            {
-                reference.action.Enable();
-            }
         }
     }
 }

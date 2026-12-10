@@ -32,6 +32,9 @@ namespace CongQuaExpress.Interaction
             }
         }
 
+        /// <summary>The protagonist (mouse-only control target, DL-529).</summary>
+        public PlayerController Player => _player;
+
         public SeatClickHandler SeatClicks
         {
             get

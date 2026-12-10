@@ -23,7 +23,7 @@
       ]
     },
     { "id": "sorry_nvc", "speaker": "NVC", "text": "Anh xin lỗi em nha, anh không để ý.", "next": "sorry_kid" },
-    { "id": "sorry_kid", "speaker": "Cậu nhóc", "text": "Hừ... Giờ phải chơi lại từ đầu rồi." },
+    { "id": "sorry_kid", "speaker": "Cậu nhóc", "text": "Hừ... Giờ phải chơi lại từ đầu rồi.", "next": "menu" },
     { "id": "play_nvc", "speaker": "NVC", "text": "Đâu, để anh chơi cho. Hồi nhỏ anh hay được gọi là thợ chơi game đại tài đấy.", "next": "play_kid" },
     { "id": "play_kid", "speaker": "Cậu nhóc", "text": "Thật hông đó? Con boss này ném lửa với đá liên tục. Anh trụ được 20 giây là qua màn!" },
     {

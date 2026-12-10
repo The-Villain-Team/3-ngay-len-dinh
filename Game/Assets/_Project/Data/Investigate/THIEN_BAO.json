@@ -3,22 +3,41 @@
   "spots": [
     {
       "id": "BAO_TATTOO",
-      "region": { "x": 0.15, "y": 1.2, "width": 0.4, "height": 0.4 },
+      "region": {
+        "x": 0.15,
+        "y": 1.2,
+        "width": 0.4,
+        "height": 0.4
+      },
       "clue": "true",
-      "info": "[PLACEHOLDER] Hình xăm giống hệt hình xăm của Gia Huy.",
-      "thought": "[PLACEHOLDER] Hình xăm này giống hệt của tên kia. Hai người này có quan hệ gì đó.",
+      "info": "Hình xăm",
+      "thought": "Hình xăm này trông quen quen",
       "effects": [
-        { "type": "SetFlag", "flag": "D3_BAO_TATTOO", "value": "true" }
+        {
+          "type": "SetFlag",
+          "flag": "D3_BAO_TATTOO",
+          "value": "true"
+        }
       ]
     },
     {
       "id": "BAO_WALLET",
-      "region": { "x": -0.45, "y": 0.8, "width": 0.4, "height": 0.4 },
+      "region": {
+        "x": -0.45,
+        "y": 0.8,
+        "width": 0.4,
+        "height": 0.4
+      },
       "clue": "true",
-      "info": "[PLACEHOLDER] Một chiếc ví đang lòi ra khỏi túi áo khoác.",
-      "thought": "[PLACEHOLDER] Chiếc ví này không giống ví của hắn. Mình nên hỏi xem ai vừa mất ví.",
+      "info": "Ví",
+      "thought": "Cái ví này, không lẽ..",
+      "image": "BAO_WALLET",
       "effects": [
-        { "type": "SetFlag", "flag": "D3_BAO_WALLET", "value": "true" }
+        {
+          "type": "SetFlag",
+          "flag": "D3_BAO_WALLET",
+          "value": "true"
+        }
       ]
     }
   ]

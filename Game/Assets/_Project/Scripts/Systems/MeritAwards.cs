@@ -33,11 +33,24 @@ namespace CongQuaExpress.Systems
         /// <summary>Day 3: convincing Anh Dũng to join his family (user decision D6, DL-511). Baseline value +2. ID PROPOSED (DL-512).</summary>
         public static readonly MeritAwardId DungConvinced = new MeritAwardId("D3_MERIT_DUNG_CONVINCED");
 
-        /// <summary>Day 3: correct accusation of the pickpockets (user decision D6). Baseline +2. ID PROPOSED (DL-513).</summary>
+        /// <summary>Day 3: confronting Thiên Bảo with the wallet ("Cái ví đó !?"). Baseline +2. ID PROPOSED (DL-513, DL-528).</summary>
         public static readonly MeritAwardId ThievesAccused = new MeritAwardId("D3_MERIT_THIEVES_ACCUSED");
 
-        /// <summary>Day 3: helping Thiên Ân get his wallet back (user decision D6). Baseline +1. ID PROPOSED (DL-513).</summary>
+        /// <summary>Day 3: returning the wallet to Thiên Ân. Baseline +2 (DL-528; was +1). ID PROPOSED (DL-513).</summary>
         public static readonly MeritAwardId AnHelped = new MeritAwardId("D3_MERIT_AN_HELPED");
+
+        // Day 3 (DL-528). IDs and values PROPOSED (user: apply the proposed values; edit them in MeritConfig.asset).
+        /// <summary>Gia Huy: the bandage question exposes his lie. Baseline +1.</summary>
+        public static readonly MeritAwardId HuyExposed = new MeritAwardId("D3_MERIT_HUY_EXPOSED");
+
+        /// <summary>Gia Huy: judging him by his tattoo (draw.io note "Trừ công đức"). Baseline −1.</summary>
+        public static readonly MeritAwardId HuyTattooPrejudice = new MeritAwardId("D3_MERIT_HUY_TATTOO_PREJUDICE");
+
+        /// <summary>Chị Xuân and Bé Bi: give the seat. Baseline +2.</summary>
+        public static readonly MeritAwardId XuanSeatGiven = new MeritAwardId("D3_MERIT_XUAN_SEAT_GIVEN");
+
+        /// <summary>Chị Xuân and Bé Bi: "Không để tâm". Baseline −1.</summary>
+        public static readonly MeritAwardId XuanIgnored = new MeritAwardId("D3_MERIT_XUAN_IGNORED");
 
         // Day 2 (DL-517). IDs and values PROPOSED (no source gives them; values in MeritConfig.asset).
         /// <summary>Cô Hạnh, give the seat. Baseline +2.</summary>

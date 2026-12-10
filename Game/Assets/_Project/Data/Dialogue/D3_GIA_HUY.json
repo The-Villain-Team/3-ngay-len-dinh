@@ -1,49 +1,310 @@
 {
   "dialogueId": "D3_GIA_HUY",
-  "firstNode": "open_first",
   "openings": [
-    { "condition": "D3_THIEVES_ACCUSED", "node": "after" },
-    { "condition": "", "node": "menu" }
+    {
+      "condition": "D3_HUY_SEAT_GIVEN",
+      "node": "seated"
+    },
+    {
+      "condition": "D3_HUY_HURT_ASKED",
+      "node": "request_again"
+    }
   ],
   "nodes": [
-    { "id": "open_first", "speaker": "NVC (nghĩ)", "text": "[PLACEHOLDER] Kẻ móc túi, mặc quần áo tối màu. Hắn vừa từ toa khác đi sang.", "next": "menu" },
     {
-      "id": "menu",
+      "id": "request",
       "speaker": "Gia Huy",
-      "text": "[PLACEHOLDER] (Hắn nhìn quanh toa, miệng cười nhưng mắt không yên.)",
+      "text": "Bạn ơi, tôi đang bị thương, có thể nhường ghế không.",
       "choices": [
-        { "text": "Anh bị sao vậy?", "next": "hurt_nvc" },
         {
-          "text": "Tôi nghĩ anh là kẻ móc túi.",
-          "condition": "!D3_THIEVES_LINKED",
-          "next": "wrong_nvc"
-        },
-        {
-          "text": "Hình xăm giống nhau, ví của Thiên Ân nằm trong túi đồng bọn anh. Tôi tố cáo hai người.",
-          "condition": "D3_THIEVES_LINKED && !D3_THIEVES_ACCUSED",
+          "text": "Hỏi thăm",
+          "condition": "!D3_HUY_HURT_ASKED",
           "effects": [
-            { "type": "SetFlag", "flag": "D3_THIEVES_ACCUSED", "value": "true" },
-            { "type": "SetFlag", "flag": "D3_AN_HELPED", "value": "true" },
-            { "type": "AwardMerit", "awardId": "D3_MERIT_THIEVES_ACCUSED" },
-            { "type": "AwardMerit", "awardId": "D3_MERIT_AN_HELPED" }
+            {
+              "type": "SetFlag",
+              "flag": "D3_HUY_HURT_ASKED",
+              "value": "true"
+            }
           ],
-          "next": "accuse_nvc"
+          "next": "hurt_nvc"
         },
         {
           "text": "Investigate",
-          "effects": [ { "type": "Command", "command": "OPEN_INVESTIGATE", "args": "NPC_GIA_HUY" } ]
-        },
-        { "text": "Mà thôi.", "next": "bye" }
+          "effects": [
+            {
+              "type": "Command",
+              "command": "OPEN_INVESTIGATE",
+              "args": "NPC_GIA_HUY"
+            }
+          ]
+        }
       ]
     },
-    { "id": "hurt_nvc", "speaker": "NVC", "text": "[PLACEHOLDER] Anh bị sao vậy?", "next": "hurt_huy" },
-    { "id": "hurt_huy", "speaker": "Gia Huy", "text": "[PLACEHOLDER] Đau tay phải thôi, không có gì đâu.", "next": "menu" },
-    { "id": "wrong_nvc", "speaker": "NVC", "text": "[PLACEHOLDER] Tôi nghĩ anh là kẻ móc túi.", "next": "wrong_huy" },
-    { "id": "wrong_huy", "speaker": "Gia Huy", "text": "[PLACEHOLDER] Nói bậy! Có bằng chứng không mà vu khống người ta?", "next": "menu" },
-    { "id": "accuse_nvc", "speaker": "NVC", "text": "[PLACEHOLDER] Hình xăm giống nhau, ví của Thiên Ân nằm trong túi đồng bọn anh. Tôi tố cáo hai người.", "next": "accuse_tan" },
-    { "id": "accuse_tan", "speaker": "Tân", "text": "[PLACEHOLDER] Tôi thấy hết rồi, hai người đó móc túi thật. Tôi xin làm chứng.", "next": "accuse_huy" },
-    { "id": "accuse_huy", "speaker": "Gia Huy", "text": "[PLACEHOLDER] Chết tiệt... Trả ví lại là được chứ gì." },
-    { "id": "after", "speaker": "Gia Huy", "text": "[PLACEHOLDER] (Hắn cúi đầu, không nói gì.)" },
-    { "id": "bye", "speaker": "Gia Huy", "text": "[PLACEHOLDER] Ừ." }
+    {
+      "id": "hurt_nvc",
+      "speaker": "NVC",
+      "text": "Bạn bị sao vậy",
+      "next": "hurt_huy_1"
+    },
+    {
+      "id": "hurt_huy_1",
+      "speaker": "Gia Huy",
+      "text": "Mình bị tai nạn, đang chạy xe bên trái tông 1 cái",
+      "next": "hurt_huy_2"
+    },
+    {
+      "id": "hurt_huy_2",
+      "speaker": "Gia Huy",
+      "text": "Ngã ra đường, nên tay phải bị trầy nặng.",
+      "choices": [
+        {
+          "text": "Nhường ghế",
+          "effects": [
+            {
+              "type": "Command",
+              "command": "HUY_GIVE_SEAT"
+            }
+          ],
+          "next": "give_nvc"
+        },
+        {
+          "text": "Từ chối",
+          "effects": [
+            {
+              "type": "Command",
+              "command": "HUY_LEAVE"
+            }
+          ],
+          "next": "refuse_nvc"
+        },
+        {
+          "text": "Băng gạc...",
+          "condition": "D3_HUY_BANDAGE_MISMATCH && !D3_HUY_EXPOSED",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D3_HUY_EXPOSED",
+              "value": "true"
+            },
+            {
+              "type": "AwardMerit",
+              "awardId": "D3_MERIT_HUY_EXPOSED"
+            }
+          ],
+          "next": "bandage_nvc"
+        },
+        {
+          "text": "Hình xăm...",
+          "condition": "D3_HUY_TATTOO && !D3_HUY_EXPOSED",
+          "effects": [
+            {
+              "type": "AwardMerit",
+              "awardId": "D3_MERIT_HUY_TATTOO_PREJUDICE"
+            },
+            {
+              "type": "Command",
+              "command": "HUY_LEAVE"
+            }
+          ],
+          "next": "tattoo_nvc"
+        },
+        {
+          "text": "Investigate",
+          "effects": [
+            {
+              "type": "Command",
+              "command": "OPEN_INVESTIGATE",
+              "args": "NPC_GIA_HUY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "request_again",
+      "speaker": "Gia Huy",
+      "text": "Bạn ơi, tôi đang bị thương, có thể nhường ghế không.",
+      "choices": [
+        {
+          "text": "Nhường ghế",
+          "effects": [
+            {
+              "type": "Command",
+              "command": "HUY_GIVE_SEAT"
+            }
+          ],
+          "next": "give_nvc"
+        },
+        {
+          "text": "Từ chối",
+          "effects": [
+            {
+              "type": "Command",
+              "command": "HUY_LEAVE"
+            }
+          ],
+          "next": "refuse_nvc"
+        },
+        {
+          "text": "Băng gạc...",
+          "condition": "D3_HUY_BANDAGE_MISMATCH && !D3_HUY_EXPOSED",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D3_HUY_EXPOSED",
+              "value": "true"
+            },
+            {
+              "type": "AwardMerit",
+              "awardId": "D3_MERIT_HUY_EXPOSED"
+            }
+          ],
+          "next": "bandage_nvc"
+        },
+        {
+          "text": "Hình xăm...",
+          "condition": "D3_HUY_TATTOO && !D3_HUY_EXPOSED",
+          "effects": [
+            {
+              "type": "AwardMerit",
+              "awardId": "D3_MERIT_HUY_TATTOO_PREJUDICE"
+            },
+            {
+              "type": "Command",
+              "command": "HUY_LEAVE"
+            }
+          ],
+          "next": "tattoo_nvc"
+        },
+        {
+          "text": "Investigate",
+          "effects": [
+            {
+              "type": "Command",
+              "command": "OPEN_INVESTIGATE",
+              "args": "NPC_GIA_HUY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bandage_nvc",
+      "speaker": "NVC",
+      "text": "Bạn vừa nói bị thương ở tay phải mà, sao giờ lại băng tay trái",
+      "next": "bandage_huy"
+    },
+    {
+      "id": "bandage_huy",
+      "speaker": "Gia Huy",
+      "text": "Ừm, tôi đau quá nên nhớ nhầm",
+      "choices": [
+        {
+          "text": "Nhường ghế",
+          "effects": [
+            {
+              "type": "Command",
+              "command": "HUY_GIVE_SEAT"
+            }
+          ],
+          "next": "give_nvc"
+        },
+        {
+          "text": "Từ chối",
+          "effects": [
+            {
+              "type": "Command",
+              "command": "HUY_LEAVE"
+            }
+          ],
+          "next": "refuse_nvc"
+        },
+        {
+          "text": "Investigate",
+          "effects": [
+            {
+              "type": "Command",
+              "command": "OPEN_INVESTIGATE",
+              "args": "NPC_GIA_HUY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tattoo_nvc",
+      "speaker": "NVC",
+      "text": "Ủa, bạn có xăm hình hả.",
+      "next": "tattoo_huy_1"
+    },
+    {
+      "id": "tattoo_huy_1",
+      "speaker": "Gia Huy",
+      "text": "Ùm đúng rồi",
+      "next": "tattoo_nvc_2"
+    },
+    {
+      "id": "tattoo_nvc_2",
+      "speaker": "NVC",
+      "text": "Vậy thôi, mình không nhường ghế.",
+      "next": "tattoo_nvc_3"
+    },
+    {
+      "id": "tattoo_nvc_3",
+      "speaker": "NVC",
+      "text": "Định làm chuyện xấu chứ gì.",
+      "next": "tattoo_huy_2"
+    },
+    {
+      "id": "tattoo_huy_2",
+      "speaker": "Gia Huy",
+      "text": "Nói cái gì vậy. Chỉ là có hình xăm sao bạn định kiến như vậy.",
+      "next": "tattoo_huy_3"
+    },
+    {
+      "id": "tattoo_huy_3",
+      "speaker": "Gia Huy",
+      "text": "Thời nào rồi còn tư tưởng như thế thì chịu.",
+      "next": "tattoo_crowd"
+    },
+    {
+      "id": "tattoo_crowd",
+      "speaker": "Mọi người xung quanh",
+      "text": "Ban đầu nhìn thấy cũng sáng sủa, đẹp trai ai dè..."
+    },
+    {
+      "id": "give_nvc",
+      "speaker": "NVC",
+      "text": "Ồ, bạn ngồi đi. Nhớ cẩn thận nhé",
+      "next": "give_huy"
+    },
+    {
+      "id": "give_huy",
+      "speaker": "Gia Huy",
+      "text": "...",
+      "next": "give_think"
+    },
+    {
+      "id": "give_think",
+      "speaker": "NVC (nghĩ)",
+      "text": "Không cảm ơn gì luôn à"
+    },
+    {
+      "id": "refuse_nvc",
+      "speaker": "NVC",
+      "text": "Xin lỗi nhé. Mình cũng đang mỏi chân.",
+      "next": "refuse_glare"
+    },
+    {
+      "id": "refuse_glare",
+      "speaker": "Gia Huy",
+      "text": "...",
+      "image": "GIA_HUY_GLARE"
+    },
+    {
+      "id": "seated",
+      "speaker": "Gia Huy",
+      "text": "..."
+    }
   ]
 }

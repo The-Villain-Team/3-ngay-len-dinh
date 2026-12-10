@@ -32,7 +32,7 @@ namespace CongQuaExpress.Tests.PlayMode
             Assert.That(Story.GirlSeatChange, Is.Not.Null, "the girl's seat change");
             Assert.That(Story.SeatChange, Is.Not.Null, "seat-change confirmation");
             Assert.That(Player.CurrentSeat.HasValue, Is.True, "the player starts seated");
-            Assert.That(Station, Is.Zero, "Bến Thành");
+            Assert.That(Station, Is.Zero, "Thảo Điền");
             Assert.That(GameState.GameState.CurrentMode, Is.EqualTo(GameMode.Gameplay));
 
             Object.FindAnyObjectByType<StationArrivalStub>().Fire();
@@ -80,10 +80,8 @@ namespace CongQuaExpress.Tests.PlayMode
             yield return Choose(GiveBaoSeat);
             yield return AdvanceUntilClosed();
 
-            // Hold W to stand up; Báo then walks to the freed seat.
-            Press(Keyboard.wKey, queueEventOnly: true);
-            yield return WaitUntil(() => !Player.CurrentSeat.HasValue, "the player to stand up", 10f);
-            Release(Keyboard.wKey, queueEventOnly: true);
+            // Hold the mouse on the player to stand up (DL-529); Báo then walks to the freed seat.
+            yield return HoldOnPlayer(() => !Player.CurrentSeat.HasValue, "the player to stand up");
             yield return WaitUntil(() => Story.BaoEvent.Outcome == "seat given", "Báo to take the seat");
             Assert.That(Story.StoryState.Get(StoryFlags.BaoSeatGiven), Is.True);
             Assert.That(Station, Is.EqualTo(1), "giving the seat costs no time");

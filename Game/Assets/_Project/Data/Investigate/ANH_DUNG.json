@@ -2,14 +2,46 @@
   "npcId": "NPC_ANH_DUNG",
   "spots": [
     {
+      "id": "DUNG_RING",
+      "region": {
+        "x": -0.5,
+        "y": 0.9,
+        "width": 0.3,
+        "height": 0.3
+      },
+      "clue": "false",
+      "thought": "Có vẻ anh ấy đã kết hôn rồi"
+    },
+    {
       "id": "DUNG_BADGE",
-      "region": { "x": -0.3, "y": 1.5, "width": 0.4, "height": 0.4 },
+      "region": {
+        "x": -0.3,
+        "y": 1.5,
+        "width": 0.4,
+        "height": 0.4
+      },
       "clue": "true",
-      "info": "[PLACEHOLDER] Huy hiệu hình mặt trời trên áo anh.",
-      "thought": "[PLACEHOLDER] Huy hiệu mặt trời... giống hình trong bức tranh của bé.",
+      "info": "Huy hiệu",
+      "thought": "H...hả là một cái huy hiệu mặt trời sao",
+      "image": "DUNG_SUN_BADGE",
       "effects": [
-        { "type": "SetFlag", "flag": "D3_DUNG_BADGE_SEEN", "value": "true" }
+        {
+          "type": "SetFlag",
+          "flag": "D3_DUNG_BADGE_SEEN",
+          "value": "true"
+        }
       ]
+    },
+    {
+      "id": "DUNG_WATCH",
+      "region": {
+        "x": 0.25,
+        "y": 0.9,
+        "width": 0.3,
+        "height": 0.3
+      },
+      "clue": "false",
+      "thought": "Một cái đồng hồ cổ điển"
     }
   ]
 }

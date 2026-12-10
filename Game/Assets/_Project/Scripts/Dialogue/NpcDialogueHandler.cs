@@ -45,6 +45,12 @@ namespace CongQuaExpress.Dialogue
         /// <summary>Optional: an event that takes over a click first (returns true = handled, no click dialogue). DL-502.</summary>
         public Func<NpcId, bool> Intercept { get; set; }
 
+        /// <summary>
+        /// Optional: true = an event re-opens this NPC's dialogue after Investigate itself, so this handler does not (a Day 3 seat
+        /// request whose request dialogue is also the click dialogue; opening it twice repeated the request, user 2026-12-05).
+        /// </summary>
+        public Func<NpcId, bool> SkipReopenAfterInvestigate { get; set; }
+
         public void Dispose()
         {
             _router.InteractionRequested -= OnRequested;
@@ -65,6 +71,11 @@ namespace CongQuaExpress.Dialogue
         {
             DialogueId? openedFrom = _openedFrom;
             _openedFrom = null;
+            if (SkipReopenAfterInvestigate != null && SkipReopenAfterInvestigate(npc))
+            {
+                return;
+            }
+
             if (!_runner.IsRunning && _dialogues.TryGetValue(npc, out DialogueId dialogue) && (!openedFrom.HasValue || openedFrom.Value == dialogue))
             {
                 LastResult = _runner.StartDialogue(dialogue, new DialogueContext(npc, DialogueStartSource.PlayerInteraction));

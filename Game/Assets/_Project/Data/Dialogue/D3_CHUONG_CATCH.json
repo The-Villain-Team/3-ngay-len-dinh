@@ -1,0 +1,45 @@
+{
+  "dialogueId": "D3_CHUONG_CATCH",
+  "openings": [
+    {
+      "condition": "D1_CHUONG_LC_KNOWLEDGE || D1_CHUONG_BADGE_FOUND",
+      "node": "lc_chuong_1"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "chuong_1",
+      "speaker": "Chú Chương",
+      "text": "Đứng yên, đã ăn cắp còn đòi chạy trốn hả.",
+      "next": "chuong_2"
+    },
+    {
+      "id": "chuong_2",
+      "speaker": "Chú Chương",
+      "text": "Trả lại đồ đã lấy và đi theo tôi",
+      "next": "thanks"
+    },
+    {
+      "id": "thanks",
+      "speaker": "NVC",
+      "text": "Cảm ơn chú"
+    },
+    {
+      "id": "lc_chuong_1",
+      "speaker": "Chú Chương",
+      "text": "Đứng yên, đã ăn cắp còn đòi chạy trốn hả.",
+      "next": "lc_chuong_2"
+    },
+    {
+      "id": "lc_chuong_2",
+      "speaker": "Chú Chương",
+      "text": "Trả lại đồ đã lấy và đi theo tôi",
+      "next": "lc"
+    },
+    {
+      "id": "lc",
+      "speaker": "NVC",
+      "text": "Chú LC-07!!"
+    }
+  ]
+}

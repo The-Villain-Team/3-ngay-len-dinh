@@ -1,0 +1,47 @@
+{
+  "npcId": "NPC_CHI_XUAN",
+  "spots": [
+    {
+      "id": "XUAN_RING",
+      "region": {
+        "x": -0.5,
+        "y": 0.9,
+        "width": 0.3,
+        "height": 0.3
+      },
+      "clue": "false",
+      "thought": "Chiếc nhẫn thật đẹp, sau này mình cũng sẽ tặng vợ một chiếc như này"
+    },
+    {
+      "id": "BI_DRAWING",
+      "region": {
+        "x": 0.25,
+        "y": 0.5,
+        "width": 0.5,
+        "height": 0.5
+      },
+      "clue": "true",
+      "info": "Bức tranh của bé Bi",
+      "thought": "Một bức tranh dễ thương",
+      "image": "BI_DRAWING",
+      "effects": [
+        {
+          "type": "SetFlag",
+          "flag": "D3_SUN_ON_DRAWING",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "XUAN_BAG",
+      "region": {
+        "x": -0.3,
+        "y": 0.2,
+        "width": 0.5,
+        "height": 0.4
+      },
+      "clue": "false",
+      "thought": "Trông giống như họ đang đi chơi đâu đó"
+    }
+  ]
+}
