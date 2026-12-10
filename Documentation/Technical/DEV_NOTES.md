@@ -5,7 +5,10 @@
 > worse than none. Keep each block short; the "why" lives in DECISION_LOG, contracts in SHARED_INTERFACES, the system map in
 > ARCHITECTURE §1. Last checked: 2026-11-22 (DL-503).
 
-Paths are relative to `Game/Assets/_Project/`. Namespace root: `CongQuaExpress.*`, one assembly (`Scripts/CongQuaExpress.Game.asmdef`).
+Paths are relative to `Game/Assets/_Project/`. Namespace root: `CongQuaExpress.*`, one assembly (`Scripts/CongQuaExpress.Game.asmdef`;
+it references `Unity.RenderPipelines.Universal.2D.Runtime` for `Light2D`, DL-549). Lighting (visual only): `LightingRig` prefab per scene,
+`Carriage/TrainArt/Lighting`, `Train/SunlightFlicker.cs` (reads `OutsideViewScroller.SpeedFactor`); new characters: menu
+**Tools > Áp ánh sáng cho nhân vật** (`Editor/ApplyCharacterLighting.cs`). How-to and traps: skill `fe-lighting-fx`.
 
 ## Contents
 [Composition](#composition) · [Story flow recipe](#story-flow-recipe) · [EventDirector](#eventdirector) · [Dialogue](#dialogue) ·
@@ -84,6 +87,9 @@ events `Started`, `SpotCompleted`, `Exited(npc)`. Spots: `Data/Investigate/<NPC>
 Changes: `TryOccupy`, `PlaceInitial(seat, who, false)` (no first-sit event), `Reserve`, `Release`, `BeginTransfer`/`CompleteTransfer`/`CancelTransfer`
 (NPC takes the player's seat). Occupants: `SeatOccupant.ForNpc(npcId)`. An NPC holds one seat at most; never leave a seat Reserved.
 Initial seating: `Data/SeatSetup_Day1.asset` (car 1 full, cars 2–4 one free seat, DL-505); per day via `SeatSystemHost._setupsByDay` (day 2 = `SeatSetup_Day2`, DL-517; day 3 reuses it, DL-532), chosen by `DayCarryOver.PendingDay` in `Awake`.
+Layout (DL-553): carriage inner 37.4 u, pitch 40.0 (train 0 – 157.4); door-side wall panels 1.5 u; seat anchors per car 1.5, 2.5,
+11.55 – 14.55, 22.85 – 25.85, 34.9, 35.9; doors at 7.4 / 18.7 / 30.0. All in `Carriage.prefab` (no length in code). Moving a seat/door
+means moving scene NPCs, markers and the scene-added `RulesSign` too (remap script pattern: `fe-experiment/work/train_v2/SESSION_NOTE.md`).
 Chained seat requests may set `SeatRequestSpec.SeatedFallbackSeconds` (Day 3 Chị Xuân 10 s, DL-532): seated waiting in a full car also brings them.
 `ContinueTalkAfterSeat` restarts the request dialogue (its after-seat opening) once the NPC sits; `CompanionLapOffset` puts the companion
 on the lap and raises `CompanionSeated` (the host draws it in front); `PlayerStepAsideOffsetX` + `StepPlayerAside` (host →
@@ -94,6 +100,15 @@ Seat requests (Báo, Quân, worker) require `SeatRequestRule.PlayerCarIsFull(sea
 ## Player
 `Player/PlayerController`: `Pose` (Standing/Sitting/StandingUp), `CurrentSeat`, `RequestStandUp()`, `TrySit(seat)`, `RequestSit(seat)`;
 `SitConfirmation` hook (used by `SeatChangeConfirmation`). Input = New Input System only.
+Visual (presentation only): `_standingSprite` / `_sittingSprite` on the `Body` child (pivot at the soles, scale 1, white; StandingUp tints
+light orange). An empty sprite slot falls back to the greybox block (`_standingHeight` / `_seatedHeight`, sprite and width read from the
+scene once). Set in `TrainSlice_Test` and `BaoEvent_Test` (`PLAYER_Stand`, 2.96 u, DL-548); no sit art yet → seated = greybox.
+Walk (DL-550): `Player/PlayerWalkAnimator` on the Player swaps `_walkFrames` on `Body` at `_framesPerSecond` while walking and mirrors `Body`
+with a negative X scale (not `flipX`: ShadowCaster2D ignores it). With `_frameAdvance` (u per frame, one per frame) filled it is root motion:
+`PlayerController` moves by `Advance(dt)` instead of `PlayerConfig.MoveSpeed`; `_moveOnFrameChange` false = constant glide at `AverageSpeed`.
+Pure helpers `FrameAt`, `Step` are tested in `PlayerWalkAnimatorTests`. Frames/settings are written by an Editor `script eval` (see skill `fe-animation/WALK_CYCLE.md` §6).
+NPC art: `Body` = `<ID>_Stand` sprite at scale 1; collider (0.8 × h, offset h/2), `HoverOutline` (0.98 × h+0.18), `Label` at h+0.25,
+`AmbientChatter._offset.y` = h+0.95 (DL-548 heights).
 Mouse-only control (DL-529): `PointerPicker.Press` decides per press (NPC / prop = interact; seated player = stand hold; seat = seat
 hold → router; else walk toward the pointer's side of the player) with the plain-C# `Interaction/PointerGesture`, then feeds
 `PlayerController.SetPointerInput(axis, standHeld)` every frame. `PointerPicker.Click` = immediate click for tools. PlayMode helpers:
@@ -103,7 +118,16 @@ hold → router; else walk toward the pointer's side of the player) with the pla
 `NPC/NpcActor` = scene GameObject (`_npcId`, `_interactable`). **All NPCs are placed in the scene**; `NpcMoverHost` registers them at start;
 there is no runtime spawning of real NPCs (DL-502 background passengers are plain sprites made by the host, `SpawnCrowd`).
 `INpcMover`: `MoveTo(npc, x)`, `Place(npc, pos)`, `TryGetPosition`, `Arrived` event. IDs: `NPC/NpcIds.cs`. Ambient lines: `NPC/AmbientChatter`.
-No seated pose yet.
+Seated pose (DL-551): `NPC/NpcSeatPose` (`_body`, `_sitSprite` = `<ID>_Sit`) swaps the Body sprite while the registry has the NPC
+`OccupiedByNpc` and it stands on that seat's anchor x (±0.1); it also scales the click box / HoverOutline and lowers `Label` /
+`AmbientLine`. Flows only need to `Place` the NPC at `(anchor.x, floor)`. Attached in `BaoEvent_Test` only. Sit sprites: pivot = sole
+on the floor (`fe-experiment/tools/pack_sit.py`); dangling-feet children (Bé Bi, CROWD03/09) get a negative pivot y (lift baked in).
+Seat cushion top in `SEAT_Bench_*` ≈ 0.68 u.
+Depth lane (DL-554): `NPC/CharacterDepthLane` on the Player and every `NpcActor` sets all child renderers' sorting order by state
+(seated 20 / standing 40 / front 60, +5 Player; passengers keep 0) and, when a character walks into a standing one, offsets all direct
+children by `_laneDepth` (−0.3 u) until it no longer overlaps. It runs last (`DefaultExecutionOrder(10000)`) and never moves the root;
+other scripts may keep setting children's local positions as absolute values (a changed child gets the offset on top). Add it to new
+characters. Pure rules `OrderFor` / `WantsFront` in `CharacterDepthLaneTests`.
 
 ## Story state, Merit, time
 - Flags: `Systems/StoryFlags.cs` (catalog; unknown flags rejected; a new flag also goes into `StoryStateTests.Catalog_ContainsExactlyTheApprovedFlags`), `StoryState.Get/Set`, `FlagChanged`.
@@ -119,6 +143,8 @@ No seated pose yet.
 
 ## Camera, thought, modes
 `CameraRig.Overrides` (`ICameraOverride.Push`, dispose to pop); `ThoughtView.ShowThought(text)` (`IThoughtView`, `Closed`);
+follow clamp = `TrainLayout.MinX/MaxX` widened by `CameraConfig.EndMargin` (2.6 u = end-wall art width, DL-546); adding a tuned value
+means updating the count in `TrainSliceAssetTests.EveryTunedValue_HasASource_AndPositiveTimesAndRates`.
 `IGameState.EnterMode(GameMode, owner)` / `CurrentMode` / `InputLock`. Always release by owner when finishing.
 Opening system scene (DL-530): `Systems/OpeningSystemFlow` (text = `DefaultScript()`, step kinds Chime / Thought / Window / Activation / CloseWindow) + `UI/SystemWindowView` (built in code, overlay canvas order 940, click = finish typing / next) + `UI/SystemSounds` (synthesised). The host starts it in `Start` only on a fresh day 1 (`_playOpeningSystem`, no `DayCarryOver`); it holds Cutscene, so station events wait. `StartOpeningSystem()` (dev panel "Mở đầu Hệ thống"), `OpeningSystem.Skip()` (the PlayMode fixture skips it after loading).
 
@@ -147,6 +173,7 @@ Don't set TMP outline/underlay from code: it edits the shared font material asse
 - Khang's scene (DL-518): `KhangScamFlow.Tick` starts `D2_KHANG` (its `firstNode` = the argument) when the player is within `EventConfig.KhangSceneRangeX` of Khang or Hoa Mai; the host keeps both non-interactive until `IntroDone`. Day-only NPCs are hidden at `Start`, so read `NpcActor.InteractableSetting`, not `IsInteractable`, when you store their default.
 - Clickable props (DL-518): `Interaction/DialogueProp` (kind Prop, collider on the "Interactable" layer, optional `HoverHighlight`) opens its `_dialogueId` via `Dialogue/PropDialogueHandler`; list the JSON in the story host's `_dialogueFiles`. Range is x-only, so wall props work. Example: `RulesSign` in every carriage.
 - Clock repair (DL-520 – DL-522): `ClockMinigameFlow` runs a `ClockRepairSession` (`GearPuzzle.LevelCount` = 2 levels → `OilPuzzle` → `ClockPuzzle`, all plain C#; level 3 data kept unused, DL-524). `GearPuzzle` is geometric and live: gears mesh when radii add up to the shaft distance (±`MeshTolerance`), overlap = jam; `Report` (incl. per-output state) is re-evaluated on every Place / Remove / Clear. Level coordinates in `CreateLevel` came from a solver; if you move a shaft, `ClockRepairTests.Gears_EveryLevel_HasExactlyOneWorkingSetOfGears` re-checks uniqueness. `OilPuzzle.Tick(dt, pouring, spout)` drives the oiling. Tunables: `ClockRepairSettings` (`Oil`, stage 3 countdown, hand ratios + hour tolerance). Hands (DL-525): `ClockPuzzle` keeps the hour hand in `Minutes` plus a private minute-hand offset; the default ratios are a real clock (offset stays 0, old behaviour), ratios whose product is 1 throw; tests solve the 2 × 2 linkage in `ClockRepairTests.SolveHands`. View: `ClockMinigameView` + `ClockGearStage` / `ClockOilStage` (code-built, sprites and the round case `AddClockCase` in `ClockRepairUi`, sounds synthesised in `ClockRepairSounds`). DL-523: the view's phases are Opening (screws) → Intro → Playing → Cleared → Flipping (oil → hands) → Closing; feedback goes through `Stamp(text, color)`; oil jolts / sneeze / cuckoo live in `ClockOilStage` (view-only, not in `OilPuzzle`); if you move an oil wheel, `Oil_DefaultWheels_MeshLikeAGearTrain_AndStayOnThePlate` checks the meshing. Dev Panel "Chơi đồng hồ" starts at gear level 1; `StartForDebug(stage)` starts at any stage.
+- UI skin (DL-555): kit sprites in `Frontend/UI/*` (PPU 200, shadow margin inside the sprite, so rects = visible box + 2 × 18 and `raycastPadding` 18). Choice hover look = `UI/ChoiceButtonSkin` on `ChoiceTemplate` (cloned per choice; the Investigate icon uses `UseScaleOnly`). `HudView` builds the station + Merit chips in code from sprite fields set in `UiRoot.prefab`. `UI/InteractPromptView` (in `UiRoot`) shows "Nói chuyện / Xem / Ngồi xuống" above `PointerPicker.HoveredTarget` (top of its sprites); it has no raycast targets. UI prefab text uses `FNT_NunitoSemiBold_SDF`; one-line TMP boxes need height ≥ 1.35 × font size (Nunito) or Ellipsis hides the text. DL-556: hover outline = `Interaction/SpriteOutline` on the `HoverOutline` child that `HoverHighlight` toggles (copies `Body`/`Board` sprite into 8 flat copies at sortingOrder − 1; it disables the greybox renderer; `OnEnable` does not run in EditMode tests). `UI/UiFadeIn` (CanvasGroup alpha only) and `UI/UiBob` are pure presentation. Focus View clue chip sits 312 px above the bottom so it never meets the thought panel.
 - In-game dev panel (DL-509): `DevTools/DevPanel` in `BaoEvent_Test`, F1 or the DEV button. Builds its own canvas in code; Editor and
   development builds only. Add a tool = one `Row(("label", Action))` call in `Build()`; use public system APIs only.
 - Unity control = the `unity` CLI (`unity status` from `Game/`), not the `unity-mcp` MCP server (that one finds no Editor).
@@ -159,6 +186,9 @@ Don't set TMP outline/underlay from code: it edits the shared font material asse
 - Test output is a table: redirect to a file in `$TEMP` and count the `Passed` / `Failed` column; print only failure lines.
 - **Before running EditMode tests, make sure the Editor is not in Play Mode** (`script eval "return EditorApplication.isPlaying;"`):
   in Play Mode the run fails inside Unity and the CLI waits for its full timeout (10 min).
+- **Before running tests, make sure the open scene has no unsaved changes** (`EditorSceneManager.GetActiveScene().isDirty`; title bar `*`):
+  otherwise Unity shows a modal "Scene(s) Have Been Modified" dialog, the CLI times out and the Editor stays unreachable until someone answers it
+  (choose Cancel to keep the user's unsaved work). Ask the user to save or discard first.
 - `--filter` takes one full name (e.g. `CongQuaExpress.Tests.EditMode.StoryStateTests`); `A|B` lists do not match.
 - **Dev Panel:** see the DL-509 line above (F1; replaces the old F5/F9 keys). PlayMode tests call `StationArrivalStub.Fire()` / `Story.BeginNewDay()` directly.
 - PlayMode tests in `BaoEventScenePlayTests` are flaky on this machine (one random test fails with "unexpected choices", also before the Dev Panel); re-run before suspecting code.

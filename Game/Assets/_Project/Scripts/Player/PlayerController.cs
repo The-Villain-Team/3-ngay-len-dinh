@@ -38,12 +38,23 @@ namespace CongQuaExpress.Player
         [SerializeField] private float _standingHeight = 3.3f;
         [SerializeField] private float _seatedHeight = 2.45f;
 
+        [Header("Character art (presentation only, DL-548)")]
+        [Tooltip("Stand sprite (pivot at the soles). When set, Standing / StandingUp show it at scale 1; empty = greybox.")]
+        [SerializeField] private Sprite _standingSprite;
+        [Tooltip("Sit sprite (pivot at the soles). Empty = the greybox block while seated (no sit art yet).")]
+        [SerializeField] private Sprite _sittingSprite;
+
         private readonly RaycastHit2D[] _hits = new RaycastHit2D[4];
         private Rigidbody2D _rigidbody;
         private BoxCollider2D _collider;
         private PlayerPoseMachine _machine;
+        private PlayerWalkAnimator _walk;
         private InputLockHandle _standingUpLock;
         private ISeatSystem _seats;
+        private bool _greyboxCaptured;
+        private Sprite _greyboxSprite;
+        private float _greyboxWidth = 1f;
+        private float _greyboxDepth = 1f;
         private int _pointerAxis;
         private bool _pointerStandHeld;
         private float? _scriptedTargetX;
@@ -161,6 +172,7 @@ namespace CongQuaExpress.Player
         private void Awake()
         {
             _rigidbody = GetComponent<Rigidbody2D>();
+            _walk = GetComponent<PlayerWalkAnimator>(); // optional: walk art with root motion
             _rigidbody.bodyType = RigidbodyType2D.Kinematic;
             _collider = GetComponent<BoxCollider2D>();
             if (_tuning == null || PlayerTuning == null)
@@ -234,8 +246,20 @@ namespace CongQuaExpress.Player
             if (step.MoveAxis != 0)
             {
                 _scriptedTargetX = null; // the player's own walking takes over
-                float speed = PlayerTuning.MoveSpeed.Value;
-                if (!MoveHorizontally(step.MoveAxis * speed * Time.deltaTime))
+                // Root motion (user 2026-12-08): with walk art that carries per-frame distances the body moves by
+                // what the planted foot covers, so it never glides; otherwise the constant PlayerConfig speed.
+                float delta;
+                if (_walk != null && _walk.HasRootMotion)
+                {
+                    delta = Mathf.Sign(step.MoveAxis) * _walk.Advance(Time.deltaTime);
+                }
+                else
+                {
+                    delta = step.MoveAxis * PlayerTuning.MoveSpeed.Value * Time.deltaTime;
+                }
+
+                // a zero step (root motion between frame changes) is not a wall
+                if (!Mathf.Approximately(delta, 0f) && !MoveHorizontally(delta))
                 {
                     _machine.NotifyBlocked();
                 }
@@ -376,16 +400,41 @@ namespace CongQuaExpress.Player
                 return;
             }
 
+            CaptureGreybox();
+            Sprite art = Pose == PlayerPose.Sitting ? _sittingSprite : _standingSprite;
+            if (art != null && _bodySprite != null)
+            {
+                _bodySprite.sprite = art;
+                _body.localScale = Vector3.one;
+                _body.localPosition = Vector3.zero;
+                _bodySprite.color = Pose == PlayerPose.StandingUp ? new Color(1f, 0.85f, 0.6f) : Color.white;
+                return;
+            }
+
             float height = Pose == PlayerPose.Sitting ? _seatedHeight
                 : Pose == PlayerPose.StandingUp ? Mathf.Lerp(_standingHeight, _seatedHeight, StandUpFraction())
                 : _standingHeight;
-            Vector3 scale = _body.localScale;
-            _body.localScale = new Vector3(scale.x, height, scale.z);
+            _body.localScale = new Vector3(_greyboxWidth, height, _greyboxDepth);
             _body.localPosition = new Vector3(0f, height * 0.5f, 0f);
             if (_bodySprite != null)
             {
+                _bodySprite.sprite = _greyboxSprite;
                 _bodySprite.color = Pose == PlayerPose.StandingUp ? new Color(0.95f, 0.75f, 0.35f) : new Color(0.25f, 0.65f, 0.95f);
             }
+        }
+
+        /// <summary>Remembers the scene's greybox block (sprite and width) once, so seated poses without art can fall back to it.</summary>
+        private void CaptureGreybox()
+        {
+            if (_greyboxCaptured)
+            {
+                return;
+            }
+
+            _greyboxCaptured = true;
+            _greyboxSprite = _bodySprite != null ? _bodySprite.sprite : null;
+            _greyboxWidth = _body.localScale.x;
+            _greyboxDepth = _body.localScale.z;
         }
 
         private float StandUpFraction()

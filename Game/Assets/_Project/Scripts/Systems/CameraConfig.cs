@@ -23,6 +23,11 @@ namespace CongQuaExpress.Systems
 
         public TunedFloat ViewCenterY => _viewCenterY;
 
+        [Tooltip("Extra world units the follow camera may show beyond each inner end of the train (end-wall art, DL-546). 0 = stop at the inner ends.")]
+        [SerializeField] private TunedFloat _endMargin;
+
         public TunedFloat SmoothTime => _smoothTime;
+
+        public TunedFloat EndMargin => _endMargin;
     }
 }

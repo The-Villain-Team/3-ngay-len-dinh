@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: PlayerConfig
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.Player.PlayerConfig
   _moveSpeed:
-    _value: 3
+    _value: 1.5
     _status: 1
-    _source: "No source value (GD-07; GDD TBD-12 'ch\u1EDD playtest'). Greybox placeholder."
+    _source: 'User 2026-12-08: calm walk looking for a free seat, ~2 steps/s; matches the 12-frame walk cycle at 12 fps (round 05, constant glide). GD-07 / GDD TBD-12 still open.'
   _holdToStandSeconds:
     _value: 0.45
     _status: 2

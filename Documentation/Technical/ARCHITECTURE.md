@@ -38,13 +38,14 @@
     │   ├── Scripts/              CongQuaExpress.Game.asmdef (one assembly for all folders below)
     │   │   ├── Core/ (+ Ids/)    GameState, InputLock, TuningConfig, typed IDs
     │   │   ├── Player/           movement, pose, stand/sit, stamina
-    │   │   ├── Train/            carriage, train layout, markers, seat registry
+    │   │   ├── Train/            carriage, train layout, markers, seat registry; visual-only scenery scroll + SunlightFlicker (DL-549)
     │   │   ├── NPC/              NPC actors, NPC mover
     │   │   ├── Interaction/      picking, router, seat clicks, Investigate logic + budget + spot loader
     │   │   ├── Dialogue/         dialogue data, loader, library, runner
     │   │   ├── Systems/          story state, Merit, EventDirector, commands, event flows, journey, camera
     │   │   ├── UI/               views (dialogue, toast, thought, Focus View, confirm prompt), UiMessages
     │   │   └── DevTools/         test-scene harnesses and stubs (not used by gameplay)
+    │   ├── Editor/               Editor-only tools, no asmdef (Assembly-CSharp-Editor): Tools > Áp ánh sáng cho nhân vật (DL-549)
     │   ├── Tests/EditMode/       CongQuaExpress.Tests.EditMode.asmdef + EditMode tests
     │   ├── Tests/PlayMode/       CongQuaExpress.Tests.PlayMode.asmdef + PlayMode scene tests (DL-500)
     │   ├── Data/                 config assets (*.asset), Dialogue/*.json, Investigate/*.json

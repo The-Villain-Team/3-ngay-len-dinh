@@ -244,11 +244,13 @@ namespace CongQuaExpress.Tests.PlayMode
 
         /// <summary>
         /// Holds the left button on empty floor beside the player (DL-529: the side of the player decides the direction) until
-        /// the player stands within <paramref name="tolerance"/> of <paramref name="x"/>.
+        /// the player stands within <paramref name="tolerance"/> of <paramref name="x"/>. The time allowed grows with
+        /// the distance (2 s per unit, at least <see cref="DefaultTimeout"/>) so a slower tuned walk speed does not fail the walk.
         /// </summary>
         protected IEnumerator WalkTo(float x, float tolerance = 0.2f)
         {
-            float end = Time.realtimeSinceStartup + DefaultTimeout;
+            float distance = Mathf.Abs(Player.transform.position.x - x);
+            float end = Time.realtimeSinceStartup + Mathf.Max(DefaultTimeout, distance * 2f + 10f); // longer train (DL-553): 2 s per unit
             Camera camera = Camera.main;
             while (Mathf.Abs(Player.transform.position.x - x) > tolerance)
             {

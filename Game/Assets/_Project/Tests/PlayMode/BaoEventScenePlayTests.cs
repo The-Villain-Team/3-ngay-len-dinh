@@ -49,7 +49,7 @@ namespace CongQuaExpress.Tests.PlayMode
 
             // DL-498: the girl sits on the player's left, so Quân stops on the right.
             Assert.That(TryGetNpcPosition(Quan, out Vector2 quan), Is.True);
-            Assert.That(quan.x, Is.EqualTo(12.6f).Within(0.05f), "Quân's stop point");
+            Assert.That(quan.x, Is.EqualTo(14.4f).Within(0.05f), "Quân's stop point (T1-04 12.55 + 1.85, train_v2 layout)");
             Assert.That(quan.x, Is.GreaterThan(Player.transform.position.x), "right of the player");
 
             yield return Choose("Không");

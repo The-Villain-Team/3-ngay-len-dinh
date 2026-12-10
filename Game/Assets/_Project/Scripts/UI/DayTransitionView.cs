@@ -136,16 +136,29 @@ namespace CongQuaExpress.UI
             _group.blocksRaycasts = false;
             _group.interactable = false;
 
+            // UI skin (DL-556): deep night indigo instead of pure black (art bible: no absolute black), off-white title, a short
+            // warm amber rule and an amber subtitle.
             var black = new GameObject("Black", typeof(RectTransform));
             black.transform.SetParent(transform, false);
             var rect = (RectTransform)black.transform;
             rect.anchorMin = Vector2.zero;
             rect.anchorMax = Vector2.one;
             rect.offsetMin = rect.offsetMax = Vector2.zero;
-            black.AddComponent<Image>().color = Color.black;
+            black.AddComponent<Image>().color = new Color32(0x1B, 0x1F, 0x48, 0xFF);
 
-            _title = Text("Title", font, 110f, new Vector2(0f, 40f), Color.white);
-            _subtitle = Text("Subtitle", font, 34f, new Vector2(0f, -60f), new Color(0.75f, 0.75f, 0.8f));
+            var rule = new GameObject("Rule", typeof(RectTransform));
+            rule.transform.SetParent(transform, false);
+            var ruleRect = (RectTransform)rule.transform;
+            ruleRect.anchorMin = ruleRect.anchorMax = new Vector2(0.5f, 0.5f);
+            ruleRect.anchoredPosition = new Vector2(0f, -22f);
+            ruleRect.sizeDelta = new Vector2(120f, 4f);
+            Image ruleImage = rule.AddComponent<Image>();
+            ruleImage.color = new Color32(0xF4, 0xBE, 0x8A, 0xFF);
+            ruleImage.raycastTarget = false;
+
+            _title = Text("Title", font, 110f, new Vector2(0f, 60f), new Color32(0xFF, 0xF1, 0xE6, 0xFF));
+            _title.fontStyle = FontStyles.Bold;
+            _subtitle = Text("Subtitle", font, 34f, new Vector2(0f, -76f), new Color32(0xF4, 0xBE, 0x8A, 0xFF));
         }
 
         private TMP_Text Text(string name, TMP_FontAsset font, float size, Vector2 position, Color color)

@@ -16,6 +16,11 @@ namespace CongQuaExpress.Tests.EditMode
     public sealed class UiFoundationTests
     {
         private const string FontPath = "Assets/_Project/UI/Fonts/LiberationSans-Vietnamese SDF.asset";
+
+        // UI skin font (DL-555): Nunito SemiBold, with ExtraBold / MediumItalic picked through its weight table.
+        private const string NunitoPath = "Assets/_Project/Frontend/Typography/FontAssets/FNT_NunitoSemiBold_SDF.asset";
+        private const string NunitoBoldPath = "Assets/_Project/Frontend/Typography/FontAssets/FNT_NunitoExtraBold_SDF.asset";
+        private const string NunitoItalicPath = "Assets/_Project/Frontend/Typography/FontAssets/FNT_NunitoMediumItalic_SDF.asset";
         private const string TuningPath = "Assets/_Project/Data/TuningConfig.asset";
         private const string PrefabDir = "Assets/_Project/Prefabs/UI/";
 
@@ -82,10 +87,13 @@ namespace CongQuaExpress.Tests.EditMode
 
         // ---------- Vietnamese font ----------
 
-        [Test]
-        public void VietnameseFont_ContainsEveryVietnameseLetterAndTheGddPunctuation()
+        [TestCase(FontPath)]
+        [TestCase(NunitoPath)]
+        [TestCase(NunitoBoldPath)]
+        [TestCase(NunitoItalicPath)]
+        public void VietnameseFont_ContainsEveryVietnameseLetterAndTheGddPunctuation(string fontPath)
         {
-            var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
+            var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(fontPath);
             Assert.That(font, Is.Not.Null);
 
             string required = VietnameseLower + VietnameseLower.ToUpperInvariant() + "…“”‘’—–«»" + "Nhân vật đang ở quá xa.";
@@ -109,11 +117,12 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(root.GetComponent<GraphicRaycaster>(), Is.Not.Null);
         }
 
-        [TestCase("DialogueBox")]
-        [TestCase("Toast")]
-        [TestCase("ThoughtPanel")]
-        [TestCase("FocusView")]
-        public void ViewPrefabs_UseTheVietnameseFont_AndShowTextLiterally(string prefab)
+        [TestCase("DialogueBox", NunitoPath)]
+        [TestCase("Toast", NunitoPath)]
+        [TestCase("ThoughtPanel", NunitoPath)]
+        [TestCase("ConfirmPrompt", NunitoPath)]
+        [TestCase("FocusView", NunitoPath)]
+        public void ViewPrefabs_UseTheVietnameseFont_AndShowTextLiterally(string prefab, string fontPath)
         {
             var go = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabDir + prefab + ".prefab");
             TMP_Text[] labels = go.GetComponentsInChildren<TMP_Text>(true);
@@ -121,7 +130,7 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(labels, Is.Not.Empty);
             foreach (TMP_Text label in labels)
             {
-                Assert.That(AssetDatabase.GetAssetPath(label.font), Is.EqualTo(FontPath), label.name);
+                Assert.That(AssetDatabase.GetAssetPath(label.font), Is.EqualTo(fontPath), label.name);
                 Assert.That(label.richText, Is.False, label.name + ": rich text would alter approved text.");
             }
         }
