@@ -644,7 +644,7 @@ namespace CongQuaExpress.Systems
                 () => CurrentDay >= 2 || BaoEvent == null || BaoEvent.State == EventRunState.Done, Investigate);
             Runner.ChoiceFilter = InvestigateUnlock.IsChoiceAvailable;
             if (_dialogueView != null) { _dialogueView.InvestigateHintWanted = () => InvestigateUnlock.HintWanted; } // DL-558
-            if (BaoEvent != null) { BaoEvent.AfterIntro = InvestigateUnlock.TryPlay; }
+            if (BaoEvent != null) { BaoEvent.AfterIntro = InvestigateUnlock.TryPlay; BaoEvent.SnapStopX = NearestHandStrapX; }
 
             // DL-559: the system window explains the Investigate screen (first time, day 1) instead of the Focus View banner.
             InvestigateGuide = new InvestigateGuide(_gameStateHost.GameState, SystemWindow(), Investigate, IsDayOne);
@@ -975,6 +975,29 @@ namespace CongQuaExpress.Systems
             Runner.Dispose();
             Director.Dispose();
             _built = false;
+        }
+
+        /// <summary>X of the hand strap (TRN_HandStrap* sprite) nearest to <paramref name="x"/>; <paramref name="x"/> when the scene has none.</summary>
+        private static float NearestHandStrapX(float x)
+        {
+            float best = x;
+            float bestDistance = float.PositiveInfinity;
+            foreach (SpriteRenderer strap in FindObjectsByType<SpriteRenderer>(FindObjectsInactive.Exclude))
+            {
+                if (strap.sprite == null || !strap.sprite.name.StartsWith("TRN_HandStrap", System.StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                float distance = Mathf.Abs(strap.bounds.center.x - x);
+                if (distance < bestDistance)
+                {
+                    bestDistance = distance;
+                    best = strap.bounds.center.x;
+                }
+            }
+
+            return best;
         }
 
         private float? NearestDoorX(SeatId seat) => NearestAnchorX(seat, CarriageAnchorKind.Door);

@@ -17,9 +17,9 @@ MonoBehaviour:
     _status: 1
     _source: Temporary station-arrival stub only (DL-474); not a station timing (GD-06 open); configurable (DL-484). P1-28
   _baoStopOffsetX:
-    _value: 2.85
-    _status: 2
-    _source: "DL-482 (2): initial value from marker MK_BAO_STOP relative to the T1-04 seat anchor (13.6 \u2212 10.75). P1-33"
+    _value: 0.6
+    _status: 1
+    _source: "User 2026-12-10: B\xE1o stands right beside the player, snapped to the nearest hand strap (was 2.85 from MK_BAO_STOP, DL-482). PROPOSED"
   _standUpTimeoutSeconds:
     _value: 5
     _status: 1
@@ -57,3 +57,15 @@ MonoBehaviour:
     _value: -0.9
     _status: 1
     _source: "PROPOSED: Qu\xE2n stands just left of his stand seat. DL-490"
+  _girlStandOffsetX:
+    _value: -0.8
+    _status: 1
+    _source: "DL-505: Nhi stands beside Qu\xE2n (offset PROPOSED)"
+  _khangSceneRangeX:
+    _value: 2.5
+    _status: 1
+    _source: 'User 2026-11-29: walking into Khang and Hoa Mai''s area starts their scene (range PROPOSED)'
+  _gamerKidRangeX:
+    _value: 1.2
+    _status: 1
+    _source: 'User 2026-11-30: walking past the kid bumps him (range PROPOSED)'

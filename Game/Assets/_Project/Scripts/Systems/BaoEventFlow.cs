@@ -153,6 +153,9 @@ namespace CongQuaExpress.Systems
 
         private bool DayAllows() => StartAllowed == null || StartAllowed();
 
+        /// <summary>Set by the host (user 2026-12-10): moves Báo's stop x to the nearest hand strap, so he stands holding one. Null = no snap.</summary>
+        public Func<float, float> SnapStopX { get; set; }
+
         /// <summary>
         /// Set by the host (user 2026-12-10): called when the intro ends; returns true when it started something (the Investigate unlock
         /// window) that calls the given action once it ends, so the request waits for it. Null or false = the request starts at once.
@@ -175,6 +178,11 @@ namespace CongQuaExpress.Systems
             _cutscene = _gameState.EnterMode(GameMode.Cutscene, this);
             float doorX = _nearestDoorX(_seat) ?? _anchor.x;
             float stopX = _anchor.x + Offset();
+            if (SnapStopX != null)
+            {
+                stopX = SnapStopX(stopX);
+            }
+
             Debug.Log($"[BaoEvent] Started: player on {_seat}; Báo enters at x {doorX:0.00} and walks to x {stopX:0.00}.");
             if (!_mover.Place(Bao, new Vector2(doorX, _floorY)) || !_mover.MoveTo(Bao, stopX))
             {
@@ -462,7 +470,7 @@ namespace CongQuaExpress.Systems
             {
                 case BaoEventStep.Approaching:
                     Debug.LogWarning("[BaoEvent] Approach timed out; Báo is placed at the stop point.");
-                    _mover.Place(Bao, new Vector2(_anchor.x + Offset(), _floorY));
+                    _mover.Place(Bao, new Vector2(SnapStopX != null ? SnapStopX(_anchor.x + Offset()) : _anchor.x + Offset(), _floorY));
                     ArrivedAtStop();
                     break;
                 case BaoEventStep.Transfer:

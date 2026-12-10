@@ -128,6 +128,10 @@ Seated pose (DL-551): `NPC/NpcSeatPose` (`_body`, `_sitSprite` = `<ID>_Sit`) swa
 `AmbientLine`. Flows only need to `Place` the NPC at `(anchor.x, floor)`. Attached in `BaoEvent_Test` only. Sit sprites: pivot = sole
 on the floor (`fe-experiment/tools/pack_sit.py`); dangling-feet children (Bé Bi, CROWD03/09) get a negative pivot y (lift baked in).
 Seat cushion top in `SEAT_Bench_*` ≈ 0.68 u.
+NPC walk (2026-12-10, user-approved code): `NPC/NpcWalkAnimator` (`_body`, `_walkFrames`, `_framesPerSecond`) cycles frames on `Body`
+while the NPC's transform moves sideways (jumps > `_teleportDistance` = Place, ignored), mirrors `Body` by negative X scale (art faces
+left), restores the Awake (Stand) sprite on stop, never walks while `NpcSeatPose.IsSitting` (runs at order −10, before it). Báo only
+(`BaoEvent_Test`): temporary 4 key poses `NPC_BAO_Walk_01..04` at 5 fps (PPU 313.52, pivot y 7/962), 12-frame set PROPOSED later.
 Depth lane (DL-554): `NPC/CharacterDepthLane` on the Player and every `NpcActor` sets all child renderers' sorting order by state
 (seated 20 / standing 40 / front 60, +5 Player; passengers keep 0) and, when a character walks into a standing one, offsets all direct
 children by `_laneDepth` (−0.3 u) until it no longer overlaps. It runs last (`DefaultExecutionOrder(10000)`) and never moves the root;

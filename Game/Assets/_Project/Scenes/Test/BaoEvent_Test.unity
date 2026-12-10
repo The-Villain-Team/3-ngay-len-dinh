@@ -10662,6 +10662,7 @@ GameObject:
   - component: {fileID: 363852232}
   - component: {fileID: 363852235}
   - component: {fileID: 363852236}
+  - component: {fileID: 363852237}
   m_Layer: 7
   m_Name: NPC_BAO
   m_TagString: Untagged
@@ -10792,6 +10793,28 @@ MonoBehaviour:
   _laneDepth: 0.3
   _overlapDistance: 1.3
   _stepSeconds: 0.15
+--- !u!114 &363852237
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 363852230}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0fbb1c0aea273e248ae61813042b70d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.NpcWalkAnimator
+  _body: {fileID: 506643128}
+  _walkFrames:
+  - {fileID: 21300000, guid: a42cdc2878913e944b1ec82de2bdcb4d, type: 3}
+  - {fileID: 21300000, guid: 33b78422cfcca3544b32d751168e6a7d, type: 3}
+  - {fileID: 21300000, guid: 9c0f89d396f7cba4bb2971622c52c425, type: 3}
+  - {fileID: 21300000, guid: e1c1183897b6d40439efc8f0b922ce5b, type: 3}
+  _framesPerSecond: 5
+  _stopDelay: 0.08
+  _teleportDistance: 0.5
+  _moveThreshold: 0.0005
 --- !u!1001 &374626677
 PrefabInstance:
   m_ObjectHideFlags: 0
