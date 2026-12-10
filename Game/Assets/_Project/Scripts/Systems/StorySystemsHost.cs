@@ -55,6 +55,12 @@ namespace CongQuaExpress.Systems
         [Tooltip("DL-530: play the opening \"Hệ thống Tích Đức\" scene at the start of day 1.")]
         [SerializeField] private bool _playOpeningSystem = true;
 
+        [Tooltip("DL-563: art of the system mascot (tyre body + two wings). Empty: the code greybox.")]
+        [SerializeField] private SystemMascotArt _systemMascotArt = new SystemMascotArt();
+
+        [Tooltip("DL-564: UI kit sprites for the system window (panel, amber pill, outline pill, lotus, mouse, thought panel). Empty: flat colours.")]
+        [SerializeField] private SystemWindowSkin _systemWindowSkin = new SystemWindowSkin();
+
         private bool _built;
         private NpcDialogueHandler _npcHandler;
         private PropDialogueHandler _propHandler;
@@ -263,9 +269,25 @@ namespace CongQuaExpress.Systems
             if (OpeningSystem == null)
             {
                 OpeningSystem = new OpeningSystemFlow(_gameStateHost.GameState, SystemWindow());
+                SystemWindow().StepStarted += OnSystemWindowStep;
+                OpeningSystem.Finished += () => OpeningEnded?.Invoke();
             }
 
             return OpeningSystem.Start();
+        }
+
+        /// <summary>A step of the opening scene begins (not raised for the Investigate windows that share the view).</summary>
+        public event System.Action<OpeningSystemStep> OpeningStepStarted;
+
+        /// <summary>The opening scene ended (finished or skipped).</summary>
+        public event System.Action OpeningEnded;
+
+        private void OnSystemWindowStep(OpeningSystemStep step)
+        {
+            if (OpeningSystem != null && OpeningSystem.IsPlaying)
+            {
+                OpeningStepStarted?.Invoke(step);
+            }
         }
 
         /// <summary>The one "Hệ thống Tích Đức" window view, shared by the opening scene and the Investigate unlock.</summary>
@@ -273,8 +295,14 @@ namespace CongQuaExpress.Systems
         {
             if (_systemWindow == null)
             {
-                TMP_Text any = FindAnyObjectByType<TMP_Text>(FindObjectsInactive.Include);
-                _systemWindow = SystemWindowView.Create(transform, any != null ? any.font : null);
+                // The game UI font (Nunito, DL-555) from the dialogue box; any text as a fallback.
+                TMP_Text any = _dialogueView != null ? _dialogueView.GetComponentInChildren<TMP_Text>(true) : null;
+                if (any == null)
+                {
+                    any = FindAnyObjectByType<TMP_Text>(FindObjectsInactive.Include);
+                }
+
+                _systemWindow = SystemWindowView.Create(transform, any != null ? any.font : null, _systemMascotArt, _systemWindowSkin);
             }
 
             return _systemWindow;
@@ -904,6 +932,11 @@ namespace CongQuaExpress.Systems
             ClockMinigame?.Dispose();
             GamerKid?.Dispose();
             OpeningSystem?.Dispose();
+            if (_systemWindow != null)
+            {
+                _systemWindow.StepStarted -= OnSystemWindowStep;
+            }
+
             InvestigateUnlock?.Dispose();
             InvestigateGuide?.Dispose();
             DayEnd?.Dispose();

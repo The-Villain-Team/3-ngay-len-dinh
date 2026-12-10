@@ -1,76 +1,142 @@
+using System;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace CongQuaExpress.UI
 {
+    /// <summary>Art of the system mascot (DL-563): the tyre body and the two wings, same-size layers cut from one drawing.
+    /// Pivots come from the sprites: body = tyre centre, wings = wing root (they rotate around it).</summary>
+    [Serializable]
+    public sealed class SystemMascotArt
+    {
+        public Sprite Body;
+        public Sprite WingLeft;
+        public Sprite WingRight;
+
+        public bool IsComplete => Body != null && WingLeft != null && WingRight != null;
+    }
+
     /// <summary>
-    /// The system's mascot (user 2026-12-10, DL-561; GREYBOX, look and motion PROPOSED): a winged tyre that flies in from the right
-    /// edge when a "Hệ thống" window opens, hovers to the right of the window (bobbing, wings flapping) and flies out when the window
-    /// closes. Shown with every system window (<see cref="SystemWindowView"/>). Shapes are generated in code (ring, disc, ellipse); real
-    /// art replaces <see cref="Build"/> later. Unscaled time. Visual only: it never takes clicks.
+    /// The system's mascot "Lốp Trưởng" (DL-561, art and motion DL-563; values PROPOSED): a winged tyre. It pops in with a burst
+    /// (<see cref="Appear"/>), flies back and forth around its spot (wings flapping, body bobbing and banking into the motion), glides
+    /// beside the system window when that opens (<see cref="MoveTo"/>) and vanishes with a burst (<see cref="Disappear"/>).
+    /// Without art it draws the old code greybox. Unscaled time. Visual only: it never takes clicks.
     /// </summary>
     public sealed class SystemMascotView : MonoBehaviour
     {
         // Canvas units (reference 1920 × 1080, centre origin). The window is 1000 wide, centred at y 70: its right edge is at x 500.
-        public static readonly Vector2 RestPosition = new Vector2(700f, 150f); // wings reach about 190 units each side
-        public static readonly Vector2 OffscreenPosition = new Vector2(1150f, 260f);
-        public const float Size = 190f;
-        public const float FlyInSeconds = 0.6f;
-        public const float FlyOutSeconds = 0.45f;
+        /// <summary>Spot above the open window, centred on it (DL-563, user: centred composition, never touching the window).</summary>
+        public static readonly Vector2 RestPosition = new Vector2(0f, 300f);
+        /// <summary>Where it shows up before the window opens: above the protagonist's head (he sits at the screen centre), clear of every head.</summary>
+        public static readonly Vector2 FreePosition = new Vector2(0f, 155f);
+        /// <summary>How far it flies back and forth (x) and up and down (y) around its spot.</summary>
+        public static readonly Vector2 FreeSwing = new Vector2(70f, 14f);
+        public static readonly Vector2 RestSwing = new Vector2(40f, 6f);
+        /// <summary>Size factor above the open window (it grows a little when the window comes, user 2026-12-10).</summary>
+        public const float RestScale = 1.2f;
+
+        /// <summary>Tyre diameter (tread tips) in canvas units.</summary>
+        public const float Size = 110f;
+        public const float AppearSeconds = 0.55f;
+        public const float DisappearSeconds = 0.45f;
+        public const float SwingPeriod = 3.6f;
+        private const float GlideRate = 3.5f; // 1/s, exponential glide of the spot / swing
+        private const float BurstSeconds = 0.5f;
+        private const int Sparkles = 10;
 
         private static Sprite _ring;
         private static Sprite _disc;
 
-        private RectTransform _root;
+        private RectTransform _flyer;
         private RectTransform _body;
         private RectTransform _leftWing;
         private RectTransform _rightWing;
+        private RectTransform _burst;
+        private Image _burstRing;
+        private readonly RectTransform[] _sparkles = new RectTransform[Sparkles];
+        private readonly Vector2[] _sparkleDirections = new Vector2[Sparkles];
+
         private State _state = State.Hidden;
         private float _time;
         private float _clock;
+        private float _burstTime = -1f;
+        private Vector2 _spot;
+        private Vector2 _targetSpot;
+        private Vector2 _swing;
+        private Vector2 _targetSwing;
+        private Vector2 _lastPosition;
+        private float _scale = 1f;
+        private float _targetScale = 1f;
 
         public enum State
         {
             Hidden,
-            FlyingIn,
+            Appearing,
             Hovering,
-            FlyingOut,
+            Disappearing,
         }
 
         public State Current => _state;
 
-        public static SystemMascotView Create(Transform parent)
+        /// <summary>On screen (appearing or hovering).</summary>
+        public bool IsShown => _state == State.Appearing || _state == State.Hovering;
+
+        /// <summary>Seconds since it last appeared (0 when hidden).</summary>
+        public float ShownSeconds { get; private set; }
+
+        /// <summary>Where the flyer is now (canvas units).</summary>
+        public Vector2 Position => _flyer.anchoredPosition;
+
+        public static SystemMascotView Create(Transform parent, SystemMascotArt art = null)
         {
             var go = new GameObject("SystemMascot", typeof(RectTransform));
             go.transform.SetParent(parent, false);
             SystemMascotView view = go.AddComponent<SystemMascotView>();
-            view.Build();
+            view.Build(art);
             return view;
         }
 
-        /// <summary>Flies in to the window (no-op when it is already in or coming in).</summary>
-        public void FlyIn()
+        /// <summary>Pops in at <paramref name="spot"/> (no-op while already shown).</summary>
+        public void Appear(Vector2 spot, Vector2 swing)
         {
-            if (_state == State.FlyingIn || _state == State.Hovering)
+            if (IsShown)
             {
                 return;
             }
 
-            _state = State.FlyingIn;
-            _time = 0f;
-            _root.anchoredPosition = OffscreenPosition;
             gameObject.SetActive(true);
+            _state = State.Appearing;
+            _time = 0f;
+            ShownSeconds = 0f;
+            _spot = _targetSpot = spot;
+            _swing = _targetSwing = swing;
+            _scale = _targetScale = 1f;
+            _clock = 0f;
+            _flyer.anchoredPosition = _lastPosition = spot;
+            _flyer.localScale = Vector3.zero;
+            StartBurst(spot);
         }
 
-        /// <summary>Flies out to the right.</summary>
-        public void FlyOut()
+        /// <summary>Glides to a new spot, swing and size (e.g. beside the window that just opened, a little bigger).</summary>
+        public void MoveTo(Vector2 spot, Vector2 swing, float scale = 1f)
         {
-            if (_state == State.Hidden || _state == State.FlyingOut)
+            _targetSpot = spot;
+            _targetSwing = swing;
+            _targetScale = scale;
+        }
+
+        /// <summary>Current size factor (1 = <see cref="Size"/>).</summary>
+        public float Scale => _scale;
+
+        /// <summary>Vanishes with a burst where it is.</summary>
+        public void Disappear()
+        {
+            if (!IsShown)
             {
                 return;
             }
 
-            _state = State.FlyingOut;
+            _state = State.Disappearing;
             _time = 0f;
         }
 
@@ -78,7 +144,34 @@ namespace CongQuaExpress.UI
         public void Hide()
         {
             _state = State.Hidden;
+            ShownSeconds = 0f;
+            _burstTime = -1f;
+            _burst.gameObject.SetActive(false);
             gameObject.SetActive(false);
+        }
+
+        /// <summary>Offset of the back-and-forth flight at a time: a lazy figure eight (one full left-right sweep per period).</summary>
+        public static Vector2 SwingOffset(float time, Vector2 swing)
+        {
+            float a = time * 2f * Mathf.PI / SwingPeriod;
+            return new Vector2(swing.x * Mathf.Sin(a), swing.y * Mathf.Sin(2f * a));
+        }
+
+        /// <summary>Pop-in scale: overshoots a little, then settles at 1.</summary>
+        public static float AppearScale(float k)
+        {
+            k = Mathf.Clamp01(k);
+            const float c1 = 2.2f;
+            const float c3 = c1 + 1f;
+            float t = k - 1f;
+            return 1f + c3 * t * t * t + c1 * t * t;
+        }
+
+        /// <summary>Vanish scale: a quick swell (anticipation) then shrinks to nothing.</summary>
+        public static float DisappearScale(float k)
+        {
+            k = Mathf.Clamp01(k);
+            return k < 0.3f ? Mathf.Lerp(1f, 1.18f, k / 0.3f) : Mathf.Lerp(1.18f, 0f, (k - 0.3f) / 0.7f * ((k - 0.3f) / 0.7f));
         }
 
         private void Update()
@@ -86,73 +179,208 @@ namespace CongQuaExpress.UI
             float dt = Mathf.Min(Time.unscaledDeltaTime, 1f / 15f);
             _time += dt;
             _clock += dt;
+            if (IsShown)
+            {
+                ShownSeconds += dt;
+            }
 
-            // Wings flap fast, the body bobs slowly and tilts a little with the bob.
-            float flap = Mathf.Sin(_clock * 2f * Mathf.PI * 4f);
-            SetWing(_leftWing, flap, -1f);
-            SetWing(_rightWing, flap, 1f);
-            float bob = Mathf.Sin(_clock * 2f * Mathf.PI * 0.9f);
-            _body.anchoredPosition = new Vector2(0f, 10f * bob);
-            _body.localRotation = Quaternion.Euler(0f, 0f, 4f * Mathf.Cos(_clock * 2f * Mathf.PI * 0.9f));
+            float glide = 1f - Mathf.Exp(-GlideRate * dt);
+            _spot = Vector2.Lerp(_spot, _targetSpot, glide);
+            _swing = Vector2.Lerp(_swing, _targetSwing, glide);
+            _scale = Mathf.Lerp(_scale, _targetScale, glide);
+            Vector2 position = _spot + SwingOffset(_clock, _swing);
+            _flyer.anchoredPosition = position;
+
+            // Banks into the motion; wings flap; the body bobs a little on top of the flight.
+            float vx = dt > 0f ? (position.x - _lastPosition.x) / dt : 0f;
+            _lastPosition = position;
+            float bank = Mathf.Clamp(-vx * 0.045f, -14f, 14f);
+            float flap = Mathf.Sin(_clock * 2f * Mathf.PI * 3.5f);
+            _leftWing.localRotation = Quaternion.Euler(0f, 0f, -(6f + 16f * flap));
+            _rightWing.localRotation = Quaternion.Euler(0f, 0f, 6f + 16f * flap);
+            _body.anchoredPosition = new Vector2(0f, 6f * Mathf.Sin(_clock * 2f * Mathf.PI * 1.75f));
 
             switch (_state)
             {
-                case State.FlyingIn:
+                case State.Appearing:
                 {
-                    float k = Mathf.Clamp01(_time / FlyInSeconds);
-                    float eased = 1f - Mathf.Pow(1f - k, 3f);
-                    // A small arc: comes in high and swoops down to its spot.
-                    Vector2 position = Vector2.LerpUnclamped(OffscreenPosition, RestPosition, eased);
-                    position.y += 40f * Mathf.Sin(Mathf.PI * k);
-                    _root.anchoredPosition = position;
-                    _root.localRotation = Quaternion.Euler(0f, 0f, 18f * (1f - eased));
+                    float k = _time / AppearSeconds;
+                    _flyer.localScale = Vector3.one * (AppearScale(k) * _scale);
+                    _flyer.localRotation = Quaternion.Euler(0f, 0f, bank + 200f * (1f - Mathf.Clamp01(k)) * (1f - Mathf.Clamp01(k)));
                     if (k >= 1f)
                     {
                         _state = State.Hovering;
-                        _root.localRotation = Quaternion.identity;
                     }
 
                     break;
                 }
 
-                case State.FlyingOut:
+                case State.Hovering:
+                    _flyer.localScale = Vector3.one * _scale;
+                    _flyer.localRotation = Quaternion.Euler(0f, 0f, bank);
+                    break;
+
+                case State.Disappearing:
                 {
-                    float k = Mathf.Clamp01(_time / FlyOutSeconds);
-                    float eased = k * k;
-                    _root.anchoredPosition = Vector2.LerpUnclamped(RestPosition, OffscreenPosition + new Vector2(0f, 120f), eased);
-                    _root.localRotation = Quaternion.Euler(0f, 0f, -20f * eased);
+                    float k = _time / DisappearSeconds;
+                    if (k >= 0.3f && _burstTime < 0f)
+                    {
+                        StartBurst(position);
+                    }
+
+                    _flyer.localScale = Vector3.one * (DisappearScale(k) * _scale);
+                    _flyer.localRotation = Quaternion.Euler(0f, 0f, bank - 240f * Mathf.Clamp01((k - 0.3f) / 0.7f));
                     if (k >= 1f)
                     {
-                        Hide();
+                        _flyer.localScale = Vector3.zero;
+                        _state = State.Hidden;
+                        ShownSeconds = 0f;
                     }
 
                     break;
                 }
             }
+
+            UpdateBurst(dt);
+            if (_state == State.Hidden && _burstTime < 0f)
+            {
+                gameObject.SetActive(false);
+            }
         }
 
-        private static void SetWing(RectTransform wing, float flap, float side)
+        // ----- burst (appear / disappear) -----
+
+        private void StartBurst(Vector2 at)
         {
-            // Pivot at the tyre's edge: the wing swings up and down around it (side −1 = left wing, turned clockwise to lift).
-            wing.localRotation = Quaternion.Euler(0f, 0f, side * (20f + 28f * flap));
+            _burstTime = 0f;
+            _burst.anchoredPosition = at;
+            _burst.gameObject.SetActive(true);
+            for (int i = 0; i < Sparkles; i++)
+            {
+                float angle = (i + 0.5f * (i % 2)) * 2f * Mathf.PI / Sparkles + 0.3f;
+                _sparkleDirections[i] = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * (i % 2 == 0 ? 1f : 0.7f);
+            }
+
+            UpdateBurst(0f);
         }
 
-        // ----- greybox building -----
-
-        private void Build()
+        private void UpdateBurst(float dt)
         {
-            _root = (RectTransform)transform;
-            _root.anchorMin = _root.anchorMax = new Vector2(0.5f, 0.5f);
-            _root.sizeDelta = new Vector2(Size, Size);
-            _root.anchoredPosition = OffscreenPosition;
+            if (_burstTime < 0f)
+            {
+                return;
+            }
 
-            _body = Child("Body", _root, Vector2.zero, new Vector2(Size, Size));
+            _burstTime += dt;
+            float k = Mathf.Clamp01(_burstTime / BurstSeconds);
+            float eased = 1f - (1f - k) * (1f - k) * (1f - k);
+            float ring = Mathf.Lerp(0.4f, 1.9f, eased) * Size;
+            _burstRing.rectTransform.sizeDelta = new Vector2(ring, ring);
+            _burstRing.color = new Color(SystemWindowView.Amber.r, SystemWindowView.Amber.g, SystemWindowView.Amber.b, 0.85f * (1f - k));
+            for (int i = 0; i < Sparkles; i++)
+            {
+                RectTransform sparkle = _sparkles[i];
+                sparkle.anchoredPosition = _sparkleDirections[i] * Size * Mathf.Lerp(0.3f, 1.25f, eased);
+                float s = Mathf.Lerp(1f, 0.2f, k) * (i % 2 == 0 ? 0.13f : 0.09f) * Size;
+                sparkle.sizeDelta = new Vector2(s, s);
+                sparkle.GetComponent<Image>().color = new Color(1f, 1f, 1f, 1f - k * k);
+            }
 
-            // Wings behind the tyre: light grey ellipses, pivot at the inner end.
-            _leftWing = Wing("WingLeft", -1f);
-            _rightWing = Wing("WingRight", 1f);
+            if (k >= 1f)
+            {
+                _burstTime = -1f;
+                _burst.gameObject.SetActive(false);
+            }
+        }
 
-            // Tyre: dark ring with tread blocks, a grey rim as the face: two eyes and a small mouth.
+        // ----- building -----
+
+        private void Build(SystemMascotArt art)
+        {
+            var root = (RectTransform)transform;
+            root.anchorMin = root.anchorMax = new Vector2(0.5f, 0.5f);
+            root.sizeDelta = Vector2.zero;
+            root.anchoredPosition = Vector2.zero;
+
+            _burst = Child("Burst", root, Vector2.zero, Vector2.zero);
+            _burstRing = Shape("Ring", _burst, Ring(), Vector2.zero, Vector2.one * Size, Color.clear).GetComponent<Image>();
+            for (int i = 0; i < Sparkles; i++)
+            {
+                _sparkles[i] = Shape("Sparkle", _burst, Disc(), Vector2.zero, Vector2.one * 20f, Color.white);
+            }
+
+            _burst.gameObject.SetActive(false);
+
+            _flyer = Child("Flyer", root, FreePosition, new Vector2(Size, Size));
+            _body = Child("Body", _flyer, Vector2.zero, new Vector2(Size, Size));
+            if (art != null && art.IsComplete)
+            {
+                BuildArt(art);
+            }
+            else
+            {
+                BuildGreybox();
+            }
+
+            gameObject.SetActive(false);
+        }
+
+        private void BuildArt(SystemMascotArt art)
+        {
+            // Same-size layers: the body sprite's pivot is the tyre centre; its tread tips span the middle of the image.
+            Sprite body = art.Body;
+            float scale = Size / TyreWidthPixels(body);
+            Vector2 layerSize = body.rect.size * scale;
+            Vector2 bodyPivot = Pivot(body);
+            _leftWing = Layer("WingLeft", art.WingLeft, layerSize, bodyPivot);
+            _rightWing = Layer("WingRight", art.WingRight, layerSize, bodyPivot);
+            Layer("Tyre", body, layerSize, bodyPivot);
+        }
+
+        private RectTransform Layer(string name, Sprite sprite, Vector2 layerSize, Vector2 bodyPivot)
+        {
+            Vector2 pivot = Pivot(sprite);
+            RectTransform rect = Child(name, _body, Vector2.Scale(pivot - bodyPivot, layerSize), layerSize);
+            rect.pivot = pivot;
+            Image image = rect.gameObject.AddComponent<Image>();
+            image.sprite = sprite;
+            image.raycastTarget = false;
+            return rect;
+        }
+
+        private static Vector2 Pivot(Sprite sprite) => new Vector2(sprite.pivot.x / sprite.rect.width, sprite.pivot.y / sprite.rect.height);
+
+        /// <summary>Width of the tyre in the body sprite: the opaque row span through the pivot.</summary>
+        private static float TyreWidthPixels(Sprite sprite)
+        {
+            Texture2D texture = sprite.texture;
+            if (texture != null && texture.isReadable)
+            {
+                int y = Mathf.RoundToInt(sprite.rect.y + sprite.pivot.y);
+                int min = -1;
+                int max = -1;
+                for (int x = 0; x < (int)sprite.rect.width; x++)
+                {
+                    if (texture.GetPixel((int)sprite.rect.x + x, y).a > 0.5f)
+                    {
+                        min = min < 0 ? x : min;
+                        max = x;
+                    }
+                }
+
+                if (max > min)
+                {
+                    return max - min + 1;
+                }
+            }
+
+            return sprite.rect.width * 0.56f; // the cut art: tyre 583 px of a 1045 px layer
+        }
+
+        private void BuildGreybox()
+        {
+            _leftWing = GreyWing("WingLeft", -1f);
+            _rightWing = GreyWing("WingRight", 1f);
             Shape("Tyre", _body, Ring(), Vector2.zero, new Vector2(Size, Size), new Color(0.18f, 0.18f, 0.2f));
             for (int i = 0; i < 12; i++)
             {
@@ -163,29 +391,22 @@ namespace CongQuaExpress.UI
             }
 
             Shape("Rim", _body, Disc(), Vector2.zero, new Vector2(Size * 0.56f, Size * 0.56f), new Color(0.72f, 0.74f, 0.78f));
-            Eye(new Vector2(-Size * 0.1f, Size * 0.06f));
-            Eye(new Vector2(Size * 0.1f, Size * 0.06f));
-            Shape("Mouth", _body, null, new Vector2(0f, -Size * 0.04f), new Vector2(Size * 0.12f, Size * 0.025f), new Color(0.2f, 0.2f, 0.22f));
+            foreach (float side in new[] { -1f, 1f })
+            {
+                Shape("Eye", _body, Disc(), new Vector2(side * Size * 0.1f, Size * 0.06f), new Vector2(Size * 0.05f, Size * 0.07f),
+                    new Color(0.16f, 0.15f, 0.18f));
+            }
 
-            gameObject.SetActive(false);
+            Shape("Mouth", _body, null, new Vector2(0f, -Size * 0.04f), new Vector2(Size * 0.12f, Size * 0.02f), new Color(0.16f, 0.15f, 0.18f));
         }
 
-        private RectTransform Wing(string name, float side)
+        private RectTransform GreyWing(string name, float side)
         {
             RectTransform pivot = Child(name, _body, new Vector2(side * Size * 0.4f, Size * 0.12f), Vector2.zero);
             Vector2 wingSize = new Vector2(Size * 0.62f, Size * 0.3f);
             Shape("Feathers", pivot, Disc(), new Vector2(side * wingSize.x * 0.45f, 0f), wingSize, new Color(0.92f, 0.93f, 0.95f));
-            Shape("Tip", pivot, Disc(), new Vector2(side * wingSize.x * 0.62f, -wingSize.y * 0.18f), wingSize * 0.55f,
-                new Color(0.82f, 0.84f, 0.88f));
             pivot.SetAsFirstSibling(); // behind the tyre
             return pivot;
-        }
-
-        private void Eye(Vector2 at)
-        {
-            Shape("Eye", _body, Disc(), at, new Vector2(Size * 0.11f, Size * 0.13f), Color.white);
-            Shape("Pupil", _body, Disc(), at + new Vector2(Size * 0.01f, -Size * 0.01f), new Vector2(Size * 0.055f, Size * 0.065f),
-                new Color(0.1f, 0.1f, 0.12f));
         }
 
         private static RectTransform Child(string name, Transform parent, Vector2 position, Vector2 size)
@@ -209,7 +430,7 @@ namespace CongQuaExpress.UI
             return rect;
         }
 
-        private static Sprite Ring() => _ring != null ? _ring : _ring = Circle("MascotRing", 0.62f);
+        private static Sprite Ring() => _ring != null ? _ring : _ring = Circle("MascotRing", 0.86f);
 
         private static Sprite Disc() => _disc != null ? _disc : _disc = Circle("MascotDisc", 0f);
 
