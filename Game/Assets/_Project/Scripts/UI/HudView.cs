@@ -55,6 +55,7 @@ namespace CongQuaExpress.UI
         private TextMeshProUGUI _stationName;
         private RectTransform _stationChip;
         private RectTransform _popupRoot;
+        private FocusView _focusView;
         private int _shownStation = -1;
 
         /// <summary>Text of the Merit number (tests, tools).</summary>
@@ -69,6 +70,7 @@ namespace CongQuaExpress.UI
             if (_storyHost == null) _storyHost = FindAnyObjectByType<StorySystemsHost>();
             if (_gameStateHost == null) _gameStateHost = FindAnyObjectByType<GameStateHost>();
             if (_font == null) _font = TMP_Settings.defaultFontAsset;
+            _focusView = FindAnyObjectByType<FocusView>(FindObjectsInactive.Include);
             Build();
         }
 
@@ -84,7 +86,9 @@ namespace CongQuaExpress.UI
         {
             TryBindMerit();
             UpdateStation();
-            _group.alpha = IsHiddenMode() ? 0f : 1f;
+            // User 2026-12-11: the station and Merit chips stay hidden on the Investigate screen (also under the mascot's guide).
+            bool investigating = _focusView != null && _focusView.IsShowing;
+            _group.alpha = investigating || IsHiddenMode() ? 0f : 1f;
             if (_popups.Tick(Time.unscaledDeltaTime))
             {
                 DrawPopups();

@@ -28,6 +28,14 @@ namespace CongQuaExpress.UI
         /// <summary>Focus View controls hint (PROPOSED label: no source text; controls from DL-477).</summary>
         public const string InvestigateHint = "Giữ chuột trái vào một điểm để điều tra · Esc hoặc bấm ra ngoài: thoát";
 
+        // Right column of the Investigate screen (DL-579, user 2026-12-11: shorter texts; PROPOSED wording).
+        public const string InvestigateAttemptsCaption = "LƯỢT ĐIỀU TRA";
+        public const string InvestigateAttemptsNone = "Hết lượt hôm nay";
+        public const string InvestigateHintHover = "Rê chuột: tìm chi tiết lạ";
+        public const string InvestigateHintHold = "Giữ chuột trái: điều tra";
+        public const string InvestigateHintExitKey = "Esc";
+        public const string InvestigateHintExit = "Thoát";
+
         /// <summary>Seat-change confirmation title (CONFIRMED: copy given by the user, DL-492).</summary>
         public const string SeatChangeTitle = "Bạn có muốn ngồi ghế này không?";
 

@@ -34459,14 +34459,6 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 906282464564920864, guid: 4869388e3f2998a4c8ff384649eee21d, type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: 115.40015
-      objectReference: {fileID: 0}
-    - target: {fileID: 906282464564920864, guid: 4869388e3f2998a4c8ff384649eee21d, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: 15.400024
-      objectReference: {fileID: 0}
-    - target: {fileID: 906282464564920864, guid: 4869388e3f2998a4c8ff384649eee21d, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
       value: 0
       objectReference: {fileID: 0}

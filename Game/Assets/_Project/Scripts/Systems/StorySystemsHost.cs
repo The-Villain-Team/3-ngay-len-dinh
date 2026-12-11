@@ -174,6 +174,7 @@ namespace CongQuaExpress.Systems
         public MovementHintView ControlsHint { get; private set; }
 
         private SystemWindowView _systemWindow;
+        private MascotGuideView _mascotGuide;
 
         /// <summary>Merit a day needs for the reward result (configuration, 7).</summary>
         public int RewardThreshold => _tuning.Merit.RewardThreshold;
@@ -323,6 +324,23 @@ namespace CongQuaExpress.Systems
             }
 
             return _systemWindow;
+        }
+
+        /// <summary>DL-579: the mascot with a speech bubble (Investigate guide), same font, art and kit as the system window.</summary>
+        private MascotGuideView MascotGuide()
+        {
+            if (_mascotGuide == null)
+            {
+                TMP_Text any = _dialogueView != null ? _dialogueView.GetComponentInChildren<TMP_Text>(true) : null;
+                if (any == null)
+                {
+                    any = FindAnyObjectByType<TMP_Text>(FindObjectsInactive.Include);
+                }
+
+                _mascotGuide = MascotGuideView.Create(transform, any != null ? any.font : null, _systemMascotArt, _systemWindowSkin);
+            }
+
+            return _mascotGuide;
         }
 
         /// <summary>
@@ -668,7 +686,8 @@ namespace CongQuaExpress.Systems
             if (BaoEvent != null) { BaoEvent.AfterIntro = InvestigateUnlock.TryPlay; BaoEvent.SnapStopX = NearestHandStrapX; }
 
             // DL-559: the system window explains the Investigate screen (first time, day 1) instead of the Focus View banner.
-            InvestigateGuide = new InvestigateGuide(_gameStateHost.GameState, SystemWindow(), Investigate, IsDayOne);
+            // DL-579: said by the mascot in a speech bubble at the bottom right, clear of the portrait panel.
+            InvestigateGuide = new InvestigateGuide(_gameStateHost.GameState, MascotGuide(), Investigate, IsDayOne);
             if (_focusView != null)
             {
                 _focusView.ShowTutorialBanner = false;
@@ -991,7 +1010,8 @@ namespace CongQuaExpress.Systems
             }
 
             Director.Tick();
-            ControlsHint?.SetVisible(!_gameStateHost.GameState.InputLock.IsLocked);
+            // DL-579: the W/S, A/D keys do nothing on the Investigate screen, so the line hides there.
+            ControlsHint?.SetVisible(!_gameStateHost.GameState.InputLock.IsLocked && (Investigate == null || !Investigate.IsActive));
             SkipDayButton?.SetVisible(CanSkipDay);
             InvestigateGuide?.Tick(Time.deltaTime);
             BaoEvent?.Tick(Time.deltaTime);

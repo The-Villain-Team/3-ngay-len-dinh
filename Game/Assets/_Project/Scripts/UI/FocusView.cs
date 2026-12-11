@@ -63,6 +63,27 @@ namespace CongQuaExpress.UI
         [SerializeField] private Color _investigatedColor = new Color(0.4f, 0.85f, 0.5f, 0.08f);
         [SerializeField] private Color _heldColor = new Color(1f, 0.9f, 0.3f, 0.15f);
         [SerializeField] private Color _hoverColor = new Color(0.6f, 0.95f, 1f, 0.22f);
+        [Header("Spot glow over the video (user 2026-12-11: only while the pointer is on the spot)")]
+        [Tooltip("Glow strength while the pointer is on a spot that can be investigated.")]
+        [SerializeField, Range(0f, 1f)] private float _glowHover = 0.75f;
+        [Tooltip("Glow strength while the spot is held.")]
+        [SerializeField, Range(0f, 1f)] private float _glowHeld = 1f;
+        [Tooltip("Glow strength while the pointer is on a spot already investigated or that cannot be investigated now (PROPOSED).")]
+        [SerializeField, Range(0f, 1f)] private float _glowDim = 0.35f;
+        [Header("Right column of the video screen (DL-579; sprites optional)")]
+        [Tooltip("UI_Kit_Panel: background of the cards (28 units of baked shadow).")]
+        [SerializeField] private Sprite _cardSprite;
+        [Tooltip("UI_Kit_IconMouseLeft.")]
+        [SerializeField] private Sprite _mouseIcon;
+        [Tooltip("UI_Kit_PillOutline: the Esc keycap.")]
+        [SerializeField] private Sprite _keySprite;
+        [Tooltip("UI_Kit_Dot: one dot per investigation left today.")]
+        [SerializeField] private Sprite _dotSprite;
+        [Tooltip("Opacity of the BACKGROUNDS of the side cards (attempts, controls); the text stays opaque (user 2026-12-11: more " +
+                 "see-through, less in the way). Keep equal to MascotGuideView.BackgroundAlpha (the guide bubble).")]
+        [SerializeField, Range(0f, 1f)] private float _sideBackgroundAlpha = 0.7f;
+        [Tooltip("Opacity of the clue lines' orange background (user 2026-12-11: lighter than the cards).")]
+        [SerializeField, Range(0f, 1f)] private float _clueBackgroundAlpha = 0.5f;
 
         private readonly Dictionary<string, SpotWidget> _widgets = new Dictionary<string, SpotWidget>();
         private readonly Dictionary<NpcId, InvestigateSet> _sets = new Dictionary<NpcId, InvestigateSet>();
@@ -75,6 +96,14 @@ namespace CongQuaExpress.UI
         private RenderTexture _backdropTexture;
         private string _hoveredSpotId;
         private bool _exitClickArmed;
+
+        // Clue list of the video screen (user 2026-12-11): one orange line per investigated spot, top-right, in the order found;
+        // hidden while the detail card shows. The order is remembered per NPC while the game runs (re-opening shows the lines again).
+        private readonly Dictionary<NpcId, List<string>> _clueOrder = new Dictionary<NpcId, List<string>>();
+        private readonly List<GameObject> _clueLines = new List<GameObject>();
+        private const float ClueGap = 22f; // user 2026-12-11: 8 looked cramped
+        private int _clueCount;
+        private TextWrappingModes? _infoWrapHome;
 
         public bool IsShowing => _root != null && _root.activeSelf;
 
@@ -97,6 +126,27 @@ namespace CongQuaExpress.UI
         public string AttemptsText => _attemptsText != null && _attemptsText.gameObject.activeSelf ? _attemptsText.text : string.Empty;
 
         public int SpotWidgetCount => _widgets.Count;
+
+        /// <summary>
+        /// DL-579: true while the video screen (portrait panel) is shown: the attempts and controls cards sit top-left beside the panel,
+        /// the result line top-right, instead of over the panel (the HUD stays hidden).
+        /// </summary>
+        public bool IsSideLayout { get; private set; }
+
+        /// <summary>Investigations left as shown in the right column: the number of dots (tests).</summary>
+        public int SideAttemptDots
+        {
+            get
+            {
+                int count = 0;
+                foreach (Image dot in _sideDots)
+                {
+                    count += dot.gameObject.activeSelf ? 1 : 0;
+                }
+
+                return IsSideLayout ? count : 0;
+            }
+        }
 
         /// <param name="sets">Spot layout data; the view reads only <see cref="SpotDefinition.Region"/>.</param>
         /// <param name="stage">The isolated NPC presentation; null = the view's own serialized stage.</param>
@@ -439,6 +489,7 @@ namespace CongQuaExpress.UI
                 _videoView.HideDetail();
             }
 
+            RefreshClueVisibility();
             if (_spotContainer != null)
             {
                 bool showSpots = !(IsVideoShowing && _videoView.IsDetailShowing);
@@ -474,6 +525,8 @@ namespace CongQuaExpress.UI
                 _window.SetActive(visual == null);
             }
 
+            ApplySideLayout(visual != null);
+
             if (visual != null)
             {
                 _videoView.Show(visual);
@@ -506,6 +559,11 @@ namespace CongQuaExpress.UI
                 Place(spotId, widget);
             }
 
+            if (IsSideLayout)
+            {
+                RebuildClues();
+            }
+
             RefreshAll();
         }
 
@@ -517,8 +575,16 @@ namespace CongQuaExpress.UI
 
         private void OnSpotCompleted(SpotResult result)
         {
-            _infoPanel.SetActive(result.InfoText.Length > 0);
-            _infoText.text = result.InfoText;
+            if (IsSideLayout)
+            {
+                AddClue(result.SpotId);
+            }
+            else
+            {
+                _infoPanel.SetActive(result.InfoText.Length > 0);
+                _infoText.text = result.InfoText;
+            }
+
             if (result.ThoughtText.Length > 0 && _thought != null)
             {
                 _thought.ShowThought(result.ThoughtText);
@@ -529,7 +595,222 @@ namespace CongQuaExpress.UI
                 }
             }
 
+            if (IsSideLayout)
+            {
+                RebuildClues();
+            }
+
             RefreshAll();
+        }
+
+        // ---------------------------------------------------------------- clue list (video screen)
+
+        private void AddClue(string spotId)
+        {
+            if (_session == null || spotId == null)
+            {
+                return;
+            }
+
+            NpcId npc = _session.Npc;
+            if (!_clueOrder.TryGetValue(npc, out List<string> order))
+            {
+                order = new List<string>();
+                _clueOrder[npc] = order;
+            }
+
+            if (!order.Contains(spotId))
+            {
+                order.Add(spotId);
+            }
+        }
+
+        /// <summary>The line of a spot: its clue text, or else the protagonist's thought on it (user 2026-12-11).</summary>
+        private string ClueText(string spotId)
+        {
+            if (_session != null && _sets.TryGetValue(_session.Npc, out InvestigateSet set) && set.TryGetSpot(spotId, out SpotDefinition spot))
+            {
+                return !string.IsNullOrEmpty(spot.InfoText) ? spot.InfoText : spot.ThoughtText ?? string.Empty;
+            }
+
+            return string.Empty;
+        }
+
+        /// <summary>
+        /// One orange line per investigated spot of the current NPC, stacked down from the top-right corner in the order found (spots
+        /// investigated before the order was known, e.g. after a load, come after, in data order). Lines are copies of the info panel.
+        /// </summary>
+        private void RebuildClues()
+        {
+            if (_session == null || !_session.IsActive || _infoPanel == null || !(_infoPanel.transform is RectTransform))
+            {
+                return;
+            }
+
+            var ids = new List<string>();
+            if (_clueOrder.TryGetValue(_session.Npc, out List<string> order))
+            {
+                foreach (string id in order)
+                {
+                    if (_session.GetSpotState(id) == SpotState.Investigated)
+                    {
+                        ids.Add(id);
+                    }
+                }
+            }
+
+            foreach (string id in _session.SpotIds)
+            {
+                if (!ids.Contains(id) && _session.GetSpotState(id) == SpotState.Investigated)
+                {
+                    ids.Add(id);
+                }
+            }
+
+            var texts = new List<string>();
+            foreach (string id in ids)
+            {
+                string text = ClueText(id);
+                if (text.Length > 0)
+                {
+                    texts.Add(text);
+                }
+            }
+
+            if (_clueLines.Count == 0)
+            {
+                _clueLines.Add(_infoPanel);
+            }
+
+            while (_clueLines.Count < texts.Count)
+            {
+                GameObject copy = Instantiate(_infoPanel, _infoPanel.transform.parent, false);
+                copy.name = "InfoPanel " + _clueLines.Count;
+                _clueLines.Add(copy);
+            }
+
+            _clueCount = texts.Count;
+            float top = InfoTop;
+            float maxWidth = ColumnWidth + 2f * PillShadow;
+            for (int i = 0; i < _clueLines.Count; i++)
+            {
+                GameObject line = _clueLines[i];
+                bool used = i < texts.Count;
+                line.SetActive(used); // active for the layout pass; RefreshClueVisibility hides them again during a detail card
+                if (!used)
+                {
+                    continue;
+                }
+
+                var rect = (RectTransform)line.transform;
+                var pill = line.GetComponent<Image>();
+                if (pill != null)
+                {
+                    Color c = pill.color;
+                    pill.color = new Color(c.r, c.g, c.b, _clueBackgroundAlpha);
+                }
+
+                TMP_Text label = i == 0 ? _infoText : line.GetComponentInChildren<TMP_Text>(true);
+                if (label != null)
+                {
+                    if (i == 0 && _infoWrapHome == null)
+                    {
+                        _infoWrapHome = label.textWrappingMode;
+                    }
+
+                    label.text = texts[i];
+                    label.textWrappingMode = TextWrappingModes.Normal; // a long thought wraps inside the column
+                }
+
+                // As wide as the text (like the single line before), but never wider than the column: then it wraps.
+                rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one;
+                var fitter = line.GetComponent<ContentSizeFitter>();
+                if (fitter != null)
+                {
+                    fitter.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+                }
+
+                LayoutRebuilder.ForceRebuildLayoutImmediate(rect);
+                if (rect.rect.width > maxWidth && fitter != null)
+                {
+                    fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+                    rect.sizeDelta = new Vector2(maxWidth, rect.sizeDelta.y);
+                    LayoutRebuilder.ForceRebuildLayoutImmediate(rect);
+                }
+
+                rect.anchoredPosition = new Vector2(-ColumnRight + PillShadow, -top + PillShadow);
+                top += rect.rect.height - 2f * PillShadow + ClueGap;
+            }
+
+            RefreshClueVisibility();
+        }
+
+        /// <summary>
+        /// The clue lines hide at once while the detail card is shown (they would overlap) and come back after, fading in (UiFadeIn runs
+        /// each time a line is enabled).
+        /// </summary>
+        private void RefreshClueVisibility()
+        {
+            if (!IsSideLayout || _clueLines.Count == 0)
+            {
+                return;
+            }
+
+            bool hidden = IsVideoShowing && _videoView.IsDetailShowing;
+            for (int i = 0; i < _clueLines.Count && i < _clueCount; i++)
+            {
+                if (_clueLines[i] != null && _clueLines[i].activeSelf == hidden)
+                {
+                    _clueLines[i].SetActive(!hidden);
+                }
+            }
+        }
+
+        /// <summary>Back to the single info line of the old window: the copies go, the original gets its own layout back.</summary>
+        private void ClearClues()
+        {
+            for (int i = 1; i < _clueLines.Count; i++)
+            {
+                if (_clueLines[i] != null)
+                {
+                    if (Application.isPlaying)
+                    {
+                        Destroy(_clueLines[i]);
+                    }
+                    else
+                    {
+                        DestroyImmediate(_clueLines[i]); // EditMode tests
+                    }
+                }
+            }
+
+            _clueLines.Clear();
+            _clueCount = 0;
+            if (_infoText != null && _infoWrapHome != null)
+            {
+                _infoText.textWrappingMode = _infoWrapHome.Value;
+            }
+            if (_infoPanel != null)
+            {
+                var fitter = _infoPanel.GetComponent<ContentSizeFitter>();
+                if (fitter != null)
+                {
+                    fitter.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+                }
+
+                var group = _infoPanel.GetComponent<CanvasGroup>();
+                if (group != null)
+                {
+                    group.alpha = 1f;
+                }
+
+                var pill = _infoPanel.GetComponent<Image>();
+                if (pill != null)
+                {
+                    Color c = pill.color;
+                    pill.color = new Color(c.r, c.g, c.b, 1f); // the old window keeps its opaque line
+                }
+            }
         }
 
         private void OnExited(NpcId npc)
@@ -673,22 +954,36 @@ namespace CongQuaExpress.UI
                     : _blockedColor;
 
                 // A light tint keeps the character visible; the solid outline in the same colour marks the spot.
-                // Over a graphic B video the tint is dropped (it would recolour the art) and only a soft outline marks the spot.
+                // Over a graphic B video nothing marks a spot until the pointer is on it (user 2026-12-11): then the glow hugging the item
+                // shows (or, for a spot without a glow cell, the outline). The tint is dropped (it would recolour the art).
                 bool video = IsVideoShowing;
-                bool emphasised = held || (canInvestigate && _hoveredSpotId == spotId);
+                bool hovered = _hoveredSpotId == spotId;
+                bool emphasised = held || (canInvestigate && hovered);
+                bool glow = video && _videoView.HasSpotGlow(spotId);
+                if (glow)
+                {
+                    _videoView.SetSpotGlow(spotId, held ? _glowHeld : emphasised ? _glowHover : hovered ? _glowDim : 0f);
+                }
+
                 widget.Frame.color = video ? new Color(color.r, color.g, color.b, 0f) : color;
                 Outline outline = widget.Rect.GetComponent<Outline>();
                 if (outline != null)
                 {
-                    outline.effectColor = new Color(color.r, color.g, color.b, video && !emphasised ? 0.45f : 1f);
+                    outline.effectColor = new Color(color.r, color.g, color.b, !video ? 1f : glow || !(emphasised || hovered) ? 0f : 1f);
                 }
                 if (widget.Fill != null)
                 {
-                    // Progress bar: the fill stretches from the left edge to the hold progress.
+                    // Progress: the fill stretches from the left edge to the hold progress. With a glow (DL-576) the same colour fills
+                    // only the inside of the item's outline, so the rectangle stays hidden.
                     RectTransform fill = widget.Fill.rectTransform;
                     fill.anchorMin = Vector2.zero;
                     fill.anchorMax = new Vector2(held ? _session.HoldProgress : 0f, 1f);
                     fill.offsetMin = fill.offsetMax = Vector2.zero;
+                    widget.Fill.enabled = !glow;
+                    if (glow)
+                    {
+                        _videoView.SetSpotFill(spotId, held ? _session.HoldProgress : 0f, widget.Fill.color);
+                    }
                 }
             }
 
@@ -696,6 +991,276 @@ namespace CongQuaExpress.UI
             _attemptsText.gameObject.SetActive(remaining >= 0);
             // DL-495: the shared daily budget; at zero every spot is greyed out and the counter says so.
             _attemptsText.text = remaining == 0 ? UiMessages.InvestigateAttemptsExhausted : string.Format(UiMessages.InvestigateAttemptsFormat, remaining);
+            if (IsSideLayout)
+            {
+                RefreshSideAttempts(remaining);
+            }
+        }
+
+        // ----- DL-579: right column of the video screen -----
+
+        // Canvas units (reference 1920 × 1080). The portrait panel spans x 505 … 1415. User 2026-12-11 (round 2): the attempts and
+        // controls cards sit at the top of the free space LEFT of the panel (x 32 … 468); the result line at the top of the right side.
+        private const float ColumnLeft = 32f;
+        private const float ColumnRight = 32f;
+        private const float ColumnWidth = 436f;
+        private const float AttemptsTop = 42f;
+        private const float AttemptsHeight = 92f;
+        private const float HintTop = 152f;
+        private const float HintHeight = 170f;
+        private const float InfoTop = 42f;
+        private const float InfoHeight = 70f;
+        private const float CardShadow = 28f; // baked into UI_Kit_Panel
+        private const float PillShadow = 18f; // baked into the kit pills
+        private const int MaxDots = 10;
+        private static readonly Color CardNavy = new Color32(0x33, 0x3A, 0x73, 0xF0);
+        private static readonly Color Cream = new Color32(0xFF, 0xF1, 0xE6, 0xFF);
+        private static readonly Color AmberText = new Color32(0xF8, 0xCD, 0x9E, 0xFF);
+
+        private readonly List<Image> _sideDots = new List<Image>();
+        private RectTransform _sideAttempts;
+        private RectTransform _sideHint;
+        private TMP_Text _sideCount;
+        private TMP_Text _sideNone;
+        private Placement _infoHome;
+
+        private void ApplySideLayout(bool side)
+        {
+            IsSideLayout = side;
+            if (side)
+            {
+                EnsureSideCards();
+            }
+
+            if (_sideAttempts != null)
+            {
+                _sideAttempts.gameObject.SetActive(side);
+                _sideHint.gameObject.SetActive(side);
+            }
+
+            // The old pills over the panel's top edge (the attempts text keeps its value for AttemptsText).
+            if (_attemptsText != null && _attemptsText.transform.parent != null && _attemptsText.transform.parent != transform)
+            {
+                _attemptsText.transform.parent.gameObject.SetActive(!side);
+            }
+
+            if (_hintText != null && _hintText.transform.parent != null && _hintText.transform.parent != transform)
+            {
+                _hintText.transform.parent.gameObject.SetActive(!side);
+            }
+
+            if (_infoPanel != null && _infoPanel.transform is RectTransform info)
+            {
+                if (_infoHome == null)
+                {
+                    _infoHome = new Placement(info);
+                }
+
+                if (side)
+                {
+                    info.anchorMin = info.anchorMax = info.pivot = Vector2.one;
+                    info.anchoredPosition = new Vector2(-ColumnRight + PillShadow, -InfoTop + PillShadow);
+                    info.sizeDelta = new Vector2(ColumnWidth + 2f * PillShadow, InfoHeight + 2f * PillShadow);
+                }
+                else
+                {
+                    ClearClues();
+                    _infoHome.Apply(info);
+                }
+            }
+        }
+
+        private void EnsureSideCards()
+        {
+            if (_sideAttempts != null || _root == null)
+            {
+                return;
+            }
+
+            TMP_FontAsset font = _attemptsText != null ? _attemptsText.font : null;
+            Transform parent = _root.transform;
+
+            // Attempts: caption, one amber dot per investigation left, the number on the right.
+            _sideAttempts = Card("SideAttempts", parent, AttemptsTop, AttemptsHeight);
+            TMP_Text caption = SideLabel("Caption", _sideAttempts, font, UiMessages.InvestigateAttemptsCaption, 19f, AmberText, TextAlignmentOptions.TopLeft);
+            caption.fontStyle = FontStyles.Bold;
+            caption.characterSpacing = 3f;
+            Place(caption.rectTransform, 24f, 12f, 300f, 28f);
+            for (int i = 0; i < MaxDots; i++)
+            {
+                var go = new GameObject("Dot", typeof(RectTransform), typeof(Image));
+                go.transform.SetParent(_sideAttempts, false);
+                Image dot = go.GetComponent<Image>();
+                dot.sprite = _dotSprite;
+                dot.color = new Color32(0xF4, 0xB4, 0x3A, 0xFF);
+                dot.raycastTarget = false;
+                Place(dot.rectTransform, 26f + i * 34f, 48f, 24f, 24f);
+                _sideDots.Add(dot);
+            }
+
+            _sideNone = SideLabel("None", _sideAttempts, font, UiMessages.InvestigateAttemptsNone, 22f, Cream, TextAlignmentOptions.MidlineLeft);
+            Place(_sideNone.rectTransform, 24f, 44f, 300f, 32f);
+            _sideCount = SideLabel("Count", _sideAttempts, font, string.Empty, 44f, Cream, TextAlignmentOptions.MidlineRight);
+            _sideCount.fontStyle = FontStyles.Bold;
+            Place(_sideCount.rectTransform, ColumnWidth - 24f - 90f, 14f, 90f, 64f);
+
+            // Controls: mouse (hover), mouse (hold), Esc (leave).
+            _sideHint = Card("SideHint", parent, HintTop, HintHeight);
+            HintRow(_sideHint, font, 0, _mouseIcon, null, UiMessages.InvestigateHintHover);
+            HintRow(_sideHint, font, 1, _mouseIcon, null, UiMessages.InvestigateHintHold);
+            HintRow(_sideHint, font, 2, null, UiMessages.InvestigateHintExitKey, UiMessages.InvestigateHintExit);
+        }
+
+        private void RefreshSideAttempts(int remaining)
+        {
+            if (_sideAttempts == null)
+            {
+                return;
+            }
+
+            _sideAttempts.gameObject.SetActive(remaining >= 0);
+            for (int i = 0; i < _sideDots.Count; i++)
+            {
+                _sideDots[i].gameObject.SetActive(i < remaining);
+            }
+
+            _sideNone.gameObject.SetActive(remaining == 0);
+            _sideCount.text = Mathf.Max(0, remaining).ToString();
+        }
+
+        /// <summary>A navy kit card in the left column; <paramref name="top"/> / <paramref name="height"/> = its visible box.</summary>
+        private RectTransform Card(string name, Transform parent, float top, float height)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            var card = (RectTransform)go.transform;
+            card.anchorMin = card.anchorMax = card.pivot = new Vector2(0f, 1f);
+            card.anchoredPosition = new Vector2(ColumnLeft, -top);
+            card.sizeDelta = new Vector2(ColumnWidth, height);
+
+            var back = new GameObject("Background", typeof(RectTransform), typeof(Image));
+            back.transform.SetParent(card, false);
+            var rect = (RectTransform)back.transform;
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            Image image = back.GetComponent<Image>();
+            image.raycastTarget = false;
+            float shadow = _cardSprite != null ? CardShadow : 0f;
+            rect.offsetMin = new Vector2(-shadow, -shadow);
+            rect.offsetMax = new Vector2(shadow, shadow);
+            if (_cardSprite != null)
+            {
+                image.sprite = _cardSprite;
+                image.type = Image.Type.Sliced;
+                image.color = new Color(1f, 1f, 1f, _sideBackgroundAlpha);
+            }
+            else
+            {
+                image.color = new Color(CardNavy.r, CardNavy.g, CardNavy.b, CardNavy.a * _sideBackgroundAlpha);
+            }
+
+            return card;
+        }
+
+        private void HintRow(RectTransform card, TMP_FontAsset font, int row, Sprite icon, string key, string text)
+        {
+            const float rowTop = 20f;
+            const float rowHeight = 44f;
+            const float slot = 56f;
+            float top = rowTop + row * (rowHeight + 1f);
+            if (key != null)
+            {
+                var keyGo = new GameObject("Key", typeof(RectTransform), typeof(Image));
+                keyGo.transform.SetParent(card, false);
+                Image cap = keyGo.GetComponent<Image>();
+                cap.raycastTarget = false;
+                if (_keySprite != null)
+                {
+                    cap.sprite = _keySprite;
+                    cap.type = Image.Type.Sliced;
+                    Place(cap.rectTransform, 22f - PillShadow * 0.5f, top + 4f - PillShadow * 0.5f, slot + PillShadow, 36f + PillShadow);
+                }
+                else
+                {
+                    cap.color = new Color(Cream.r, Cream.g, Cream.b, 0.25f);
+                    Place(cap.rectTransform, 22f, top + 4f, slot, 36f);
+                }
+
+                TMP_Text keyLabel = SideLabel("Label", card, font, key, 19f, Cream, TextAlignmentOptions.Center);
+                keyLabel.fontStyle = FontStyles.Bold;
+                Place(keyLabel.rectTransform, 22f, top + 4f, slot, 36f);
+            }
+            else if (icon != null)
+            {
+                var iconGo = new GameObject("Icon", typeof(RectTransform), typeof(Image));
+                iconGo.transform.SetParent(card, false);
+                Image image = iconGo.GetComponent<Image>();
+                image.sprite = icon;
+                image.preserveAspect = true;
+                image.raycastTarget = false;
+                Place(image.rectTransform, 22f + (slot - 26f) * 0.5f, top + 4f, 26f, 36f);
+            }
+
+            TMP_Text label = SideLabel("Text", card, font, text, 25f, Cream, TextAlignmentOptions.MidlineLeft);
+            Place(label.rectTransform, 22f + slot + 14f, top, ColumnWidth - (22f + slot + 14f) - 16f, rowHeight);
+        }
+
+        private static TMP_Text SideLabel(string name, Transform parent, TMP_FontAsset font, string text, float size, Color color,
+            TextAlignmentOptions alignment)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            TextMeshProUGUI label = go.AddComponent<TextMeshProUGUI>();
+            if (font != null)
+            {
+                label.font = font;
+            }
+
+            UiText.ShowLiterally(label);
+            label.text = text;
+            label.fontSize = size;
+            label.color = color;
+            label.alignment = alignment;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.overflowMode = TextOverflowModes.Ellipsis;
+            label.raycastTarget = false;
+            return label;
+        }
+
+        /// <summary>Places a child by its top-left corner inside the card (canvas units).</summary>
+        private static void Place(RectTransform rect, float left, float top, float width, float height)
+        {
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0f, 1f);
+            rect.anchoredPosition = new Vector2(left, -top);
+            rect.sizeDelta = new Vector2(width, height);
+        }
+
+        /// <summary>A rect's anchors, pivot, position and size, to put it back.</summary>
+        private sealed class Placement
+        {
+            private readonly Vector2 _anchorMin;
+            private readonly Vector2 _anchorMax;
+            private readonly Vector2 _pivot;
+            private readonly Vector2 _position;
+            private readonly Vector2 _size;
+
+            public Placement(RectTransform rect)
+            {
+                _anchorMin = rect.anchorMin;
+                _anchorMax = rect.anchorMax;
+                _pivot = rect.pivot;
+                _position = rect.anchoredPosition;
+                _size = rect.sizeDelta;
+            }
+
+            public void Apply(RectTransform rect)
+            {
+                rect.anchorMin = _anchorMin;
+                rect.anchorMax = _anchorMax;
+                rect.pivot = _pivot;
+                rect.anchoredPosition = _position;
+                rect.sizeDelta = _size;
+            }
         }
 
         private void Place(string spotId, SpotWidget widget)

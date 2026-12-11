@@ -6,9 +6,9 @@ using CongQuaExpress.Interaction;
 namespace CongQuaExpress.Systems
 {
     /// <summary>
-    /// The Investigate guide (DL-559, user 2026-12-10): the first time the Investigate screen opens (only while <c>shouldPlay</c> holds;
-    /// the host: day 1), the "Hệ thống Tích Đức" window (same view as DL-530 / DL-557) explains how to search, instead of the Focus View
-    /// tutorial banner, which covered the character. It starts <see cref="StartDelaySeconds"/> after <c>Started</c>, so the Focus View
+    /// The Investigate guide (DL-559, user 2026-12-10; mascot bubble DL-579, user 2026-12-11): the first time the Investigate screen opens
+    /// (only while <c>shouldPlay</c> holds; the host: day 1), the system mascot explains how to search in a speech bubble at the bottom
+    /// right (<c>UI/MascotGuideView</c>), clear of the portrait panel, instead of the Focus View tutorial banner, which covered the character. It starts <see cref="StartDelaySeconds"/> after <c>Started</c>, so the Focus View
     /// has taken its blurred backdrop first, and only if Investigate is still open. Holds the Cutscene mode while shown; the Focus View
     /// ignores its input meanwhile (the host sets <c>FocusView.InputBlocked</c>). Plays once per run. Wording PROPOSED.
     /// </summary>
@@ -46,14 +46,14 @@ namespace CongQuaExpress.Systems
         /// <summary>True while waiting the short delay before the window opens.</summary>
         public bool IsPending => _pending >= 0f;
 
-        /// <summary>The window text (PROPOSED, 2026-12-10; edit here). Each page fits the window's 5 body lines.</summary>
+        /// <summary>
+        /// The guide text (user 2026-12-11: one short page, said by the mascot in its speech bubble at the bottom right; edit here).
+        /// </summary>
         public static IReadOnlyList<OpeningSystemStep> Script() => new[]
         {
             new OpeningSystemStep(OpeningSystemStepKind.QuickChime),
             new OpeningSystemStep(OpeningSystemStepKind.Window,
-                "[Hướng dẫn: Investigate]\n\nDi chuột quanh nhân vật để tìm\nnhững chi tiết bất thường."),
-            new OpeningSystemStep(OpeningSystemStepKind.Window,
-                "Giữ chuột trái vào điểm nghi vấn\nđể điều tra.\n\nMỗi điểm điều tra xong dùng 1 lượt."),
+                "Hãy thử điều tra nhân vật này nhé! Biết đâu sẽ tìm ra điều thú vị đấy!"),
             new OpeningSystemStep(OpeningSystemStepKind.CloseWindow),
         };
 

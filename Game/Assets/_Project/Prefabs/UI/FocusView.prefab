@@ -212,6 +212,13 @@ MonoBehaviour:
   _investigatedColor: {r: 0.4, g: 0.85, b: 0.5, a: 0.08}
   _heldColor: {r: 1, g: 0.9, b: 0.3, a: 0.15}
   _hoverColor: {r: 0.6, g: 0.95, b: 1, a: 0.22}
+  _glowHover: 0.75
+  _glowHeld: 1
+  _glowDim: 0.35
+  _cardSprite: {fileID: 21300000, guid: fb42dc921db484d49859817695da0cba, type: 3}
+  _mouseIcon: {fileID: 21300000, guid: adf0a5e30624e984384989303cbd62fc, type: 3}
+  _keySprite: {fileID: 21300000, guid: e8c4df1eecbccb14aa8938f7a90a1fd1, type: 3}
+  _dotSprite: {fileID: 21300000, guid: abfb13e789ba2304f902adf32eb267c3, type: 3}
 --- !u!1 &747279502895087100
 GameObject:
   m_ObjectHideFlags: 0
@@ -604,6 +611,24 @@ MonoBehaviour:
   _parallax: 8
   _outsideParallax: 0.4
   _fadeSeconds: 0.3
+  _frame: {fileID: 2800000, guid: ef9d1e0accd00244796cbffbc9188ec2, type: 3}
+  _framePanelHeight: 972
+  _panelHeight: 0.9
+  _frontDepth: 1.12
+  _handleSwing: 1.6
+  _handleSwayCoupling: 0.35
+  _lightColor: {r: 1, g: 0.92, b: 0.72, a: 0}
+  _lightSpeed: 0.05
+  _poleShadowColor: {r: 0.07, g: 0.05, b: 0.2, a: 0.22}
+  _poleInterval: {x: 4, y: 9}
+  _poleSweepSeconds: 0.45
+  _blurMaterial: {fileID: 2100000, guid: 4656951e0da31614c8575d396710af6d, type: 2}
+  _backdropBlur: 8
+  _blurBackdropTint: {r: 0.62, g: 0.62, b: 0.62, a: 1}
+  _spotGlowMaterial: {fileID: 2100000, guid: 3da8ee475c732b0449341870cca59a69, type: 2}
+  _glowFadeSeconds: 0.15
+  _glowBreath: 0
+  _glowBreathPeriod: 2.4
 --- !u!1 &1694533590951296791
 GameObject:
   m_ObjectHideFlags: 0

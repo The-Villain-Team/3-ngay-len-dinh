@@ -545,6 +545,144 @@ namespace CongQuaExpress.Tests.EditMode
         }
 
         [Test]
+        public void Video_BaosVisual_IsAPortraitPanel_WithOneHeldHandle()
+        {
+            InvestigateVisual bao = _prefabVisuals.First(v => v != null && v.Npc == Bao);
+
+            Assert.That(bao.IsPanel, Is.True);
+            Assert.That(bao.Rail, Is.Not.Null);
+            Assert.That(bao.Handle, Is.Not.Null);
+            Assert.That(bao.Handles.Count(h => h.Held), Is.EqualTo(1), "only the handle Báo holds stays still");
+            Rect view = bao.ViewRect;
+            Assert.That(view.xMin >= 0f && view.yMin >= 0f && view.xMax <= 1f && view.yMax <= 1f, Is.True, "the margin around the view is inside the picture");
+        }
+
+        [Test]
+        public void Video_Panel_IsCentred_NineTenthsOfTheScreenHigh_AndFullScreenModeComesBack()
+        {
+            InvestigateVisual visual = Object.Instantiate(_prefabVisuals.First(v => v != null && v.Npc == Bao));
+            _created.Add(visual);
+            SetVisuals(_view, visual);
+            var videoView = Object.FindAnyObjectByType<InvestigateVideoView>(FindObjectsInactive.Include);
+
+            _session.Start(Bao);
+
+            var panel = (RectTransform)videoView.transform.Find("Panel");
+            Assert.That(panel, Is.Not.Null);
+            Assert.That(panel.gameObject.activeSelf, Is.True);
+            var screen = (RectTransform)videoView.GetComponentInParent<Canvas>().rootCanvas.transform;
+            Vector3 size = videoView.transform.InverseTransformVector(screen.TransformVector(new Vector3(screen.rect.width, screen.rect.height, 0f)));
+            Assert.That(panel.sizeDelta.y, Is.EqualTo(Mathf.Abs(size.y) * 0.9f).Within(0.5f));
+            Assert.That(panel.sizeDelta.x / panel.sizeDelta.y,
+                Is.EqualTo(visual.PictureAspect * visual.ViewRect.width / visual.ViewRect.height).Within(0.01f));
+            Assert.That(panel.GetComponentsInChildren<RawImage>(true).Count(i => i.name.StartsWith("Handle")), Is.EqualTo(visual.Handles.Length));
+            Rect picture = videoView.PictureScreenRect;
+            Assert.That(picture.height, Is.GreaterThan(picture.width), "spots are placed on the portrait character video");
+            var backdrop = (RectTransform)videoView.transform.Find("StoryBackdrop");
+            Assert.That(backdrop.gameObject.activeSelf, Is.True, "a blurred copy of the whole picture fills the sides");
+            Assert.That(backdrop.GetSiblingIndex(), Is.LessThan(panel.GetSiblingIndex()), "behind the panel");
+            var copy = (RectTransform)backdrop.Find("PictureCopy");
+            Vector2 covered = copy.sizeDelta * backdrop.localScale.x;
+            Assert.That(covered.x, Is.GreaterThanOrEqualTo(Mathf.Abs(size.x) - 0.5f));
+            Assert.That(covered.y, Is.GreaterThanOrEqualTo(Mathf.Abs(size.y) - 0.5f));
+            Assert.That(copy.GetComponentsInChildren<RawImage>(true).Count(i => i.name.StartsWith("Handle")), Is.EqualTo(visual.Handles.Length),
+                "the copy has the same layers (it animates in sync)");
+
+            _session.Exit();
+            visual.ConfigurePanel(null, new Rect(0f, 0f, 1f, 1f), new Rect(0f, 0f, 1f, 1f));
+            _session.Start(Bao);
+
+            Assert.That(panel.gameObject.activeSelf, Is.False, "an NPC without a background keeps the full-screen video");
+            _session.Exit();
+        }
+
+        [Test]
+        public void Video_BaosVisual_HasAGlowCellForEverySpot_PackedBelowThePicture()
+        {
+            InvestigateVisual bao = _prefabVisuals.First(v => v != null && v.Npc == Bao);
+            Rect picture = bao.OverviewUv;
+            Assert.That(picture.yMin, Is.GreaterThan(0f), "the glow atlas sits below the picture in the same video");
+            Assert.That(picture.yMax, Is.EqualTo(1f).Within(1e-4f));
+
+            foreach (string spot in new[] { Outfit, Watch, "BAO_FACE_TAPE" })
+            {
+                Assert.That(bao.TryGetSpotGlow(spot, out Rect rect, out Rect uv), Is.True, spot);
+                Assert.That(uv.xMin >= 0f && uv.yMin >= 0f && uv.xMax <= 1f && uv.yMax <= picture.yMin + 1e-4f, Is.True, spot + " cell in the atlas");
+                Assert.That(rect.xMin >= 0f && rect.yMin >= 0f && rect.xMax <= 1f && rect.yMax <= 1f, Is.True, spot + " glow inside the picture");
+                bao.TryGetSpotRect(spot, out Rect area);
+                Assert.That(rect.Overlaps(area), Is.True, spot + " glow is around its spot");
+                // One atlas texel per video texel: the cell has the same size in pixels as its place in the picture.
+                Assert.That(uv.width / picture.width, Is.EqualTo(rect.width).Within(1e-3f), spot);
+                Assert.That(uv.height / picture.height, Is.EqualTo(rect.height).Within(1e-3f), spot);
+            }
+        }
+
+        [Test]
+        public void Video_Glow_ShowsOnlyWhileThePointerIsOnTheSpot_NoRectangleOutline()
+        {
+            InvestigateVisual visual = Object.Instantiate(_prefabVisuals.First(v => v != null && v.Npc == Bao));
+            _created.Add(visual);
+            SetVisuals(_view, visual);
+            var videoView = Object.FindAnyObjectByType<InvestigateVideoView>(FindObjectsInactive.Include);
+
+            _session.Start(Bao);
+
+            Assert.That(videoView.HasSpotGlow(Watch), Is.True, "the prefab has the glow material and Báo's video has the atlas");
+            foreach (string spot in new[] { Outfit, Watch, "BAO_FACE_TAPE" })
+            {
+                Assert.That(videoView.GetSpotGlowTarget(spot), Is.EqualTo(0f), spot + " hidden until the pointer is on it");
+                Outline outline = Find<RectTransform>("Spot " + spot).GetComponent<Outline>();
+                Assert.That(outline == null || outline.effectColor.a == 0f, Is.True, spot + " shows no rectangle over the video");
+            }
+
+            _view.HandlePointer(Center(Watch), false, false);
+            Assert.That(videoView.GetSpotGlowTarget(Watch), Is.GreaterThan(0.5f), "pointer on the watch: it glows");
+            Assert.That(videoView.GetSpotGlowTarget(Outfit), Is.EqualTo(0f), "only the spot under the pointer");
+
+            _view.HandlePointer(Center(Watch), true, true);
+            float hover = 0.75f;
+            Assert.That(videoView.GetSpotGlowTarget(Watch), Is.GreaterThan(hover), "held: stronger");
+            _session.Tick(_hold * 0.5f);
+            Assert.That(videoView.GetSpotFill(Watch), Is.EqualTo(_session.HoldProgress).Within(1e-4f), "the hold progress fills the watch's outline");
+            Assert.That(Find<RectTransform>("Spot " + Watch).Find("Fill").GetComponent<Image>().enabled, Is.False,
+                "no yellow rectangle over the video");
+
+            _view.HandlePointer(new Vector2(-1000f, -1000f), false, false);
+            Assert.That(videoView.GetSpotGlowTarget(Watch), Is.EqualTo(0f), "pointer away: hidden again");
+            Assert.That(videoView.GetSpotFill(Watch), Is.EqualTo(0f), "the cancelled hold empties the fill");
+
+            _session.Exit();
+        }
+
+        [Test]
+        public void Video_TheAttemptsAndControlsMoveToTheRightColumn_AndBackForTheWindow()
+        {
+            InvestigateVisual visual = Object.Instantiate(_prefabVisuals.First(v => v != null && v.Npc == Bao));
+            _created.Add(visual);
+            SetVisuals(_view, visual);
+
+            _session.Start(Bao);
+            Assert.That(_view.IsSideLayout, Is.True, "DL-579: the video screen uses the free column right of the panel");
+            Assert.That(_view.SideAttemptDots, Is.EqualTo(5), "one dot per investigation left");
+            Assert.That(_view.AttemptsText, Is.EqualTo("Lượt điều tra còn lại hôm nay: 5"), "the counter value is unchanged");
+            Assert.That(Find<RectTransform>("SideAttempts").gameObject.activeSelf, Is.True);
+            Assert.That(Find<RectTransform>("SideHint").gameObject.activeSelf, Is.True);
+            Assert.That(Find<RectTransform>("Attempts").gameObject.activeSelf, Is.False, "no pill over the panel's top edge");
+            Assert.That(Find<RectTransform>("Hint").gameObject.activeSelf, Is.False);
+            var info = Find<RectTransform>("InfoPanel");
+            Assert.That(info.anchorMin, Is.EqualTo(Vector2.one), "the result line sits in the column too");
+            _session.Exit();
+
+            SetVisuals(_view); // an NPC without video: the old centred window and its pills
+            _session.Start(Bao);
+            Assert.That(_view.IsSideLayout, Is.False);
+            Assert.That(Find<RectTransform>("SideAttempts").gameObject.activeSelf, Is.False);
+            Assert.That(Find<RectTransform>("Attempts").gameObject.activeSelf, Is.True);
+            Assert.That(info.anchorMin, Is.Not.EqualTo(Vector2.one), "the result line is back in its place");
+            _session.Exit();
+        }
+
+        [Test]
         public void Video_MapToScreen_ScalesANormalizedRectIntoThePicture()
         {
             Rect mapped = InvestigateVisual.MapToScreen(Rect.MinMaxRect(0.25f, 0.5f, 0.75f, 1f), new Rect(100f, 50f, 400f, 200f));
