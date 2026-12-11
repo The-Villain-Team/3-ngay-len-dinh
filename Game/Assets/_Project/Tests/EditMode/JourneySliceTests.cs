@@ -257,10 +257,19 @@ namespace CongQuaExpress.Tests.EditMode
         // ---------- Seat-change confirmation ----------
 
         [Test]
-        public void BeforeGivingASeat_SittingNeedsNoConfirmation()
+        public void BeforeGivingASeat_SittingAlsoAsks_AndCostsOneStation()
         {
-            Assert.That(_seatChange.Intercept(SpareSeat), Is.False);
-            Assert.That(_prompt.IsShowing, Is.False);
+            // DL-572 (replaces DL-492's "only after giving a seat"): every sit after standing up asks and costs a station.
+            Assert.That(_seatChange.Intercept(SpareSeat), Is.True);
+            Assert.That(_prompt.IsShowing, Is.True);
+            Assert.That(_prompt.ConfirmLabel, Is.EqualTo("Ngồi xuống (-1 ga)"));
+
+            _seats.Release(PlayerSeat, SeatOccupant.Player); // standing, as a seat click requires
+            _player.CurrentSeat = null;
+            int before = _journey.CurrentStationIndex;
+            _prompt.Confirm();
+            Assert.That(_seats.GetState(SpareSeat), Is.EqualTo(SeatState.OccupiedByPlayer));
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(before + 1), "the next station at once");
         }
 
         [Test]
@@ -335,9 +344,10 @@ namespace CongQuaExpress.Tests.EditMode
         }
 
         [Test]
-        public void AskAlways_BeforeGivingASeat_PlainPrompt_NoTime()
+        public void AskAlways_AtTheFinalStation_PlainPrompt_NoTime()
         {
             _seatChange.AskAlways = true; // DL-565
+            _journey.AdvanceTo(_journey.FinalStationIndex, "test"); // DL-572: elsewhere every sit costs a station
             Assert.That(_seatChange.Intercept(SpareSeat), Is.True);
             Assert.That(_prompt.Title, Is.EqualTo("Bạn có muốn ngồi ghế này không?"));
             Assert.That(_prompt.Body, Is.Empty);
@@ -580,7 +590,11 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(_seats.GetOccupant(GirlSeat), Is.EqualTo(SeatOccupant.ForNpc(new NpcId(GirlSeatChangeFlow.CrowdPrefix + GirlSeat.Value))));
 
             // The player is seated, so the worker's request follows (kept away above so the girl's chain runs first); refuse it.
+            // DL-568: he waits out the pause after the exposure first.
             _worker.StartAllowed = null;
+            Tick();
+            Assert.That(_worker.State, Is.EqualTo(EventRunState.NotRun), "DL-568: no request right after exposing Quân");
+            Tick(_events.WorkerAfterExposePauseSeconds.Value + 1f);
             Tick();
             Assert.That(_worker.Step, Is.EqualTo(WorkerEventStep.Approaching));
             Walk();
@@ -667,6 +681,30 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(_seats.TryGetSeatOf(SeatOccupant.ForNpc(Girl), out _), Is.False);
             Assert.That(_seats.GetOccupant(StandSeat), Is.EqualTo(SeatOccupant.ForNpc(new NpcId("BG_T1_09"))), "nobody is moved");
             Assert.That(_girl.Step, Is.EqualTo(GirlSeatChangeStep.AwaitingPlayer));
+        }
+
+        [Test]
+        public void Worker_NeverCutsIn_BetweenWarningTheGirlAndTheConfrontation()
+        {
+            // DL-570 bug: when the warning dialogue ended, the worker started in the same director step, before Nhi's seat change.
+            KeepTheWorkerAway();
+            RefuseQuanAfterFindingTheGallery();
+            _story.Set(StoryFlags.QuanIdentityConfirmed, true);
+            WarnTheGirl();
+            _worker.StartAllowed = null; // the worker could come now (player seated, a station left)
+
+            for (int i = 0; i < 5; i++)
+            {
+                Tick();
+            }
+
+            Assert.That(_worker.State, Is.EqualTo(EventRunState.NotRun), "the worker waits while Quân is being exposed");
+            Assert.That(_girl.Step, Is.EqualTo(GirlSeatChangeStep.Walking));
+            Walk();
+            Tick();
+            Assert.That(_girl.Step, Is.EqualTo(GirlSeatChangeStep.AwaitingPlayer));
+            Tick();
+            Assert.That(_worker.State, Is.EqualTo(EventRunState.NotRun), "nor while the scene waits for the player's click");
         }
 
         [Test]
@@ -895,6 +933,7 @@ namespace CongQuaExpress.Tests.EditMode
             RefuseQuanAfterFindingTheGallery();
             Tick();
             _journey.AdvanceTo(_journey.CurrentStationIndex + 1, "test: next station (DL-503)");
+            WaitOutTheWorkerPause(); // DL-573
             Tick();
             Walk();
             Tick();
@@ -940,17 +979,26 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(_worker.State, Is.EqualTo(EventRunState.NotRun), "standing player: he does not appear (no cameo)");
             Assert.That(_mover.TryGetPosition(Worker, out _), Is.False, "not present");
 
+            WaitOutTheWorkerPause();
+            Assert.That(_worker.State, Is.EqualTo(EventRunState.NotRun), "DL-573: the pause counts only while seated");
+
             Assert.That(_player.Sit(PlayerSeat), Is.EqualTo(SeatRequestResult.Accepted));
             Tick();
-            Assert.That(_worker.Step, Is.EqualTo(WorkerEventStep.Approaching), "he comes as soon as the player sits");
+            Assert.That(_worker.State, Is.EqualTo(EventRunState.NotRun), "DL-573: not at once when the player sits");
+            WaitOutTheWorkerPause();
+            Tick();
+            Assert.That(_worker.Step, Is.EqualTo(WorkerEventStep.Approaching), "he comes once the player has sat through the pause");
         }
 
         [Test]
-        public void Worker_ComesRightAfterQuan_AtTheSameStation_WhileSeated()
+        public void Worker_ComesAfterThePauseAfterQuan_NoStationNeeded_WhileSeated()
         {
             RefuseQuanAfterFindingTheGallery();
             int station = _journey.CurrentStationIndex;
             Tick();
+            Tick();
+            Assert.That(_worker.State, Is.EqualTo(EventRunState.NotRun), "DL-573: not right after refusing Quân");
+            WaitOutTheWorkerPause();
             Tick();
             Assert.That(_worker.Step, Is.EqualTo(WorkerEventStep.Approaching), "DL-526: Báo → Quân → worker, no station needed");
             Assert.That(_journey.CurrentStationIndex, Is.EqualTo(station));
@@ -987,7 +1035,7 @@ namespace CongQuaExpress.Tests.EditMode
         {
             RefuseQuanAfterFindingTheGallery();
             _seats.Release(StandSeat, SeatOccupant.ForNpc(new NpcId("BG_T1_09")));
-            Tick();
+            WaitOutTheWorkerPause();
             Tick();
             Assert.That(_worker.Step, Is.EqualTo(WorkerEventStep.Approaching), "DL-526: the full-car rule no longer applies to him");
         }
@@ -1075,6 +1123,15 @@ namespace CongQuaExpress.Tests.EditMode
 
         /// <summary>DL-526: the worker now comes right after Quân while the player is seated; tests about the girl alone keep him out.</summary>
         private void KeepTheWorkerAway() => _worker.StartAllowed = () => false;
+
+        /// <summary>DL-573: ticks through the worker's pause after Quân's event (counted only while seated, in free play).</summary>
+        private void WaitOutTheWorkerPause()
+        {
+            for (float t = 0f; t < _events.WorkerAfterExposePauseSeconds.Value + 0.5f; t += 0.5f)
+            {
+                Tick(0.5f);
+            }
+        }
 
         private void WarnTheGirl()
         {

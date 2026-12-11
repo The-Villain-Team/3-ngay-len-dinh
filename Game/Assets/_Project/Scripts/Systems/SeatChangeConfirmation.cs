@@ -7,15 +7,16 @@ using UnityEngine;
 namespace CongQuaExpress.Systems
 {
     /// <summary>
-    /// Seat-change confirmation (integrated slice, DL-492). Once the player has given their seat away (Báo or Quân), sitting down on
-    /// another free seat is a deliberate action that costs station time, so the player is asked first:
+    /// Seat-change confirmation (integrated slice, DL-492; DL-572: for every sit, not only after a seat was given away). Sitting down
+    /// again after standing up is a deliberate action that costs station time, so the player is asked first:
     /// "Bạn có muốn ngồi ghế này không? / Việc này sẽ khiến chuyến tàu tiến thêm 1 ga." [Ngồi xuống (-1 ga)] [Không].
     /// <list type="bullet">
     /// <item>While the prompt is open the mode is <see cref="GameMode.Dialogue"/> (gameplay input locked, no event starts).</item>
     /// <item><b>Confirm:</b> the prompt closes and the mode is released first, then the player sits through the Seat System. Only when the
     /// Seat System accepts is the cost charged, exactly once per confirmation. A rejected sit (the seat was taken meanwhile) costs nothing.</item>
     /// <item><b>Cancel</b> (button or Esc): nothing happens; no time, no seat.</item>
-    /// <item>Before the player has given a seat away, or for a seat that is not Free, the request passes through unchanged.</item>
+    /// <item>For a seat that is not Free the request passes through unchanged (the Seat System rejects it). At the final station a sit costs
+    /// nothing (plain prompt with <see cref="AskAlways"/>, else no prompt).</item>
     /// <item><b>DL-565</b> (user 2026-12-10): with <see cref="AskAlways"/> every click on a Free seat asks first; when no time is charged the
     /// prompt is the plain "Bạn có muốn ngồi ghế này không?" [Ngồi xuống] [Không]. With an <c>approach</c> delegate, confirming walks the
     /// player to the seat and sits there (the cost is charged only once the Seat System accepts the sit at the seat).</item>
@@ -59,8 +60,11 @@ namespace CongQuaExpress.Systems
         /// <summary>The Seat System's answer to the last confirmed sit (debug view, tests).</summary>
         public SeatRequestResult? LastResult { get; private set; }
 
-        /// <summary>True once the player has given a seat away (DL-492 rule).</summary>
-        public bool RequiresConfirmation => _story.Get(StoryFlags.BaoSeatGiven) || _story.Get(StoryFlags.QuanSeatGiven);
+        /// <summary>
+        /// DL-572 (user 2026-12-11, replaces DL-492's "only after a seat was given away"): every sit after standing up asks first and costs
+        /// station time. Always true; kept for callers and tests.
+        /// </summary>
+        public bool RequiresConfirmation => true;
 
         public int Cost => EventConfig.Stations(_config, c => c.SeatChangeStationCost, 1);
 
