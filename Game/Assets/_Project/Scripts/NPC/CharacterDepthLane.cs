@@ -5,16 +5,14 @@ using UnityEngine;
 namespace CongQuaExpress.NPC
 {
     /// <summary>
-    /// Presentation only (train_v2, user 2026-12-09: "a + b"): keeps characters from sliding through each other like two flat cut-outs.
+    /// Presentation only (DL-554, changed by DL-569): draw order of characters that pass each other.
     /// <list type="bullet">
-    /// <item>(b) Draw order by state: seated &lt; standing &lt; walking (the player wins ties), so the order never flickers.</item>
-    /// <item>(a) Front lane: a character that walks into another standing or walking character drops its drawing (all direct
-    /// children: body, shadow, outline, head text) a little lower on the floor, as if it stepped round in front, and keeps that lane
-    /// until it no longer overlaps anyone.</item>
+    /// <item>Draw order by state: seated &lt; standing &lt; front (the player wins ties), so the order never flickers.</item>
+    /// <item>Front: a character that walks into another standing character is drawn over it, at the same height (no side-step),
+    /// and stays over it until they no longer overlap.</item>
     /// </list>
-    /// The root transform is never touched, so positions, x-only interaction ranges (DL-202), seats and story flows are unchanged.
-    /// Other scripts may still set the children's local positions as absolute values; a child changed by someone else since the
-    /// last frame keeps that new value and gets the offset on top. Values are PROPOSED (OPEN_QUESTIONS).
+    /// Only renderers' sorting orders change: no transform is moved, so positions, x-only interaction ranges (DL-202), seats and
+    /// story flows are unchanged.
     /// </summary>
     [DisallowMultipleComponent]
     [DefaultExecutionOrder(10000)]
@@ -27,23 +25,15 @@ namespace CongQuaExpress.NPC
 
         private static readonly List<CharacterDepthLane> Active = new List<CharacterDepthLane>();
 
-        [Tooltip("How far (units) the drawing drops in the front lane.")]
-        [SerializeField] [Min(0f)] private float _laneDepth = 0.3f;
-        [Tooltip("Centre distance (units, x) under which two characters count as overlapping. Includes a lead so the step starts early.")]
+        [Tooltip("Centre distance (units, x) under which two characters count as overlapping. Includes a lead so the swap starts early.")]
         [SerializeField] [Min(0f)] private float _overlapDistance = 1.3f;
-        [Tooltip("Seconds for the step into / out of the front lane.")]
-        [SerializeField] [Min(0.01f)] private float _stepSeconds = 0.15f;
 
-        private readonly List<Transform> _children = new List<Transform>();
-        private readonly List<Vector3> _leftAt = new List<Vector3>();
         private Renderer[] _renderers = new Renderer[0];
         private int[] _baseOrders = new int[0];
         private int _bodyBase;
         private NpcSeatPose _seatPose;
         private PlayerController _player;
         private float _lastX;
-        private float _offset;
-        private float _appliedOffset;
 
         public enum LaneState
         {
@@ -56,8 +46,6 @@ namespace CongQuaExpress.NPC
 
         public bool IsWalking { get; private set; }
 
-        public float Offset => _offset;
-
         /// <summary>Pure rule: the sorting order of a renderer whose original order was <paramref name="baseOrder"/>.</summary>
         public static int OrderFor(LaneState state, bool isPlayer, int baseOrder, int bodyBase)
         {
@@ -66,7 +54,7 @@ namespace CongQuaExpress.NPC
         }
 
         /// <summary>
-        /// Pure rule: whether a non-seated character at <paramref name="x"/> takes / keeps the front lane. It takes it only while walking,
+        /// Pure rule: whether a non-seated character at <paramref name="x"/> takes / keeps the front order. It takes it only while walking,
         /// keeps it while it was already in front; either way only while some other non-seated character that is not itself in front is
         /// closer than <paramref name="overlapDistance"/>.
         /// </summary>
@@ -92,11 +80,6 @@ namespace CongQuaExpress.NPC
         {
             _seatPose = GetComponent<NpcSeatPose>();
             _player = GetComponent<PlayerController>();
-            foreach (Transform child in transform)
-            {
-                _children.Add(child);
-                _leftAt.Add(child.localPosition);
-            }
 
             _renderers = GetComponentsInChildren<Renderer>(true);
             _baseOrders = new int[_renderers.Length];
@@ -127,8 +110,11 @@ namespace CongQuaExpress.NPC
         private void OnDisable()
         {
             Active.Remove(this);
-            _offset = 0f;
-            ApplyOffset();
+        }
+
+        private void Start()
+        {
+            ApplyOrders();
         }
 
         private void LateUpdate()
@@ -154,10 +140,6 @@ namespace CongQuaExpress.NPC
                 State = next;
                 ApplyOrders();
             }
-
-            float target = State == LaneState.Front ? -_laneDepth : 0f;
-            _offset = Mathf.MoveTowards(_offset, target, _laneDepth / _stepSeconds * Time.deltaTime);
-            ApplyOffset();
         }
 
         private IEnumerable<(float x, LaneState state)> Others()
@@ -171,11 +153,6 @@ namespace CongQuaExpress.NPC
             }
         }
 
-        private void Start()
-        {
-            ApplyOrders();
-        }
-
         private void ApplyOrders()
         {
             bool isPlayer = _player != null;
@@ -186,27 +163,6 @@ namespace CongQuaExpress.NPC
                     _renderers[i].sortingOrder = OrderFor(State, isPlayer, _baseOrders[i], _bodyBase);
                 }
             }
-        }
-
-        private void ApplyOffset()
-        {
-            for (int i = 0; i < _children.Count; i++)
-            {
-                Transform child = _children[i];
-                if (child == null)
-                {
-                    continue;
-                }
-
-                Vector3 local = child.localPosition;
-                // Untouched since our last write: remove our old offset. Changed by someone else: that value is the clean one.
-                Vector3 clean = local == _leftAt[i] ? local - new Vector3(0f, _appliedOffset, 0f) : local;
-                Vector3 shown = clean + new Vector3(0f, _offset, 0f);
-                child.localPosition = shown;
-                _leftAt[i] = shown;
-            }
-
-            _appliedOffset = _offset;
         }
     }
 }

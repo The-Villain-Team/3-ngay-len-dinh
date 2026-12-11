@@ -10816,6 +10816,7 @@ MonoBehaviour:
   _stopDelay: 0.08
   _teleportDistance: 0.5
   _moveThreshold: 0.0005
+  _facePlayerWhenStopped: 1
 --- !u!1001 &374626677
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -33902,14 +33903,6 @@ PrefabInstance:
     - target: {fileID: 906282464564920864, guid: 4869388e3f2998a4c8ff384649eee21d, type: 3}
       propertyPath: m_LocalRotation.z
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 906282464564920864, guid: 4869388e3f2998a4c8ff384649eee21d, type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: 115.40015
-      objectReference: {fileID: 0}
-    - target: {fileID: 906282464564920864, guid: 4869388e3f2998a4c8ff384649eee21d, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: 15.400024
       objectReference: {fileID: 0}
     - target: {fileID: 906282464564920864, guid: 4869388e3f2998a4c8ff384649eee21d, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x

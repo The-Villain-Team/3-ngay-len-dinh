@@ -136,11 +136,11 @@ NPC walk (2026-12-10, user-approved code): `NPC/NpcWalkAnimator` (`_body`, `_wal
 while the NPC's transform moves sideways (jumps > `_teleportDistance` = Place, ignored), mirrors `Body` by negative X scale (art faces
 left), restores the Awake (Stand) sprite on stop, never walks while `NpcSeatPose.IsSitting` (runs at order −10, before it). Báo only
 (`BaoEvent_Test`): temporary 4 key poses `NPC_BAO_Walk_01..04` at 5 fps (PPU 313.52, pivot y 7/962), 12-frame set PROPOSED later.
-Depth lane (DL-554): `NPC/CharacterDepthLane` on the Player and every `NpcActor` sets all child renderers' sorting order by state
-(seated 20 / standing 40 / front 60, +5 Player; passengers keep 0) and, when a character walks into a standing one, offsets all direct
-children by `_laneDepth` (−0.3 u) until it no longer overlaps. It runs last (`DefaultExecutionOrder(10000)`) and never moves the root;
-other scripts may keep setting children's local positions as absolute values (a changed child gets the offset on top). Add it to new
-characters. Pure rules `OrderFor` / `WantsFront` in `CharacterDepthLaneTests`.
+Depth lane (DL-554, DL-569): `NPC/CharacterDepthLane` on the Player and every `NpcActor` sets all child renderers' sorting order by
+state (seated 20 / standing 40 / front 60, +5 Player; passengers keep 0); a character that walks into a standing one goes to "front"
+(drawn over it) until they no longer overlap. Since DL-569 it moves nothing (no step-down / side-step); scenes may still hold the old
+`_laneDepth` / `_stepSeconds` keys until resaved (ignored). Runs last (`DefaultExecutionOrder(10000)`). Add it to new characters. Pure
+rules `OrderFor` / `WantsFront` in `CharacterDepthLaneTests`.
 
 ## Story state, Merit, time
 - Flags: `Systems/StoryFlags.cs` (catalog; unknown flags rejected; a new flag also goes into `StoryStateTests.Catalog_ContainsExactlyTheApprovedFlags`), `StoryState.Get/Set`, `FlagChanged`.
@@ -188,6 +188,29 @@ Don't set TMP outline/underlay from code: it edits the shared font material asse
 - Clickable props (DL-518): `Interaction/DialogueProp` (kind Prop, collider on the "Interactable" layer, optional `HoverHighlight`) opens its `_dialogueId` via `Dialogue/PropDialogueHandler`; list the JSON in the story host's `_dialogueFiles`. Range is x-only, so wall props work. Example: `RulesSign` in every carriage.
 - Clock repair (DL-520 – DL-522): `ClockMinigameFlow` runs a `ClockRepairSession` (`GearPuzzle.LevelCount` = 2 levels → `OilPuzzle` → `ClockPuzzle`, all plain C#; level 3 data kept unused, DL-524). `GearPuzzle` is geometric and live: gears mesh when radii add up to the shaft distance (±`MeshTolerance`), overlap = jam; `Report` (incl. per-output state) is re-evaluated on every Place / Remove / Clear. Level coordinates in `CreateLevel` came from a solver; if you move a shaft, `ClockRepairTests.Gears_EveryLevel_HasExactlyOneWorkingSetOfGears` re-checks uniqueness. `OilPuzzle.Tick(dt, pouring, spout)` drives the oiling. Tunables: `ClockRepairSettings` (`Oil`, stage 3 countdown, hand ratios + hour tolerance). Hands (DL-525): `ClockPuzzle` keeps the hour hand in `Minutes` plus a private minute-hand offset; the default ratios are a real clock (offset stays 0, old behaviour), ratios whose product is 1 throw; tests solve the 2 × 2 linkage in `ClockRepairTests.SolveHands`. View: `ClockMinigameView` + `ClockGearStage` / `ClockOilStage` (code-built, sprites and the round case `AddClockCase` in `ClockRepairUi`, sounds synthesised in `ClockRepairSounds`). DL-523: the view's phases are Opening (screws) → Intro → Playing → Cleared → Flipping (oil → hands) → Closing; feedback goes through `Stamp(text, color)`; oil jolts / sneeze / cuckoo live in `ClockOilStage` (view-only, not in `OilPuzzle`); if you move an oil wheel, `Oil_DefaultWheels_MeshLikeAGearTrain_AndStayOnThePlate` checks the meshing. Dev Panel "Chơi đồng hồ" starts at gear level 1; `StartForDebug(stage)` starts at any stage.
 - UI skin (DL-555): kit sprites in `Frontend/UI/*` (PPU 200, shadow margin inside the sprite, so rects = visible box + 2 × 18 and `raycastPadding` 18). Choice hover look = `UI/ChoiceButtonSkin` on `ChoiceTemplate` (cloned per choice; the Investigate icon uses `UseScaleOnly`). `HudView` builds the station + Merit chips in code from sprite fields set in `UiRoot.prefab`. `UI/InteractPromptView` (in `UiRoot`) shows "Nói chuyện / Xem / Ngồi xuống" above `PointerPicker.HoveredTarget` (top of its sprites); it has no raycast targets. UI prefab text uses `FNT_NunitoSemiBold_SDF`; one-line TMP boxes need height ≥ 1.35 × font size (Nunito) or Ellipsis hides the text. DL-556: hover outline = `Interaction/SpriteOutline` on the `HoverOutline` child that `HoverHighlight` toggles (copies `Body`/`Board` sprite into 8 flat copies at sortingOrder − 1; it disables the greybox renderer; `OnEnable` does not run in EditMode tests). `UI/UiFadeIn` (CanvasGroup alpha only) and `UI/UiBob` are pure presentation. Focus View clue chip sits 312 px above the bottom so it never meets the thought panel.
+- Investigate portrait panel (user 2026-12-11, PROPOSED):
+  - Trigger: an `InvestigateVisual` with `_background` set (`IsPanel`). `InvestigateVideoView` then builds a `Panel` (RectMask2D) under `VideoLayer` in code and moves `Content` into it.
+  - Layers, back to front: outside tiles → `Background` (window glass transparent) → `Front` (rail, `Handle` copies, the overview `Video`) → `LightPatch` ×2 (off while `_lightColor` alpha = 0, the current setting) → `PoleShadow`. The `ComicFrame` RawImage sits on top of the panel.
+  - Every rect in the asset is normalised in the background picture. Spot rects are normalised in the character video, because `PictureScreenRect` is the video's rect.
+  - The sides (user 2026-12-11, Instagram-story style):
+    - `BuildStoryCopy` clones `Content` into `StoryBackdrop` (before `Panel`), scaled to cover the screen. It is the WHOLE 16:9 picture, so it looks farther away than the panel.
+    - The clone uses `MAT_BlurUI` (`SH_BlurUI`: radius in screen pixels, `_Key` = 1 on the video copy).
+    - `SyncStoryCopy` copies every transform, texture and colour from the panel each frame, so the backdrop animates in sync.
+    - Tunables on the view: `_blurMaterial`, `_backdropBlur`, `_blurBackdropTint`. Without the material, Focus View's blurred game snapshot shows instead.
+  - The picture is the whole 16:9 carriage; the panel shows only `ViewRect` of it.
+  - Art is exported by `fe-experiment/work/investigate_video/tools/export_unity_panel.py` (also writes `PANEL_DATA.json` with the rect values). The overview video is post-processed by `erase_held_handle.py`.
+  - Tunables (sway, depth, handle swing, light, pole shadow) are on the `InvestigateVideoView` in `FocusView.prefab`.
+  - Spot glow (DL-568): the overview video can carry a grey glow atlas BELOW the picture (Báo: 1024 x 2304, picture = top 1536 rows).
+    `InvestigateVisual._overviewUv` = the picture's UV (the video RawImage's `uvRect`); per spot `_glowRect` (picture-normalised, like
+    `_rect`) + `_glowUv` (cell in the texture), `_glowCellMargin` (texels the cells extend beyond the item left/right).
+    Atlas value: outside the item v = 0.5 × glow, inside v = 0.5 + 0.5 × item mask (one grey channel survives 4:2:0 video).
+    `InvestigateVideoView.BuildGlows` adds two RawImages per cell under the video: `SpotGlow <id> Fill` (own material instance, `_Mode` 1,
+    alpha blend: the hold progress fills the item's inside left → right) and `SpotGlow <id>` (shared `MAT_SpotGlowUI`, `_Mode` 0, screen
+    blend, image alpha = strength). `FocusView.RefreshAll` calls `SetSpotGlow` (hover 0.75, held 1, dim 0.35, else 0) and `SetSpotFill`
+    (progress + the template Fill colour) and disables the rectangle `Fill`. Both images are stripped from the blurred story copy.
+    Spots without a glow cell keep the rectangle outline (hover only) and the rectangle fill.
+    Re-baking (new video or new NPC): `fe-experiment/work/investigate_video/spot_highlight/tools/` (bake_masks → stable_glow track / build2 →
+    build_video → ffmpeg → gen_apply via `unity command script eval`); scripts hold Báo's constants and scratch paths.
 - In-game dev panel (DL-509): `DevTools/DevPanel` in `BaoEvent_Test`, F1 or the DEV button. Builds its own canvas in code; Editor and
   development builds only. Add a tool = one `Row(("label", Action))` call in `Build()`; use public system APIs only.
 - Unity control = the `unity` CLI (`unity status` from `Game/`), not the `unity-mcp` MCP server (that one finds no Editor).
