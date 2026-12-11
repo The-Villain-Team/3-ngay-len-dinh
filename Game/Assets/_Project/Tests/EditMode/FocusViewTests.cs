@@ -246,6 +246,29 @@ namespace CongQuaExpress.Tests.EditMode
         }
 
         [Test]
+        public void LeftClickOutside_LeavesInvestigate_OnRelease()
+        {
+            _session.Start(Bao);
+            Vector2 outside = new Vector2(-1000f, -1000f);
+
+            _view.HandlePointer(outside, true, true);
+            Assert.That(_session.IsActive, Is.True, "the press alone does not leave");
+
+            _view.HandlePointer(outside, false, false);
+            Assert.That(_session.IsActive, Is.False, "the release outside leaves Investigate");
+        }
+
+        [Test]
+        public void PressOutside_ReleaseOnTheNpc_StaysInInvestigate()
+        {
+            _session.Start(Bao);
+            _view.HandlePointer(new Vector2(-1000f, -1000f), true, true);
+            _view.HandlePointer(Center(Watch), false, false);
+
+            Assert.That(_session.IsActive, Is.True);
+        }
+
+        [Test]
         public void SecondPress_WhileHolding_DoesNotStartAnotherHold()
         {
             _session.Start(Bao);

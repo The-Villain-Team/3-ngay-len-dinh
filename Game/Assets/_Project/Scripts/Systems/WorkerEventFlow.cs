@@ -45,6 +45,7 @@ namespace CongQuaExpress.Systems
         private readonly IInvestigateSession _investigate;
         private readonly IGameState _gameState;
         private readonly EventConfig _config;
+        private float _afterExposeSeconds;
         private readonly TrainJourney _journey;
         private readonly Func<SeatId, float?> _nearestDoorX;
         private readonly Func<SeatId, float?> _nearestConnectorX;
@@ -101,6 +102,13 @@ namespace CongQuaExpress.Systems
 
         public void Tick(float deltaTime)
         {
+            // DL-568: the pause after exposing Quân counts only free, seated gameplay.
+            if (deltaTime > 0f && GirlEventDone() && _afterExposeSeconds < AfterExposePause && PlayerSeated()
+                && _gameState.CurrentMode == GameMode.Gameplay && !_gameState.InputLock.IsLocked && !_runner.IsRunning && !_investigate.IsActive)
+            {
+                _afterExposeSeconds += deltaTime;
+            }
+
             if (_nextDialogue.HasValue && !_runner.IsRunning && !_investigate.IsActive)
             {
                 DialogueId dialogue = _nextDialogue.Value;
@@ -156,6 +164,7 @@ namespace CongQuaExpress.Systems
         private bool CanStart() => DayAllows() &&
             Done(EventIds.QuanSeatRequest) && Done(EventIds.BaoSeatRequest) && StationLeft() && PlayerSeated()
             && (!_director.IsRegistered(EventIds.GirlSeatChange) || _director.GetState(EventIds.GirlSeatChange) != EventRunState.Running)
+            && (!GirlEventDone() || _afterExposeSeconds >= AfterExposePause)
             && _gameState.CurrentMode == GameMode.Gameplay && !_gameState.InputLock.IsLocked && !_runner.IsRunning && !_investigate.IsActive;
 
         /// <summary>Never at the final station (no station left for his request).</summary>
@@ -163,6 +172,17 @@ namespace CongQuaExpress.Systems
 
         // DL-526: any seat; the full-car rule (DL-505) no longer applies to him.
         private bool PlayerSeated() => _player.CurrentSeat.HasValue && _seats.TryGetPlayerSeat(out _);
+
+        /// <summary>The girl's seat change (exposing Quân) has ended; the worker then waits <see cref="AfterExposePause"/> (DL-568).</summary>
+        private bool GirlEventDone() =>
+            _director.IsRegistered(EventIds.GirlSeatChange) && _director.GetState(EventIds.GirlSeatChange) == EventRunState.Done;
+
+        private float AfterExposePause => _config != null
+            ? Mathf.Max(0f, _config.WorkerAfterExposePauseSeconds.Value)
+            : EventConfig.DefaultWorkerAfterExposePauseSeconds;
+
+        /// <summary>Free seated seconds counted since the girl's event ended (debug / tests).</summary>
+        public float SecondsSinceExpose => _afterExposeSeconds;
 
         private bool Done(string eventId) => !_director.IsRegistered(eventId) || _director.GetState(eventId) == EventRunState.Done;
 

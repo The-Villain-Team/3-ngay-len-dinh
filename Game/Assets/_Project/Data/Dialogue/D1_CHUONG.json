@@ -15,7 +15,10 @@
         {
           "text": "Mã nhân viên?",
           "condition": "D1_CHUONG_BADGE_FOUND",
-          "effects": [ { "type": "SetFlag", "flag": "D1_CHUONG_LC_KNOWLEDGE", "value": "true" } ],
+          "effects": [
+            { "type": "SetFlag", "flag": "D1_CHUONG_LC_KNOWLEDGE", "value": "true" },
+            { "type": "Command", "command": "SPEND_STATIONS", "args": "1" }
+          ],
           "next": "lc_nvc"
         },
         {
@@ -34,7 +37,10 @@
         {
           "text": "Mã nhân viên?",
           "condition": "D1_CHUONG_BADGE_FOUND",
-          "effects": [ { "type": "SetFlag", "flag": "D1_CHUONG_LC_KNOWLEDGE", "value": "true" } ],
+          "effects": [
+            { "type": "SetFlag", "flag": "D1_CHUONG_LC_KNOWLEDGE", "value": "true" },
+            { "type": "Command", "command": "SPEND_STATIONS", "args": "1" }
+          ],
           "next": "lc_nvc"
         },
         {
@@ -53,7 +59,10 @@
         {
           "text": "Mã nhân viên?",
           "condition": "D1_CHUONG_BADGE_FOUND",
-          "effects": [ { "type": "SetFlag", "flag": "D1_CHUONG_LC_KNOWLEDGE", "value": "true" } ],
+          "effects": [
+            { "type": "SetFlag", "flag": "D1_CHUONG_LC_KNOWLEDGE", "value": "true" },
+            { "type": "Command", "command": "SPEND_STATIONS", "args": "1" }
+          ],
           "next": "lc_nvc"
         },
         {
@@ -68,7 +77,7 @@
     { "id": "job_chuong_2", "speaker": "Chương", "text": "Mệt thì có mệt nhưng đó là trách nhiệm của chú con ạ.", "next": "menu_after" },
     { "id": "lc_nvc", "speaker": "NVC", "text": "Thẻ nhân viên ở đây có mã số lạ quá chú ha, con tưởng Metro thì sẽ để mã MT.", "next": "lc_chuong_1" },
     { "id": "lc_chuong_1", "speaker": "Chương", "text": "À, ở đây nhân viên nào cũng mã LC hết con", "next": "lc_chuong_2" },
-    { "id": "lc_chuong_2", "speaker": "Chương", "text": "Nghe đâu ông d... cái này là ông chủ yêu cầu. Ý của ổng LC là viết tắt cho Liêm Chính.", "next": "lc_chuong_3" },
+    { "id": "lc_chuong_2", "speaker": "Chương", "text": "Nghe đâu cái này là ông chủ yêu cầu. Ý của ổng LC là viết tắt cho Liêm Chính.", "next": "lc_chuong_3" },
     { "id": "lc_chuong_3", "speaker": "Chương", "text": "Ban đầu chú thấy mắc cười lắm, mà dần rồi cái thấy nó cũng hay.", "next": "lc_nvc_2" },
     { "id": "lc_nvc_2", "speaker": "NVC", "text": "Dạ dạ, con thấy nó hay thiệt á chú", "next": "menu_after" },
     { "id": "bye_chuong", "speaker": "Chương", "text": "Ừ, cần gì cứ gọi chú nhé." },

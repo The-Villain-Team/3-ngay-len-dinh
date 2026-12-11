@@ -69,6 +69,10 @@ player is within an `EventConfig` x range; the host keeps the NPC non-interactiv
   `DialogueBoxView` draws the choice text `Investigate` as a magnifier icon above the box's right edge (DL-505); the data is unchanged.
 - Talk time (DL-505): `Systems/TalkTimeRule` (built by the host) listens to `DialogueRunner.ChoicePicked` and charges 1 station when a
   clicked conversation ends after ≥ 2 topics (topic = choice whose path reaches another choice list). Excluded: seat-request dialogues.
+  A choice that charges time itself (`ChoiceTimeCost.IsTimeCommand`: `SPEND_STATIONS`, `GIRL_CONFRONT_QUAN`) stops this rule for that talk.
+- "-1 ga" mark (DL-567): host sets `DialogueRunner.ChoiceStationCost` = `Systems/ChoiceTimeCost.Of` (0 once a once key is charged);
+  the runner passes the costs to a view implementing `IDialogueChoiceCostView`; `DialogueBoxView` draws icon (`_stationCostIcon` =
+  HUD station icon) + "-N ga" left of the choice. New cost in data = add `SPEND_STATIONS` to the choice, the mark follows.
 
 ## NPC clicks
 `InteractionRouter.TryInteract` (range + input lock checks; only `NpcActor.IsInteractable`) → `InteractionRequested` →
@@ -80,6 +84,7 @@ clickability at runtime (Quân during the girl's listen step).
 `Interaction/InvestigateSession`: `Start(npc)`, `BeginHold(spotId)`, `CancelHold()`, `Exit()`, `Tick(dt)`, `IsActive`;
 events `Started`, `SpotCompleted`, `Exited(npc)`. Spots: `Data/Investigate/<NPC>.json` (`npcId`, `spots[]`: `id`, `region`,
 `clue`, `info`, `thought`, `effects`). Daily budget shared by all NPCs: `InvestigateBudget` (5/day, DL-503; value in `InvestigateConfig.asset`). UI: `UI/FocusView`, `UI/InvestigateStage`.
+Leaving: ESC, or a left click outside (user 2026-12-11; `FocusView.HandlePointer`: press + release outside the window, video = off every spot; exits on the release so the click never reaches the world).
 Unlock (DL-557): `Systems/InvestigateUnlock` (host `InvestigateUnlock`) hides every `OPEN_INVESTIGATE` choice through `DialogueRunner.ChoiceFilter` until the
 system window after `D1_BAO_INTRO` has played (`BaoEventFlow.AfterIntro`, step `SkillUnlock`); day 2+, no Báo, or Báo Done = unlocked. Text: `InvestigateUnlock.Script` (first step `QuickChime` = no start delay).
 Hint (DL-558): `DialogueBoxView.InvestigateHintWanted` (host: `InvestigateUnlock.HintWanted`, true after the window until the first `Investigate.Started`) adds a ring + label to the icon; `IsInvestigateHintShowing` for tests.
@@ -153,6 +158,7 @@ characters. Pure rules `OrderFor` / `WantsFront` in `CharacterDepthLaneTests`.
   Costs live in `Data/EventConfig.asset` (`EventConfig.Stations(config, c => c.X, default)`). Worker (DL-503): triggered at
   construction, starts at a later station than Quân's end **or** after `EventConfig.WorkerSeatedDelaySeconds` of free seated
   gameplay (DL-526: without a Timer no station may ever pass), only while the player is seated and not at the final station; no cameo.
+  After the girl's event (exposing Quân) he also waits `EventConfig.WorkerAfterExposePauseSeconds` (20 s PROPOSED) of free seated gameplay (DL-568; `WorkerEventFlow.SecondsSinceExpose`).
 
 ## Camera, thought, modes
 `CameraRig.Overrides` (`ICameraOverride.Push`, dispose to pop); `ThoughtView.ShowThought(text)` (`IThoughtView`, `Closed`);

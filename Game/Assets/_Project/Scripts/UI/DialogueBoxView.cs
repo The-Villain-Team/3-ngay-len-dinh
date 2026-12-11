@@ -19,12 +19,13 @@ namespace CongQuaExpress.UI
     /// only if the node allows it (DL-506, replaces the "Mà thôi." choice).</item>
     /// <item>The choice <see cref="InvestigateChoiceText"/> is drawn as a magnifier icon button above the box's right edge instead
     /// of a text row (DL-505, PROPOSED placeholder icon). Same index and same event as any other choice; the data is unchanged.</item>
+    /// <item>Time cost (user 2026-12-11): a choice that costs stations gets a "-N ga" mark beside it (<see cref="ShowChoiceCosts"/>).</item>
     /// <item>No leakage: while open, a full-screen raycast target sits under the box, so world clicks hit UI instead
     /// (see <see cref="UiPointerGuard"/>); gameplay input is also locked by the runner's Dialogue mode.</item>
     /// </list>
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class DialogueBoxView : MonoBehaviour, IDialogueView, IDialogueLeaveSource
+    public sealed class DialogueBoxView : MonoBehaviour, IDialogueView, IDialogueLeaveSource, IDialogueChoiceCostView
     {
         /// <summary>Choice text shown as the Investigate icon (DL-501 / DL-505).</summary>
         public const string InvestigateChoiceText = "Investigate";
@@ -55,7 +56,14 @@ namespace CongQuaExpress.UI
         [Tooltip("Optional background of the icon button (DL-555). Empty = the choice button's own background.")]
         [SerializeField] private Sprite _investigateButton;
 
+        [Header("Time cost mark (user 2026-12-11)")]
+        [Tooltip("Optional icon in the \"-1 ga\" mark beside a choice that costs time (the HUD station icon). Empty = text only.")]
+        [SerializeField] private Sprite _stationCostIcon;
+        [SerializeField] private Color _stationCostColor = new Color(1f, 0.78f, 0.35f);
+        [SerializeField] private float _stationCostFontSize = 26f;
+
         private readonly List<Button> _choiceButtons = new List<Button>();
+        private readonly List<string> _costMarks = new List<string>();
         private RectTransform _iconSlot;
         private static Sprite _magnifier;
         private static Sprite _hintRingSprite;
@@ -168,6 +176,90 @@ namespace CongQuaExpress.UI
             {
                 LeaveRequested?.Invoke();
             }
+        }
+
+        /// <summary>
+        /// Marks the choices that cost time (<see cref="IDialogueChoiceCostView"/>): "-N ga" beside the choice, outside its left edge.
+        /// Called right after <see cref="ShowChoices"/>; the marks are destroyed with the buttons.
+        /// </summary>
+        public void ShowChoiceCosts(IReadOnlyList<int> stationCosts)
+        {
+            _costMarks.Clear();
+            for (int i = 0; i < _choiceButtons.Count; i++)
+            {
+                int cost = stationCosts != null && i < stationCosts.Count ? stationCosts[i] : 0;
+                Button button = _choiceButtons[i];
+                bool icon = button != null && button.transform.parent == _iconSlot && _iconSlot != null;
+                if (cost <= 0 || button == null || icon)
+                {
+                    _costMarks.Add(string.Empty);
+                    continue;
+                }
+
+                string text = $"-{cost} ga";
+                _costMarks.Add(text);
+                AddCostMark(button, text);
+            }
+        }
+
+        /// <summary>The "-N ga" mark of shown choice <paramref name="index"/>, or empty (tests).</summary>
+        public string GetChoiceCostMark(int index) => index >= 0 && index < _costMarks.Count ? _costMarks[index] : string.Empty;
+
+        private void AddCostMark(Button button, string text)
+        {
+            TMP_Text template = button.GetComponentInChildren<TMP_Text>(true);
+            var markGo = new GameObject("TimeCost", typeof(RectTransform));
+            markGo.layer = button.gameObject.layer;
+            var mark = (RectTransform)markGo.transform;
+            mark.SetParent(button.transform, false);
+            markGo.AddComponent<LayoutElement>().ignoreLayout = true;
+
+            // Left of the choice: the right side is near the Investigate icon.
+            mark.anchorMin = mark.anchorMax = new Vector2(0f, 0.5f);
+            mark.pivot = new Vector2(1f, 0.5f);
+            mark.anchoredPosition = new Vector2(-14f, 0f);
+
+            float x = 0f;
+            float iconSize = _stationCostFontSize * 1.25f;
+            if (_stationCostIcon != null)
+            {
+                var iconGo = new GameObject("Icon", typeof(RectTransform), typeof(Image));
+                iconGo.layer = button.gameObject.layer;
+                var iconRect = (RectTransform)iconGo.transform;
+                iconRect.SetParent(mark, false);
+                iconRect.anchorMin = iconRect.anchorMax = new Vector2(0f, 0.5f);
+                iconRect.pivot = new Vector2(0f, 0.5f);
+                iconRect.sizeDelta = new Vector2(iconSize, iconSize);
+                Image image = iconGo.GetComponent<Image>();
+                image.sprite = _stationCostIcon;
+                image.preserveAspect = true;
+                image.raycastTarget = false;
+                x = iconSize + 6f;
+            }
+
+            var labelGo = new GameObject("Label", typeof(RectTransform));
+            labelGo.layer = button.gameObject.layer;
+            var labelRect = (RectTransform)labelGo.transform;
+            labelRect.SetParent(mark, false);
+            labelRect.anchorMin = labelRect.anchorMax = new Vector2(0f, 0.5f);
+            labelRect.pivot = new Vector2(0f, 0.5f);
+            labelRect.anchoredPosition = new Vector2(x, 0f);
+            var label = labelGo.AddComponent<TextMeshProUGUI>();
+            if (template != null)
+            {
+                label.font = template.font;
+            }
+
+            UiText.ShowLiterally(label);
+            label.text = text;
+            label.fontSize = _stationCostFontSize;
+            label.fontStyle = FontStyles.Bold;
+            label.color = _stationCostColor;
+            label.raycastTarget = false;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            Vector2 size = label.GetPreferredValues(text);
+            labelRect.sizeDelta = size;
+            mark.sizeDelta = new Vector2(x + size.x, Mathf.Max(size.y, _stationCostIcon != null ? iconSize : 0f));
         }
 
         /// <summary>Same as a left click on choice <paramref name="index"/>; for tests/tools.</summary>
@@ -442,6 +534,7 @@ namespace CongQuaExpress.UI
             }
 
             _choiceButtons.Clear();
+            _costMarks.Clear();
             _hintRing = null; // destroyed with its button
             _hintLabel = null;
             _hintBox = null;

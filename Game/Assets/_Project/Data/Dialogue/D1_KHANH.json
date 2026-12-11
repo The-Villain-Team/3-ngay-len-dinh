@@ -12,7 +12,8 @@
         { "text": "Sao anh lại đem hoa lên tàu vậy", "next": "b_nvc" },
         {
           "text": "Tôi nghĩ anh nên biết một chuyện...",
-          "condition": "D1_KHANH_PROPOSAL_INFO && D1_KHANH_CONNECTED && D1_GF_STUDY_ABROAD && D1_GF_BREAKUP_INTENT && !D1_KHANH_PROPOSAL_ENDING && !D1_KHANH_OPEN_ENDING",
+          "condition": "D1_KHANH_PROPOSAL_INFO && D1_KHANH_CONNECTED && D1_GF_STUDY_ABROAD && D1_GF_BREAKUP_INTENT && D1_GF_ASKED_BREAKUP && !D1_KHANH_PROPOSAL_ENDING && !D1_KHANH_OPEN_ENDING",
+          "effects": [ { "type": "Command", "command": "SPEND_STATIONS", "args": "1:D1_KHANH_TELL" } ],
           "next": "tell_1"
         },
         {
@@ -31,7 +32,8 @@
         { "text": "Sao anh lại đem hoa lên tàu vậy", "next": "b_nvc" },
         {
           "text": "Tôi nghĩ anh nên biết một chuyện...",
-          "condition": "D1_KHANH_PROPOSAL_INFO && D1_KHANH_CONNECTED && D1_GF_STUDY_ABROAD && D1_GF_BREAKUP_INTENT && !D1_KHANH_PROPOSAL_ENDING && !D1_KHANH_OPEN_ENDING",
+          "condition": "D1_KHANH_PROPOSAL_INFO && D1_KHANH_CONNECTED && D1_GF_STUDY_ABROAD && D1_GF_BREAKUP_INTENT && D1_GF_ASKED_BREAKUP && !D1_KHANH_PROPOSAL_ENDING && !D1_KHANH_OPEN_ENDING",
+          "effects": [ { "type": "Command", "command": "SPEND_STATIONS", "args": "1:D1_KHANH_TELL" } ],
           "next": "tell_1"
         },
         {
@@ -81,7 +83,8 @@
         },
         {
           "text": "Tôi nghĩ anh nên biết một chuyện...",
-          "condition": "D1_KHANH_PROPOSAL_INFO && D1_KHANH_CONNECTED && D1_GF_STUDY_ABROAD && D1_GF_BREAKUP_INTENT && !D1_KHANH_PROPOSAL_ENDING && !D1_KHANH_OPEN_ENDING",
+          "condition": "D1_KHANH_PROPOSAL_INFO && D1_KHANH_CONNECTED && D1_GF_STUDY_ABROAD && D1_GF_BREAKUP_INTENT && D1_GF_ASKED_BREAKUP && !D1_KHANH_PROPOSAL_ENDING && !D1_KHANH_OPEN_ENDING",
+          "effects": [ { "type": "Command", "command": "SPEND_STATIONS", "args": "1:D1_KHANH_TELL" } ],
           "next": "tell_1"
         },
         {

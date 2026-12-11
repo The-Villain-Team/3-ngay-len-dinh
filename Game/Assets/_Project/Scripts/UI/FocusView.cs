@@ -26,6 +26,8 @@ namespace CongQuaExpress.UI
     /// Thought UI (<see cref="ThoughtView"/>, P1-23). While a thought is open, holds are ignored.</item>
     /// <item>ESC (UI/Cancel): closes an open thought first; otherwise leaves Investigate (<see cref="IInvestigateSession.Exit"/>, which restores
     /// mode, camera, seat and pose).</item>
+    /// <item>Left click outside (user 2026-12-11): a press and release outside the window (graphic B video: anywhere off a spot)
+    /// also leaves Investigate. It leaves on the release, so the same click never reaches the world behind.</item>
     /// <item>First-use tutorial banner on the first session of the run (GDD §8.1 text, DL-477).</item>
     /// </list>
     /// The owner calls <see cref="Bind"/> once; the session is ticked by its owner, not by the view.
@@ -72,6 +74,7 @@ namespace CongQuaExpress.UI
         private int _openCount;
         private RenderTexture _backdropTexture;
         private string _hoveredSpotId;
+        private bool _exitClickArmed;
 
         public bool IsShowing => _root != null && _root.activeSelf;
 
@@ -212,12 +215,18 @@ namespace CongQuaExpress.UI
 
             if (IsThoughtShowing)
             {
+                _exitClickArmed = false;
                 SetHovered(null);
                 _session.CancelHold();
                 return;
             }
 
             SetHovered(SpotAt(screenPosition));
+            if (HandleOutsideClick(screenPosition, pressedThisFrame, isPressed))
+            {
+                return;
+            }
+
             string held = _session.HeldSpotId;
             if (held != null)
             {
@@ -255,6 +264,61 @@ namespace CongQuaExpress.UI
             }
 
             _session.Exit();
+        }
+
+        /// <summary>
+        /// Left click outside: a press outside arms the exit, the release outside leaves Investigate (true = left). A press or release
+        /// elsewhere disarms it.
+        /// </summary>
+        private bool HandleOutsideClick(Vector2 screenPosition, bool pressedThisFrame, bool isPressed)
+        {
+            if (pressedThisFrame)
+            {
+                _exitClickArmed = _session.HeldSpotId == null && IsOutside(screenPosition);
+                return false;
+            }
+
+            if (!_exitClickArmed || isPressed)
+            {
+                return false;
+            }
+
+            _exitClickArmed = false;
+            if (!IsOutside(screenPosition))
+            {
+                return false;
+            }
+
+            _session.Exit();
+            return true;
+        }
+
+        /// <summary>Greybox window: outside the window. Graphic B video (full screen): not on any spot.</summary>
+        private bool IsOutside(Vector2 screenPosition)
+        {
+            if (SpotAt(screenPosition) != null)
+            {
+                return false;
+            }
+
+            if (IsVideoShowing)
+            {
+                return true;
+            }
+
+            Rect inside = _window != null && _window.transform is RectTransform window ? ScreenRectOf(window) : NpcViewScreenRect;
+            return !inside.Contains(screenPosition);
+        }
+
+        private static Rect ScreenRectOf(RectTransform rect)
+        {
+            var corners = new Vector3[4];
+            rect.GetWorldCorners(corners);
+            Canvas canvas = rect.GetComponentInParent<Canvas>();
+            Camera uiCamera = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
+            Vector2 min = RectTransformUtility.WorldToScreenPoint(uiCamera, corners[0]);
+            Vector2 max = RectTransformUtility.WorldToScreenPoint(uiCamera, corners[2]);
+            return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
         }
 
         /// <summary>The spot under the pointer (highlighted, P1-31 "highlight Spot đang được trỏ tới"); null when none.</summary>
@@ -687,6 +751,7 @@ namespace CongQuaExpress.UI
         private void Hide()
         {
             _hoveredSpotId = null;
+            _exitClickArmed = false;
             _openCount++;
             if (_backdrop != null)
             {

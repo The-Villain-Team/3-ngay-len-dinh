@@ -21,6 +21,9 @@ namespace CongQuaExpress.Train
         [SerializeField] private SpriteRenderer _sprite;
         [SerializeField] private TMP_Text _label;
 
+        [Tooltip("Show the greybox diamond and label while the game runs (debug only). Off: they appear only in Edit Mode.")]
+        [SerializeField] private bool _showInPlayMode;
+
         public string MarkerId => _markerId ?? string.Empty;
 
         public GameplayMarkerKind Kind => _kind;
@@ -45,6 +48,21 @@ namespace CongQuaExpress.Train
         private void Awake()
         {
             Apply();
+
+            // While the game runs (Play Mode and builds) the greybox diamond and "MK_..." label are hidden; they are for the
+            // team in the Scene view only. The position stays usable. Tick _showInPlayMode to see them again.
+            if (!_showInPlayMode)
+            {
+                if (_sprite != null)
+                {
+                    _sprite.enabled = false;
+                }
+
+                if (_label != null)
+                {
+                    _label.enabled = false;
+                }
+            }
         }
 
         private void OnValidate()
