@@ -26,9 +26,9 @@ namespace CongQuaExpress.Systems
     /// line). The +30 s play time (today and the next day) needs the Timer (P1-39 – P1-41), which does not exist yet: the flag is what
     /// it will read (OPEN_QUESTIONS ST-19). Gave up: <see cref="GiveUpDialogue"/>; it can be tried again. No Merit, no station cost
     /// (PROPOSED).</item>
-    /// <item>Since 2026-11-29 (user) it is a three-stage repair (<see cref="ClockRepairSession"/>): gears (3 levels) → oiling → hands (60 s
-    /// countdown). A lost or abandoned run keeps the stages / gear levels already solved for the next try in this scene (PROPOSED);
-    /// a reload or a win starts again from the first gear level.</item>
+    /// <item>User 2026-12-11 (DL-574): the story plays only the hands stage (<see cref="StoryStartStage"/>, 40 s countdown); every try
+    /// starts there. The gears and oiling stages (DL-520 – DL-522) stay in code, reachable through <see cref="StartForDebug"/>; a debug
+    /// run that is lost resumes at the stage / gear level reached, a win returns to <see cref="StoryStartStage"/>.</item>
     /// </list>
     /// </summary>
     public sealed class ClockMinigameFlow : IDisposable
@@ -43,8 +43,11 @@ namespace CongQuaExpress.Systems
         private readonly IClockMinigameView _view;
         private readonly Func<int> _seed;
         private readonly ClockRepairSettings _settings;
+        /// <summary>Where the story's clock game starts (DL-574: hands only; was the gears, DL-520).</summary>
+        public const ClockRepairStage StoryStartStage = ClockRepairStage.Hands;
+
         private GameModeHandle _mode;
-        private ClockRepairStage _resumeStage = ClockRepairStage.Gears;
+        private ClockRepairStage _resumeStage = StoryStartStage;
         private int _resumeGearLevel;
 
         public ClockMinigameFlow(EventDirector director, IDialogueRunner runner, IStoryState story, IGameState gameState,
@@ -83,7 +86,7 @@ namespace CongQuaExpress.Systems
         }
 
         /// <summary>Dev tools: starts the game now at <paramref name="stage"/> (also after a win, for testing). False when it is already open.</summary>
-        public bool StartForDebug(ClockRepairStage stage = ClockRepairStage.Gears)
+        public bool StartForDebug(ClockRepairStage stage = StoryStartStage)
         {
             if (IsPlaying)
             {
@@ -126,7 +129,7 @@ namespace CongQuaExpress.Systems
             Current = null;
             ReleaseMode();
             bool restart = solved || reached > ClockRepairStage.Hands;
-            _resumeStage = restart ? ClockRepairStage.Gears : reached;
+            _resumeStage = restart ? StoryStartStage : reached;
             _resumeGearLevel = !restart && reached == ClockRepairStage.Gears ? reachedLevel : 0;
             if (solved)
             {

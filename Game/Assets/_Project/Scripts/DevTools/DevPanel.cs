@@ -16,7 +16,7 @@ namespace CongQuaExpress.DevTools
 {
     /// <summary>
     /// In-game developer panel (user request 2026-11-25, DL-509; layout and tools PROPOSED). Test only: it exists in the Editor and in
-    /// development builds, never in a release build. F1 or the small "DEV" button opens/closes it. Builds its own canvas in code.
+    /// development builds, never in a release build. F1 / F4 or the small "DEV" button opens/closes it. Builds its own canvas in code.
     /// <list type="bullet">
     /// <item><b>Ngày:</b> previous / next day = a real day change with the "Ngày N" screen (<c>StorySystemsHost.TransitionToDay</c>,
     /// DL-517; day 4 reachable here even while locked); "Hồi lượt Investigate" refills the day's budget.</item>
@@ -58,7 +58,7 @@ namespace CongQuaExpress.DevTools
 
         public bool IsOpen => _panel != null && _panel.gameObject.activeSelf;
 
-        /// <summary>Opens or closes the panel (F1 / the DEV button; also for tools).</summary>
+        /// <summary>Opens or closes the panel (F1 / F4 / the DEV button; also for tools).</summary>
         public void Toggle()
         {
             if (!EnsureBuilt())
@@ -86,7 +86,7 @@ namespace CongQuaExpress.DevTools
         private void Update()
         {
             Keyboard keyboard = Keyboard.current;
-            if (keyboard != null && keyboard.f1Key.wasPressedThisFrame)
+            if (keyboard != null && (keyboard.f1Key.wasPressedThisFrame || keyboard.f4Key.wasPressedThisFrame))
             {
                 Toggle();
             }
@@ -447,7 +447,7 @@ namespace CongQuaExpress.DevTools
         {
             if (!DebugVisuals.Show)
             {
-                return; // no "DEV" button in the game view; F1 still opens the panel
+                return; // no "DEV" button in the game view; F1 / F4 still open the panel
             }
 
             if (_font == null)

@@ -383,11 +383,11 @@ namespace CongQuaExpress.Tests.EditMode
         [Test]
         public void Hands_InTheRepair_NeedTheExactMinute()
         {
-            Assert.That(new ClockRepairSettings().HandsToleranceMinutes, Is.EqualTo(0f));
+            Assert.That(new ClockRepairSettings().HandsToleranceMinutes, Is.EqualTo(1f), "DL-574: ±1 minute");
             ClockPuzzle hands = ClockRepairSession.Create(3).Hands;
-            SolveHands(hands, minuteError: 6f);
-            Assert.That(hands.MinuteHandErrorMinutes(), Is.EqualTo(1f).Within(0.01f));
-            Assert.That(hands.IsSolved, Is.False, "one minute off is not enough");
+            SolveHands(hands, minuteError: 12f);
+            Assert.That(hands.MinuteHandErrorMinutes(), Is.EqualTo(2f).Within(0.01f));
+            Assert.That(hands.IsSolved, Is.False, "two minutes off is not enough");
             SolveHands(hands);
         }
 
@@ -395,9 +395,9 @@ namespace CongQuaExpress.Tests.EditMode
         public void Hands_InTheRepair_AreLinkedOffTrue_BothHandsMustBeSet()
         {
             var settings = new ClockRepairSettings();
-            Assert.That(settings.HandsMinuteDragMovesHour, Is.EqualTo(1f / 3f));
-            Assert.That(settings.HandsHourDragMovesMinute, Is.EqualTo(-2f));
-            Assert.That(settings.HandsHourToleranceDegrees, Is.EqualTo(6f));
+            Assert.That(settings.HandsMinuteDragMovesHour, Is.EqualTo(0.45f), "DL-574");
+            Assert.That(settings.HandsHourDragMovesMinute, Is.EqualTo(1.6f), "DL-574");
+            Assert.That(settings.HandsHourToleranceDegrees, Is.EqualTo(8f), "DL-574");
 
             var puzzle = new ClockPuzzle(3 * 60, 0f, 0f, 0f, 1f / 3f, -2f);
             Assert.That(puzzle.IsRealLinkage, Is.False);
@@ -453,10 +453,10 @@ namespace CongQuaExpress.Tests.EditMode
         }
 
         [Test]
-        public void Countdown_DefaultIsSixtySeconds_ZeroMeansNoLimit()
+        public void Countdown_DefaultIsFortySeconds_ZeroMeansNoLimit()
         {
-            Assert.That(new ClockRepairSettings().HandsTimeLimitSeconds, Is.EqualTo(60f));
-            Assert.That(ClockRepairSession.Create(1).Hands.TimeLimitSeconds, Is.EqualTo(60f));
+            Assert.That(new ClockRepairSettings().HandsTimeLimitSeconds, Is.EqualTo(40f), "DL-574 (was 60 s)");
+            Assert.That(ClockRepairSession.Create(1).Hands.TimeLimitSeconds, Is.EqualTo(40f));
             var unlimited = new ClockPuzzle(3 * 60, 6 * 60);
             unlimited.StartTimer();
             Assert.That(unlimited.IsTimerRunning, Is.False);
@@ -492,16 +492,19 @@ namespace CongQuaExpress.Tests.EditMode
         }
 
         [Test]
-        public void Flow_DialogueStartsTheRepairAtStageOne_AndAWinSetsTheFlag()
+        public void Flow_DialogueStartsTheHandsStage_AndAWinSetsTheFlag()
         {
             Assert.That(_runner.StartDialogue(new DialogueId("D2_ANH_HUNG"), new DialogueContext(ClockMinigameFlow.Hung, DialogueStartSource.PlayerInteraction)),
                 Is.EqualTo(DialogueStartResult.Started));
             AdvanceToChoices();
-            Choose("Để em thử");
+            Choose("Anh đang làm gì vậy");
+            AdvanceToChoices();
+            Choose("Đồng ý");
             AdvanceToEnd();
             _director.Tick();
             Assert.That(_clockView.Session, Is.Not.Null, "the repair started after the dialogue");
-            Assert.That(_clockView.Session.Stage, Is.EqualTo(ClockRepairStage.Gears));
+            Assert.That(_clockView.Session.Stage, Is.EqualTo(ClockRepairStage.Hands), "DL-574: the story plays the hands only");
+            Assert.That(_clockView.Session.FirstStage, Is.EqualTo(ClockRepairStage.Hands));
             Assert.That(_gameState.CurrentMode, Is.EqualTo(GameMode.Cutscene));
 
             _clockView.Finish(true);
@@ -513,7 +516,7 @@ namespace CongQuaExpress.Tests.EditMode
         [Test]
         public void Flow_LosingAtStageThree_GivesUpDialogue_AndTheRetryStartsAtStageThree()
         {
-            Assert.That(_flow.StartForDebug(), Is.True);
+            Assert.That(_flow.StartForDebug(ClockRepairStage.Gears), Is.True);
             ClockRepairSession session = _clockView.Session;
             for (int level = 0; level < GearPuzzle.LevelCount; level++)
             {
@@ -537,13 +540,13 @@ namespace CongQuaExpress.Tests.EditMode
             _director.Tick();
             Assert.That(_clockView.Session, Is.Not.Null.And.Not.SameAs(session));
             Assert.That(_clockView.Session.Stage, Is.EqualTo(ClockRepairStage.Hands));
-            Assert.That(_clockView.Session.Hands.RemainingSeconds, Is.EqualTo(60f), "a fresh countdown");
+            Assert.That(_clockView.Session.Hands.RemainingSeconds, Is.EqualTo(40f), "a fresh countdown");
         }
 
         [Test]
-        public void Flow_GivingUpAtGearLevelTwo_ResumesAtLevelTwo_AWinRestartsAtLevelOne()
+        public void Flow_GivingUpAtGearLevelTwo_ResumesAtLevelTwo_AWinReturnsToTheHands()
         {
-            _flow.StartForDebug();
+            _flow.StartForDebug(ClockRepairStage.Gears);
             ClockRepairSession session = _clockView.Session;
             SolveGearLevel(session.Gears, 0);
             session.CompleteStage();
@@ -557,7 +560,7 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(_clockView.Session.GearLevel, Is.EqualTo(1));
             Assert.That(_clockView.Session.Gears.Report.Result, Is.EqualTo(GearTestResult.NotConnected), "a fresh, empty level 2");
             _clockView.Finish(true);
-            Assert.That(_flow.ResumeStage, Is.EqualTo(ClockRepairStage.Gears));
+            Assert.That(_flow.ResumeStage, Is.EqualTo(ClockMinigameFlow.StoryStartStage), "DL-574: the story start (hands)");
             Assert.That(_flow.ResumeGearLevel, Is.EqualTo(0));
         }
 

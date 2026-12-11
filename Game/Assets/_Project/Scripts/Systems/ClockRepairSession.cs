@@ -21,18 +21,20 @@ namespace CongQuaExpress.Systems
         /// <summary>Stage 3 countdown in seconds (0 = none).</summary>
         public float HandsTimeLimitSeconds = ClockPuzzle.DefaultTimeLimitSeconds;
 
-        /// <summary>Stage 3 tolerance in minutes (user 2026-11-30, DL-524: the exact minute; was ±2, DL-517).</summary>
-        public float HandsToleranceMinutes = 0f;
+        /// <summary>Stage 3 tolerance in minutes (user 2026-12-11, DL-574: a little looser, ±1; was the exact minute, DL-524).</summary>
+        public float HandsToleranceMinutes = 1f;
 
-        /// <summary>Stage 3 linkage (user 2026-11-30, DL-525, "Khó"): dragging the minute hand turns the hour hand 1/3 as far, the same
-        /// way; dragging the hour hand turns the minute hand 2× as far, the other way. The product must not be 1 (the hands would lock).</summary>
-        public float HandsMinuteDragMovesHour = 1f / 3f;
+        /// <summary>Hands linkage (user 2026-12-11, DL-574: an odd amount instead of DL-525's 1/3 and −2×; both hands turn the same
+        /// way; values PROPOSED): dragging the minute hand turns the hour hand 0.45 as far (5 minutes = 30° → 13.5°, no round step);
+        /// dragging the hour hand turns the minute hand 1.6× as far. Just alternating the hands takes about 17 drags (was 11). The
+        /// product must not be 1 (the hands would lock).</summary>
+        public float HandsMinuteDragMovesHour = 0.45f;
 
         /// <summary>See <see cref="HandsMinuteDragMovesHour"/>.</summary>
-        public float HandsHourDragMovesMinute = -2f;
+        public float HandsHourDragMovesMinute = 1.6f;
 
         /// <summary>Stage 3: how far the hour hand may stand from its place on a win (PROPOSED, DL-525: 6° = one minute tick).</summary>
-        public float HandsHourToleranceDegrees = ClockPuzzle.DefaultHourToleranceDegrees;
+        public float HandsHourToleranceDegrees = 8f; // DL-574: a bit looser (12° was too easy), was 6° (ClockPuzzle.DefaultHourToleranceDegrees)
     }
 
     /// <summary>
