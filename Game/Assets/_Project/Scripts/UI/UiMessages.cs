@@ -3,6 +3,13 @@ namespace CongQuaExpress.UI
     /// <summary>Fixed UI texts. Source texts are copied exactly; labels without a source are marked PROPOSED.</summary>
     public static class UiMessages
     {
+        /// <summary>DL-569 "Bỏ qua ngày" button and its confirmation (button name from the user; the other texts PROPOSED).</summary>
+        public const string SkipDayButton = "Bỏ qua ngày  ›";
+        public const string SkipDayTitle = "Bỏ qua ngày này?";
+        public const string SkipDayBody = "Ngày sẽ kết thúc ngay và chuyển sang bảng tổng kết.";
+        public const string SkipDayConfirm = "Bỏ qua";
+        public const string SkipDayCancel = "Không";
+
         /// <summary>Too Far toast (CONFIRMED: GDD §5.1, DL-107).</summary>
         public const string TooFar = "Nhân vật đang ở quá xa.";
 
@@ -19,7 +26,15 @@ namespace CongQuaExpress.UI
         public const string InvestigateAttemptsExhausted = "Đã hết lượt điều tra hôm nay";
 
         /// <summary>Focus View controls hint (PROPOSED label: no source text; controls from DL-477).</summary>
-        public const string InvestigateHint = "Giữ chuột trái vào một điểm để điều tra · Esc: thoát";
+        public const string InvestigateHint = "Giữ chuột trái vào một điểm để điều tra · Esc hoặc bấm ra ngoài: thoát";
+
+        // Right column of the Investigate screen (DL-579, user 2026-12-11: shorter texts; PROPOSED wording).
+        public const string InvestigateAttemptsCaption = "LƯỢT ĐIỀU TRA";
+        public const string InvestigateAttemptsNone = "Hết lượt hôm nay";
+        public const string InvestigateHintHover = "Rê chuột: tìm chi tiết lạ";
+        public const string InvestigateHintHold = "Giữ chuột trái: điều tra";
+        public const string InvestigateHintExitKey = "Esc";
+        public const string InvestigateHintExit = "Thoát";
 
         /// <summary>Seat-change confirmation title (CONFIRMED: copy given by the user, DL-492).</summary>
         public const string SeatChangeTitle = "Bạn có muốn ngồi ghế này không?";

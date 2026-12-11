@@ -13,7 +13,7 @@ namespace CongQuaExpress.Systems
     /// (a farewell line; leaving by a click outside, DL-506, picks no choice) and the Investigate choice are not topics (PROPOSED).</item>
     /// <item>Counted per conversation: the count restarts with every dialogue (also after Investigate reopens it).</item>
     /// <item>Not counted: an aborted dialogue, dialogues started by an event, the excluded seat-request dialogues (their outcomes have their own costs), and a
-    /// conversation in which a choice already charged time (<c>SPEND_STATIONS</c>), so nothing is charged twice (PROPOSED).</item>
+    /// conversation in which a choice already charged time (<see cref="ChoiceTimeCost.IsTimeCommand"/>), so nothing is charged twice (PROPOSED).</item>
     /// </list>
     /// </summary>
     public sealed class TalkTimeRule : IDisposable
@@ -58,7 +58,7 @@ namespace CongQuaExpress.Systems
         {
             foreach (DialogueEffect effect in choice.Effects)
             {
-                if (effect.Kind == DialogueEffectKind.Command && effect.Command.Value == CommandIds.SpendStations)
+                if (effect.Kind == DialogueEffectKind.Command && ChoiceTimeCost.IsTimeCommand(effect.Command.Value))
                 {
                     _alreadyCharged = true;
                 }

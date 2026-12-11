@@ -92,6 +92,11 @@ namespace CongQuaExpress.Tests.PlayMode
             {
                 Story.InvestigateGuide.Enabled = false; // DL-559: its window would block the Focus View; tested on its own
             }
+
+            if (Story.SeatedClock != null)
+            {
+                Story.SeatedClock.Enabled = false; // DL-571: 10 s seated would move the train on; these tests count stations exactly
+            }
         }
 
         public override void TearDown()

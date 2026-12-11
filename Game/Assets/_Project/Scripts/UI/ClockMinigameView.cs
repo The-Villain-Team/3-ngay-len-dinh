@@ -363,6 +363,8 @@ namespace CongQuaExpress.UI
                 _pips[i].rectTransform.localScale = Vector3.one * (i == current ? 1.25f : 1f);
             }
 
+            // DL-574: a run that starts at the hands has one step only, so no progress pips.
+            _pips[0].transform.parent.gameObject.SetActive(_session.FirstStage != ClockRepairStage.Hands);
             bool gears = _session.Stage == ClockRepairStage.Gears;
             for (int i = 0; i < _levelDots.Length; i++)
             {
@@ -388,7 +390,9 @@ namespace CongQuaExpress.UI
                     break;
                 default:
                     ClockPuzzle hands = _session.Hands;
-                    _introRequest.text = $"Anh Hưng: \"Cuối cùng, em chỉnh giúp anh về {ClockPuzzle.Format(hands.TargetMinutes)} nhé.\"";
+                    _introRequest.text = _session.FirstStage == ClockRepairStage.Hands
+                        ? $"Anh Hưng: \"Em chỉnh giúp anh về {ClockPuzzle.Format(hands.TargetMinutes)} nhé.\""
+                        : $"Anh Hưng: \"Cuối cùng, em chỉnh giúp anh về {ClockPuzzle.Format(hands.TargetMinutes)} nhé.\"";
                     _introText.text = hands.TimeLimitSeconds > 0f
                         ? $"Hai kim bị lệch, kéo kim này kim kia cũng chạy theo. Chỉnh cả hai về đúng chỗ. Em có {Mathf.CeilToInt(hands.TimeLimitSeconds)} giây."
                         : "Hai kim bị lệch, kéo kim này kim kia cũng chạy theo. Chỉnh cả hai về đúng chỗ.";

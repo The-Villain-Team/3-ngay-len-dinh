@@ -8,12 +8,12 @@ namespace CongQuaExpress.Systems
     /// <list type="bullet">
     /// <item>The hour hand stands at <see cref="Minutes"/> (0 – 720 on a 12-hour dial). Dragging one hand turns the other by a fixed
     /// ratio (<see cref="MinuteDragMovesHour"/>, <see cref="HourDragMovesMinute"/>). The default is a real clock's linkage (1/12 and 12×):
-    /// both hands always show one time. The clock repair uses a skewed linkage (user 2026-11-30, DL-525: 1/3 and −2×), so the two hands
+    /// both hands always show one time. The clock repair uses a skewed linkage (user 2026-12-11, DL-574: 0.45 and 1.6×, same direction; was 1/3 and −2×), so the two hands
     /// drift apart and both must be set; any ratio pair whose product is not 1 can reach every position, so the puzzle stays winnable.</item>
     /// <item>Goal: set the time Anh Hưng asks for (<see cref="TargetMinutes"/>). It counts when, on release, the minute hand is within
     /// <see cref="ToleranceMinutes"/> of the asked minute and the hour hand within <see cref="HourToleranceDegrees"/> of where it belongs
     /// (PROPOSED: 6°, the gap between two minute ticks). The minute hand snaps to a whole minute on release.</item>
-    /// <item>Stage 3 of the clock repair (user 2026-11-29): an optional countdown (<see cref="TimeLimitSeconds"/>, default 60 s,
+    /// <item>Stage 3 of the clock repair (user 2026-11-29): an optional countdown (<see cref="TimeLimitSeconds"/>, default 40 s,
     /// 0 = none). It starts with <see cref="StartTimer"/> (after the instructions), stops on a win or <see cref="StopTimer"/>, and the
     /// puzzle is lost (<see cref="IsTimedOut"/>, the hands no longer move) when it reaches zero first.</item>
     /// </list>
@@ -23,8 +23,8 @@ namespace CongQuaExpress.Systems
     {
         public const float MinutesPerDial = 720f;
 
-        /// <summary>Stage 3 countdown (user 2026-11-29: 60 s; configurable through <see cref="ClockRepairSettings"/>).</summary>
-        public const float DefaultTimeLimitSeconds = 60f;
+        /// <summary>Hands countdown (user 2026-12-11: about 40 s, was 60 s; configurable through <see cref="ClockRepairSettings"/>).</summary>
+        public const float DefaultTimeLimitSeconds = 40f;
 
         /// <summary>Times Anh Hưng may ask for (PROPOSED).</summary>
         public static readonly int[] RequestTimes = { 10 * 60 + 10, 3 * 60 + 45, 7 * 60 + 25, 4 * 60 + 50, 8 * 60 + 35, 1 * 60 + 20 };
@@ -90,7 +90,8 @@ namespace CongQuaExpress.Systems
             return puzzle;
         }
 
-        /// <summary>True when "hour hand right, then minute hand right" (or the other order) would already win.</summary>
+        /// <summary>True when one hand alone, or "hour hand right, then minute hand right" (or the other order), would already win
+        /// (DL-574: the one-drag case, where the hand that follows lands inside its tolerance, is checked too).</summary>
         private bool WinsInTwoDrags()
         {
             float minuteSlack = ToleranceMinutes * 6f + 3f; // the snap on release forgives up to half a minute
@@ -98,14 +99,14 @@ namespace CongQuaExpress.Systems
 
             float hourFirst = DeltaAngle(HourHandAngle, TargetHourHandAngle);
             float thenMinute = DeltaAngle(MinuteHandAngle + HourDragMovesMinute * hourFirst, TargetMinuteHandAngle);
-            if (Mathf.Abs(DeltaAngle(0f, MinuteDragMovesHour * thenMinute)) <= hourSlack)
+            if (Mathf.Abs(thenMinute) <= minuteSlack || Mathf.Abs(DeltaAngle(0f, MinuteDragMovesHour * thenMinute)) <= hourSlack)
             {
                 return true;
             }
 
             float minuteFirst = DeltaAngle(MinuteHandAngle, TargetMinuteHandAngle);
             float thenHour = DeltaAngle(HourHandAngle + MinuteDragMovesHour * minuteFirst, TargetHourHandAngle);
-            return Mathf.Abs(DeltaAngle(0f, HourDragMovesMinute * thenHour)) <= minuteSlack; // a 2× turn can come full circle
+            return Mathf.Abs(thenHour) <= hourSlack || Mathf.Abs(DeltaAngle(0f, HourDragMovesMinute * thenHour)) <= minuteSlack; // a 2× turn can come full circle
         }
 
         /// <summary>Degrees the hour hand turns per degree the minute hand is dragged.</summary>

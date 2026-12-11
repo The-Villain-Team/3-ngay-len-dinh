@@ -14,37 +14,208 @@ MonoBehaviour:
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.UI.InvestigateVisual
   _npcId: NPC_BAO
   _overview: {fileID: 32900000, guid: 9bdb73a37267e5043959a099a7b28775, type: 3}
-  _aspect: 1.7777778
-  _outside: {fileID: 2800000, guid: 22ac3c8627caa1d4eaf7cccd4922b928, type: 3}
+  _aspect: 0.6666667
+  _outside: {fileID: 2800000, guid: 352179d91cfe65d44aaa3e41efcd09b9, type: 3}
   _outsideRect:
     serializedVersion: 2
-    x: 0
-    y: 0.52
-    width: 1
-    height: 0.38
+    x: 0.18555
+    y: 0.52315
+    width: 0.62435
+    height: 0.28241
   _outsideSpeed: 0.35
+  _overviewUv:
+    serializedVersion: 2
+    x: 0
+    y: 0.333333
+    width: 1
+    height: 0.666667
+  _glowCellMargin: 16
   _spots:
   - _spotId: BAO_OUTFIT
     _rect:
       serializedVersion: 2
-      x: 0.425
-      y: 0.37
-      width: 0.14700001
-      height: 0.42000002
-    _detail: {fileID: 0}
+      x: 0.362305
+      y: 0.534505
+      width: 0.388672
+      height: 0.273438
+    _detail: {fileID: 32900000, guid: c904f7656c7326445a233e6ef952ee41, type: 3}
+    _glowRect:
+      serializedVersion: 2
+      x: 0.34668
+      y: 0.524089
+      width: 0.419922
+      height: 0.294271
+    _glowUv:
+      serializedVersion: 2
+      x: 0.007812
+      y: 0.133681
+      width: 0.419922
+      height: 0.196181
   - _spotId: BAO_FACE_TAPE
     _rect:
       serializedVersion: 2
-      x: 0.476
-      y: 0.815
-      width: 0.04399997
-      height: 0.060000002
-    _detail: {fileID: 0}
+      x: 0.5352
+      y: 0.8529
+      width: 0.0488
+      height: 0.0234
+    _detail: {fileID: 32900000, guid: f21b50c92ced4a14887b27bb86bbe4c6, type: 3}
+    _glowRect:
+      serializedVersion: 2
+      x: 0.521484
+      y: 0.847656
+      width: 0.075195
+      height: 0.035807
+    _glowUv:
+      serializedVersion: 2
+      x: 0.435547
+      y: 0.274306
+      width: 0.075195
+      height: 0.023872
   - _spotId: BAO_WATCH
     _rect:
       serializedVersion: 2
-      x: 0.543
-      y: 0.465
-      width: 0.041999996
-      height: 0.06499997
+      x: 0.6816
+      y: 0.4824
+      width: 0.0684
+      height: 0.0326
     _detail: {fileID: 32900000, guid: 049459d4af8eea6468fc4d7be0284235, type: 3}
+    _glowRect:
+      serializedVersion: 2
+      x: 0.669922
+      y: 0.479167
+      width: 0.091797
+      height: 0.042318
+    _glowUv:
+      serializedVersion: 2
+      x: 0.435547
+      y: 0.301649
+      width: 0.091797
+      height: 0.028212
+  _background: {fileID: 2800000, guid: c3ef2fa6733d7ac4c84aabc832e1f195, type: 3}
+  _viewRect:
+    serializedVersion: 2
+    x: 0.34667
+    y: 0.23735
+    width: 0.30665
+    height: 0.60573
+  _characterRect:
+    serializedVersion: 2
+    x: 0.34819
+    y: 0.05083
+    width: 0.30421
+    height: 0.81121
+  _rail: {fileID: 2800000, guid: faa528d4230ec1748916a4f6526811e7, type: 3}
+  _handle: {fileID: 2800000, guid: 4aaa3bd646dcf0d41afd55d99dc3f2b6, type: 3}
+  _handles:
+  - _rect:
+      serializedVersion: 2
+      x: -0.08415
+      y: 0.75747
+      width: 0.0472
+      height: 0.13512
+    _held: 0
+  - _rect:
+      serializedVersion: 2
+      x: -0.01149
+      y: 0.75747
+      width: 0.0472
+      height: 0.13512
+    _held: 0
+  - _rect:
+      serializedVersion: 2
+      x: 0.06117
+      y: 0.75747
+      width: 0.0472
+      height: 0.13512
+    _held: 0
+  - _rect:
+      serializedVersion: 2
+      x: 0.13383
+      y: 0.75747
+      width: 0.0472
+      height: 0.13512
+    _held: 0
+  - _rect:
+      serializedVersion: 2
+      x: 0.20649
+      y: 0.75747
+      width: 0.0472
+      height: 0.13512
+    _held: 0
+  - _rect:
+      serializedVersion: 2
+      x: 0.27916
+      y: 0.75747
+      width: 0.0472
+      height: 0.13512
+    _held: 0
+  - _rect:
+      serializedVersion: 2
+      x: 0.35182
+      y: 0.75747
+      width: 0.0472
+      height: 0.13512
+    _held: 0
+  - _rect:
+      serializedVersion: 2
+      x: 0.42448
+      y: 0.75747
+      width: 0.0472
+      height: 0.13512
+    _held: 1
+  - _rect:
+      serializedVersion: 2
+      x: 0.5698
+      y: 0.75747
+      width: 0.0472
+      height: 0.13512
+    _held: 0
+  - _rect:
+      serializedVersion: 2
+      x: 0.64246
+      y: 0.75747
+      width: 0.0472
+      height: 0.13512
+    _held: 0
+  - _rect:
+      serializedVersion: 2
+      x: 0.71512
+      y: 0.75747
+      width: 0.0472
+      height: 0.13512
+    _held: 0
+  - _rect:
+      serializedVersion: 2
+      x: 0.78778
+      y: 0.75747
+      width: 0.0472
+      height: 0.13512
+    _held: 0
+  - _rect:
+      serializedVersion: 2
+      x: 0.86044
+      y: 0.75747
+      width: 0.0472
+      height: 0.13512
+    _held: 0
+  - _rect:
+      serializedVersion: 2
+      x: 0.9331
+      y: 0.75747
+      width: 0.0472
+      height: 0.13512
+    _held: 0
+  - _rect:
+      serializedVersion: 2
+      x: 1.00576
+      y: 0.75747
+      width: 0.0472
+      height: 0.13512
+    _held: 0
+  - _rect:
+      serializedVersion: 2
+      x: 1.07842
+      y: 0.75747
+      width: 0.0472
+      height: 0.13512
+    _held: 0

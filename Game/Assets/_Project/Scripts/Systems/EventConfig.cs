@@ -54,6 +54,21 @@ namespace CongQuaExpress.Systems
         [SerializeField] private TunedFloat _girlStandOffsetX =
             new TunedFloat(DefaultGirlStandOffsetX, ConfigValueStatus.Proposed, "DL-505: Nhi stands beside Quân (offset PROPOSED)");
 
+        [Tooltip("Seconds of free, seated gameplay before Anh công nhân may come: after Quân's event ends, whatever the outcome (DL-573), and " +
+                 "again after the girl's confrontation (exposing Quân, DL-568), so the events never follow each other at once. 0 = no pause. PROPOSED.")]
+        [SerializeField] private TunedFloat _workerAfterExposePauseSeconds =
+            new TunedFloat(DefaultWorkerAfterExposePauseSeconds, ConfigValueStatus.Proposed, "User 2026-12-11: a pause before the worker's request, after Quân's event (DL-573) and after exposing Quân (DL-568) (length PROPOSED)");
+
+        /// <summary>Used when no configuration is given.</summary>
+        public const float DefaultWorkerAfterExposePauseSeconds = 20f;
+
+        [Tooltip("Seconds of free, seated gameplay after which the train reaches the next station by itself; standing pauses the count, " +
+                 "every new station restarts it. 0 = off. User 2026-12-11 (\"khoảng 10 giây\"), DL-571.")]
+        [SerializeField] private TunedFloat _seatedStationSeconds =
+            new TunedFloat(DefaultSeatedStationSeconds, ConfigValueStatus.BaselineForTesting, "User 2026-12-11: about 10 s seated = next station (DL-571)");
+
+        public const float DefaultSeatedStationSeconds = 10f;
+
         [Header("Day 2: Khang and Hoa Mai")]
         [Tooltip("The scene between Khang and Hoa Mai starts when the player comes this close on x to either of them (world units). PROPOSED.")]
         [SerializeField] private TunedFloat _khangSceneRangeX =
@@ -102,6 +117,9 @@ namespace CongQuaExpress.Systems
         public TunedFloat QuanStandOffsetX => _quanStandOffsetX;
 
         public TunedFloat GirlStandOffsetX => _girlStandOffsetX;
+
+        public TunedFloat WorkerAfterExposePauseSeconds => _workerAfterExposePauseSeconds;
+        public TunedFloat SeatedStationSeconds => _seatedStationSeconds;
 
         /// <summary>A station cost from a tuned value, rounded; at least 0. Null config = <paramref name="fallback"/>.</summary>
         public static int Stations(EventConfig config, System.Func<EventConfig, TunedFloat> select, int fallback) =>

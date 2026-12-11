@@ -14,7 +14,7 @@ namespace CongQuaExpress.Tests.EditMode
     /// DL-507 / DL-514: Quỳnh Anh's photo mini game. Rules of the three shots (<see cref="PhotoFocusModel"/>, <see cref="PhotoTrackModel"/>,
     /// <see cref="PhotoAlignModel"/>, <see cref="PhotoShootSession"/>) and the flow through the real loader, runner and EventDirector: the
     /// click dialogue opens with a thought, the request starts the game after the dialogue ends, the result sets the flags and picks the
-    /// matching reply, three sharp shots end with the selfie, and the game is played once per run.
+    /// matching reply, three sharp shots end with the selfie, and the game can be played again (user 2026-12-11).
     /// </summary>
     public sealed class PhotoMinigameTests
     {
@@ -397,8 +397,9 @@ namespace CongQuaExpress.Tests.EditMode
         }
 
         [Test]
-        public void AfterTheGame_TheRequestIsGone_AndCannotRunAgain()
+        public void AfterTheGame_TheRequestIsGone_ButTheGameCanBePlayedAgain()
         {
+            // User 2026-12-11: replayable through "Để mình chụp thêm cho"; each game replaces the previous result.
             Start();
             Choose("Bạn đang chụp hình à");
             AdvanceToChoices();
@@ -407,16 +408,21 @@ namespace CongQuaExpress.Tests.EditMode
             _director.Tick();
             _photoView.Finish(2);
             AdvanceToEnd();
+            Assert.That(_story.Get(StoryFlags.PhotoSharp2), Is.True);
 
             Start();
             Assert.That(_view.Lines.Last().Text, Is.EqualTo("(Cô gái nhờ mình chụp ảnh lúc nãy.)"));
-            Assert.That(_view.Choices.Last().Contains("Bạn đang chụp hình à"), Is.False, "played once per run (user)");
-            Assert.That(_runner.RequestLeave(), Is.True);
+            Assert.That(_view.Choices.Last().Contains("Bạn đang chụp hình à"), Is.False, "the first request is not offered again");
 
             _photoView.Model = null;
-            _director.Commands.Execute(new CommandId(CommandIds.StartPhotoMinigame), null);
+            Choose("Để mình chụp thêm cho");
+            AdvanceToEnd();
             _director.Tick();
-            Assert.That(_photoView.Model, Is.Null);
+            Assert.That(_photoView.Model, Is.Not.Null, "the game starts again");
+            _photoView.Finish(1);
+            AdvanceToEnd();
+            Assert.That(_story.Get(StoryFlags.PhotoSharp1), Is.True);
+            Assert.That(_story.Get(StoryFlags.PhotoSharp2), Is.False, "the previous result is replaced");
         }
 
         [Test]
