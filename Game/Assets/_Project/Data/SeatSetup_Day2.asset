@@ -197,11 +197,11 @@ MonoBehaviour:
     _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
   - _seat:
       _value: T3-09
-    _kind: 0
+    _kind: 1
     _npc:
-      _value: BG_T3_09
-    _status: 2
-    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+      _value: NPC_ANH_HUNG
+    _status: 1
+    _source: "User 2026-12-11: Anh H\u01B0ng sits on day 2 (replaces a background passenger; no sit art yet, stands at the seat). Seat number PROPOSED"
   - _seat:
       _value: T3-10
     _kind: 0
@@ -246,11 +246,11 @@ MonoBehaviour:
     _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
   - _seat:
       _value: T4-05
-    _kind: 0
+    _kind: 1
     _npc:
-      _value: BG_T4_05
-    _status: 2
-    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+      _value: NPC_CHU_TRAN
+    _status: 1
+    _source: "User 2026-12-11: Ch\xFA Tr\u1EA7n sits on day 2 (replaces a background passenger; no sit art yet, stands at the seat). Seat number PROPOSED"
   - _seat:
       _value: T4-06
     _kind: 0
