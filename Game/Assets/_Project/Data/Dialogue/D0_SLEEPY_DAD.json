@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D0_SLEEPY_DAD",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Trông chú ngủ thật thoải mái)"
+    }
+  ]
+}
