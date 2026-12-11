@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D0_MU_BOY",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Thằng bé nhìn cái gì cũng thấy lạ)"
+    }
+  ]
+}
