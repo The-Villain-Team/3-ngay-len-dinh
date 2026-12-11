@@ -26,6 +26,8 @@ namespace CongQuaExpress.UI
     /// Thought UI (<see cref="ThoughtView"/>, P1-23). While a thought is open, holds are ignored.</item>
     /// <item>ESC (UI/Cancel): closes an open thought first; otherwise leaves Investigate (<see cref="IInvestigateSession.Exit"/>, which restores
     /// mode, camera, seat and pose).</item>
+    /// <item>Left click outside (user 2026-12-11): a press and release outside the window (graphic B video: anywhere off a spot)
+    /// also leaves Investigate. It leaves on the release, so the same click never reaches the world behind.</item>
     /// <item>First-use tutorial banner on the first session of the run (GDD §8.1 text, DL-477).</item>
     /// </list>
     /// The owner calls <see cref="Bind"/> once; the session is ticked by its owner, not by the view.
@@ -68,7 +70,7 @@ namespace CongQuaExpress.UI
         [SerializeField, Range(0f, 1f)] private float _glowHeld = 1f;
         [Tooltip("Glow strength while the pointer is on a spot already investigated or that cannot be investigated now (PROPOSED).")]
         [SerializeField, Range(0f, 1f)] private float _glowDim = 0.35f;
-        [Header("Right column of the video screen (DL-570; sprites optional)")]
+        [Header("Right column of the video screen (DL-579; sprites optional)")]
         [Tooltip("UI_Kit_Panel: background of the cards (28 units of baked shadow).")]
         [SerializeField] private Sprite _cardSprite;
         [Tooltip("UI_Kit_IconMouseLeft.")]
@@ -93,6 +95,7 @@ namespace CongQuaExpress.UI
         private int _openCount;
         private RenderTexture _backdropTexture;
         private string _hoveredSpotId;
+        private bool _exitClickArmed;
 
         // Clue list of the video screen (user 2026-12-11): one orange line per investigated spot, top-right, in the order found;
         // hidden while the detail card shows. The order is remembered per NPC while the game runs (re-opening shows the lines again).
@@ -125,7 +128,7 @@ namespace CongQuaExpress.UI
         public int SpotWidgetCount => _widgets.Count;
 
         /// <summary>
-        /// DL-570: true while the video screen (portrait panel) is shown: the attempts and controls cards sit top-left beside the panel,
+        /// DL-579: true while the video screen (portrait panel) is shown: the attempts and controls cards sit top-left beside the panel,
         /// the result line top-right, instead of over the panel (the HUD stays hidden).
         /// </summary>
         public bool IsSideLayout { get; private set; }
@@ -262,12 +265,18 @@ namespace CongQuaExpress.UI
 
             if (IsThoughtShowing)
             {
+                _exitClickArmed = false;
                 SetHovered(null);
                 _session.CancelHold();
                 return;
             }
 
             SetHovered(SpotAt(screenPosition));
+            if (HandleOutsideClick(screenPosition, pressedThisFrame, isPressed))
+            {
+                return;
+            }
+
             string held = _session.HeldSpotId;
             if (held != null)
             {
@@ -305,6 +314,61 @@ namespace CongQuaExpress.UI
             }
 
             _session.Exit();
+        }
+
+        /// <summary>
+        /// Left click outside: a press outside arms the exit, the release outside leaves Investigate (true = left). A press or release
+        /// elsewhere disarms it.
+        /// </summary>
+        private bool HandleOutsideClick(Vector2 screenPosition, bool pressedThisFrame, bool isPressed)
+        {
+            if (pressedThisFrame)
+            {
+                _exitClickArmed = _session.HeldSpotId == null && IsOutside(screenPosition);
+                return false;
+            }
+
+            if (!_exitClickArmed || isPressed)
+            {
+                return false;
+            }
+
+            _exitClickArmed = false;
+            if (!IsOutside(screenPosition))
+            {
+                return false;
+            }
+
+            _session.Exit();
+            return true;
+        }
+
+        /// <summary>Greybox window: outside the window. Graphic B video (full screen): not on any spot.</summary>
+        private bool IsOutside(Vector2 screenPosition)
+        {
+            if (SpotAt(screenPosition) != null)
+            {
+                return false;
+            }
+
+            if (IsVideoShowing)
+            {
+                return true;
+            }
+
+            Rect inside = _window != null && _window.transform is RectTransform window ? ScreenRectOf(window) : NpcViewScreenRect;
+            return !inside.Contains(screenPosition);
+        }
+
+        private static Rect ScreenRectOf(RectTransform rect)
+        {
+            var corners = new Vector3[4];
+            rect.GetWorldCorners(corners);
+            Canvas canvas = rect.GetComponentInParent<Canvas>();
+            Camera uiCamera = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
+            Vector2 min = RectTransformUtility.WorldToScreenPoint(uiCamera, corners[0]);
+            Vector2 max = RectTransformUtility.WorldToScreenPoint(uiCamera, corners[2]);
+            return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
         }
 
         /// <summary>The spot under the pointer (highlighted, P1-31 "highlight Spot đang được trỏ tới"); null when none.</summary>
@@ -909,7 +973,7 @@ namespace CongQuaExpress.UI
                 }
                 if (widget.Fill != null)
                 {
-                    // Progress: the fill stretches from the left edge to the hold progress. With a glow (DL-568) the same colour fills
+                    // Progress: the fill stretches from the left edge to the hold progress. With a glow (DL-576) the same colour fills
                     // only the inside of the item's outline, so the rectangle stays hidden.
                     RectTransform fill = widget.Fill.rectTransform;
                     fill.anchorMin = Vector2.zero;
@@ -933,7 +997,7 @@ namespace CongQuaExpress.UI
             }
         }
 
-        // ----- DL-570: right column of the video screen -----
+        // ----- DL-579: right column of the video screen -----
 
         // Canvas units (reference 1920 × 1080). The portrait panel spans x 505 … 1415. User 2026-12-11 (round 2): the attempts and
         // controls cards sit at the top of the free space LEFT of the panel (x 32 … 468); the result line at the top of the right side.
@@ -1252,6 +1316,7 @@ namespace CongQuaExpress.UI
         private void Hide()
         {
             _hoveredSpotId = null;
+            _exitClickArmed = false;
             _openCount++;
             if (_backdrop != null)
             {

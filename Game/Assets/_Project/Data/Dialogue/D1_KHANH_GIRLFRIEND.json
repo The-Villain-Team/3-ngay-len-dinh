@@ -147,8 +147,8 @@
       "speaker": "Bạn gái",
       "text": "Mình vẫn chưa biết nên bắt đầu từ đâu. Mình sợ nếu nói ra thì mọi chuyện sẽ thay đổi.",
       "choices": [
-        { "text": "Bạn đã nói chuyện này với anh ấy chưa?", "condition": "!D1_GF_ASKED_TALKED", "effects": [ { "type": "SetFlag", "flag": "D1_GF_ASKED_TALKED", "value": "true" } ], "next": "follow_talked_nvc" },
-        { "text": "Bạn có thật sự muốn chia tay không?", "condition": "!D1_GF_ASKED_BREAKUP", "effects": [ { "type": "SetFlag", "flag": "D1_GF_ASKED_BREAKUP", "value": "true" } ], "next": "follow_breakup_nvc" },
+        { "text": "Bạn đã nói chuyện này với anh ấy chưa?", "condition": "!D1_GF_ASKED_TALKED", "effects": [ { "type": "SetFlag", "flag": "D1_GF_ASKED_TALKED", "value": "true" }, { "type": "Command", "command": "SPEND_STATIONS", "args": "1:D1_GF_ASK_TALKED" } ], "next": "follow_talked_nvc" },
+        { "text": "Bạn có thật sự muốn chia tay không?", "condition": "!D1_GF_ASKED_BREAKUP", "effects": [ { "type": "SetFlag", "flag": "D1_GF_ASKED_BREAKUP", "value": "true" }, { "type": "Command", "command": "SPEND_STATIONS", "args": "1:D1_GF_ASK_BREAKUP" } ], "next": "follow_breakup_nvc" },
         { "text": "Cầu vồng", "condition": "!D1_GF_RAINBOW_SAID", "effects": [ { "type": "SetFlag", "flag": "D1_GF_RAINBOW_SAID", "value": "true" } ], "next": "rainbow_nvc_1" },
         { "text": "Vậy thôi.." },
         {
@@ -164,8 +164,8 @@
       "speaker": "Bạn gái",
       "text": "Mình... cảm ơn nhé",
       "choices": [
-        { "text": "Bạn đã nói chuyện này với anh ấy chưa?", "condition": "!D1_GF_ASKED_TALKED", "effects": [ { "type": "SetFlag", "flag": "D1_GF_ASKED_TALKED", "value": "true" } ], "next": "follow_talked_nvc" },
-        { "text": "Bạn có thật sự muốn chia tay không?", "condition": "!D1_GF_ASKED_BREAKUP", "effects": [ { "type": "SetFlag", "flag": "D1_GF_ASKED_BREAKUP", "value": "true" } ], "next": "follow_breakup_nvc" },
+        { "text": "Bạn đã nói chuyện này với anh ấy chưa?", "condition": "!D1_GF_ASKED_TALKED", "effects": [ { "type": "SetFlag", "flag": "D1_GF_ASKED_TALKED", "value": "true" }, { "type": "Command", "command": "SPEND_STATIONS", "args": "1:D1_GF_ASK_TALKED" } ], "next": "follow_talked_nvc" },
+        { "text": "Bạn có thật sự muốn chia tay không?", "condition": "!D1_GF_ASKED_BREAKUP", "effects": [ { "type": "SetFlag", "flag": "D1_GF_ASKED_BREAKUP", "value": "true" }, { "type": "Command", "command": "SPEND_STATIONS", "args": "1:D1_GF_ASK_BREAKUP" } ], "next": "follow_breakup_nvc" },
         { "text": "Cầu vồng", "condition": "!D1_GF_RAINBOW_SAID", "effects": [ { "type": "SetFlag", "flag": "D1_GF_RAINBOW_SAID", "value": "true" } ], "next": "rainbow_nvc_1" },
         { "text": "Vậy thôi.." },
         {
@@ -181,8 +181,8 @@
       "speaker": "Bạn gái",
       "text": "Chưa. Mình cứ định nói rồi lại thôi. Mỗi lần gặp anh ấy, mình lại không nỡ.",
       "choices": [
-        { "text": "Bạn đã nói chuyện này với anh ấy chưa?", "condition": "!D1_GF_ASKED_TALKED", "effects": [ { "type": "SetFlag", "flag": "D1_GF_ASKED_TALKED", "value": "true" } ], "next": "follow_talked_nvc" },
-        { "text": "Bạn có thật sự muốn chia tay không?", "condition": "!D1_GF_ASKED_BREAKUP", "effects": [ { "type": "SetFlag", "flag": "D1_GF_ASKED_BREAKUP", "value": "true" } ], "next": "follow_breakup_nvc" },
+        { "text": "Bạn đã nói chuyện này với anh ấy chưa?", "condition": "!D1_GF_ASKED_TALKED", "effects": [ { "type": "SetFlag", "flag": "D1_GF_ASKED_TALKED", "value": "true" }, { "type": "Command", "command": "SPEND_STATIONS", "args": "1:D1_GF_ASK_TALKED" } ], "next": "follow_talked_nvc" },
+        { "text": "Bạn có thật sự muốn chia tay không?", "condition": "!D1_GF_ASKED_BREAKUP", "effects": [ { "type": "SetFlag", "flag": "D1_GF_ASKED_BREAKUP", "value": "true" }, { "type": "Command", "command": "SPEND_STATIONS", "args": "1:D1_GF_ASK_BREAKUP" } ], "next": "follow_breakup_nvc" },
         { "text": "Cầu vồng", "condition": "!D1_GF_RAINBOW_SAID", "effects": [ { "type": "SetFlag", "flag": "D1_GF_RAINBOW_SAID", "value": "true" } ], "next": "rainbow_nvc_1" },
         { "text": "Vậy thôi.." },
         {
@@ -198,8 +198,8 @@
       "speaker": "Bạn gái",
       "text": "Mình không biết nữa. Mình chỉ sợ yêu xa sẽ khiến cả hai mệt mỏi. Mình không muốn đến lúc phải trách móc nhau vì những chuyện như vậy.",
       "choices": [
-        { "text": "Bạn đã nói chuyện này với anh ấy chưa?", "condition": "!D1_GF_ASKED_TALKED", "effects": [ { "type": "SetFlag", "flag": "D1_GF_ASKED_TALKED", "value": "true" } ], "next": "follow_talked_nvc" },
-        { "text": "Bạn có thật sự muốn chia tay không?", "condition": "!D1_GF_ASKED_BREAKUP", "effects": [ { "type": "SetFlag", "flag": "D1_GF_ASKED_BREAKUP", "value": "true" } ], "next": "follow_breakup_nvc" },
+        { "text": "Bạn đã nói chuyện này với anh ấy chưa?", "condition": "!D1_GF_ASKED_TALKED", "effects": [ { "type": "SetFlag", "flag": "D1_GF_ASKED_TALKED", "value": "true" }, { "type": "Command", "command": "SPEND_STATIONS", "args": "1:D1_GF_ASK_TALKED" } ], "next": "follow_talked_nvc" },
+        { "text": "Bạn có thật sự muốn chia tay không?", "condition": "!D1_GF_ASKED_BREAKUP", "effects": [ { "type": "SetFlag", "flag": "D1_GF_ASKED_BREAKUP", "value": "true" }, { "type": "Command", "command": "SPEND_STATIONS", "args": "1:D1_GF_ASK_BREAKUP" } ], "next": "follow_breakup_nvc" },
         { "text": "Cầu vồng", "condition": "!D1_GF_RAINBOW_SAID", "effects": [ { "type": "SetFlag", "flag": "D1_GF_RAINBOW_SAID", "value": "true" } ], "next": "rainbow_nvc_1" },
         { "text": "Vậy thôi.." },
         {

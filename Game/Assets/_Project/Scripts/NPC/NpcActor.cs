@@ -31,5 +31,10 @@ namespace CongQuaExpress.NPC
         public SeatId Seat => default;
 
         public Vector2 Position => transform.position;
+
+        private void Awake()
+        {
+            DebugVisuals.ApplyToChildLabel(transform); // hides the "NPC_..." ID label in the game view
+        }
     }
 }

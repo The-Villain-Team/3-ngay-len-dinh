@@ -360,6 +360,9 @@ Consumers subscribe to `IGameState.ModeChanged` (C# event, DL-302 PROVISIONAL) o
       void ShowChoices(IReadOnlyList<string> choiceTexts);
       void Hide();
   }
+  // Optional, additive (DL-567, user-approved 2026-12-11): a view that also implements this gets one station cost per shown
+  // choice right after ShowChoices (runner property ChoiceStationCost; null = not called).
+  interface IDialogueChoiceCostView { void ShowChoiceCosts(IReadOnlyList<int> stationCosts); }
   ```
   `Advance`/`Choose` are not public runner methods: the runner reacts to the view's events. `IThoughtView` (v0.1) is left for P1-23/P1-30
   (close rule TBD, GD-08), since no P1-06 pair needs it. *(v1.3: `IThoughtView` added as a shared contract in §11; close rule
@@ -799,3 +802,4 @@ uncompleted spots, flags, the spot data, thought handling (done by the Investiga
 | v1.4 (status note) | 2026-11-21 | **Documentation only; no contract change.** P1-33 implemented the §12 usage rules (command queue, step table, recovery, Branch A outcome timing) in `BaoEventFlow` and `StorySystemsHost`, with the implementation-only `SeatRegistry.CancelTransfer` (DL-472). Record: ARCHITECTURE_HISTORY §1.14 | not needed (no contract change) |
 | v1.4 (status note) | 2026-11-21 | **Documentation only; no contract change.** The integrated slice (DL-488 – DL-493) uses the frozen interfaces unchanged (`IStoryState`, `IMeritLedger`, `ISeatSystem`, `INpcMover`, `IInvestigateSession`, `IDialogueRunner`, `IPlayer`, `GameMode`, `SeatRequestResult`) and adds only implementation classes. **Not updated, pending approval ([ST-10](../Design/OPEN_QUESTIONS.md#st-10) item 7):** the §7 sentence on approved flag IDs and the §8 award table, which do not yet list the five Quân / girl flags (DL-489) or `D1_MERIT_QUAN_SEAT_GIVEN` / `D1_MERIT_GIRL_WARNED`. §9 `ITrainJourney` stays PROPOSED pseudocode; `TrainJourney` is an implementation class, not that contract. Record: ARCHITECTURE_HISTORY §1.15 | not needed (no contract change); the §7 / §8 text update needs approval |
 | v1.4 (status note) | 2026-11-21 | **Documentation only; no member change.** DL-495 (user) replaces the §12 attempt rule (DL-471 / DL-478) with one daily budget of 3 completed investigations shared by every NPC; clues use it and are blocked at 0; `RemainingAttempts` is the day's remaining budget, also while inactive; `ConsumedAttempt` is true for every limited completion. The §12 text and the comments in `IInvestigateSession.cs` / `SpotResult.cs` still describe the old rule and are **not edited** (frozen); their update waits for approval ([ST-11](../Design/OPEN_QUESTIONS.md#st-11) item 1). Record: ARCHITECTURE_HISTORY §1.15 (feedback round) | the §12 text update needs approval |
+| v1.4 (additive note) | 2026-12-11 | **Additive; no member changed.** DL-567: optional `IDialogueChoiceCostView` (§5) beside `IDialogueView` for the "-1 ga" choice mark; `IDialogueView` unchanged | approved by the user (DL-567) |

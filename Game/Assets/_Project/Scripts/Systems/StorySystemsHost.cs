@@ -135,6 +135,17 @@ namespace CongQuaExpress.Systems
         /// <summary>Day End (DL-519, DL-534): the final station opens the Merit summary, then the next day (or the end screen).</summary>
         public DayEndFlow DayEnd { get; private set; }
 
+        /// <summary>DL-569: new passengers fill every free seat at the station after the day's last seat request.</summary>
+        public LateBoardingFlow LateBoarding { get; private set; }
+
+        /// <summary>DL-569: the "Bỏ qua ngày" button (top right, free play only).</summary>
+        public SkipDayButtonView SkipDayButton { get; private set; }
+
+        private GameModeHandle _skipDayMode;
+
+        /// <summary>DL-571: about 10 s seated in free play = the next station.</summary>
+        public SeatedStationClock SeatedClock { get; private set; }
+
         /// <summary>Title of the black screen after the last day's summary (user 2026-12-09, DL-534; wording PROPOSED).</summary>
         public const string JourneyEndTitle = "Kết thúc hành trình";
 
@@ -315,7 +326,7 @@ namespace CongQuaExpress.Systems
             return _systemWindow;
         }
 
-        /// <summary>DL-570: the mascot with a speech bubble (Investigate guide), same font, art and kit as the system window.</summary>
+        /// <summary>DL-579: the mascot with a speech bubble (Investigate guide), same font, art and kit as the system window.</summary>
         private MascotGuideView MascotGuide()
         {
             if (_mascotGuide == null)
@@ -551,7 +562,7 @@ namespace CongQuaExpress.Systems
             TalkTime = new TalkTimeRule(Runner, library, Journey, new[]
             {
                 BaoEventFlow.RequestDialogue, QuanEventFlow.RequestDialogue, WorkerEventFlow.RequestDialogue,
-                PhotoMinigameFlow.RequestDialogue, // the photo request costs no time (user, DL-507)
+                PhotoMinigameFlow.RequestDialogue, // talking to her is free; each photo game costs 1 station via its choice (user 2026-12-11)
                 new DialogueId("D2_HANH_REQUEST"), new DialogueId("D2_NGUYEN_REQUEST"), new DialogueId("D2_CHU_BAY_REQUEST"),
                 new DialogueId("D2_LAN_REQUEST"), // Day 2 seat requests (DL-517)
                 new DialogueId("D3_GIA_HUY"), new DialogueId("D3_CHI_XUAN"), // Day 3 seat requests incl. their talk (DL-528, PROPOSED)
@@ -670,11 +681,12 @@ namespace CongQuaExpress.Systems
             InvestigateUnlock = new InvestigateUnlock(_gameStateHost.GameState, SystemWindow(), InvestigateBudget.Limit,
                 () => CurrentDay >= 2 || BaoEvent == null || BaoEvent.State == EventRunState.Done, Investigate);
             Runner.ChoiceFilter = InvestigateUnlock.IsChoiceAvailable;
+            Runner.ChoiceStationCost = choice => ChoiceTimeCost.Of(choice, Journey, _tuning.Events); // "-1 ga" mark (user 2026-12-11)
             if (_dialogueView != null) { _dialogueView.InvestigateHintWanted = () => InvestigateUnlock.HintWanted; } // DL-558
             if (BaoEvent != null) { BaoEvent.AfterIntro = InvestigateUnlock.TryPlay; BaoEvent.SnapStopX = NearestHandStrapX; }
 
             // DL-559: the system window explains the Investigate screen (first time, day 1) instead of the Focus View banner.
-            // DL-570: said by the mascot in a speech bubble at the bottom right, clear of the portrait panel.
+            // DL-579: said by the mascot in a speech bubble at the bottom right, clear of the portrait panel.
             InvestigateGuide = new InvestigateGuide(_gameStateHost.GameState, MascotGuide(), Investigate, IsDayOne);
             if (_focusView != null)
             {
@@ -685,6 +697,11 @@ namespace CongQuaExpress.Systems
             BuildControlsHint();
             _built = true;
             DayEnd = new DayEndFlow(Journey, _gameStateHost.GameState, ShowDayEndSummary, FinishDay);
+            LateBoarding = new LateBoardingFlow(Director, Journey, _seatSystem.Registry, () => CurrentDay);
+            LateBoarding.Boarded += SpawnCrowd;
+            SeatedClock = new SeatedStationClock(Journey, SeatedFreePlay,
+                () => _tuning.Events != null ? _tuning.Events.SeatedStationSeconds.Value : EventConfig.DefaultSeatedStationSeconds);
+            BuildSkipDayButton();
             ApplyDayRoster();
             if (carried != null)
             {
@@ -893,6 +910,80 @@ namespace CongQuaExpress.Systems
             _gamerKidInteractable = _gamerKidActor.InteractableSetting;
         }
 
+        /// <summary>True when "Bỏ qua ngày" may be used: free play, no lock, the day end not begun, no day change running.</summary>
+        public bool CanSkipDay =>
+            _built && DayEnd != null && DayEnd.State == DayEndState.Travelling && !IsChangingDay && _skipDayMode == null
+            && _gameStateHost.GameState.CurrentMode == GameMode.Gameplay && !_gameStateHost.GameState.InputLock.IsLocked;
+
+        /// <summary>
+        /// DL-569 "Bỏ qua ngày": asks first (confirm prompt), then ends the day like the final station (Merit summary, then the next day
+        /// or the end screen). Without a confirm prompt in the scene the day ends at once. False when skipping is not possible now.
+        /// </summary>
+        public bool AskSkipDay()
+        {
+            if (!CanSkipDay)
+            {
+                return false;
+            }
+
+            if (_confirmPrompt == null)
+            {
+                return SkipDay();
+            }
+
+            _skipDayMode = _gameStateHost.GameState.EnterMode(GameMode.Dialogue, this);
+            _confirmPrompt.Show(UiMessages.SkipDayTitle, UiMessages.SkipDayBody, UiMessages.SkipDayConfirm, UiMessages.SkipDayCancel,
+                () =>
+                {
+                    CloseSkipDayPrompt();
+                    SkipDay();
+                },
+                CloseSkipDayPrompt);
+            return true;
+        }
+
+        /// <summary>Ends the day now without asking (the confirmed "Bỏ qua ngày", tests).</summary>
+        public bool SkipDay()
+        {
+            if (DayEnd == null || !DayEnd.SkipToEnd())
+            {
+                return false;
+            }
+
+            Debug.Log($"[StorySystemsHost] Day {CurrentDay} skipped by the player (Bỏ qua ngày).");
+            return true;
+        }
+
+        private void CloseSkipDayPrompt()
+        {
+            if (_skipDayMode == null)
+            {
+                return;
+            }
+
+            if (_confirmPrompt != null && _confirmPrompt.IsShowing)
+            {
+                _confirmPrompt.Hide();
+            }
+
+            _skipDayMode.Dispose();
+            _skipDayMode = null;
+        }
+
+        private void OnSkipDayClicked() => AskSkipDay();
+
+        private void BuildSkipDayButton()
+        {
+            TMP_Text any = _dialogueView != null ? _dialogueView.GetComponentInChildren<TMP_Text>(true) : null;
+            if (any == null)
+            {
+                any = FindAnyObjectByType<TMP_Text>(FindObjectsInactive.Include);
+            }
+
+            SkipDayButton = SkipDayButtonView.Create(transform, any != null ? any.font : null, _systemWindowSkin?.PillOutline);
+            SkipDayButton.Clicked += OnSkipDayClicked;
+        }
+
         /// <summary>DL-566: "W/S đứng lên ngồi xuống | A/D di chuyển | (mouse) tương tác", shown while gameplay input is free.</summary>
         private void BuildControlsHint()
         {
@@ -919,8 +1010,9 @@ namespace CongQuaExpress.Systems
             }
 
             Director.Tick();
-            // DL-570: the W/S, A/D keys do nothing on the Investigate screen, so the line hides there.
+            // DL-579: the W/S, A/D keys do nothing on the Investigate screen, so the line hides there.
             ControlsHint?.SetVisible(!_gameStateHost.GameState.InputLock.IsLocked && (Investigate == null || !Investigate.IsActive));
+            SkipDayButton?.SetVisible(CanSkipDay);
             InvestigateGuide?.Tick(Time.deltaTime);
             BaoEvent?.Tick(Time.deltaTime);
             QuanEvent?.Tick(Time.deltaTime);
@@ -962,7 +1054,14 @@ namespace CongQuaExpress.Systems
 
             Investigate.Tick(Time.deltaTime);
             DayEnd?.Tick(Time.deltaTime);
+            SeatedClock?.Tick(Time.deltaTime);
         }
+
+        /// <summary>DL-571: the player is seated and in free play (no dialogue, Investigate, mini game, system window or day change).</summary>
+        private bool SeatedFreePlay() =>
+            _seatSystem.Registry.TryGetPlayerSeat(out _) && !IsChangingDay && !Investigate.IsActive
+            && (DayEnd == null || DayEnd.State == DayEndState.Travelling)
+            && _gameStateHost.GameState.CurrentMode == GameMode.Gameplay && !_gameStateHost.GameState.InputLock.IsLocked;
 
         private void OnDisable()
         {
@@ -990,6 +1089,19 @@ namespace CongQuaExpress.Systems
             InvestigateUnlock?.Dispose();
             InvestigateGuide?.Dispose();
             DayEnd?.Dispose();
+            SeatedClock?.Dispose();
+            if (LateBoarding != null)
+            {
+                LateBoarding.Boarded -= SpawnCrowd;
+                LateBoarding.Dispose();
+            }
+
+            CloseSkipDayPrompt();
+            if (SkipDayButton != null)
+            {
+                SkipDayButton.Clicked -= OnSkipDayClicked;
+            }
+
             DaySummaryWindow?.Dispose();
             KhangScam?.Dispose();
             foreach (Day2SeatRequestFlow request in _day2Requests)

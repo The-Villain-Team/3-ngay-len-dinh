@@ -2,7 +2,7 @@
 
 > Concise snapshot (target ≤ 4 KB) for a fresh Claude Code session. Replace outdated content; no history (that lives in Git,
 > DECISION_LOG and `Documentation/Archive/`). Details: ARCHITECTURE §1, TASK_INDEX, DECISION_LOG, OPEN_QUESTIONS.
-> **Last updated:** 2026-12-10
+> **Last updated:** 2026-12-11
 
 ## Repository state
 
@@ -36,6 +36,10 @@
 | **DL-560 (new, 2026-12-10):** game start fades from black to the seated scene, then the opening system; train music (synth stand-in until `Audio/Resources/TrainMusic.mp3` exists) + synthesised rumble for the whole game; camera sway (small vibration + jolt every 6 – 12 s while running) | Code done (intro now plain black; the user saw the fade work). **DL-561:** winged-tyre mascot (greybox) flies in beside every system window; music starts louder and settles when the system appears. **Not compiled / tested by Claude** (Unity MCP bridge off); new `TrainAmbienceTests`, `SystemMascotTests`; values PROPOSED (ST-25) |
 | **DL-562 (new, 2026-12-10, branch `ui/implement_v2`):** intro gameplay video shot: protagonist acts during the opening system (startled → looks around → looks at the system → calm); Nhi scrolls her phone whenever seated; new background passengers Chị Thư (laptop, T1-05) and Ông Tư (newspaper, T1-06) with idle loops; phone / laptop screen glow; `TEST_NPC_T1` removed from `BaoEvent_Test` | Done; `OpeningActingTests` 4/4; Play Mode checked by script + screenshots (look-around, window, end, four seated). Startle at the chime not caught on screenshot (1.5 s), covered by the test. **Full EditMode suite not run** (user stopped it). Not committed; timings / glow PROPOSED |
 | **DL-566 (new, 2026-12-10, replaces the DL-565 click-to-move / tutorial):** A/D walk, W stand up, S sit (nearest free seat); mouse = interaction (a seat click asks "Bạn có muốn ngồi ghế này không?" then walks there and sits, DL-565); faint white controls line on the floor under the seats (keycap icons, Quicksand Bold, new `FNT_QuicksandBold_SDF`) | Done; `BaoEvent_Test` Player wired to the Input Actions; EditMode 663/665 (2 failures not from this work: old `ClockRepairTests`, and DL-560 `TrainAmbienceTests.Shake_…` 0.00617 > 0.00601); PlayMode 9/9 (+2 Unity-ignored); line position checked in Play Mode by screenshot. **Not yet played by the user**; values PROPOSED (ST-26) |
+| **DL-569 (new, 2026-12-11):** after the day's last seat request (worker / Cô Lan / Chị Xuân) new passengers fill every free seat at the next station; system window "Bỏ qua" removed, "Bỏ qua ngày" button in its place (asks, then Merit summary → next day) | Done; `LateBoardingTests` 7/7; **DL-570:** the worker no longer cuts in while Quân is exposed (new regression test). EditMode 682/684 then (2 old failures: `ClockRepairTests`, DL-560 `TrainAmbienceTests.Shake_…`); Play Mode checked by script with screenshots (button, prompt, summary; passengers placed on T2-04 / T3-04 / T4-03). **Not yet played by the user**; texts PROPOSED (ST-27) |
+| **DL-571 (new, 2026-12-11):** about 10 s seated in free play = next station (repeats; standing pauses the count; any new station restarts it); sitting again keeps DL-492 | Done; `SeatedStationClockTests` 6/6; EditMode 688/690 (2 old failures); PlayMode 9/9 (clock off in the fixture; the seat-change test failed once in a full run, passed alone and in the next full run); Play Mode checked by script (station every 10 s seated, count paused while standing). **Not yet played by the user** |
+| **DL-572 / DL-573 (new, 2026-12-11):** every stand → sit asks "-1 ga" and moves the train on at once; the worker waits 20 s of seated free play after Quân's event (any outcome) | Done; EditMode 688/690 (2 old failures); PlayMode 9/9; Play Mode checked by script (prompt "-1 ga" without a seat given, station +1 after the sit). **Not yet played by the user** |
+| **DL-574 (new, 2026-12-11):** Anh Hưng / Chú Trần sit on day 2 (stand at their seat, no sit art); clock game = hands only, linkage 0.45 · 1.6× (same direction), 40 s, tolerance ±1 min / ±8° | Done; `ClockRepairTests` 26/26 (old "Để em thử" failure fixed); EditMode 689/690 (old `TrainAmbienceTests.Shake_…`); Play Mode checked by script (hands screen, 40 s, no pips). **Not yet played by the user**; ratios / seats PROPOSED (ST-19 items 10 – 11) |
 | **DL-519:** Day End = final station, station time only (no Timer) | Built by DL-534 |
 | Timer (dropped by DL-519), Day End, An Phú events, endings (P1-36 – P1-41), Main-scene integration (P1-45) | Not implemented |
 
@@ -61,7 +65,8 @@ EditMode 595 pass, 1 fail not from this work (`ClockRepairTests.Flow_…` expect
 
 ## Needs the user's decision (see OPEN_QUESTIONS)
 
-- **ST-26 / DL-566 (new):** W press vs hold, S without prompt, controls line position / opacity / every day, plain sit prompt.
+- **ST-27 / DL-569 (new):** skip-day prompt texts, button look, day 1 boarding only after the worker.
+- **ST-26 / DL-566:** W press vs hold, S without prompt, controls line position / opacity / every day, plain sit prompt.
 - **ST-25 / DL-560 (new):** music file to download, volumes, sway strength.
 
 - **ST-24 / DL-557 – DL-559 (new):** unlock window look (glitch sound), unlock rule without a story flag, magnifier hint look, guide window day 1 only + wording.

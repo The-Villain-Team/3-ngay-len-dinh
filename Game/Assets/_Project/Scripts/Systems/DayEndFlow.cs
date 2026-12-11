@@ -40,6 +40,22 @@ namespace CongQuaExpress.Systems
 
         public void Dispose() => _journey.StationArrived -= OnStationArrived;
 
+        /// <summary>
+        /// DL-569 "Bỏ qua ngày": ends the day as if the final station were reached; the summary opens as soon as the player is in free
+        /// play (no extra delay). False when the day end has already begun.
+        /// </summary>
+        public bool SkipToEnd()
+        {
+            if (State != DayEndState.Travelling)
+            {
+                return false;
+            }
+
+            State = DayEndState.Pending;
+            _waited = DelaySeconds;
+            return true;
+        }
+
         public void Tick(float deltaTime)
         {
             if (State != DayEndState.Pending)

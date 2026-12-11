@@ -1,4 +1,4 @@
-// UI shader for the Investigate spot highlight (InvestigateVideoView; DL-568, user 2026-12-11).
+// UI shader for the Investigate spot highlight (InvestigateVideoView; DL-576, user 2026-12-11).
 // The texture is the overview video itself; the RawImage's uvRect points at the spot's cell in the atlas packed under the picture.
 // One grey value v per texel: outside the item v = 0.5 * glow, inside v = 0.5 + 0.5 * item mask, so
 //   glow = 1 - |2v - 1| and item mask = saturate(2v - 1).

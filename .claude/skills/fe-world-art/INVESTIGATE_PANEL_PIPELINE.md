@@ -2,7 +2,7 @@
 
 > File phụ của `fe-world-art/SKILL.md`. Đọc **trước** khi làm màn Investigate (màn tổng) của bất kỳ NPC nào ở đồ họa B.
 > - Đây là cách làm **mới nhất**. Nó thay bố cục toàn màn 16:9 (phương án C) trong `INVESTIGATE_BACKGROUND_STYLE.md` / `INVESTIGATE_CHARACTER_STYLE.md`. Phần nét vẽ chung của hai file đó vẫn dùng được, trừ khi file này nói khác.
-> - **Màn Investigate của Báo đã được user DUYỆT CHÍNH THỨC (2026-12-11) và là MẪU CHUẨN cho màn Investigate của mọi NPC khác.** Quyết định: **DL-567** (khung, lớp, nền mờ), **DL-568** (viền sáng spot), **DL-569** (duyệt, làm mẫu chuẩn). NPC mới phải **trông và hoạt động giống Báo**. Chỉ khác những gì riêng của NPC đó: dáng, đạo cụ, các spot. Muốn làm khác Báo ở bất kỳ điểm nào thì **hỏi user trước**.
+> - **Màn Investigate của Báo đã được user DUYỆT CHÍNH THỨC (2026-12-11) và là MẪU CHUẨN cho màn Investigate của mọi NPC khác.** Quyết định: **DL-575** (khung, lớp, nền mờ), **DL-576** (viền sáng spot), **DL-577** (duyệt, làm mẫu chuẩn). NPC mới phải **trông và hoạt động giống Báo**. Chỉ khác những gì riêng của NPC đó: dáng, đạo cụ, các spot. Muốn làm khác Báo ở bất kỳ điểm nào thì **hỏi user trước**.
 
 ## 0. Mẫu chuẩn Báo: những gì NPC mới phải giống
 
@@ -89,7 +89,7 @@ Xem tận mắt: `BaoEvent_Test` → Play → Investigate Báo. Asset: `Frontend
      - `_overview` = video;
      - **rect spot theo khung VIDEO**, gốc dưới-trái, đo trên ảnh khóa;
    - thêm asset vào `_visuals` của `FocusView.prefab`.
-7. **Viền sáng spot (DL-568, kiểu A1, chỉ hiện khi rê chuột):** tool ở `fe-experiment/work/investigate_video/spot_highlight/tools/`. Các tool đang đặt cứng số của Báo, nên **tham số hóa khi làm NPC thứ hai**: vùng bám, ngưỡng màu, đường gấu áo, dáng con nhộng, đường dẫn scratch.
+7. **Viền sáng spot (DL-576, kiểu A1, chỉ hiện khi rê chuột):** tool ở `fe-experiment/work/investigate_video/spot_highlight/tools/`. Các tool đang đặt cứng số của Báo, nên **tham số hóa khi làm NPC thứ hai**: vùng bám, ngưỡng màu, đường gấu áo, dáng con nhộng, đường dẫn scratch.
    - Chạy song song nhiều tiến trình ngay từ đầu (máy có 16 nhân). Chạy tuần tự mất khoảng 20 s một khung, user thấy chậm.
    - Mỗi món của NPC mới: chọn cách cắt hợp với món (theo màu, hay hình dựng tay rồi bám theo), rồi **cho user xem ảnh phóng to trước**.
    - `bake_masks.py`: cắt dáng từng món trên **mọi khung** video (đồng hồ, bộ đồ theo màu; băng dán = viên con nhộng bám theo đầu).

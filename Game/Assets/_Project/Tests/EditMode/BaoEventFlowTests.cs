@@ -294,7 +294,7 @@ namespace CongQuaExpress.Tests.EditMode
                 Assert.That(window.Steps[0].Kind, Is.EqualTo(OpeningSystemStepKind.QuickChime));
                 Assert.That(string.Join(" ", window.Steps.Select(st => st.Text)), Does.Contain("Hãy thử điều tra"));
                 Assert.That(window.Steps.Count(st => st.Kind == OpeningSystemStepKind.Window), Is.EqualTo(1),
-                    "DL-570: one short page in the mascot's bubble");
+                    "DL-579: one short page in the mascot's bubble");
 
                 window.Finish(false);
                 Assert.That(guide.IsPlaying, Is.False);

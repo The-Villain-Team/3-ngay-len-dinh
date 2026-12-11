@@ -5,7 +5,7 @@ using UnityEngine;
 namespace CongQuaExpress.NPC
 {
     /// <summary>
-    /// Presentation only (DL-554, changed by DL-569): draw order of characters that pass each other.
+    /// Presentation only (DL-554, changed by DL-578): draw order of characters that pass each other.
     /// <list type="bullet">
     /// <item>Draw order by state: seated &lt; standing &lt; front (the player wins ties), so the order never flickers.</item>
     /// <item>Front: a character that walks into another standing character is drawn over it, at the same height (no side-step),

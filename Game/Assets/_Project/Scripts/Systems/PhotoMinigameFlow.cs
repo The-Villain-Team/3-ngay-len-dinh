@@ -13,7 +13,8 @@ namespace CongQuaExpress.Systems
     /// <see cref="CommandIds.StartPhotoMinigame"/>, so the game starts after that dialogue has ended (Completed).</item>
     /// <item>While the game runs, the mode is <see cref="GameMode.Cutscene"/> (gameplay input locked).</item>
     /// <item>Result: sets <c>D1_PHOTO_DONE</c> and <c>D1_PHOTO_SHARP_n</c> (n = sharp shots, none for 0), then starts
-    /// <see cref="ResultDialogue"/>, whose opening depends on those flags. Played once per run; no Merit and no station cost (user).</item>
+    /// <see cref="ResultDialogue"/>, whose opening depends on those flags. Replayable (user 2026-12-11): each game clears the previous
+    /// result first; each accepting choice costs 1 station (<c>SPEND_STATIONS</c> in the dialogue data). No Merit.</item>
     /// <item>All three shots sharp: once the result dialogue has ended (Completed), the selfie of the player and her is shown
     /// (<see cref="IPhotoMinigameView.ShowSelfie"/>, DL-514), again in <see cref="GameMode.Cutscene"/>.</item>
     /// </list>
@@ -40,8 +41,7 @@ namespace CongQuaExpress.Systems
             _gameState = gameState ?? throw new ArgumentNullException(nameof(gameState));
             _view = view ?? throw new ArgumentNullException(nameof(view));
             _seed = seed ?? (() => Environment.TickCount);
-            // Not once-per-run in the director (DL-515): Begin() itself refuses a second game while D1_PHOTO_DONE is set, so the dev
-            // panel reset (which clears that flag) lets the request start the game again.
+            // Not once-per-run (user 2026-12-11): the game can be played again; Begin() only refuses while one is open.
             director.RegisterDeferredCommand(new CommandId(CommandIds.StartPhotoMinigame), _ => Begin(), false);
             _runner.DialogueEnded += OnDialogueEnded;
         }
@@ -86,12 +86,12 @@ namespace CongQuaExpress.Systems
         }
 
         /// <summary>
-        /// Dev tools only (DL-515): starts the game now, bypassing the once-per-run command. False when it cannot start (already open,
-        /// or already played in this run).
+        /// Dev tools only (DL-515): starts the game now, without the request dialogue (and without its station cost). False when it
+        /// cannot start (already open).
         /// </summary>
         public bool StartForDebug()
         {
-            if (IsPlaying || _mode != null || _story.Get(StoryFlags.PhotoDone))
+            if (IsPlaying || _mode != null)
             {
                 return false;
             }
@@ -102,9 +102,9 @@ namespace CongQuaExpress.Systems
 
         private void Begin()
         {
-            if (IsPlaying || _story.Get(StoryFlags.PhotoDone))
+            if (IsPlaying || _mode != null)
             {
-                Debug.LogWarning("[PhotoMinigame] Ignored: already playing or already played in this run.");
+                Debug.LogWarning("[PhotoMinigame] Ignored: a game or the selfie is already open.");
                 return;
             }
 
@@ -123,6 +123,9 @@ namespace CongQuaExpress.Systems
             ReleaseMode();
             Current = null;
             _story.Set(StoryFlags.PhotoDone, true);
+            _story.Set(StoryFlags.PhotoSharp1, false); // a replay replaces the previous result
+            _story.Set(StoryFlags.PhotoSharp2, false);
+            _story.Set(StoryFlags.PhotoSharp3, false);
             switch (sharpShots)
             {
                 case 1:

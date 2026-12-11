@@ -6,7 +6,7 @@ using CongQuaExpress.Interaction;
 namespace CongQuaExpress.Systems
 {
     /// <summary>
-    /// The Investigate guide (DL-559, user 2026-12-10; mascot bubble DL-570, user 2026-12-11): the first time the Investigate screen opens
+    /// The Investigate guide (DL-559, user 2026-12-10; mascot bubble DL-579, user 2026-12-11): the first time the Investigate screen opens
     /// (only while <c>shouldPlay</c> holds; the host: day 1), the system mascot explains how to search in a speech bubble at the bottom
     /// right (<c>UI/MascotGuideView</c>), clear of the portrait panel, instead of the Focus View tutorial banner, which covered the character. It starts <see cref="StartDelaySeconds"/> after <c>Started</c>, so the Focus View
     /// has taken its blurred backdrop first, and only if Investigate is still open. Holds the Cutscene mode while shown; the Focus View

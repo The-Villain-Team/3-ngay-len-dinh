@@ -240,6 +240,7 @@ namespace CongQuaExpress.Player
 
         private void Awake()
         {
+            DebugVisuals.ApplyToChildLabel(transform); // hides the greybox "P" label in the game view
             _rigidbody = GetComponent<Rigidbody2D>();
             _walk = GetComponent<PlayerWalkAnimator>(); // optional: walk art with root motion
             _rigidbody.bodyType = RigidbodyType2D.Kinematic;

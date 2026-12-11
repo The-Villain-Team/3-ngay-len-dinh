@@ -268,7 +268,7 @@ namespace CongQuaExpress.UI
         }
 
         /// <summary>
-        /// Hold progress shown inside the item (DL-568): the item fills with <paramref name="color"/> from its left edge to
+        /// Hold progress shown inside the item (DL-576): the item fills with <paramref name="color"/> from its left edge to
         /// <paramref name="progress"/> (0..1) of its width; 0 = no fill.
         /// </summary>
         public void SetSpotFill(string spotId, float progress, Color color)

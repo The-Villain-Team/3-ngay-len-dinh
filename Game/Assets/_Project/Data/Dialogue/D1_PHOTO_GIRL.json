@@ -18,6 +18,14 @@
       "text": "(Cô gái nhờ mình chụp ảnh lúc nãy.)",
       "choices": [
         { "text": "Mấy tấm ảnh ổn không bạn?", "next": "after_nvc" },
+        {
+          "text": "Để mình chụp thêm cho",
+          "effects": [
+            { "type": "Command", "command": "START_PHOTO_MINIGAME" },
+            { "type": "Command", "command": "SPEND_STATIONS", "args": "1" }
+          ],
+          "next": "again_nvc"
+        },
         { "text": "Chào bạn...", "next": "hello_nvc" }
       ],
       "clickOutsideToLeave": true
@@ -29,7 +37,16 @@
       "text": "Chào cậu! Hôm nay trời đẹp ghê, nhìn qua cửa sổ tàu thích thật.",
       "choices": [
         { "text": "Bạn đang chụp hình à", "condition": "!D1_PHOTO_DONE", "next": "ask_nvc" },
-        { "text": "Mấy tấm ảnh ổn không bạn?", "condition": "D1_PHOTO_DONE", "next": "after_nvc" }
+        { "text": "Mấy tấm ảnh ổn không bạn?", "condition": "D1_PHOTO_DONE", "next": "after_nvc" },
+        {
+          "text": "Để mình chụp thêm cho",
+          "condition": "D1_PHOTO_DONE",
+          "effects": [
+            { "type": "Command", "command": "START_PHOTO_MINIGAME" },
+            { "type": "Command", "command": "SPEND_STATIONS", "args": "1" }
+          ],
+          "next": "again_nvc"
+        }
       ],
       "clickOutsideToLeave": true
     },
@@ -41,13 +58,17 @@
       "choices": [
         {
           "text": "Để mình giúp",
-          "effects": [ { "type": "Command", "command": "START_PHOTO_MINIGAME" } ],
+          "effects": [
+            { "type": "Command", "command": "START_PHOTO_MINIGAME" },
+            { "type": "Command", "command": "SPEND_STATIONS", "args": "1" }
+          ],
           "next": "ready_nvc"
         },
         { "text": "Cố lên nhé", "next": "later_nvc" }
       ],
       "clickOutsideToLeave": true
     },
+    { "id": "again_nvc", "speaker": "NVC", "text": "Để mình chụp thêm cho bạn vài tấm nữa nhé." },
     { "id": "ready_nvc", "speaker": "NVC", "text": "Mình chụp cho, mình hay được khen là thợ chụp đại tài đấy" },
     { "id": "later_nvc", "speaker": "NVC", "text": "Vậy à, vậy cậu cố lên nhé ^^", "next": "later_girl" },
     { "id": "later_girl", "speaker": "Quỳnh Anh", "text": "...", "next": "later_nvc_2" },

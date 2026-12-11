@@ -246,6 +246,29 @@ namespace CongQuaExpress.Tests.EditMode
         }
 
         [Test]
+        public void LeftClickOutside_LeavesInvestigate_OnRelease()
+        {
+            _session.Start(Bao);
+            Vector2 outside = new Vector2(-1000f, -1000f);
+
+            _view.HandlePointer(outside, true, true);
+            Assert.That(_session.IsActive, Is.True, "the press alone does not leave");
+
+            _view.HandlePointer(outside, false, false);
+            Assert.That(_session.IsActive, Is.False, "the release outside leaves Investigate");
+        }
+
+        [Test]
+        public void PressOutside_ReleaseOnTheNpc_StaysInInvestigate()
+        {
+            _session.Start(Bao);
+            _view.HandlePointer(new Vector2(-1000f, -1000f), true, true);
+            _view.HandlePointer(Center(Watch), false, false);
+
+            Assert.That(_session.IsActive, Is.True);
+        }
+
+        [Test]
         public void SecondPress_WhileHolding_DoesNotStartAnotherHold()
         {
             _session.Start(Bao);
@@ -639,7 +662,7 @@ namespace CongQuaExpress.Tests.EditMode
             SetVisuals(_view, visual);
 
             _session.Start(Bao);
-            Assert.That(_view.IsSideLayout, Is.True, "DL-570: the video screen uses the free column right of the panel");
+            Assert.That(_view.IsSideLayout, Is.True, "DL-579: the video screen uses the free column right of the panel");
             Assert.That(_view.SideAttemptDots, Is.EqualTo(5), "one dot per investigation left");
             Assert.That(_view.AttemptsText, Is.EqualTo("Lượt điều tra còn lại hôm nay: 5"), "the counter value is unchanged");
             Assert.That(Find<RectTransform>("SideAttempts").gameObject.activeSelf, Is.True);

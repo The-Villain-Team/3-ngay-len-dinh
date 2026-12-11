@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D0_DOZING_STUDENT",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Sinh viên nước mình vất vả)"
+    }
+  ]
+}

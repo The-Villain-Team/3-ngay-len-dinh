@@ -39,6 +39,29 @@ Template là phiếu mô tả **bằng cảm nhận** (không số đo, không k
 7. **Ngoại lệ Characters (user 2026-12-03):** làm theo thứ tự `CHARACTERDOCS.docx`; thay vì chờ user điền template, Claude **đề xuất bản đã điền** (đọc tài liệu + JSON + thoại, vibe riêng cho từng nhân vật), user góp ý/duyệt rồi mới soạn prompt (`fe-world-art/CHARACTER_STYLE.md` §2A.1).
 8. **Prompt chặt, không để ChatGPT đoán (user 2026-12-03):** mô tả hình/vị trí/hướng/bên/cỡ cụ thể, có khối `MANDATORY RULES` và câu tự kiểm tra, mỗi lỗi từng gặp thành một câu cấm; vòng sau kế thừa nguyên prompt và chỉ thêm. Chi tiết: `PROMPT_GUIDE.md` §0, §2.5; mẫu M4.
 
+9. **Dán nguyên prompt vào câu trả lời (user 2026-12-10):** mỗi lần đưa prompt, dán toàn bộ prompt trong khối code ngay trong câu trả lời,
+   kèm ảnh cần đính (theo thứ tự) và chỗ lưu ảnh tải về; vẫn lưu một bản ở `PROMPT_<nn>.md`. Không chỉ đưa đường dẫn file.
+10. **Tay và phụ kiện cổ tay (user 2026-12-10):** luôn ghi rõ trong prompt: bàn tay kiểu "găng" bo tròn đơn giản, không tách ngón; lằn tay = MỘT nét
+    cong ngắn rất mờ, màu da đậm hơn một chút (không bao giờ màu viền tối), hở hai đầu, nằm trong nắm tay chỗ ngón cái gặp các ngón; tư thế che
+    thì bỏ. Không viết "outline colour" cho lằn tay (ChatGPT sẽ vẽ đường ngón). Đồng hồ / vòng đeo **sát cổ tay cạnh bàn tay**, không giữa cẳng tay.
+    Coi chừng ảnh tham chiếu là ảnh chụp: hướng / chữ trong ảnh hay lọt vào kết quả.
+11. **Một phong cách cho cả khung hình (user 2026-12-10):** người phụ (crowd) VÀ nền toa tàu vẽ cùng nét mực, cùng độ dày viền, cùng mật độ nét,
+    cùng mức chi tiết với NPC chính. NPC nổi bật chỉ nhờ vị trí, cỡ, ánh sáng, độ bão hoà màu. **Không bao giờ** viết "fewer lines", "softer",
+    "less detail", "toned down" cho nền hay người phụ.
+12. **Mỗi nhân vật phải khác nhau (user 2026-12-03):** vóc dáng, chiều cao, vibe, tóc riêng; Báo (hay bất kỳ bảng đã duyệt nào) **không** phải khuôn
+    mặc định. Điền BUILD + VIBE (kèm danh sách "không được") + tóc cho từng người (`fe-world-art/CHARACTER_STYLE.md` §2A.6b); so bảng mới cạnh bảng
+    đã duyệt (che màu đi để so dáng).
+13. **User duyệt bằng mắt là chốt (user 2026-12-10):** khi user đã nói ảnh "ổn / đã duyệt", không đòi vẽ lại vì số đo. Nêu rủi ro đo được trong
+    MỘT dòng rồi làm tiếp; chỉ sửa sau nếu trong game thấy lỗi. User đang gấp → chọn đường ngắn nhất, ít lượt ChatGPT nhất.
+14. **Quy tắc là điểm xuất phát (user 2026-12-03):** mỗi loại asset khi làm thật sẽ cần chỉnh; ảnh thử là thử nghiệm. Thấy cần đổi → chỉnh, ghi lại
+    vào skill / file phụ của loại đó; quyết định lớn → hỏi user.
+
+**Thư mục làm việc ngoài repo (cả team dùng chung một cấu trúc):** `fe-experiment\` đặt **cùng cấp với thư mục repo**
+(vd. `D:\Project\3ngaylendinh\fe-experiment\` cạnh `D:\Project\3ngaylendinh\3-ngay-len-dinh\`).
+`work\<asset>\` = nháp, `INPUT.md`, `PROMPT_<nn>.md`, `GPT_<nn>.png`, `EVAL_<nn>.md`; `result\<asset>\` = bản cuối;
+`tools\` = script Python hậu kỳ (cần Python + Pillow + numpy; chạy bằng `py`). Bản duyệt cuối mới đưa vào `ArtSource/` trong repo.
+Thành viên mới: xin bản zip `fe-experiment` (ít nhất `tools\` và các `work\` mẫu) từ người đang giữ.
+
 **Mục lục template:**
 
 | Loại / thành phần | Template |
@@ -158,4 +181,4 @@ chỉnh palette/tỷ lệ/shading → chốt Visual Standard → nhân rộng �
 
 ## Báo cáo
 Ngắn gọn, tiếng Việt dễ hiểu (user mới học Unity/Git): Đã làm · Kiểm tra · Cần user · Git · Tiếp theo.
-Khi bắt đầu một thứ FE: hỏi template (tên + đường dẫn). Khi đưa gói prompt: đường dẫn file `PROMPT_<nn>.md` + ảnh cần đính + chỗ lưu ảnh tải về. Khi đánh giá: ĐẠT/SỬA/LOẠI + lỗi chính + đường dẫn `EVAL_<nn>.md`.
+Khi bắt đầu một thứ FE: hỏi template (tên + đường dẫn). Khi đưa gói prompt: **dán nguyên prompt** (khối code) + ảnh cần đính + chỗ lưu ảnh tải về + đường dẫn file `PROMPT_<nn>.md`. Khi đánh giá: ĐẠT/SỬA/LOẠI + lỗi chính + đường dẫn `EVAL_<nn>.md`.

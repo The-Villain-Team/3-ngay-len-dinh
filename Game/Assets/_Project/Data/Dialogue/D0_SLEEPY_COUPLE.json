@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D0_SLEEPY_COUPLE",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Một cặp đôi đang ngủ)"
+    }
+  ]
+}
