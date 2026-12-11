@@ -29,7 +29,7 @@ namespace CongQuaExpress.UI
 
     /// <summary>
     /// The opening "Hệ thống Tích Đức" scene (DL-530): "Ting!" chimes, a system window that pops open with an error
-    /// sound and a glitch, typed text, an activation bar, protagonist thoughts at the bottom, a "Bỏ qua" button. Mouse only: a click
+    /// sound and a glitch, typed text, an activation bar, protagonist thoughts at the bottom (no skip button since DL-569). Mouse only: a click
     /// finishes the typing or goes on. Unscaled time. Built in code on its own overlay canvas, skinned with the game's UI kit (DL-564; timings PROPOSED).
     /// </summary>
     public sealed class SystemWindowView : MonoBehaviour, IOpeningSystemView
@@ -156,7 +156,7 @@ namespace CongQuaExpress.UI
             gameObject.SetActive(false);
         }
 
-        /// <summary>"Bỏ qua": ends the scene at once.</summary>
+        /// <summary>Ends the scene at once (dev panel / tests; the on-screen "Bỏ qua" button was removed, DL-569).</summary>
         public void Skip()
         {
             if (_stage == Stage.Idle)
@@ -547,7 +547,7 @@ namespace CongQuaExpress.UI
             BuildWindow(font);
             _mascot = SystemMascotView.Create(transform, mascotArt);
             BuildThought(font);
-            BuildSkip(font);
+            // DL-569: no "Bỏ qua" button any more; its place holds the gameplay "Bỏ qua ngày" button (SkipDayButtonView).
         }
 
         // DL-564: the window in the game's UI kit (UI skin v1): the navy panel, an amber title chip with the lotus, cream text,
@@ -659,22 +659,6 @@ namespace CongQuaExpress.UI
             Stretch(_thought.rectTransform, 24f);
             _thoughtRoot = root.gameObject;
             _thoughtRoot.SetActive(false);
-        }
-
-        private void BuildSkip(TMP_FontAsset font)
-        {
-            // An outlined pill like the dialogue's secondary button, under the HUD chips so it never covers them.
-            RectTransform rect = Rect("Skip", transform, new Vector2(1f, 1f), new Vector2(1f, 1f), Vector2.zero, new Vector2(200f, 58f));
-            rect.anchoredPosition = new Vector2(-150f, -170f);
-            Image image = Skinned("Back", rect, _skin?.PillOutline, new Color(DimNavy.r, DimNavy.g, DimNavy.b, 0.8f), PillShadow);
-            image.raycastTarget = true;
-            Button button = rect.gameObject.AddComponent<Button>();
-            button.targetGraphic = image;
-            button.onClick.AddListener(Skip);
-            TMP_Text label = Label("Text", rect, font, 28f, Cream, TextAlignmentOptions.Center);
-            label.text = "Bỏ qua  ›";
-            label.fontStyle = FontStyles.Bold;
-            Stretch(label.rectTransform, 0f);
         }
 
         // Shadow margins baked into the kit sprites, in canvas units (fe-ui: 28 for panels, 18 for pills).

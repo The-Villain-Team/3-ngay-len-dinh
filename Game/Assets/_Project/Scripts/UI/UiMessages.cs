@@ -3,6 +3,13 @@ namespace CongQuaExpress.UI
     /// <summary>Fixed UI texts. Source texts are copied exactly; labels without a source are marked PROPOSED.</summary>
     public static class UiMessages
     {
+        /// <summary>DL-569 "Bỏ qua ngày" button and its confirmation (button name from the user; the other texts PROPOSED).</summary>
+        public const string SkipDayButton = "Bỏ qua ngày  ›";
+        public const string SkipDayTitle = "Bỏ qua ngày này?";
+        public const string SkipDayBody = "Ngày sẽ kết thúc ngay và chuyển sang bảng tổng kết.";
+        public const string SkipDayConfirm = "Bỏ qua";
+        public const string SkipDayCancel = "Không";
+
         /// <summary>Too Far toast (CONFIRMED: GDD §5.1, DL-107).</summary>
         public const string TooFar = "Nhân vật đang ở quá xa.";
 

@@ -15,7 +15,8 @@ namespace CongQuaExpress.Systems
     /// recovery without retry, outcome written only after an accepted transfer).
     /// <list type="number">
     /// <item><b>Trigger (DL-526, user 2026-11-30; replaces DL-503's "later station" and DL-505's full car for him):</b> the chain is
-    /// Báo → Quân → worker. He comes as soon as Báo's and Quân's events are both Done and the player is <b>seated</b> (any seat, any car),
+    /// Báo → Quân → worker. He comes once Báo's and Quân's events are both Done, the pause after them has passed (DL-573, 20 s of seated
+    /// free play) and the player is <b>seated</b> (any seat, any car),
     /// whatever the player chose, and not at the final station. While the player stands he does not appear (no cameo); he comes as soon
     /// as the player sits again.
     /// Also: the girl's seat change is not running, the mode is Gameplay, nothing is locked, no dialogue runs, Investigate is closed.</item>
@@ -82,6 +83,7 @@ namespace CongQuaExpress.Systems
 
             // DL-503: triggered at once; it waits in the director until CanStart (seated player, a station left) holds.
             _director.Register(new EventDefinition(EventIds.WorkerSeatRequest, Begin, canStart: CanStart));
+            _director.EventStateChanged += OnEventStateChanged;
             _director.Trigger(EventIds.WorkerSeatRequest);
             _director.RegisterDeferredCommand(new CommandId(CommandIds.WorkerGiveSeat), _ => GiveSeat(), true);
             _director.RegisterDeferredCommand(new CommandId(CommandIds.WorkerLeave), _ => StartLeave("refused"), true);
@@ -102,8 +104,8 @@ namespace CongQuaExpress.Systems
 
         public void Tick(float deltaTime)
         {
-            // DL-568: the pause after exposing Quân counts only free, seated gameplay.
-            if (deltaTime > 0f && GirlEventDone() && _afterExposeSeconds < AfterExposePause && PlayerSeated()
+            // DL-568 / DL-573: the pause after Quân's event (and again after exposing him) counts only free, seated gameplay.
+            if (deltaTime > 0f && Done(EventIds.QuanSeatRequest) && _afterExposeSeconds < AfterExposePause && PlayerSeated()
                 && _gameState.CurrentMode == GameMode.Gameplay && !_gameState.InputLock.IsLocked && !_runner.IsRunning && !_investigate.IsActive)
             {
                 _afterExposeSeconds += deltaTime;
@@ -142,6 +144,7 @@ namespace CongQuaExpress.Systems
 
         public void Dispose()
         {
+            _director.EventStateChanged -= OnEventStateChanged;
             _runner.DialogueEnded -= OnDialogueEnded;
             _mover.Arrived -= OnArrived;
             _investigate.Started -= OnInvestigateStarted;
@@ -164,7 +167,8 @@ namespace CongQuaExpress.Systems
         private bool CanStart() => DayAllows() &&
             Done(EventIds.QuanSeatRequest) && Done(EventIds.BaoSeatRequest) && StationLeft() && PlayerSeated()
             && (!_director.IsRegistered(EventIds.GirlSeatChange) || _director.GetState(EventIds.GirlSeatChange) != EventRunState.Running)
-            && (!GirlEventDone() || _afterExposeSeconds >= AfterExposePause)
+            && !ExposeUnderWay()
+            && _afterExposeSeconds >= AfterExposePause
             && _gameState.CurrentMode == GameMode.Gameplay && !_gameState.InputLock.IsLocked && !_runner.IsRunning && !_investigate.IsActive;
 
         /// <summary>Never at the final station (no station left for his request).</summary>
@@ -173,7 +177,22 @@ namespace CongQuaExpress.Systems
         // DL-526: any seat; the full-car rule (DL-505) no longer applies to him.
         private bool PlayerSeated() => _player.CurrentSeat.HasValue && _seats.TryGetPlayerSeat(out _);
 
-        /// <summary>The girl's seat change (exposing Quân) has ended; the worker then waits <see cref="AfterExposePause"/> (DL-568).</summary>
+        /// <summary>
+        /// DL-570 (bug fix, user 2026-12-11): Nhi has been warned but her seat change / the confrontation with Quân has not ended yet.
+        /// Closes the gap between the end of the warning dialogue and the start of <see cref="EventIds.GirlSeatChange"/> (its trigger
+        /// command still queued in the director), in which the worker used to slip in while Quân was being exposed. A warning cut off
+        /// before the trigger (nothing queued, event never triggered) does not hold the worker back.
+        /// </summary>
+        private bool ExposeUnderWay() =>
+            _director.IsRegistered(EventIds.GirlSeatChange) && !GirlEventDone()
+            && (_director.IsTriggered(EventIds.GirlSeatChange)
+                || (_story.Get(StoryFlags.GirlWarned) && (_director.PendingRequestCount > 0 || _director.ReadyRequestCount > 0)));
+
+        /// <summary>
+        /// The girl's seat change (exposing Quân) has ended. DL-568: the worker then waits <see cref="AfterExposePause"/>; DL-573 (user
+        /// 2026-12-11: he came at once after refusing Quân): the same pause also follows the end of Quân's own event, whatever the outcome,
+        /// and starts again when the exposure ends later.
+        /// </summary>
         private bool GirlEventDone() =>
             _director.IsRegistered(EventIds.GirlSeatChange) && _director.GetState(EventIds.GirlSeatChange) == EventRunState.Done;
 
@@ -183,6 +202,15 @@ namespace CongQuaExpress.Systems
 
         /// <summary>Free seated seconds counted since the girl's event ended (debug / tests).</summary>
         public float SecondsSinceExpose => _afterExposeSeconds;
+
+        // DL-573: the pause restarts when Quân's event or the exposure (the girl's seat change) ends.
+        private void OnEventStateChanged(string eventId, EventRunState previous, EventRunState next)
+        {
+            if (next == EventRunState.Done && (eventId == EventIds.QuanSeatRequest || eventId == EventIds.GirlSeatChange))
+            {
+                _afterExposeSeconds = 0f;
+            }
+        }
 
         private bool Done(string eventId) => !_director.IsRegistered(eventId) || _director.GetState(eventId) == EventRunState.Done;
 
