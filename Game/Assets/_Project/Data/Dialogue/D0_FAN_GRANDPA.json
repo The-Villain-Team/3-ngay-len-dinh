@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D0_FAN_GRANDPA",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Ông quạt mát ghê)"
+    }
+  ]
+}
