@@ -274,7 +274,7 @@ namespace CongQuaExpress.Tests.EditMode
         }
 
         [Test]
-        public void TellOption_NeedsAllFourFacts()
+        public void TellOption_NeedsAllFourFacts_AndTheBreakupQuestion()
         {
             _story.Set(StoryFlags.KhanhProposalInfo, true);
             _story.Set(StoryFlags.GfStudyAbroad, true);
@@ -284,6 +284,12 @@ namespace CongQuaExpress.Tests.EditMode
             _runner.Abort();
 
             _story.Set(StoryFlags.KhanhConnected, true);
+            Start(Khanh);
+            Assert.That(_view.Choices.Last().Contains(Tell), Is.False, "the girlfriend was not asked whether she really wants to break up");
+            _runner.Abort();
+
+            // User 2026-12-11: only "Bạn có thật sự muốn chia tay không?" lets the player advise Khánh.
+            _story.Set(StoryFlags.GfAskedBreakup, true);
             Start(Khanh);
             Assert.That(_view.Choices.Last().Contains(Tell), Is.True);
         }

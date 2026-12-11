@@ -203,6 +203,35 @@ namespace CongQuaExpress.Tests.EditMode
             }));
         }
 
+        [Test]
+        public void ChoiceTimeCost_MarksTheChoicesThatCostAStation()
+        {
+            // User 2026-12-11: "-1 ga" beside Chương's badge question; a once-key cost disappears once charged; exposing Quân via Nhi.
+            string[] files = { "D1_CHUONG", "D1_KHANH", "D1_PINK_HAIR_GIRL" };
+            TextAsset[] assets = files.Select(f => AssetDatabase.LoadAssetAtPath<TextAsset>($"Assets/_Project/Data/Dialogue/{f}.json")).ToArray();
+            var tuning = AssetDatabase.LoadAssetAtPath<TuningConfig>("Assets/_Project/Data/TuningConfig.asset");
+            DialogueLibrary library = DialogueLibrary.Build(DialogueLoader.CreateDefault(tuning.Merit), assets, out IReadOnlyList<DialogueIssue> issues);
+            Assert.That(issues.Where(i => i.IsError), Is.Empty, string.Join("\n", issues));
+            var journey = new TrainJourney();
+
+            library.TryGet(new DialogueId("D1_CHUONG"), out DialogueDefinition chuong);
+            chuong.TryGetNode("menu", out DialogueNode menu);
+            Assert.That(menu.Choices.Select(c => ChoiceTimeCost.Of(c, journey, null)), Is.EqualTo(new[] { 0, 1, 0, 0 }));
+
+            library.TryGet(new DialogueId("D1_KHANH"), out DialogueDefinition khanh);
+            khanh.TryGetNode("a_khanh", out DialogueNode occasion);
+            DialogueChoice ask = occasion.Choices.First(c => c.Text == "Có dịp gì quan trọng sao?");
+            Assert.That(ChoiceTimeCost.Of(ask, journey, null), Is.EqualTo(1));
+            journey.SpendCommand("1:D1_KHANH_ASK_OCCASION");
+            Assert.That(ChoiceTimeCost.Of(ask, journey, null), Is.EqualTo(0), "already charged: no mark");
+
+            library.TryGet(new DialogueId("D1_PINK_HAIR_GIRL"), out DialogueDefinition nhi);
+            nhi.TryGetNode("open_first", out DialogueNode open);
+            DialogueChoice warn = open.Choices.First(c => c.Text == "Bạn có bạn trai chưa?");
+            Assert.That(ChoiceTimeCost.Of(warn, journey, null), Is.EqualTo(1));
+            Assert.That(ChoiceTimeCost.IsTimeCommand(CommandIds.GirlConfrontQuan), Is.True, "the talk rule does not charge on top");
+        }
+
         private void Pick(string text)
         {
             int index = Array.IndexOf(_view.LastChoices, text);

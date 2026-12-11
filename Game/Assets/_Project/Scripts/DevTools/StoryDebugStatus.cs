@@ -20,8 +20,17 @@ namespace CongQuaExpress.DevTools
         [SerializeField] private PlayerController _player;
         [SerializeField] private TMP_Text _text;
 
+        [Tooltip("Show the debug status text in the top-left corner. Off by default (user request 2026-12-10).")]
+        [SerializeField] private bool _visible;
+
         private void Update()
         {
+            if (_text != null && !_visible)
+            {
+                _text.enabled = false;
+                return;
+            }
+
             if (_text == null || _story == null || _story.StoryState == null)
             {
                 return;

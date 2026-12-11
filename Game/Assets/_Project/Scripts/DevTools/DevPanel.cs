@@ -445,6 +445,11 @@ namespace CongQuaExpress.DevTools
 
         private void BuildToggleButton()
         {
+            if (!DebugVisuals.Show)
+            {
+                return; // no "DEV" button in the game view; F1 still opens the panel
+            }
+
             if (_font == null)
             {
                 TMP_Text any = FindFirstObjectByType<TMP_Text>(FindObjectsInactive.Include);

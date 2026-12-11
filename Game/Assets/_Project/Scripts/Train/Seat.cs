@@ -95,6 +95,11 @@ namespace CongQuaExpress.Train
 
             if (_label != null)
             {
+                if (Application.isPlaying && !DebugVisuals.Show)
+                {
+                    _label.enabled = false; // seat ID / state text is for the team only
+                }
+
                 _label.text = state == SeatState.Free ? id.Value : $"{id.Value}\n{ShortState(state)}";
             }
         }

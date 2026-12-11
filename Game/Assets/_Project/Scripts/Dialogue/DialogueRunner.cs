@@ -83,6 +83,12 @@ namespace CongQuaExpress.Dialogue
         /// </summary>
         public Func<DialogueChoice, bool> ChoiceFilter { get; set; }
 
+        /// <summary>
+        /// Stations a shown choice will cost (user 2026-12-11; the host resolves the choice's time commands). Passed to a view that
+        /// implements <see cref="IDialogueChoiceCostView"/>, which marks those choices. Null = no marks.
+        /// </summary>
+        public Func<DialogueChoice, int> ChoiceStationCost { get; set; }
+
         /// <summary>The running dialogue's ID, or <c>default</c> when idle (debug / tests).</summary>
         public DialogueId CurrentDialogueId => _dialogue?.Id ?? default;
 
@@ -195,6 +201,16 @@ namespace CongQuaExpress.Dialogue
                 }
 
                 _view.ShowChoices(texts);
+                if (ChoiceStationCost != null && _view is IDialogueChoiceCostView costView)
+                {
+                    var costs = new int[_visibleChoices.Count];
+                    for (int i = 0; i < costs.Length; i++)
+                    {
+                        costs[i] = Math.Max(0, ChoiceStationCost(_visibleChoices[i]));
+                    }
+
+                    costView.ShowChoiceCosts(costs);
+                }
             }
         }
 

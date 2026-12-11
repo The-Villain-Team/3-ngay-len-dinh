@@ -54,6 +54,14 @@ namespace CongQuaExpress.Systems
         [SerializeField] private TunedFloat _girlStandOffsetX =
             new TunedFloat(DefaultGirlStandOffsetX, ConfigValueStatus.Proposed, "DL-505: Nhi stands beside Quân (offset PROPOSED)");
 
+        [Tooltip("Seconds of free, seated gameplay after the girl's confrontation (exposing Quân) before Anh công nhân may come, so the two " +
+                 "events never follow each other at once. 0 = no pause. PROPOSED, DL-568.")]
+        [SerializeField] private TunedFloat _workerAfterExposePauseSeconds =
+            new TunedFloat(DefaultWorkerAfterExposePauseSeconds, ConfigValueStatus.Proposed, "User 2026-12-11: a pause between exposing Quân and the worker's request (length PROPOSED)");
+
+        /// <summary>Used when no configuration is given.</summary>
+        public const float DefaultWorkerAfterExposePauseSeconds = 20f;
+
         [Header("Day 2: Khang and Hoa Mai")]
         [Tooltip("The scene between Khang and Hoa Mai starts when the player comes this close on x to either of them (world units). PROPOSED.")]
         [SerializeField] private TunedFloat _khangSceneRangeX =
@@ -102,6 +110,8 @@ namespace CongQuaExpress.Systems
         public TunedFloat QuanStandOffsetX => _quanStandOffsetX;
 
         public TunedFloat GirlStandOffsetX => _girlStandOffsetX;
+
+        public TunedFloat WorkerAfterExposePauseSeconds => _workerAfterExposePauseSeconds;
 
         /// <summary>A station cost from a tuned value, rounded; at least 0. Null config = <paramref name="fallback"/>.</summary>
         public static int Stations(EventConfig config, System.Func<EventConfig, TunedFloat> select, int fallback) =>

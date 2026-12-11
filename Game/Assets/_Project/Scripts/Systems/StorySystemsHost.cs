@@ -533,7 +533,7 @@ namespace CongQuaExpress.Systems
             TalkTime = new TalkTimeRule(Runner, library, Journey, new[]
             {
                 BaoEventFlow.RequestDialogue, QuanEventFlow.RequestDialogue, WorkerEventFlow.RequestDialogue,
-                PhotoMinigameFlow.RequestDialogue, // the photo request costs no time (user, DL-507)
+                PhotoMinigameFlow.RequestDialogue, // talking to her is free; each photo game costs 1 station via its choice (user 2026-12-11)
                 new DialogueId("D2_HANH_REQUEST"), new DialogueId("D2_NGUYEN_REQUEST"), new DialogueId("D2_CHU_BAY_REQUEST"),
                 new DialogueId("D2_LAN_REQUEST"), // Day 2 seat requests (DL-517)
                 new DialogueId("D3_GIA_HUY"), new DialogueId("D3_CHI_XUAN"), // Day 3 seat requests incl. their talk (DL-528, PROPOSED)
@@ -652,6 +652,7 @@ namespace CongQuaExpress.Systems
             InvestigateUnlock = new InvestigateUnlock(_gameStateHost.GameState, SystemWindow(), InvestigateBudget.Limit,
                 () => CurrentDay >= 2 || BaoEvent == null || BaoEvent.State == EventRunState.Done, Investigate);
             Runner.ChoiceFilter = InvestigateUnlock.IsChoiceAvailable;
+            Runner.ChoiceStationCost = choice => ChoiceTimeCost.Of(choice, Journey, _tuning.Events); // "-1 ga" mark (user 2026-12-11)
             if (_dialogueView != null) { _dialogueView.InvestigateHintWanted = () => InvestigateUnlock.HintWanted; } // DL-558
             if (BaoEvent != null) { BaoEvent.AfterIntro = InvestigateUnlock.TryPlay; BaoEvent.SnapStopX = NearestHandStrapX; }
 

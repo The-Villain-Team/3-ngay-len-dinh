@@ -1041,6 +1041,9 @@ MonoBehaviour:
   _investigateGlyphInset: 40
   _investigateGlyph: {fileID: 21300000, guid: a723892d47f356b47bbf13c6f78c210a, type: 3}
   _investigateButton: {fileID: 21300000, guid: 96ce14e4c03aa004e9ced11ccab5442b, type: 3}
+  _stationCostIcon: {fileID: 21300000, guid: 7549d1f52cf3bb94a9fd1e5efae9ddeb, type: 3}
+  _stationCostColor: {r: 1, g: 0.78, b: 0.35, a: 1}
+  _stationCostFontSize: 26
 --- !u!1 &7088597542914106476
 GameObject:
   m_ObjectHideFlags: 0
