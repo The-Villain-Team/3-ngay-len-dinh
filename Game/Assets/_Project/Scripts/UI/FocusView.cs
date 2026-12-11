@@ -77,6 +77,11 @@ namespace CongQuaExpress.UI
         [SerializeField] private Sprite _keySprite;
         [Tooltip("UI_Kit_Dot: one dot per investigation left today.")]
         [SerializeField] private Sprite _dotSprite;
+        [Tooltip("Opacity of the BACKGROUNDS of the side cards (attempts, controls); the text stays opaque (user 2026-12-11: more " +
+                 "see-through, less in the way). Keep equal to MascotGuideView.BackgroundAlpha (the guide bubble).")]
+        [SerializeField, Range(0f, 1f)] private float _sideBackgroundAlpha = 0.7f;
+        [Tooltip("Opacity of the clue lines' orange background (user 2026-12-11: lighter than the cards).")]
+        [SerializeField, Range(0f, 1f)] private float _clueBackgroundAlpha = 0.5f;
 
         private readonly Dictionary<string, SpotWidget> _widgets = new Dictionary<string, SpotWidget>();
         private readonly Dictionary<NpcId, InvestigateSet> _sets = new Dictionary<NpcId, InvestigateSet>();
@@ -88,6 +93,14 @@ namespace CongQuaExpress.UI
         private int _openCount;
         private RenderTexture _backdropTexture;
         private string _hoveredSpotId;
+
+        // Clue list of the video screen (user 2026-12-11): one orange line per investigated spot, top-right, in the order found;
+        // hidden while the detail card shows. The order is remembered per NPC while the game runs (re-opening shows the lines again).
+        private readonly Dictionary<NpcId, List<string>> _clueOrder = new Dictionary<NpcId, List<string>>();
+        private readonly List<GameObject> _clueLines = new List<GameObject>();
+        private const float ClueGap = 22f; // user 2026-12-11: 8 looked cramped
+        private int _clueCount;
+        private TextWrappingModes? _infoWrapHome;
 
         public bool IsShowing => _root != null && _root.activeSelf;
 
@@ -412,6 +425,7 @@ namespace CongQuaExpress.UI
                 _videoView.HideDetail();
             }
 
+            RefreshClueVisibility();
             if (_spotContainer != null)
             {
                 bool showSpots = !(IsVideoShowing && _videoView.IsDetailShowing);
@@ -481,6 +495,11 @@ namespace CongQuaExpress.UI
                 Place(spotId, widget);
             }
 
+            if (IsSideLayout)
+            {
+                RebuildClues();
+            }
+
             RefreshAll();
         }
 
@@ -492,8 +511,16 @@ namespace CongQuaExpress.UI
 
         private void OnSpotCompleted(SpotResult result)
         {
-            _infoPanel.SetActive(result.InfoText.Length > 0);
-            _infoText.text = result.InfoText;
+            if (IsSideLayout)
+            {
+                AddClue(result.SpotId);
+            }
+            else
+            {
+                _infoPanel.SetActive(result.InfoText.Length > 0);
+                _infoText.text = result.InfoText;
+            }
+
             if (result.ThoughtText.Length > 0 && _thought != null)
             {
                 _thought.ShowThought(result.ThoughtText);
@@ -504,7 +531,222 @@ namespace CongQuaExpress.UI
                 }
             }
 
+            if (IsSideLayout)
+            {
+                RebuildClues();
+            }
+
             RefreshAll();
+        }
+
+        // ---------------------------------------------------------------- clue list (video screen)
+
+        private void AddClue(string spotId)
+        {
+            if (_session == null || spotId == null)
+            {
+                return;
+            }
+
+            NpcId npc = _session.Npc;
+            if (!_clueOrder.TryGetValue(npc, out List<string> order))
+            {
+                order = new List<string>();
+                _clueOrder[npc] = order;
+            }
+
+            if (!order.Contains(spotId))
+            {
+                order.Add(spotId);
+            }
+        }
+
+        /// <summary>The line of a spot: its clue text, or else the protagonist's thought on it (user 2026-12-11).</summary>
+        private string ClueText(string spotId)
+        {
+            if (_session != null && _sets.TryGetValue(_session.Npc, out InvestigateSet set) && set.TryGetSpot(spotId, out SpotDefinition spot))
+            {
+                return !string.IsNullOrEmpty(spot.InfoText) ? spot.InfoText : spot.ThoughtText ?? string.Empty;
+            }
+
+            return string.Empty;
+        }
+
+        /// <summary>
+        /// One orange line per investigated spot of the current NPC, stacked down from the top-right corner in the order found (spots
+        /// investigated before the order was known, e.g. after a load, come after, in data order). Lines are copies of the info panel.
+        /// </summary>
+        private void RebuildClues()
+        {
+            if (_session == null || !_session.IsActive || _infoPanel == null || !(_infoPanel.transform is RectTransform))
+            {
+                return;
+            }
+
+            var ids = new List<string>();
+            if (_clueOrder.TryGetValue(_session.Npc, out List<string> order))
+            {
+                foreach (string id in order)
+                {
+                    if (_session.GetSpotState(id) == SpotState.Investigated)
+                    {
+                        ids.Add(id);
+                    }
+                }
+            }
+
+            foreach (string id in _session.SpotIds)
+            {
+                if (!ids.Contains(id) && _session.GetSpotState(id) == SpotState.Investigated)
+                {
+                    ids.Add(id);
+                }
+            }
+
+            var texts = new List<string>();
+            foreach (string id in ids)
+            {
+                string text = ClueText(id);
+                if (text.Length > 0)
+                {
+                    texts.Add(text);
+                }
+            }
+
+            if (_clueLines.Count == 0)
+            {
+                _clueLines.Add(_infoPanel);
+            }
+
+            while (_clueLines.Count < texts.Count)
+            {
+                GameObject copy = Instantiate(_infoPanel, _infoPanel.transform.parent, false);
+                copy.name = "InfoPanel " + _clueLines.Count;
+                _clueLines.Add(copy);
+            }
+
+            _clueCount = texts.Count;
+            float top = InfoTop;
+            float maxWidth = ColumnWidth + 2f * PillShadow;
+            for (int i = 0; i < _clueLines.Count; i++)
+            {
+                GameObject line = _clueLines[i];
+                bool used = i < texts.Count;
+                line.SetActive(used); // active for the layout pass; RefreshClueVisibility hides them again during a detail card
+                if (!used)
+                {
+                    continue;
+                }
+
+                var rect = (RectTransform)line.transform;
+                var pill = line.GetComponent<Image>();
+                if (pill != null)
+                {
+                    Color c = pill.color;
+                    pill.color = new Color(c.r, c.g, c.b, _clueBackgroundAlpha);
+                }
+
+                TMP_Text label = i == 0 ? _infoText : line.GetComponentInChildren<TMP_Text>(true);
+                if (label != null)
+                {
+                    if (i == 0 && _infoWrapHome == null)
+                    {
+                        _infoWrapHome = label.textWrappingMode;
+                    }
+
+                    label.text = texts[i];
+                    label.textWrappingMode = TextWrappingModes.Normal; // a long thought wraps inside the column
+                }
+
+                // As wide as the text (like the single line before), but never wider than the column: then it wraps.
+                rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one;
+                var fitter = line.GetComponent<ContentSizeFitter>();
+                if (fitter != null)
+                {
+                    fitter.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+                }
+
+                LayoutRebuilder.ForceRebuildLayoutImmediate(rect);
+                if (rect.rect.width > maxWidth && fitter != null)
+                {
+                    fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+                    rect.sizeDelta = new Vector2(maxWidth, rect.sizeDelta.y);
+                    LayoutRebuilder.ForceRebuildLayoutImmediate(rect);
+                }
+
+                rect.anchoredPosition = new Vector2(-ColumnRight + PillShadow, -top + PillShadow);
+                top += rect.rect.height - 2f * PillShadow + ClueGap;
+            }
+
+            RefreshClueVisibility();
+        }
+
+        /// <summary>
+        /// The clue lines hide at once while the detail card is shown (they would overlap) and come back after, fading in (UiFadeIn runs
+        /// each time a line is enabled).
+        /// </summary>
+        private void RefreshClueVisibility()
+        {
+            if (!IsSideLayout || _clueLines.Count == 0)
+            {
+                return;
+            }
+
+            bool hidden = IsVideoShowing && _videoView.IsDetailShowing;
+            for (int i = 0; i < _clueLines.Count && i < _clueCount; i++)
+            {
+                if (_clueLines[i] != null && _clueLines[i].activeSelf == hidden)
+                {
+                    _clueLines[i].SetActive(!hidden);
+                }
+            }
+        }
+
+        /// <summary>Back to the single info line of the old window: the copies go, the original gets its own layout back.</summary>
+        private void ClearClues()
+        {
+            for (int i = 1; i < _clueLines.Count; i++)
+            {
+                if (_clueLines[i] != null)
+                {
+                    if (Application.isPlaying)
+                    {
+                        Destroy(_clueLines[i]);
+                    }
+                    else
+                    {
+                        DestroyImmediate(_clueLines[i]); // EditMode tests
+                    }
+                }
+            }
+
+            _clueLines.Clear();
+            _clueCount = 0;
+            if (_infoText != null && _infoWrapHome != null)
+            {
+                _infoText.textWrappingMode = _infoWrapHome.Value;
+            }
+            if (_infoPanel != null)
+            {
+                var fitter = _infoPanel.GetComponent<ContentSizeFitter>();
+                if (fitter != null)
+                {
+                    fitter.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+                }
+
+                var group = _infoPanel.GetComponent<CanvasGroup>();
+                if (group != null)
+                {
+                    group.alpha = 1f;
+                }
+
+                var pill = _infoPanel.GetComponent<Image>();
+                if (pill != null)
+                {
+                    Color c = pill.color;
+                    pill.color = new Color(c.r, c.g, c.b, 1f); // the old window keeps its opaque line
+                }
+            }
         }
 
         private void OnExited(NpcId npc)
@@ -758,6 +1000,7 @@ namespace CongQuaExpress.UI
                 }
                 else
                 {
+                    ClearClues();
                     _infoHome.Apply(info);
                 }
             }
@@ -845,10 +1088,11 @@ namespace CongQuaExpress.UI
             {
                 image.sprite = _cardSprite;
                 image.type = Image.Type.Sliced;
+                image.color = new Color(1f, 1f, 1f, _sideBackgroundAlpha);
             }
             else
             {
-                image.color = CardNavy;
+                image.color = new Color(CardNavy.r, CardNavy.g, CardNavy.b, CardNavy.a * _sideBackgroundAlpha);
             }
 
             return card;

@@ -10,7 +10,7 @@ namespace CongQuaExpress.UI
 {
     /// <summary>
     /// The Investigate guide as the mascot speaking (user 2026-12-11): instead of the big system window in the middle of the screen,
-    /// "Lốp Trưởng" (DL-561 / DL-563) pops in at the bottom right of the Investigate screen, in the free space right of the portrait panel,
+    /// "Lốp Trưởng" (DL-561 / DL-563) pops in at the vertical middle of the free column right of the portrait panel,
     /// with a speech bubble above it. Plays the same steps as <see cref="SystemWindowView"/>: a quick "Ting!" brings the mascot,
     /// each <see cref="OpeningSystemStepKind.Window"/> page types into the bubble (a click finishes the typing, the next click goes on),
     /// <see cref="OpeningSystemStepKind.CloseWindow"/> closes the bubble and the mascot vanishes with its burst. Other step kinds are skipped.
@@ -22,14 +22,19 @@ namespace CongQuaExpress.UI
         public const string MascotName = "LỐP TRƯỞNG";
 
         // Canvas units (reference 1920 × 1080, centre origin). The right column: x 492 … 928 (the portrait panel ends near x 455).
-        /// <summary>Where the mascot hovers: the bottom-right corner, under the bubble.</summary>
-        public static readonly Vector2 MascotSpot = new Vector2(805f, -425f);
+        /// <summary>Where the mascot hovers: the vertical middle of the right column, under the bubble (user 2026-12-11).</summary>
+        public static readonly Vector2 MascotSpot = new Vector2(805f, -95f);
         public static readonly Vector2 MascotSwing = new Vector2(16f, 6f);
         public const float MascotScale = 1.1f;
         /// <summary>The bubble's visible box: right edge, bottom edge (canvas units from the centre) and width.</summary>
         public const float BubbleRight = 928f;
-        public const float BubbleBottom = -330f;
+        public const float BubbleBottom = 0f;
         public const float BubbleWidth = 436f;
+        /// <summary>
+        /// Opacity of the bubble's background (text stays opaque); the same as the Investigate side cards
+        /// (FocusView "Side Background Alpha", user 2026-12-11).
+        /// </summary>
+        public const float BackgroundAlpha = 0.7f;
 
         private const float CharsPerSecond = 38f;
         private const float PopSeconds = 0.3f;
@@ -352,20 +357,20 @@ namespace CongQuaExpress.UI
             _bubbleGroup = _bubble.gameObject.AddComponent<CanvasGroup>();
             _bubbleGroup.blocksRaycasts = false;
 
-            // Tail: a navy square turned 45°, half hidden under the panel, above the mascot.
+            // Tail: a navy square turned 45°, above the mascot. The bubble is see-through (BackgroundAlpha), so only the half below the
+            // panel is drawn (clipped), otherwise the hidden half would show through as a darker patch.
             float tailX = MascotSpot.x - (BubbleRight - BubbleWidth * 0.5f);
-            RectTransform tail = SystemWindowView.Rect("Tail", _bubble, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(tailX, 2f),
+            RectTransform tailClip = SystemWindowView.Rect("TailClip", _bubble, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
+                new Vector2(tailX, -12f), new Vector2(44f, 24f));
+            tailClip.gameObject.AddComponent<RectMask2D>();
+            RectTransform tail = SystemWindowView.Rect("Tail", tailClip, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), Vector2.zero,
                 new Vector2(30f, 30f));
             tail.localRotation = Quaternion.Euler(0f, 0f, 45f);
             Image tailImage = tail.gameObject.AddComponent<Image>();
-            tailImage.color = new Color32(0x2E, 0x34, 0x6C, 0xFF);
+            tailImage.color = new Color32(0x2E, 0x34, 0x6C, (byte)Mathf.RoundToInt(255f * BackgroundAlpha));
             tailImage.raycastTarget = false;
 
-            RectTransform backing = SystemWindowView.Rect("Backing", _bubble, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            SystemWindowView.Stretch(backing, 18f);
-            Image backingImage = backing.gameObject.AddComponent<Image>();
-            backingImage.color = new Color32(0x2E, 0x34, 0x6C, 0xE6);
-            backingImage.raycastTarget = false;
+            // One background layer only (like the side cards): the kit panel at BackgroundAlpha, or a plain navy panel without a skin.
             RectTransform panel = SystemWindowView.Rect("Panel", _bubble, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             Image panelImage = panel.gameObject.AddComponent<Image>();
             panelImage.raycastTarget = false;
@@ -374,11 +379,12 @@ namespace CongQuaExpress.UI
                 SystemWindowView.Stretch(panel, -PanelShadow);
                 panelImage.sprite = skin.Panel;
                 panelImage.type = Image.Type.Sliced;
+                panelImage.color = new Color(1f, 1f, 1f, BackgroundAlpha);
             }
             else
             {
                 SystemWindowView.Stretch(panel, 0f);
-                panelImage.color = PanelNavy;
+                panelImage.color = new Color(PanelNavy.r, PanelNavy.g, PanelNavy.b, PanelNavy.a * BackgroundAlpha);
             }
 
             _name = SystemWindowView.Label("Name", _bubble, font, 24f, Amber, TextAlignmentOptions.TopLeft);

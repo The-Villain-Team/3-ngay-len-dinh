@@ -90,6 +90,29 @@ namespace CongQuaExpress.UI
         [Tooltip("Seconds per breath of a shown glow.")]
         [SerializeField] private float _glowBreathPeriod = 2.4f;
 
+        [Header("Detail card (panel mode; user 2026-12-11, mock fe-experiment/work/investigate_video/ui_layout/MOCK_DETAIL_SINGLE_*)")]
+        [Tooltip("Outer size of the close-up card (its visible frame edge), canvas units at 1080 p. Shrinks if the right column is narrower.")]
+        [SerializeField] private float _detailCardSize = 396f;
+        [Tooltip("Space kept free at the top of the screen (the result line sits there), canvas units.")]
+        [SerializeField] private float _detailTopMargin = 132f;
+        [Tooltip("Space kept free from the other screen edges, canvas units.")]
+        [SerializeField] private float _detailEdgeMargin = 24f;
+        [Tooltip("Width of each cone line (a strip of the comic frame's own border), canvas units at 1080 p.")]
+        [SerializeField] private float _coneLineWidth = 13f;
+        [Tooltip("Radius of the cream dot on the spot where the cone starts (a navy ink ring of 3 units goes around it).")]
+        [SerializeField] private float _coneDotRadius = 10f;
+        [Tooltip("Faint fill between the two cone lines.")]
+        [SerializeField] private Color _coneFillColor = new Color(1f, 0.945f, 0.902f, 0.133f);
+
+        // The comic frame texture (UI_FocusView_ComicFrame, 992 x 1088): soft shadow 0..40 px, visible border 40..58 px, opening from 58 px.
+        private const float FrameInset = 58f;
+        private const float FrameBorderOut = 40f;
+        private const float FrameCorner = 120f;
+        private const float FrameBandTop = 38f;    // the top border band, ink edges included (cut for the cone lines)
+        private const float FrameBandBottom = 61f;
+        private const float DotInk = 3f;
+        private static readonly Color FrameNavy = new Color32(0x1E, 0x22, 0x50, 0xFF);
+
         private const int LightPatchCount = 2;
         private const string GlowPrefix = "SpotGlow ";
         private static readonly int FillId = Shader.PropertyToID("_Fill");
@@ -137,6 +160,21 @@ namespace CongQuaExpress.UI
         private float _targetAlpha;
         private float _detailTarget;
         private float _detailAspect = 1f;
+        private float _frameScale = 1f;
+        private string _detailSpot;
+
+        // Detail card (panel mode): built once under the detail group.
+        private RectTransform _card;
+        private ConeFill _coneFill;
+        private readonly RawImage[] _coneLines = new RawImage[2];
+        private RawImage _cardPicture;
+        private readonly RawImage[] _cardFrame = new RawImage[8];
+        private RawImage _cardCornerFix;
+        private RawImage _coneDot;
+        private Texture2D _dotTexture;
+        private bool _cardPlaced;
+        private Vector2 _cardCenter;
+        private float _cardSize;
 
         public bool IsShowing => _visual != null;
 
@@ -249,7 +287,10 @@ namespace CongQuaExpress.UI
         /// <summary>The strength the spot's glow is fading to (0 when it has none), for tests.</summary>
         public float GetSpotGlowTarget(string spotId) => spotId != null && _glows.TryGetValue(spotId, out SpotGlow glow) ? glow.Target : 0f;
 
-        /// <summary>Fades in the spot's detail loop full screen; false when the spot has no detail video.</summary>
+        /// <summary>
+        /// Fades in the spot's detail loop; false when the spot has no detail video. Full screen, or in the portrait panel mode (user
+        /// 2026-12-11) as one comic-framed card in the free space right of the panel, level with the spot, tied to it by a cone.
+        /// </summary>
         public bool ShowDetail(string spotId)
         {
             VideoClip clip = _visual != null ? _visual.GetDetail(spotId) : null;
@@ -260,11 +301,41 @@ namespace CongQuaExpress.UI
 
             StopDetail();
             _detailAspect = clip.height > 0 ? (float)clip.width / clip.height : 1f;
+            _detailSpot = spotId;
             _detailGroup.gameObject.SetActive(true);
             SetAlpha(_detailGroup, 0f);
             _detailWanted = true;
-            _detailTexture = Play(_detailPlayer, clip, _detail, () => _detailTarget = _detailWanted ? 1f : 0f);
+            RawImage target = _detail;
+            bool card = _panelMode && EnsureDetailCard();
+            _detail.enabled = !card;
+            Transform dim = _detailGroup.transform.Find("Dim"); // the full-screen darkening belongs to the old full-screen detail only
+            if (dim != null)
+            {
+                dim.gameObject.SetActive(!card);
+            }
+
+            if (_card != null)
+            {
+                _card.gameObject.SetActive(card);
+            }
+
+            if (card)
+            {
+                target = _cardPicture;
+                _cardPlaced = false;
+                // Square card: show the middle square of the clip.
+                _cardPicture.uvRect = _detailAspect >= 1f
+                    ? new Rect((1f - 1f / _detailAspect) * 0.5f, 0f, 1f / _detailAspect, 1f)
+                    : new Rect(0f, (1f - _detailAspect) * 0.5f, 1f, _detailAspect);
+            }
+
+            _detailTexture = Play(_detailPlayer, clip, target, () => _detailTarget = _detailWanted ? 1f : 0f);
             Layout();
+            if (card)
+            {
+                UpdateDetailCard();
+            }
+
             return true;
         }
 
@@ -326,6 +397,7 @@ namespace CongQuaExpress.UI
             DestroyObject(_softBand);
             DestroyObject(_blurPlain);
             DestroyObject(_blurKeyed);
+            DestroyObject(_dotTexture);
         }
 
         private void Update()
@@ -366,6 +438,11 @@ namespace CongQuaExpress.UI
             if (_detail != null)
             {
                 _detail.rectTransform.anchoredPosition = sway * 0.5f;
+            }
+
+            if (_panelMode && _card != null && _card.gameObject.activeInHierarchy)
+            {
+                UpdateDetailCard();
             }
 
             ScrollOutside(dt);
@@ -680,6 +757,7 @@ namespace CongQuaExpress.UI
                 _storyRoot.localScale = new Vector3(scale, scale, 1f);
             }
 
+            _frameScale = _framePanelHeight > 0f ? panelHeight / _framePanelHeight : 1f;
             if (_frameImage != null && _frame != null && _framePanelHeight > 0f)
             {
                 float scale = panelHeight / _framePanelHeight;
@@ -890,6 +968,254 @@ namespace CongQuaExpress.UI
                     _poleShadow.gameObject.SetActive(false);
                     _nextPole = Random.Range(_poleInterval.x, Mathf.Max(_poleInterval.x, _poleInterval.y));
                 }
+            }
+        }
+
+        // ---------------------------------------------------------------- detail card (panel mode)
+
+        /// <summary>
+        /// Builds the close-up card once under the detail group, back to front: the cone's faint fill, its two lines (strips of the comic
+        /// frame's own border), the picture, the frame (the panel's comic frame cut into 8 pieces, never stretched), the dot on the spot.
+        /// </summary>
+        private bool EnsureDetailCard()
+        {
+            if (_frame == null || _detailGroup == null)
+            {
+                return false; // no frame art: the old full-screen detail
+            }
+
+            if (_card != null)
+            {
+                return true;
+            }
+
+            _card = NewRect("DetailCard", _detailGroup.transform);
+            _card.anchorMin = _card.anchorMax = _card.pivot = new Vector2(0.5f, 0.5f);
+            _card.sizeDelta = Vector2.zero;
+            _card.anchoredPosition = Vector2.zero;
+
+            RectTransform fillRect = NewRect("ConeFill", _card);
+            fillRect.anchorMin = fillRect.anchorMax = fillRect.pivot = new Vector2(0.5f, 0.5f);
+            fillRect.sizeDelta = Vector2.zero;
+            _coneFill = fillRect.gameObject.AddComponent<ConeFill>();
+            _coneFill.color = _coneFillColor;
+            _coneFill.raycastTarget = false;
+
+            for (int i = 0; i < _coneLines.Length; i++)
+            {
+                _coneLines[i] = NewImage("ConeLine " + i, _card, _frame);
+                RectTransform line = _coneLines[i].rectTransform;
+                line.anchorMin = line.anchorMax = new Vector2(0.5f, 0.5f);
+                line.pivot = new Vector2(0f, 0.5f);
+            }
+
+            _cardPicture = NewImage("Picture", _card, null);
+            Center(_cardPicture.rectTransform);
+            for (int i = 0; i < _cardFrame.Length; i++)
+            {
+                _cardFrame[i] = NewImage("Frame " + i, _card, _frame);
+                Center(_cardFrame[i].rectTransform);
+            }
+
+            // The frame texture has a stray cream pixel on its top-left vertex, right where the upper line meets it: ink it.
+            _cardCornerFix = NewImage("FrameCornerFix", _card, null);
+            _cardCornerFix.color = FrameNavy;
+            Center(_cardCornerFix.rectTransform);
+
+            _dotTexture = MakeDotTexture(64, _coneDotRadius / (_coneDotRadius + DotInk));
+            _coneDot = NewImage("ConeDot", _card, _dotTexture);
+            Center(_coneDot.rectTransform);
+            _card.gameObject.SetActive(false);
+            return true;
+        }
+
+        /// <summary>
+        /// Places the card the first time (right column, centred level with the spot, kept clear of the result line and the screen edges),
+        /// then every frame redraws the cone from the spot (which sways with the picture) to the card's two left corners.
+        /// </summary>
+        private void UpdateDetailCard()
+        {
+            if (_card == null || _visual == null || _video == null || _panelMask == null || _detailSpot == null ||
+                !(_detailGroup.transform is RectTransform root))
+            {
+                return;
+            }
+
+            float s = _frameScale;
+            Vector2 half = root.rect.size * 0.5f;
+            Vector2 spot = SpotInCard(_detailSpot);
+            if (!_cardPlaced)
+            {
+                var corners = new Vector3[4];
+                _panelMask.GetWorldCorners(corners);
+                float panelRight = _card.InverseTransformPoint(corners[2]).x + (FrameInset - FrameBorderOut) * s;
+                float columnLeft = panelRight;
+                float columnRight = half.x;
+                _cardSize = Mathf.Min(_detailCardSize * s, columnRight - columnLeft - 2f * _detailEdgeMargin);
+                _cardSize = Mathf.Max(_cardSize, 2f * (FrameCorner - FrameInset) * s + 4f);
+                float top = half.y - _detailTopMargin - _cardSize * 0.5f;
+                float bottom = -half.y + _detailEdgeMargin + _cardSize * 0.5f;
+                float y = bottom <= top ? Mathf.Clamp(spot.y, bottom, top) : (top + bottom) * 0.5f;
+                _cardCenter = new Vector2((columnLeft + columnRight) * 0.5f, y);
+                LayoutCardFrame(s);
+                _cardPlaced = true;
+            }
+
+            float visHalf = _cardSize * 0.5f;
+            var topLeft = new Vector2(_cardCenter.x - visHalf, _cardCenter.y + visHalf);
+            var bottomLeft = new Vector2(_cardCenter.x - visHalf, _cardCenter.y - visHalf);
+            _coneFill.SetPoints(spot, topLeft, bottomLeft);
+
+            float lineWidth = _coneLineWidth * s;
+            float dotOut = (_coneDotRadius + DotInk) * s;
+            PlaceConeLine(_coneLines[0], spot, topLeft, lineWidth, dotOut, s);
+            PlaceConeLine(_coneLines[1], spot, bottomLeft, lineWidth, dotOut, s);
+            _coneDot.rectTransform.anchoredPosition = spot;
+            _coneDot.rectTransform.sizeDelta = Vector2.one * dotOut * 2f;
+        }
+
+        /// <summary>
+        /// One cone line: shifted into the cone by half its width so its OUTER ink edge runs from the dot's rim straight to the frame's
+        /// vertex (and carries on as the frame's outer edge); its end slips under the frame. The two lines leave the dot on opposite sides.
+        /// </summary>
+        private void PlaceConeLine(RawImage line, Vector2 spot, Vector2 vertex, float width, float dotOut, float s)
+        {
+            Vector2 u = (vertex - spot).normalized;
+            var n = new Vector2(-u.y, u.x);
+            if ((_cardCenter.y - vertex.y) * n.y < 0f)
+            {
+                n = -n; // into the cone
+            }
+
+            Vector2 start = spot - n * (dotOut - width * 0.5f);
+            Vector2 end = vertex + n * (width * 0.5f - s);
+            Vector2 d = end - start;
+            float length = d.magnitude;
+            RectTransform rect = line.rectTransform;
+            rect.anchoredPosition = start;
+            rect.sizeDelta = new Vector2(length, width);
+            rect.localEulerAngles = new Vector3(0f, 0f, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg);
+
+            // A piece of the frame's top border band, from the middle of the edge, as long as the line (in texture pixels).
+            float fw = _frame.width;
+            float fh = _frame.height;
+            float pixels = Mathf.Min(length / Mathf.Max(0.01f, s), fw - 2f * FrameCorner);
+            line.uvRect = new Rect((fw - pixels) * 0.5f / fw, 1f - FrameBandBottom / fh, pixels / fw, (FrameBandBottom - FrameBandTop) / fh);
+        }
+
+        /// <summary>The picture and the 8 frame pieces: corners kept, edges cut from the middle of the frame's sides at the needed length.</summary>
+        private void LayoutCardFrame(float s)
+        {
+            float ring = (FrameInset - FrameBorderOut) * s;
+            float open = _cardSize - 2f * ring;
+            _cardPicture.rectTransform.anchoredPosition = _cardCenter;
+            _cardPicture.rectTransform.sizeDelta = new Vector2(open, open);
+
+            float fw = _frame.width;
+            float fh = _frame.height;
+            float full = open / s + 2f * FrameInset; // frame size in texture pixels
+            float c = FrameCorner;
+            float mid = Mathf.Max(0f, full - 2f * c);
+            Vector2 topLeft = _cardCenter + new Vector2(-full, full) * 0.5f * s;
+            SetFramePiece(0, 0f, 0f, c, c, 0f, 0f, topLeft, s, fw, fh);
+            SetFramePiece(1, fw - c, 0f, c, c, full - c, 0f, topLeft, s, fw, fh);
+            SetFramePiece(2, 0f, fh - c, c, c, 0f, full - c, topLeft, s, fw, fh);
+            SetFramePiece(3, fw - c, fh - c, c, c, full - c, full - c, topLeft, s, fw, fh);
+            SetFramePiece(4, (fw - mid) * 0.5f, 0f, mid, c, c, 0f, topLeft, s, fw, fh);
+            SetFramePiece(5, (fw - mid) * 0.5f, fh - c, mid, c, c, full - c, topLeft, s, fw, fh);
+            SetFramePiece(6, 0f, (fh - mid) * 0.5f, c, mid, 0f, c, topLeft, s, fw, fh);
+            SetFramePiece(7, fw - c, (fh - mid) * 0.5f, c, mid, full - c, c, topLeft, s, fw, fh);
+
+            // Ink over the stray pixel: texture pixels 40..42 of the top-left corner (inside the visible border only).
+            RectTransform fix = _cardCornerFix.rectTransform;
+            fix.sizeDelta = Vector2.one * 2f * s;
+            fix.anchoredPosition = topLeft + new Vector2(FrameBorderOut + 1f, -(FrameBorderOut + 1f)) * s;
+        }
+
+        /// <summary>One frame piece: source and destination in texture pixels from the top-left corner.</summary>
+        private void SetFramePiece(int index, float srcX, float srcY, float w, float h, float dstX, float dstY, Vector2 topLeft, float s,
+            float fw, float fh)
+        {
+            RawImage piece = _cardFrame[index];
+            piece.uvRect = new Rect(srcX / fw, 1f - (srcY + h) / fh, w / fw, h / fh);
+            RectTransform rect = piece.rectTransform;
+            rect.sizeDelta = new Vector2(w, h) * s;
+            rect.anchoredPosition = topLeft + new Vector2(dstX + w * 0.5f, -(dstY + h * 0.5f)) * s;
+        }
+
+        /// <summary>Centre of the spot (its hover rectangle) in the card's space; it moves with the picture's sway.</summary>
+        private Vector2 SpotInCard(string spotId)
+        {
+            Rect r = _video.rectTransform.rect;
+            Vector2 c = _visual.TryGetSpotRect(spotId, out Rect spot) ? spot.center : new Vector2(0.5f, 0.5f);
+            var local = new Vector3(Mathf.Lerp(r.xMin, r.xMax, c.x), Mathf.Lerp(r.yMin, r.yMax, c.y), 0f);
+            return _card.InverseTransformPoint(_video.rectTransform.TransformPoint(local));
+        }
+
+        private static void Center(RectTransform rect)
+        {
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
+        }
+
+        /// <summary>The cone's start: a cream dot with a navy ink ring (core = <paramref name="core"/> of the radius), soft edges.</summary>
+        private static Texture2D MakeDotTexture(int size, float core)
+        {
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
+            {
+                name = "InvestigateConeDot",
+                wrapMode = TextureWrapMode.Clamp,
+                filterMode = FilterMode.Bilinear,
+            };
+            Color32 cream = new Color32(0xFF, 0xF1, 0xE6, 0xFF);
+            Color32 navy = FrameNavy;
+            var pixels = new Color32[size * size];
+            float radius = size * 0.5f;
+            float aa = 1.2f;
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(radius, radius));
+                    float alpha = Mathf.Clamp01((radius - d) / aa);
+                    float inner = Mathf.Clamp01((radius * core - d) / aa);
+                    Color32 color = Color32.Lerp(navy, cream, inner);
+                    color.a = (byte)Mathf.RoundToInt(alpha * 255f);
+                    pixels[y * size + x] = color;
+                }
+            }
+
+            texture.SetPixels32(pixels);
+            texture.Apply(false, true);
+            return texture;
+        }
+
+        /// <summary>The faint triangle between the cone lines (spot → the card's two left corners).</summary>
+        private sealed class ConeFill : MaskableGraphic
+        {
+            private Vector2 _a;
+            private Vector2 _b;
+            private Vector2 _c;
+
+            public void SetPoints(Vector2 a, Vector2 b, Vector2 c)
+            {
+                if (a == _a && b == _b && c == _c)
+                {
+                    return;
+                }
+
+                _a = a;
+                _b = b;
+                _c = c;
+                SetVerticesDirty();
+            }
+
+            protected override void OnPopulateMesh(VertexHelper vh)
+            {
+                vh.Clear();
+                vh.AddVert(_a, color, Vector4.zero);
+                vh.AddVert(_b, color, Vector4.zero);
+                vh.AddVert(_c, color, Vector4.zero);
+                vh.AddTriangle(0, 1, 2);
             }
         }
 
@@ -1139,6 +1465,13 @@ namespace CongQuaExpress.UI
             {
                 _detail.texture = null;
             }
+
+            if (_cardPicture != null)
+            {
+                _cardPicture.texture = null;
+            }
+
+            _detailSpot = null;
 
             if (_detailGroup != null)
             {
