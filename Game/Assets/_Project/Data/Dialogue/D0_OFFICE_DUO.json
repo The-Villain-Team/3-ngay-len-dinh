@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D0_OFFICE_DUO",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Ông chú ngủ gục sang bên, chị đồng nghiệp bên cạnh mặt lạnh tanh vẫn bấm điện thoại)"
+    }
+  ]
+}

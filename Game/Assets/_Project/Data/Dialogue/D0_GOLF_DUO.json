@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D0_GOLF_DUO",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Hai anh vừa đánh golf về, một anh khoe điểm trên điện thoại, anh kia đeo vàng đầy người còn vung gậy tưởng tượng)"
+    }
+  ]
+}

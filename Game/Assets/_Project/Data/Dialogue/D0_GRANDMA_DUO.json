@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D0_GRANDMA_DUO",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Bà cho cháu uống nước, thằng bé ngái ngủ mà vẫn ngoan ngoãn uống)"
+    }
+  ]
+}
