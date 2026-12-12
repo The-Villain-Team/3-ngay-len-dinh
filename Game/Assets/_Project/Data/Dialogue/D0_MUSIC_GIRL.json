@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D0_MUSIC_GIRL",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Nhạc chắc hay lắm, nhìn cô ấy phiêu ghê)"
+    }
+  ]
+}

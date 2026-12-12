@@ -42,7 +42,7 @@
 | **DL-580 (new, 2026-12-12, branch `feature/seat-request-pause`):** 20 s of free time (seated or standing) after every seat request before the next requester; costly talk choices and the stand → sit prompt move the train at once | Done; EditMode 694/695 (`TrainAmbienceTests` shake, unrelated); PlayMode 9/9. **Not yet played by the user** |
 | **DL-574 (new, 2026-12-11):** Anh Hưng / Chú Trần sit on day 2 (stand at their seat, no sit art); clock game = hands only, linkage 0.45 · 1.6× (same direction), 40 s, tolerance ±1 min / ±8° | Done; `ClockRepairTests` 26/26 (old "Để em thử" failure fixed); EditMode 689/690 (old `TrainAmbienceTests.Shake_…`); Play Mode checked by script (hands screen, 40 s, no pips). **Not yet played by the user**; ratios / seats PROPOSED (ST-19 items 10 – 11) |
 | **DL-519:** Day End = final station, station time only (no Timer) | Built by DL-534 |
-| **DL-583 (new, 2026-12-12, branch `feature/photo-merit-khanh-proposal`):** Khánh's proposal scene (black screen → girlfriend's place, player stops at the edge, Khánh proposes, greybox kneel); meeting station → Đại học Quốc gia; photo game: 1 sharp shot = +1 Merit once | Done; EditMode 707/708 (1 old `TrainAmbienceTests` failure); Play Mode checked by script + screenshots. **Not yet played by the user**; values PROPOSED (ST-29) |
+| **DL-592 (new, 2026-12-12, branch `feature/photo-merit-khanh-proposal`):** Khánh's proposal scene (black screen → girlfriend's place, player stops at the edge, Khánh proposes, greybox kneel); meeting station → Đại học Quốc gia; photo game: 1 sharp shot = +1 Merit once | Done; EditMode 707/708 (1 old `TrainAmbienceTests` failure); Play Mode checked by script + screenshots. **Not yet played by the user**; values PROPOSED (ST-30) |
 | Timer (dropped by DL-519), Day End, An Phú events, endings (P1-36 – P1-41), Main-scene integration (P1-45) | Not implemented |
 
 **Frontend:** ChatGPT draws, Claude prompts / evaluates / implements (DL-539 – DL-544; investigate graphic B: character DL-543, background DL-544); see `Documentation/Design/FRONTEND_GUIDE.md`.
@@ -59,6 +59,12 @@ New Quỳnh Anh / strap poses: template proposal waiting for the user (`train_v2
 thought), shape-following hover outline, "Ngày N" screen, UI fades. Play Mode checked by script; **not yet played by the user**, not committed.
 EditMode 595 pass, 1 fail not from this work (`ClockRepairTests.Flow_…` expects the old Anh Hưng choice "Để em thử"); PlayMode 7 pass / 1 flaky in the full run (passes alone) / 2 skipped.
 **Next FE step:** technical tests for the walk (EditMode + PlayMode, also whether 2D shadows follow animated frames), then the user commits.
+**Investigate graphic B (DL-575 – DL-579, DL-583, branch `investigate/char`):**
+- Báo's portrait panel and spot glow are approved as the reference for every NPC (DL-577).
+- Side UI and the mascot guide (DL-579), the detail card with its cone, the clue list and the see-through UI (DL-583) are
+  implemented but **not compiled or tested** (the user skipped the tests).
+- Next: compile, run `FocusViewTests` + `BaoEventFlowTests`, then a Play Mode look (ST-29).
+- Rules for other NPCs: `.claude/skills/fe-world-art/INVESTIGATE_PANEL_PIPELINE.md` §0.
 
 ## Latest test results (2026-12-05, DL-529)
 
@@ -67,6 +73,7 @@ EditMode 595 pass, 1 fail not from this work (`ClockRepairTests.Flow_…` expect
 
 ## Needs the user's decision (see OPEN_QUESTIONS)
 
+- **ST-29 / DL-579, DL-583 (new):** Investigate detail card size and margins, cone line, clue gap, opacity 70 / 50 %.
 - **ST-27 / DL-569 (new):** skip-day prompt texts, button look, day 1 boarding only after the worker.
 - **ST-26 / DL-566:** W press vs hold, S without prompt, controls line position / opacity / every day, plain sit prompt.
 - **ST-25 / DL-560 (new):** music file to download, volumes, sway strength.

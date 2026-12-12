@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D0_LIPSTICK_LADY",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Nét đẹp trưởng thành)"
+    }
+  ]
+}
