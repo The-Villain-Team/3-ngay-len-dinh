@@ -36,6 +36,14 @@ namespace CongQuaExpress.Systems
         public static string Title(int day) => "Ngày " + day;
 
         /// <summary>Small text under the title (PROPOSED wording).</summary>
-        public static string Subtitle(int day) => day == SecretDay ? "Một ngày không có trong lịch trình" : "Tuyến Metro số 1 · Thảo Điền → Suối Tiên";
+        public static string Subtitle(int day) => Subtitle(day, false);
+
+        /// <summary>
+        /// Small text under the title; <paramref name="bonusStart"/>: the day starts one station earlier, at
+        /// <see cref="TrainJourney.BonusStartStation"/> (Anh Hưng's reward on day 3, DAY2_PLAN §3.4).
+        /// </summary>
+        public static string Subtitle(int day, bool bonusStart) =>
+            day == SecretDay ? "Một ngày không có trong lịch trình"
+            : "Tuyến Metro số 1 · " + (bonusStart ? TrainJourney.BonusStartStation : "Thảo Điền") + " → Suối Tiên";
     }
 }

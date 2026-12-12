@@ -29,7 +29,7 @@ namespace CongQuaExpress.Tests.EditMode
         private static readonly string[] Day2Dialogues =
         {
             "D2_HANH_INTRO", "D2_HANH_REQUEST", "D2_CO_HANH", "D2_NGUYEN_INTRO", "D2_NGUYEN_REQUEST", "D2_NGUYEN",
-            "D2_CHU_BAY_INTRO", "D2_CHU_BAY_REQUEST", "D2_CHU_BAY", "D2_LAN_INTRO", "D2_LAN_REQUEST", "D2_CO_LAN",
+            "D2_LAN_INTRO", "D2_LAN_REQUEST", "D2_CO_LAN",
             "D2_KHANG", "D2_MILK_TEA_GIRL", "D2_CHU_TRAN", "D2_ANH_HUNG", "D2_ANH_HUNG_WIN", "D2_ANH_HUNG_GIVEUP",
         };
 
@@ -225,7 +225,7 @@ namespace CongQuaExpress.Tests.EditMode
         }
 
         [Test]
-        public void Refusals_ChainTheRequests_AtLaterStations_ChuBayHelp_ThenCoLan()
+        public void Refusals_ChainTheRequests_AtLaterStations_HanhNguyenThenCoLan()
         {
             // Cô Hạnh: refused (−1; DL-581: no station jump at once).
             ArriveAtFirstStation();
@@ -251,7 +251,7 @@ namespace CongQuaExpress.Tests.EditMode
             // Nguyên: refused, no Merit change.
             NextStation();
             ReachChoices();
-            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Được", "Không", "Quyên góp gì?" }));
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Được", "Không", "Quyên góp gì?", "Investigate" }));
             Choose("Không");
             Advance();
             Advance();
@@ -259,24 +259,7 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(_story.Get(StoryFlags.NguyenRefused), Is.True);
             Assert.That(_merit.DailyMerit, Is.EqualTo(-1));
 
-            // Chú Bảy: declines the seat, the player helps with the water jug.
-            NextStation();
-            ReachChoices();
-            Choose("Mời chú ngồi");
-            Advance();
-            Advance();
-            Assert.That(_seats.TryGetPlayerSeat(out _), Is.True, "he never takes the seat");
-            int beforeHelp = _journey.CurrentStationIndex;
-            Choose("Để con xách giúp chú");
-            Advance();
-            Advance();
-            FinishLeaving();
-            Assert.That(_flows[2].Outcome, Is.EqualTo("left"));
-            Assert.That(_story.Get(StoryFlags.ChuBayHelped), Is.True);
-            Assert.That(_merit.DailyMerit, Is.EqualTo(1));
-            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(beforeHelp + 1), "helping takes one station");
-
-            // Cô Lan comes last.
+            // Cô Lan comes last, right after Nguyên (Chú Bảy removed, DL-603).
             NextStation();
             ReachChoices();
             Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Được", "Không", "Trái cây?" }));
@@ -319,34 +302,377 @@ namespace CongQuaExpress.Tests.EditMode
         }
 
         [Test]
-        public void Khang_ExposingChoice_NeedsTheBadgeSpot_AndChuongsLcKnowledge()
+        public void Khang_Argument_OpensOnlyAfterTheMilkTeaTalk_AndTheRightAnswerIsNotAlwaysFirst()
         {
             _player.FinishStandUp();
             StartKhang(); // the argument
             StartKhang();
-            Assert.That(_view.Choices.Last(), Has.None.Contains("LC"));
+            Assert.That(_view.Choices.Last(), Has.None.EqualTo("Có gì đó sai sai..."), "nothing to argue about yet");
             AskAboutTheMilkTea();
-            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Thôi, em không xen vào.", "Investigate" }));
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Có gì đó sai sai...", "Thôi, em không xen vào.", "Investigate" }));
             _runner.Abort();
 
-            _story.Set(StoryFlags.ChuongLcKnowledge, true);
             StartKhang();
-            Assert.That(_view.Choices.Last(), Has.None.Contains("LC"), "Chương's clue alone is not enough");
-            AskAboutTheMilkTea();
-            Assert.That(_view.Choices.Last(), Has.None.Contains("LC"));
-            _runner.Abort();
+            Assert.That(_view.Choices.Last(), Has.Some.EqualTo("Có gì đó sai sai..."), "once heard, the argument is also in his menu");
+            StartArgument();
+            Assert.That(_view.Lines.Last(), Is.EqualTo(("Khang", "Sai cái gì? Luật là không được đem đồ ăn lên tàu.")));
+            Assert.That(_view.Choices.Last(),
+                Is.EqualTo(new[] { "Trà sữa là đồ uống mà...", "Nội quy chỉ cấm ăn uống thôi mà...", "Anh tha cho cô ấy đi..." }));
+        }
 
+        [TestCase("Trà sữa là đồ uống mà...", "Cậu đang cãi cùn đấy à? Tôi không nói với cậu nữa.")]
+        [TestCase("Anh tha cho cô ấy đi...", "Luật là luật. Cậu đừng xen vào nữa.")]
+        public void Khang_WrongFirstAnswer_EndsTheArgument_LocksHimForTheDay_AndHoaMaiPays(string answer, string khangLine)
+        {
+            _player.FinishStandUp();
+            StartKhang();
+            StartKhang();
+            AskAboutTheMilkTea();
+            StartArgument();
+            Choose(answer);
+            Advance();
+            Assert.That(_view.Lines.Last(), Is.EqualTo(("Khang", khangLine)));
+            Advance();
+            Assert.That(_view.Lines.Last().Speaker, Is.EqualTo("Hoa Mai"));
+            Advance();
+            Assert.That(_runner.IsRunning, Is.False);
+            Assert.That(_story.Get(StoryFlags.KhangArgueLost), Is.True);
+            Assert.That(_merit.DailyMerit, Is.EqualTo(0));
+
+            StartKhang();
+            Assert.That(_view.Lines.Last(), Is.EqualTo(("Khang", "Lại là cậu à? Tôi không rảnh nói chuyện với cậu.")));
+            Advance();
+            Assert.That(_runner.IsRunning, Is.False, "no menu, no second try today");
+
+            StartHoaMai();
+            Assert.That(_view.Lines.Last(), Is.EqualTo(("NVC (nghĩ)", "(Cô ấy đã nộp phạt, mắt vẫn còn đỏ hoe.)")));
+        }
+
+        [Test]
+        public void Khang_TooMuchMoney_IsArguingForNothing_AndLosesToo()
+        {
+            _player.FinishStandUp();
+            StartKhang();
+            StartKhang();
+            AskAboutTheMilkTea();
+            StartArgument();
+            WinFirstRound();
+            Assert.That(_view.Choices.Last(),
+                Is.EqualTo(new[] { "Phạt vậy nhiều tiền quá...", "Để em trả giúp cô ấy...", "Phạt thì phải có biên lai chứ..." }));
+            Choose("Phạt vậy nhiều tiền quá...");
+            Advance();
+            Assert.That(_view.Lines.Last(), Is.EqualTo(("Khang", "Nhiều hay ít là chuyện của tôi, cậu đừng cãi cùn nữa.")));
+            Advance();
+            Advance();
+            Assert.That(_story.Get(StoryFlags.KhangArgueLost), Is.True);
+            Assert.That(_merit.DailyMerit, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void Khang_PayingForHer_Loses_HeTakesTheMoneyAndLeaves()
+        {
+            _player.FinishStandUp();
+            StartKhang();
+            StartKhang();
+            AskAboutTheMilkTea();
+            StartArgument();
+            WinFirstRound();
+            Choose("Để em trả giúp cô ấy...");
+            Advance();
+            Advance();
+            Advance();
+            Assert.That(_runner.IsRunning, Is.False);
+            Assert.That(_story.Get(StoryFlags.KhangArgueLost), Is.True);
+            Assert.That(_story.Get(StoryFlags.KhangPaidByPlayer), Is.True);
+            Assert.That(_merit.DailyMerit, Is.EqualTo(0));
+            StartHoaMai();
+            Assert.That(_view.Lines.Last(), Is.EqualTo(("Hoa Mai", "Cảm ơn anh đã trả giúp em... Mà sao anh ta đi vội thế nhỉ?")));
+        }
+
+        [Test]
+        public void Khang_TwoRightAnswers_WithoutTheLcClue_HeBacksOff_PlusOne()
+        {
+            _story.Set(StoryFlags.KhangBadgeFound, true); // the badge alone is not the LC clue
+            _player.FinishStandUp();
+            StartKhang();
+            StartKhang();
+            AskAboutTheMilkTea();
+            StartArgument();
+            WinFirstRound();
+            Choose("Phạt thì phải có biên lai chứ...");
+            Advance();
+            Advance();
+            Assert.That(_view.Lines.Last(), Is.EqualTo(("Khang", "Hừ... thôi được rồi, lần này tôi bỏ qua. Cô cất ly trà sữa đi.")));
+            Advance();
+            Advance();
+            Assert.That(_runner.IsRunning, Is.False);
+            Assert.That(_story.Get(StoryFlags.KhangBackedOff), Is.True);
+            Assert.That(_story.Get(StoryFlags.KhangExposed), Is.False, "he stays on the train");
+            Assert.That(_merit.DailyMerit, Is.EqualTo(1));
+
+            StartHoaMai();
+            Assert.That(_view.Lines.Last().Speaker, Is.EqualTo("Hoa Mai"), "she thanks the player");
+            _runner.Abort();
+            StartKhang();
+            Assert.That(_view.Lines.Last(), Is.EqualTo(("NVC (nghĩ)", "(Anh ta tránh ánh mắt mình.)")));
+        }
+
+        [Test]
+        public void Khang_ThreeRightAnswers_WithTheBadgeAndChuongsLcKnowledge_ExposeHim_PlusTwo()
+        {
             _story.Set(StoryFlags.KhangBadgeFound, true);
+            _story.Set(StoryFlags.ChuongLcKnowledge, true);
+            _player.FinishStandUp();
             StartKhang();
-            Assert.That(_view.Choices.Last(), Has.Some.EqualTo("Mã nhân viên ở đây phải là LC chứ?"), "after the badge spot it is in the menu");
+            StartKhang();
             AskAboutTheMilkTea();
-            Choose("Mã nhân viên ở đây phải là LC chứ?");
+            StartArgument();
+            WinFirstRound();
+            Choose("Phạt thì phải có biên lai chứ...");
             Advance();
             Advance();
-            Advance();
-            Advance();
+            Assert.That(_view.Lines.Last(), Is.EqualTo(("Khang", "Cậu là ai mà hỏi lắm thế? Tôi là nhân viên ở đây!")));
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Mã nhân viên ở đây là LC mà...", "Dạ, em xin lỗi anh..." }));
+            Choose("Mã nhân viên ở đây là LC mà...");
+            for (int i = 0; i < 4; i++)
+            {
+                Advance();
+            }
+
+            Assert.That(_runner.IsRunning, Is.False);
             Assert.That(_story.Get(StoryFlags.KhangExposed), Is.True);
+            Assert.That(_story.Get(StoryFlags.KhangBackedOff), Is.False);
             Assert.That(_merit.DailyMerit, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void Khang_SorryInTheLastRound_StillLoses()
+        {
+            _story.Set(StoryFlags.KhangBadgeFound, true);
+            _story.Set(StoryFlags.ChuongLcKnowledge, true);
+            _player.FinishStandUp();
+            StartKhang();
+            StartKhang();
+            AskAboutTheMilkTea();
+            StartArgument();
+            WinFirstRound();
+            Choose("Phạt thì phải có biên lai chứ...");
+            Advance();
+            Advance();
+            Choose("Dạ, em xin lỗi anh...");
+            Advance();
+            Assert.That(_view.Lines.Last(), Is.EqualTo(("Khang", "Biết điều vậy là tốt.")));
+            Advance();
+            Advance();
+            Assert.That(_story.Get(StoryFlags.KhangArgueLost), Is.True);
+            Assert.That(_story.Get(StoryFlags.KhangExposed), Is.False);
+            Assert.That(_merit.DailyMerit, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void AfterInvestigate_TheTalkGoesOnFromTheChoicesWhereItWasPicked_NotFromTheStart()
+        {
+            _player.FinishStandUp();
+            StartKhang();
+            StartKhang();
+            AskAboutTheMilkTea();
+            string thought = _view.Lines.Last().Text;
+            Choose("Investigate"); // no Investigate in this fixture: the command only logs
+            Assert.That(_runner.IsRunning, Is.False);
+
+            StartKhang(); // the re-open after Investigate
+            Assert.That(_view.Lines.Last(), Is.EqualTo(("NVC (nghĩ)", thought)));
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Có gì đó sai sai...", "Thôi, em không xen vào.", "Investigate" }));
+            _runner.Abort();
+
+            StartKhang();
+            Assert.That(_view.Choices.Last(), Has.Some.EqualTo("Hỏi chuyện..."), "used once: a later click opens the menu as usual");
+            _runner.Abort();
+
+            Choose_InvestigateThenStartAnother();
+        }
+
+        private void Choose_InvestigateThenStartAnother()
+        {
+            StartKhang();
+            Choose("Investigate");
+            StartHoaMai();
+            _runner.Abort();
+            StartKhang();
+            Assert.That(_view.Choices.Last(), Has.Some.EqualTo("Hỏi chuyện..."), "another dialogue in between forgets the resume point");
+        }
+
+        [TestCase("Trà sữa là đồ uống mà...")]
+        [TestCase("Nội quy chỉ cấm ăn uống thôi mà...")]
+        public void Khang_AfterTheArgument_WalksAway_AndHoaMaiSitsOnTheFreeSeat(string firstAnswer)
+        {
+            _player.FinishStandUp();
+            _mover.Register(KhangScamFlow.Khang, new Vector2(44f, 0f), true);
+            _mover.Register(KhangScamFlow.HoaMai, new Vector2(45f, 0f), true);
+            var flow = new KhangScamFlow(_director, _mover, _ => 60f, null, seats: _seats);
+            try
+            {
+                StartKhang();
+                StartKhang();
+                AskAboutTheMilkTea();
+                StartArgument();
+                Choose(firstAnswer);
+                if (firstAnswer.StartsWith("Nội quy"))
+                {
+                    Advance();
+                    Advance();
+                    Choose("Phạt thì phải có biên lai chứ..."); // no LC clue: he backs off
+                }
+
+                for (int i = 0; i < 6 && _runner.IsRunning; i++)
+                {
+                    Advance();
+                }
+
+                Assert.That(_runner.IsRunning, Is.False);
+                _director.Tick();
+                Assert.That(flow.HoaMaiSeat, Is.EqualTo(OtherCarSeat));
+                Assert.That(_seats.GetOccupant(OtherCarSeat), Is.EqualTo(SeatOccupant.ForNpc(KhangScamFlow.HoaMai)));
+                for (int i = 0; i < 200 && (_mover.IsMoving(KhangScamFlow.Khang) || _mover.IsMoving(KhangScamFlow.HoaMai)); i++)
+                {
+                    _mover.Tick(0.1f);
+                }
+
+                Assert.That(flow.HasFled, Is.True, "he leaves whatever the outcome");
+                Assert.That(_mover.TryGetPosition(KhangScamFlow.HoaMai, out Vector2 at), Is.True);
+                Assert.That(at.x, Is.EqualTo(40f).Within(0.05f), "she walked to the seat");
+            }
+            finally
+            {
+                flow.Dispose();
+            }
+        }
+
+        [Test]
+        public void AnhHung_EveryTryCostsOneStation_AndAfterTheFirstHeOffersARetry()
+        {
+            _player.FinishStandUp();
+            int start = _journey.CurrentStationIndex;
+            StartHung();
+            Choose("Anh đang làm gì vậy");
+            Advance();
+            Advance();
+            Choose("Đồng ý");
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(start + 1), "the first try costs 1 station, like Quỳnh Anh's photos");
+            Assert.That(_story.Get(StoryFlags.HungClockTried), Is.True);
+            _runner.Abort();
+
+            StartHung();
+            Assert.That(_view.Lines.Last(), Is.EqualTo(("Anh Hưng", "Sao rồi em, muốn thử lại cái đồng hồ không?")));
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Để em thử lại", "Thôi ạ" }));
+            Choose("Để em thử lại");
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(start + 2), "a retry costs 1 station too");
+            _runner.Abort();
+
+            _story.Set(StoryFlags.HungClockFixed, true);
+            StartHung();
+            Assert.That(_view.Lines.Last().Text, Does.Contain("Cái đồng hồ đeo vừa không em?"));
+        }
+
+        private void StartHung() =>
+            Assert.That(_runner.StartDialogue(new DialogueId("D2_ANH_HUNG"), new DialogueContext(ClockMinigameFlow.Hung, DialogueStartSource.PlayerInteraction)),
+                Is.EqualTo(DialogueStartResult.Started));
+
+        // ---------- Nguyên (DAY2_PLAN §3.3) ----------
+
+        [Test]
+        public void Nguyen_ComplainsOfBeingPoor_AndEachClueOpensItsOwnChoice()
+        {
+            ReachNguyen();
+            Assert.That(_view.Lines.Any(l => l.Speaker == "Nguyên" && l.Text.Contains("Anh cũng nghèo lắm em")), Is.True);
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Được", "Không", "Quyên góp gì?", "Investigate" }));
+            _runner.Abort();
+
+            _story.Set(StoryFlags.NguyenWatchFound, true);
+            _runner.StartDialogue(new DialogueId("D2_NGUYEN_REQUEST"), new DialogueContext(new NpcId(NpcIds.Nguyen), DialogueStartSource.EventDirector));
+            Assert.That(_view.Choices.Last(), Has.Some.EqualTo("Nghèo mà đeo đồng hồ xịn...").And.None.EqualTo("Nhãn hộp bị dán đè..."));
+            _runner.Abort();
+
+            _story.Set(StoryFlags.NguyenLabelFound, true);
+            _runner.StartDialogue(new DialogueId("D2_NGUYEN_REQUEST"), new DialogueContext(new NpcId(NpcIds.Nguyen), DialogueStartSource.EventDirector));
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[]
+            {
+                "Được", "Không", "Quyên góp gì?", "Nghèo mà đeo đồng hồ xịn...", "Nhãn hộp bị dán đè...", "Investigate",
+            }));
+        }
+
+        [Test]
+        public void Nguyen_OneContradiction_IsNotEnough_BothSaid_ExposeHim_PlusTwo_AndHeLeaves()
+        {
+            _story.Set(StoryFlags.NguyenWatchFound, true);
+            _story.Set(StoryFlags.NguyenLabelFound, true);
+            ReachNguyen();
+            int meritBefore = _merit.DailyMerit;
+
+            Choose("Nghèo mà đeo đồng hồ xịn...");
+            Assert.That(_view.Lines.Last(), Is.EqualTo(("NVC", "Anh nói anh nghèo mà đeo đồng hồ xịn vậy anh?")));
+            Advance();
+            Assert.That(_view.Lines.Last().Text, Does.Contain("Chừng đó chưa đủ bằng chứng nói lên gì đâu nhé."));
+            Advance();
+            Assert.That(_view.Choices.Last(), Has.None.EqualTo("Nghèo mà đeo đồng hồ xịn..."), "a said contradiction is not offered again");
+            Assert.That(_story.Get(StoryFlags.NguyenExposed), Is.False);
+
+            Choose("Nhãn hộp bị dán đè...");
+            for (int i = 0; i < 5; i++)
+            {
+                Advance();
+            }
+
+            Assert.That(_runner.IsRunning, Is.False);
+            Assert.That(_story.Get(StoryFlags.NguyenExposed), Is.True);
+            Assert.That(_merit.DailyMerit, Is.EqualTo(meritBefore + 2));
+            int station = _journey.CurrentStationIndex;
+            FinishLeaving();
+            Assert.That(_flows[1].Outcome, Is.EqualTo("exposed"));
+            Assert.That(_flows[1].State, Is.EqualTo(EventRunState.Done));
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(station), "being exposed is not a refusal: no station cost");
+        }
+
+        [Test]
+        public void Nguyen_LabelFirst_ThenWatch_AlsoExposes_AndTheWatchLineNamesThePrice_AfterAnhHungsClock()
+        {
+            _story.Set(StoryFlags.NguyenWatchFound, true);
+            _story.Set(StoryFlags.NguyenLabelFound, true);
+            _story.Set(StoryFlags.HungClockFixed, true);
+            ReachNguyen();
+            Choose("Nhãn hộp bị dán đè...");
+            Advance();
+            Assert.That(_view.Lines.Last().Text, Does.Contain("Chừng đó chưa đủ bằng chứng"));
+            Advance();
+            Choose("Nghèo mà đeo đồng hồ xịn...");
+            Assert.That(_view.Lines.Last().Text, Does.Contain("Loại này cả trăm triệu đó anh."));
+            for (int i = 0; i < 5; i++)
+            {
+                Advance();
+            }
+
+            Assert.That(_story.Get(StoryFlags.NguyenExposed), Is.True);
+        }
+
+        [Test]
+        public void Nguyen_GivenTheSeat_CostsOneMerit_AndHeCollectsFromTheRow()
+        {
+            ReachNguyen();
+            int meritBefore = _merit.DailyMerit;
+            Choose("Được");
+            Advance();
+            Advance();
+            Tick();
+            _player.FinishStandUp();
+            Tick();
+            Walk();
+            Tick();
+            Assert.That(_story.Get(StoryFlags.NguyenSeatGiven), Is.True);
+            Assert.That(_merit.DailyMerit, Is.EqualTo(meritBefore - 1));
+            Assert.That(_view.Lines.Last().Speaker, Is.EqualTo("Nguyên"), "seated, he turns to the row at once");
+            Assert.That(_view.Lines.Last().Text, Does.Contain("góp chút ít"));
+            Advance();
+            Assert.That(_view.Lines.Last().Speaker, Is.EqualTo("NVC (nghĩ)"));
         }
 
         [Test]
@@ -615,6 +941,41 @@ namespace CongQuaExpress.Tests.EditMode
                     Advance();
                 }
             }
+        }
+
+        private void StartHoaMai() =>
+            Assert.That(_runner.StartDialogue(new DialogueId("D2_MILK_TEA_GIRL"), new DialogueContext(KhangScamFlow.HoaMai, DialogueStartSource.PlayerInteraction)),
+                Is.EqualTo(DialogueStartResult.Started));
+
+        /// <summary>From the menu after the milk tea talk (or Khang's menu): "Có gì đó sai sai..." up to round 1's choices.</summary>
+        private void StartArgument()
+        {
+            Choose("Có gì đó sai sai...");
+            Advance();
+        }
+
+        /// <summary>Round 1 answered right, up to round 2's choices.</summary>
+        private void WinFirstRound()
+        {
+            Choose("Nội quy chỉ cấm ăn uống thôi mà...");
+            Advance();
+            Advance();
+            Assert.That(_view.Lines.Last().Text, Does.Contain("500 nghìn"));
+        }
+
+        /// <summary>Cô Hạnh refused, then Nguyên walks in at the next station; ends on his request choices.</summary>
+        private void ReachNguyen()
+        {
+            ArriveAtFirstStation();
+            ReachChoices();
+            Choose("Không");
+            Advance();
+            Advance();
+            Tick();
+            FinishLeaving();
+            NextStation();
+            ReachChoices();
+            Assert.That(_flows[1].Step, Is.EqualTo(WorkerEventStep.Request));
         }
 
         private void StartChuTran() =>

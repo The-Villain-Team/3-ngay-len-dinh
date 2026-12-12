@@ -14,5 +14,8 @@ namespace CongQuaExpress.Systems
 
         /// <summary>The train is already at the final station; nothing changed.</summary>
         AtFinalStation = 3,
+
+        /// <summary>A station hold took the whole charge (<see cref="TrainJourney.HeldStations"/>): the train waited, nothing moved.</summary>
+        Held = 4,
     }
 }

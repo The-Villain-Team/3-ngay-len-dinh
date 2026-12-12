@@ -1,6 +1,16 @@
 {
   "dialogueId": "D2_KHANG",
   "firstNode": "intro_1",
+  "openings": [
+    {
+      "condition": "D2_KHANG_ARGUE_LOST",
+      "node": "after_lost"
+    },
+    {
+      "condition": "D2_KHANG_BACKED_OFF",
+      "node": "after_backoff"
+    }
+  ],
   "nodes": [
     {
       "id": "start",
@@ -16,24 +26,9 @@
           "next": "block_nvc"
         },
         {
-          "text": "Mã nhân viên ở đây phải là LC chứ?",
-          "condition": "D2_KHANG_BADGE_FOUND && D1_CHUONG_LC_KNOWLEDGE",
-          "effects": [
-            {
-              "type": "SetFlag",
-              "flag": "D2_KHANG_EXPOSED",
-              "value": "true"
-            },
-            {
-              "type": "AwardMerit",
-              "awardId": "D2_MERIT_KHANG_EXPOSED"
-            },
-            {
-              "type": "Command",
-              "command": "KHANG_FLEE"
-            }
-          ],
-          "next": "expose_nvc"
+          "text": "Có gì đó sai sai...",
+          "condition": "D2_KHANG_FOOD_HEARD && !D2_KHANG_ARGUE_LOST && !D2_KHANG_BACKED_OFF && !D2_KHANG_EXPOSED",
+          "next": "argue_nvc"
         },
         {
           "text": "Thôi, em không xen vào.",
@@ -138,7 +133,14 @@
       "choices": [
         {
           "text": "Đồ ăn?",
-          "next": "food_nvc"
+          "next": "food_nvc",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D2_KHANG_FOOD_HEARD",
+              "value": "true"
+            }
+          ]
         },
         {
           "text": "Thôi, em không xen vào.",
@@ -187,24 +189,9 @@
       "text": "Trời, chỉ là đem trà sữa à. Vậy mà nãy mình tưởng cổ đem vũ khí lên tàu luôn đấy.",
       "choices": [
         {
-          "text": "Mã nhân viên ở đây phải là LC chứ?",
-          "condition": "D2_KHANG_BADGE_FOUND && D1_CHUONG_LC_KNOWLEDGE",
-          "effects": [
-            {
-              "type": "SetFlag",
-              "flag": "D2_KHANG_EXPOSED",
-              "value": "true"
-            },
-            {
-              "type": "AwardMerit",
-              "awardId": "D2_MERIT_KHANG_EXPOSED"
-            },
-            {
-              "type": "Command",
-              "command": "KHANG_FLEE"
-            }
-          ],
-          "next": "expose_nvc"
+          "text": "Có gì đó sai sai...",
+          "condition": "D2_KHANG_FOOD_HEARD && !D2_KHANG_ARGUE_LOST && !D2_KHANG_BACKED_OFF && !D2_KHANG_EXPOSED",
+          "next": "argue_nvc"
         },
         {
           "text": "Thôi, em không xen vào.",
@@ -250,6 +237,288 @@
       "id": "bye_khang",
       "speaker": "Khang",
       "text": "Biết điều vậy là tốt."
+    },
+    {
+      "id": "argue_nvc",
+      "speaker": "NVC",
+      "text": "Khoan đã anh, em thấy chuyện này có gì đó sai sai.",
+      "next": "r1"
+    },
+    {
+      "id": "r1",
+      "speaker": "Khang",
+      "text": "Sai cái gì? Luật là không được đem đồ ăn lên tàu.",
+      "choices": [
+        {
+          "text": "Trà sữa là đồ uống mà...",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D2_KHANG_ARGUE_LOST",
+              "value": "true"
+            },
+            {
+              "type": "Command",
+              "command": "KHANG_FLEE"
+            }
+          ],
+          "next": "lose_cun1_nvc"
+        },
+        {
+          "text": "Nội quy chỉ cấm ăn uống thôi mà...",
+          "next": "r1_ok_nvc"
+        },
+        {
+          "text": "Anh tha cho cô ấy đi...",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D2_KHANG_ARGUE_LOST",
+              "value": "true"
+            },
+            {
+              "type": "Command",
+              "command": "KHANG_FLEE"
+            }
+          ],
+          "next": "lose_law_nvc"
+        }
+      ]
+    },
+    {
+      "id": "r1_ok_nvc",
+      "speaker": "NVC",
+      "text": "Bảng nội quy ghi là không được ăn uống trên tàu, đâu có cấm mang theo. Ly trà sữa còn chưa mở nắp mà anh.",
+      "next": "r1_ok_girl"
+    },
+    {
+      "id": "r1_ok_girl",
+      "speaker": "Hoa Mai",
+      "text": "Đúng rồi, em đâu có uống!",
+      "next": "r2"
+    },
+    {
+      "id": "r2",
+      "speaker": "Khang",
+      "text": "Thì... đem lên kiểu gì chả uống. Thôi, nộp 500 nghìn tiền mặt là xong chuyện.",
+      "choices": [
+        {
+          "text": "Phạt vậy nhiều tiền quá...",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D2_KHANG_ARGUE_LOST",
+              "value": "true"
+            },
+            {
+              "type": "Command",
+              "command": "KHANG_FLEE"
+            }
+          ],
+          "next": "lose_cun2_nvc"
+        },
+        {
+          "text": "Để em trả giúp cô ấy...",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D2_KHANG_ARGUE_LOST",
+              "value": "true"
+            },
+            {
+              "type": "SetFlag",
+              "flag": "D2_KHANG_PAID_BY_PLAYER",
+              "value": "true"
+            },
+            {
+              "type": "Command",
+              "command": "KHANG_FLEE"
+            }
+          ],
+          "next": "lose_pay_nvc"
+        },
+        {
+          "text": "Phạt thì phải có biên lai chứ...",
+          "condition": "D2_KHANG_BADGE_FOUND && D1_CHUONG_LC_KNOWLEDGE",
+          "next": "r2_ok_nvc"
+        },
+        {
+          "text": "Phạt thì phải có biên lai chứ...",
+          "condition": "!(D2_KHANG_BADGE_FOUND && D1_CHUONG_LC_KNOWLEDGE)",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D2_KHANG_BACKED_OFF",
+              "value": "true"
+            },
+            {
+              "type": "AwardMerit",
+              "awardId": "D2_MERIT_KHANG_BACKED_OFF"
+            },
+            {
+              "type": "Command",
+              "command": "KHANG_FLEE"
+            }
+          ],
+          "next": "backoff_nvc"
+        }
+      ]
+    },
+    {
+      "id": "r2_ok_nvc",
+      "speaker": "NVC",
+      "text": "Phạt thì phải có biên bản, biên lai đàng hoàng chứ anh? Đâu ai thu tiền mặt kiểu vậy.",
+      "next": "r2_ok_girl"
+    },
+    {
+      "id": "r2_ok_girl",
+      "speaker": "Hoa Mai",
+      "text": "Phải đó, anh đưa biên lai đây!",
+      "next": "r3"
+    },
+    {
+      "id": "r3",
+      "speaker": "Khang",
+      "text": "Cậu là ai mà hỏi lắm thế? Tôi là nhân viên ở đây!",
+      "choices": [
+        {
+          "text": "Mã nhân viên ở đây là LC mà...",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D2_KHANG_EXPOSED",
+              "value": "true"
+            },
+            {
+              "type": "AwardMerit",
+              "awardId": "D2_MERIT_KHANG_EXPOSED"
+            },
+            {
+              "type": "Command",
+              "command": "KHANG_FLEE"
+            }
+          ],
+          "next": "expose_nvc"
+        },
+        {
+          "text": "Dạ, em xin lỗi anh...",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D2_KHANG_ARGUE_LOST",
+              "value": "true"
+            },
+            {
+              "type": "Command",
+              "command": "KHANG_FLEE"
+            }
+          ],
+          "next": "lose_sorry_nvc"
+        }
+      ]
+    },
+    {
+      "id": "backoff_nvc",
+      "speaker": "NVC",
+      "text": "Phạt thì phải có biên bản, biên lai đàng hoàng chứ anh? Đâu ai thu tiền mặt kiểu vậy.",
+      "next": "backoff_girl"
+    },
+    {
+      "id": "backoff_girl",
+      "speaker": "Hoa Mai",
+      "text": "Phải đó, anh đưa biên lai đây!",
+      "next": "backoff_khang"
+    },
+    {
+      "id": "backoff_khang",
+      "speaker": "Khang",
+      "text": "Hừ... thôi được rồi, lần này tôi bỏ qua. Cô cất ly trà sữa đi.",
+      "next": "backoff_think"
+    },
+    {
+      "id": "backoff_think",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Anh ta bỏ đi rồi. Nhưng mà... nhân viên thật có nói chuyện kiểu đó không ta?)"
+    },
+    {
+      "id": "lose_cun1_nvc",
+      "speaker": "NVC",
+      "text": "Nhưng mà trà sữa là đồ uống chứ đâu phải đồ ăn anh.",
+      "next": "lose_cun1"
+    },
+    {
+      "id": "lose_cun1",
+      "speaker": "Khang",
+      "text": "Cậu đang cãi cùn đấy à? Tôi không nói với cậu nữa.",
+      "next": "lose_girl"
+    },
+    {
+      "id": "lose_law_nvc",
+      "speaker": "NVC",
+      "text": "Anh tha cho cô ấy lần này đi mà.",
+      "next": "lose_law"
+    },
+    {
+      "id": "lose_law",
+      "speaker": "Khang",
+      "text": "Luật là luật. Cậu đừng xen vào nữa.",
+      "next": "lose_girl"
+    },
+    {
+      "id": "lose_cun2_nvc",
+      "speaker": "NVC",
+      "text": "Phạt vậy thì nhiều tiền quá anh ơi.",
+      "next": "lose_cun2"
+    },
+    {
+      "id": "lose_cun2",
+      "speaker": "Khang",
+      "text": "Nhiều hay ít là chuyện của tôi, cậu đừng cãi cùn nữa.",
+      "next": "lose_girl"
+    },
+    {
+      "id": "lose_sorry_nvc",
+      "speaker": "NVC",
+      "text": "Dạ... em xin lỗi anh.",
+      "next": "lose_sorry"
+    },
+    {
+      "id": "lose_sorry",
+      "speaker": "Khang",
+      "text": "Biết điều vậy là tốt.",
+      "next": "lose_girl"
+    },
+    {
+      "id": "lose_girl",
+      "speaker": "Hoa Mai",
+      "text": "Hức... thôi được rồi, em nộp là được chứ gì..."
+    },
+    {
+      "id": "lose_pay_nvc",
+      "speaker": "NVC",
+      "text": "Thôi, để em trả giúp cô ấy cho xong chuyện.",
+      "next": "lose_pay_khang"
+    },
+    {
+      "id": "lose_pay_khang",
+      "speaker": "Khang",
+      "text": "Vậy mới phải chứ. Lần sau cô nhớ đấy!",
+      "next": "lose_pay_think"
+    },
+    {
+      "id": "lose_pay_think",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Cầm tiền xong đi nhanh ghê... Mà khoan, sao không đưa biên lai nhỉ?)"
+    },
+    {
+      "id": "after_lost",
+      "speaker": "Khang",
+      "text": "Lại là cậu à? Tôi không rảnh nói chuyện với cậu."
+    },
+    {
+      "id": "after_backoff",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Anh ta tránh ánh mắt mình.)"
     }
   ]
 }

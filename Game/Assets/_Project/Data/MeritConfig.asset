@@ -63,11 +63,7 @@ MonoBehaviour:
     _status: 2
   - _award:
       _value: D2_MERIT_NGUYEN_SEAT_GIVEN
-    _value: 1
-    _status: 2
-  - _award:
-      _value: D2_MERIT_CHU_BAY_HELPED
-    _value: 2
+    _value: -1
     _status: 2
   - _award:
       _value: D2_MERIT_LAN_SEAT_GIVEN
@@ -99,6 +95,14 @@ MonoBehaviour:
     _status: 2
   - _award:
       _value: D1_MERIT_PHOTO_SHARP
+    _value: 1
+    _status: 2
+  - _award:
+      _value: D2_MERIT_NGUYEN_EXPOSED
+    _value: 2
+    _status: 2
+  - _award:
+      _value: D2_MERIT_KHANG_BACKED_OFF
     _value: 1
     _status: 2
   _rewardThreshold: 7

@@ -15,8 +15,10 @@ namespace CongQuaExpress.Systems
         public SeatRequestSpec(string eventId, string npcId, string introDialogue, string requestDialogue, string giveCommand,
             string leaveCommand, StoryFlagId? givenFlag, MeritAwardId? givenAward, int triggerStation, string previousEventId,
             bool leaveIsRefusal, string label, string companionNpc = null, float seatedFallbackSeconds = 0f,
-            bool continueTalkAfterSeat = false, Vector2? companionLapOffset = null, float? playerStepAsideOffsetX = null)
+            bool continueTalkAfterSeat = false, Vector2? companionLapOffset = null, float? playerStepAsideOffsetX = null,
+            string exposedLeaveCommand = null)
         {
+            ExposedLeaveCommand = string.IsNullOrEmpty(exposedLeaveCommand) ? null : exposedLeaveCommand;
             PlayerStepAsideOffsetX = playerStepAsideOffsetX;
             SeatedFallbackSeconds = Mathf.Max(0f, seatedFallbackSeconds);
             ContinueTalkAfterSeat = continueTalkAfterSeat;
@@ -41,10 +43,16 @@ namespace CongQuaExpress.Systems
         public DialogueId? IntroDialogue { get; }
         public DialogueId RequestDialogue { get; }
 
-        /// <summary>Null: this NPC never takes the seat (Chú Bảy).</summary>
+        /// <summary>Null: this NPC never takes the seat.</summary>
         public string GiveCommand { get; }
 
         public string LeaveCommand { get; }
+
+        /// <summary>
+        /// Optional: a command that sends the requester away because the player exposed him (outcome "exposed", no station cost, unlike a
+        /// refusal). Nguyên (user 2026-12-13, DAY2_PLAN §3.3). Null = none.
+        /// </summary>
+        public string ExposedLeaveCommand { get; }
         public StoryFlagId? GivenFlag { get; }
         public MeritAwardId? GivenAward { get; }
 
@@ -99,17 +107,16 @@ namespace CongQuaExpress.Systems
         /// <summary>Bé Bi on Chị Xuân's lap, from the seat anchor (greybox placeholder, PROPOSED).</summary>
         public static readonly Vector2 Day3BiLapOffset = new Vector2(0.2f, 1.0f);
 
-        /// <summary>The four Day 2 requesters in order (user 2026-11-28): Cô Hạnh opens the day, then Nguyên, Chú Bảy, Cô Lan.</summary>
+        /// <summary>The Day 2 requesters in order: Cô Hạnh opens the day, then Nguyên, then Cô Lan (Chú Bảy removed, user 2026-12-13, DL-603).</summary>
         public static SeatRequestSpec[] Day2() => new[]
         {
             new SeatRequestSpec(EventIds.HanhSeatRequest, NpcIds.CoHanh, "D2_HANH_INTRO", "D2_HANH_REQUEST", CommandIds.HanhGiveSeat,
                 CommandIds.HanhLeave, StoryFlags.HanhSeatGiven, MeritAwards.HanhSeatGiven, EventIds.BaoTriggerStation, null, true, "Cô Hạnh"),
             new SeatRequestSpec(EventIds.NguyenSeatRequest, NpcIds.Nguyen, "D2_NGUYEN_INTRO", "D2_NGUYEN_REQUEST", CommandIds.NguyenGiveSeat,
-                CommandIds.NguyenLeave, StoryFlags.NguyenSeatGiven, MeritAwards.NguyenSeatGiven, -1, EventIds.HanhSeatRequest, true, "Nguyên"),
-            new SeatRequestSpec(EventIds.ChuBaySeatRequest, NpcIds.ChuBay, "D2_CHU_BAY_INTRO", "D2_CHU_BAY_REQUEST", null,
-                CommandIds.ChuBayLeave, null, null, -1, EventIds.NguyenSeatRequest, false, "Chú Bảy"),
+                CommandIds.NguyenLeave, StoryFlags.NguyenSeatGiven, MeritAwards.NguyenSeatGiven, -1, EventIds.HanhSeatRequest, true, "Nguyên",
+                continueTalkAfterSeat: true, exposedLeaveCommand: CommandIds.NguyenExposedLeave), // seated: he collects from the row (−1)
             new SeatRequestSpec(EventIds.LanSeatRequest, NpcIds.CoLan, "D2_LAN_INTRO", "D2_LAN_REQUEST", CommandIds.LanGiveSeat,
-                CommandIds.LanLeave, StoryFlags.LanSeatGiven, MeritAwards.LanSeatGiven, -1, EventIds.ChuBaySeatRequest, true, "Cô Lan"),
+                CommandIds.LanLeave, StoryFlags.LanSeatGiven, MeritAwards.LanSeatGiven, -1, EventIds.NguyenSeatRequest, true, "Cô Lan"),
         };
 
         /// <summary>
@@ -214,6 +221,11 @@ namespace CongQuaExpress.Systems
             }
 
             _director.RegisterDeferredCommand(new CommandId(spec.LeaveCommand), _ => StartLeave(spec.LeaveIsRefusal ? "refused" : "left"), true);
+            if (spec.ExposedLeaveCommand != null)
+            {
+                _director.RegisterDeferredCommand(new CommandId(spec.ExposedLeaveCommand), _ => StartLeave("exposed"), true);
+            }
+
 
             _runner.DialogueEnded += OnDialogueEnded;
             _mover.Arrived += OnArrived;
@@ -226,7 +238,7 @@ namespace CongQuaExpress.Systems
 
         public WorkerEventStep Step { get; private set; } = WorkerEventStep.Waiting;
 
-        /// <summary>"refused", "left", "seat given", "failed: …", "aborted: …"; empty while it runs.</summary>
+        /// <summary>"refused", "left", "exposed", "seat given", "failed: …", "aborted: …"; empty while it runs.</summary>
         public string Outcome { get; private set; } = string.Empty;
 
         public EventRunState State => _director.GetState(_spec.EventId);
