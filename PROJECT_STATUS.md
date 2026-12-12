@@ -2,7 +2,7 @@
 
 > Concise snapshot (target ≤ 4 KB) for a fresh Claude Code session. Replace outdated content; no history (that lives in Git,
 > DECISION_LOG and `Documentation/Archive/`). Details: ARCHITECTURE §1, TASK_INDEX, DECISION_LOG, OPEN_QUESTIONS.
-> **Last updated:** 2026-12-12
+> **Last updated:** 2026-12-13
 
 ## Repository state
 
@@ -43,6 +43,7 @@
 | **DL-574 (new, 2026-12-11):** Anh Hưng / Chú Trần sit on day 2 (stand at their seat, no sit art); clock game = hands only, linkage 0.45 · 1.6× (same direction), 40 s, tolerance ±1 min / ±8° | Done; `ClockRepairTests` 26/26 (old "Để em thử" failure fixed); EditMode 689/690 (old `TrainAmbienceTests.Shake_…`); Play Mode checked by script (hands screen, 40 s, no pips). **Not yet played by the user**; ratios / seats PROPOSED (ST-19 items 10 – 11) |
 | **DL-519:** Day End = final station, station time only (no Timer) | Built by DL-534 |
 | **DL-592 (new, 2026-12-12, branch `feature/photo-merit-khanh-proposal`):** Khánh's proposal scene (black screen → girlfriend's place, player stops at the edge, Khánh proposes, greybox kneel); meeting station → Đại học Quốc gia; photo game: 1 sharp shot = +1 Merit once | Done; EditMode 707/708 (1 old `TrainAmbienceTests` failure); Play Mode checked by script + screenshots. **Not yet played by the user**; values PROPOSED (ST-30) |
+| **DL-594 (new, 2026-12-13, branch `fix/day1-npc-feedback`):** Nhi / Quân walk to a free door area to talk and face each other; Chương = "chú"; "-1 ga" mark for the 2nd-topic charge; fast "no more seat requests" system window. **DL-595:** late warning after giving Quân the seat (+3), requesters wait for open doors, talk spot to the right beside the old woman (last round not tested, user request) | Done; EditMode 724/726 (old `TrainAmbienceTests` shake + `KhanhStoryTests` rainbow speaker "Minh Anh", not from this work); PlayMode all pass. **Not yet played by the user**; values PROPOSED |
 | Timer (dropped by DL-519), Day End, An Phú events, endings (P1-36 – P1-41), Main-scene integration (P1-45) | Not implemented |
 
 **Frontend:** ChatGPT draws, Claude prompts / evaluates / implements (DL-539 – DL-544; investigate graphic B: character DL-543, background DL-544); see `Documentation/Design/FRONTEND_GUIDE.md`.

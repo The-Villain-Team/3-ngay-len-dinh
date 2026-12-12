@@ -162,7 +162,14 @@ namespace CongQuaExpress.Systems
         /// </summary>
         public Func<Action, bool> AfterIntro { get; set; }
 
-        private bool CanStart() => DayAllows() &&
+        /// <summary>
+        /// Boarding gate (user 2026-12-13): Báo enters through a door, so the event starts only while this holds (the host: not while
+        /// the train brakes or stands with the doors still shut). The train waits at station 1 with open doors while the opening scene
+        /// plays (<c>OutsideViewScroller.HoldAtStation</c>), so he still walks in through the door after it. Null = always.
+        /// </summary>
+        public Func<bool> DoorsReady { get; set; }
+
+        private bool CanStart() => DayAllows() && (DoorsReady == null || DoorsReady()) &&
             _seats.TryGetPlayerSeat(out _) && _player.CurrentSeat.HasValue && _gameState.CurrentMode == GameMode.Gameplay
             && !_gameState.InputLock.IsLocked && !_runner.IsRunning && !_investigate.IsActive
             && SeatRequestRule.PlayerCarIsFull(_seats); // DL-505: no request while the car still has a free seat

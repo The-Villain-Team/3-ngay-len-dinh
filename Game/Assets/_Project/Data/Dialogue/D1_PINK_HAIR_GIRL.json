@@ -14,7 +14,7 @@
         },
         {
           "text": "Bạn có bạn trai chưa?",
-          "condition": "D1_QUAN_GALLERY_FOUND && D1_QUAN_IDENTITY_CONFIRMED && !D1_QUAN_SEAT_GIVEN && !D1_GIRL_WARNED",
+          "condition": "D1_QUAN_GALLERY_FOUND && D1_QUAN_IDENTITY_CONFIRMED && !D1_GIRL_WARNED",
           "effects": [
             { "type": "SetFlag", "flag": "D1_GIRL_WARNED", "value": "true" },
             { "type": "AwardMerit", "awardId": "D1_MERIT_GIRL_WARNED" },
@@ -37,7 +37,7 @@
         },
         {
           "text": "Bạn có bạn trai chưa?",
-          "condition": "D1_QUAN_GALLERY_FOUND && D1_QUAN_IDENTITY_CONFIRMED && !D1_QUAN_SEAT_GIVEN && !D1_GIRL_WARNED",
+          "condition": "D1_QUAN_GALLERY_FOUND && D1_QUAN_IDENTITY_CONFIRMED && !D1_GIRL_WARNED",
           "effects": [
             { "type": "SetFlag", "flag": "D1_GIRL_WARNED", "value": "true" },
             { "type": "AwardMerit", "awardId": "D1_MERIT_GIRL_WARNED" },
@@ -63,7 +63,7 @@
         },
         {
           "text": "Bạn có bạn trai chưa?",
-          "condition": "D1_QUAN_GALLERY_FOUND && D1_QUAN_IDENTITY_CONFIRMED && !D1_QUAN_SEAT_GIVEN && !D1_GIRL_WARNED",
+          "condition": "D1_QUAN_GALLERY_FOUND && D1_QUAN_IDENTITY_CONFIRMED && !D1_GIRL_WARNED",
           "effects": [
             { "type": "SetFlag", "flag": "D1_GIRL_WARNED", "value": "true" },
             { "type": "AwardMerit", "awardId": "D1_MERIT_GIRL_WARNED" },

@@ -337,7 +337,13 @@ namespace CongQuaExpress.Systems
 
         // ---------- Start ----------
 
-        private bool CanStart() => (StartAllowed == null || StartAllowed()) && BoardingAllowed() && PlayerSeatedInFullCar()
+        /// <summary>
+        /// Boarding gate (user 2026-12-13): the requester enters through a door, so the event starts only while this holds (the host:
+        /// not while the train brakes or stands with the doors still shut). Null = always.
+        /// </summary>
+        public Func<bool> DoorsReady { get; set; }
+
+        private bool CanStart() => (StartAllowed == null || StartAllowed()) && (DoorsReady == null || DoorsReady()) && BoardingAllowed() && PlayerSeatedInFullCar()
             && _gap.Passed && FreePlay();
 
         private bool FreePlay() =>

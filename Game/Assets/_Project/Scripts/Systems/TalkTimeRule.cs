@@ -83,6 +83,35 @@ namespace CongQuaExpress.Systems
             _journey.Spend(StationCost, $"nói chuyện ({_topics} chủ đề, {id})");
         }
 
+        /// <summary>
+        /// Stations this rule would charge if <paramref name="choice"/> were picked now in the running conversation (0 otherwise), so the
+        /// dialogue box can show the "-1 ga" mark before the pick (user 2026-12-13: Khánh's topics cost a station without warning).
+        /// </summary>
+        public int CostOf(DialogueChoice choice)
+        {
+            if (choice == null || _alreadyCharged || _chargedByRule || StationCost < 1 || !_runner.IsRunning
+                || _runner.CurrentContext.Source != DialogueStartSource.PlayerInteraction)
+            {
+                return 0;
+            }
+
+            DialogueId id = _runner.CurrentDialogueId;
+            if (_excluded.Contains(id) || !_library.TryGet(id, out DialogueDefinition dialogue) || !IsTopic(dialogue, choice))
+            {
+                return 0;
+            }
+
+            foreach (DialogueEffect effect in choice.Effects)
+            {
+                if (effect.Kind == DialogueEffectKind.Command && ChoiceTimeCost.IsTimeCommand(effect.Command.Value))
+                {
+                    return 0; // the choice charges its own time (and its own mark)
+                }
+            }
+
+            return _topics + 1 >= TopicThreshold ? StationCost : 0;
+        }
+
         private void OnDialogueEnded(DialogueEndedArgs args)
         {
             _topics = 0;
