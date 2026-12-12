@@ -592,6 +592,12 @@ namespace CongQuaExpress.Systems
                     }
                 }
 
+                // Quân's click dialogue while he sits beside the girl (user 2026-12-12); he is clickable only then.
+                if (!map.ContainsKey(QuanEventFlow.Quan))
+                {
+                    map[QuanEventFlow.Quan] = QuanEventFlow.SeatedDialogue;
+                }
+
                 _npcHandler = new NpcDialogueHandler(_router.Router, Runner, map, Investigate);
                 _propHandler = new PropDialogueHandler(_router.Router, Runner); // clickable props such as the metro rules sign
             }
@@ -1023,7 +1029,8 @@ namespace CongQuaExpress.Systems
             GirlSeatChange?.Tick(Time.deltaTime);
             if (_quanActor != null && GirlSeatChange != null)
             {
-                _quanActor.SetInteractable(_quanInteractable || GirlSeatChange.IsAwaitingPlayer);
+                bool seatedQuan = QuanEvent != null && QuanEvent.IsSeatedBesideGirl && GirlSeatChange.Step == GirlSeatChangeStep.Idle;
+                _quanActor.SetInteractable(_quanInteractable || GirlSeatChange.IsAwaitingPlayer || seatedQuan);
             }
 
             WorkerEvent?.Tick(Time.deltaTime);

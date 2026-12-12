@@ -100,6 +100,9 @@ namespace CongQuaExpress.UI
         // Clue list of the video screen (user 2026-12-11): one orange line per investigated spot, top-right, in the order found;
         // hidden while the detail card shows. The order is remembered per NPC while the game runs (re-opening shows the lines again).
         private readonly Dictionary<NpcId, List<string>> _clueOrder = new Dictionary<NpcId, List<string>>();
+
+        // The line shown for each completed spot, from its SpotResult (a spot text variant may replace the data text, user 2026-12-12).
+        private readonly Dictionary<(NpcId, string), string> _clueTexts = new Dictionary<(NpcId, string), string>();
         private readonly List<GameObject> _clueLines = new List<GameObject>();
         private const float ClueGap = 22f; // user 2026-12-11: 8 looked cramped
         private int _clueCount;
@@ -575,6 +578,11 @@ namespace CongQuaExpress.UI
 
         private void OnSpotCompleted(SpotResult result)
         {
+            if (_session != null && result.SpotId != null)
+            {
+                _clueTexts[(_session.Npc, result.SpotId)] = result.InfoText.Length > 0 ? result.InfoText : result.ThoughtText;
+            }
+
             if (IsSideLayout)
             {
                 AddClue(result.SpotId);
@@ -628,6 +636,11 @@ namespace CongQuaExpress.UI
         /// <summary>The line of a spot: its clue text, or else the protagonist's thought on it (user 2026-12-11).</summary>
         private string ClueText(string spotId)
         {
+            if (_session != null && _clueTexts.TryGetValue((_session.Npc, spotId), out string shown))
+            {
+                return shown ?? string.Empty;
+            }
+
             if (_session != null && _sets.TryGetValue(_session.Npc, out InvestigateSet set) && set.TryGetSpot(spotId, out SpotDefinition spot))
             {
                 return !string.IsNullOrEmpty(spot.InfoText) ? spot.InfoText : spot.ThoughtText ?? string.Empty;

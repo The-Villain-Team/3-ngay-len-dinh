@@ -12,5 +12,8 @@ namespace CongQuaExpress.Systems
         Transfer = 6,
         SteppingAside = 7,
         Done = 8,
+
+        /// <summary>The player had left the seat beside the girl: Quân walks in and takes it silently (user 2026-12-12).</summary>
+        TakingSeat = 9,
     }
 }

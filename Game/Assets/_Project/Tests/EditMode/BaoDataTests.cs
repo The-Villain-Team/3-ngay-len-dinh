@@ -53,10 +53,10 @@ namespace CongQuaExpress.Tests.EditMode
             DialogueNode start = request.Nodes[0];
 
             Assert.That(request.Id, Is.EqualTo(new DialogueId("D1_BAO_REQUEST")));
-            Assert.That((start.Speaker, start.Text), Is.EqualTo(("Báo", "Anh mới thi chạy Marathon nên giờ mệt vãi!")));
+            Assert.That((start.Speaker, start.Text), Is.EqualTo(("Báo", "Anh mới thi chạy Marathon tận 30 km nên giờ mệt vãi!")));
             Assert.That(start.Choices.Select(c => c.Text), Is.EqualTo(new[]
             {
-                "Được thôi...", "Không, tôi cũng mệt mà.", "Khoảng cách chạy?", "Investigate", "Anh chỉ mới chạy 300m thôi mà...",
+                "Được thôi...", "Không, tôi cũng mệt mà.", "Ngầu...", "Investigate", "Anh chỉ mới chạy 300m thôi mà...",
             }));
             Assert.That(start.Choices.Take(4).All(c => string.IsNullOrEmpty(c.Condition)), Is.True);
             Assert.That(start.Choices[4].Condition, Is.EqualTo("D1_BAO_WATCH_FOUND"), "Expose only after the watch spot");
@@ -95,7 +95,7 @@ namespace CongQuaExpress.Tests.EditMode
         }
 
         [Test]
-        public void DistanceTopic_ShowsTheUsersLines_ThenTheOtherChoicesAgain()
+        public void PraiseTopic_ShowsTheUsersLines_ThenTheOtherChoicesAgain()
         {
             DialogueDefinition request = LoadDialogue(RequestPath);
             DialogueChoice distance = request.Nodes[0].Choices[2];
@@ -103,11 +103,10 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(distance.Effects, Is.Empty);
             Assert.That(Follow(RequestPath, distance.Next), Is.EqualTo(new[]
             {
-                ("NVC", "Trời! Sao ngầu vậy anh. Anh chạy bao nhiêu km đấy?"),
-                ("Báo", "Haha, cũng ít thôi em. Hôm nay anh chỉ chạy có 30 km thôi."),
-                ("NVC", "What! Tận 30 km á?"),
+                ("NVC", "Trời! Sao ngầu vậy anh. Chạy tận 30 km luôn á?"),
+                ("Báo", "Haha, cũng ít thôi em. Có 30 km thôi mà."),
             }));
-            Assert.That(request.TryGetNode("distance_3", out DialogueNode back), Is.True);
+            Assert.That(request.TryGetNode("praise_2", out DialogueNode back), Is.True);
             Assert.That(back.Choices.Select(c => c.Text), Is.EqualTo(new[]
             {
                 "Được thôi...", "Không, tôi cũng mệt mà.", "Investigate", "Anh chỉ mới chạy 300m thôi mà...",
@@ -220,7 +219,7 @@ namespace CongQuaExpress.Tests.EditMode
             try
             {
                 runner.StartDialogue(new DialogueId("D1_BAO_REQUEST"), context);
-                Assert.That(view.Choices.Last(), Is.EqualTo(new[] { "Được thôi...", "Không, tôi cũng mệt mà.", "Khoảng cách chạy?", "Investigate" }));
+                Assert.That(view.Choices.Last(), Is.EqualTo(new[] { "Được thôi...", "Không, tôi cũng mệt mà.", "Ngầu...", "Investigate" }));
                 runner.Abort();
 
                 storyState.Set(StoryFlags.BaoWatchFound, true);

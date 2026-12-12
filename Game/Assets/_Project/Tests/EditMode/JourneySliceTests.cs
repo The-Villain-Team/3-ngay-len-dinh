@@ -88,7 +88,7 @@ namespace CongQuaExpress.Tests.EditMode
             _journey.StationArrived += _director.NotifyStationArrived;
             _journey.RegisterSpendCommand(_director.Commands);
 
-            string[] dialogues = { "D1_BAO_INTRO", "D1_BAO_REQUEST", "D1_QUAN_INTRO", "D1_QUAN_REQUEST", "D1_PINK_HAIR_GIRL", "D1_GIRL_CONFRONT", "D1_KHANH", "D1_KHANH_GIRLFRIEND", "D1_CHUONG", "D1_WORKER_INTRO", "D1_WORKER_REQUEST" };
+            string[] dialogues = { "D1_BAO_INTRO", "D1_BAO_REQUEST", "D1_QUAN_INTRO", "D1_QUAN_REQUEST", "D1_PINK_HAIR_GIRL", "D1_GIRL_CONFRONT", "D1_GIRL_CONFRONT_END", "D1_GIRL_CALL_QUAN", "D1_QUAN_SEATED", "D1_KHANH", "D1_KHANH_GIRLFRIEND", "D1_CHUONG", "D1_WORKER_INTRO", "D1_WORKER_REQUEST" };
             DialogueLibrary library = DialogueLibrary.Build(DialogueLoader.CreateDefault(_tuning.Merit),
                 dialogues.Select(name => AssetDatabase.LoadAssetAtPath<TextAsset>($"Assets/_Project/Data/Dialogue/{name}.json")).ToArray(),
                 out IReadOnlyList<DialogueIssue> issues);
@@ -392,7 +392,94 @@ namespace CongQuaExpress.Tests.EditMode
         // ---------- Quân ----------
 
         [Test]
-        public void QuanCameo_WhenThePlayerStoodUpBeforeHisCheck()
+        public void QuanTakesTheFreeSeatBesideTheGirl_WhenThePlayerStoodUpBeforeHisCheck()
+        {
+            StandUpBeforeQuan();
+
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(2));
+            Assert.That(_quan.IsCameo, Is.False, "user 2026-12-12: the free seat beside the girl is taken instead");
+            Assert.That(_quan.Outcome, Is.EqualTo("seated beside the girl"));
+            Assert.That(_quan.IsSeatedBesideGirl, Is.True);
+            Assert.That(_seats.GetOccupant(PlayerSeat), Is.EqualTo(SeatOccupant.ForNpc(Quan)));
+            Assert.That(_story.Get(StoryFlags.QuanSatBesideGirl), Is.True);
+            Assert.That(_story.Get(StoryFlags.QuanSeatGiven), Is.False, "nothing was given: the warning stays possible");
+            Assert.That(_merit.DailyMerit, Is.Zero);
+            Assert.That(_journey.StationsSpent, Is.Zero, "no time");
+            Assert.That(_gameState.CurrentMode, Is.EqualTo(GameMode.Gameplay));
+        }
+
+        [Test]
+        public void QuanSeatedBesideTheGirl_PhotosNameHim_SheCallsHimOut_AndTheStationPassesDuringTheConfrontation()
+        {
+            KeepTheWorkerAway();
+            StandUpBeforeQuan();
+
+            StartGirlDialogue();
+            Choose("Investigate");
+            Tick();
+            Assert.That(Investigate("GIRL_HAIR_CLIP").ThoughtText, Is.EqualTo("Một chiếc kẹp tóc màu hồng, trông dễ thương ghê."));
+            _investigate.Exit();
+            Tick();
+            if (_runner.IsRunning)
+            {
+                Leave();
+            }
+
+            Assert.That(_runner.StartDialogue(QuanEventFlow.SeatedDialogue, new DialogueContext(Quan, DialogueStartSource.PlayerInteraction)),
+                Is.EqualTo(DialogueStartResult.Started));
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Investigate" }));
+            Choose("Investigate");
+            Tick();
+            SpotResult pocket = Investigate("QUAN_SHIRT_POCKET");
+            Assert.That(pocket.ThoughtText, Is.EqualTo(
+                "Khoan... cô gái trong ảnh chính là cô gái đang ngồi cạnh anh ta! Chắc mình nên tìm cớ nói chuyện riêng với cô ấy."));
+            _investigate.Exit();
+            Tick();
+            if (_runner.IsRunning)
+            {
+                Leave();
+            }
+
+            WarnTheGirl();
+            Assert.That(_runner.IsRunning, Is.False);
+            Assert.That(_story.Get(StoryFlags.GirlWarned), Is.True, "user 2026-12-12: exposing works without the seat request");
+            Tick();
+            Tick();
+            Assert.That(_girl.Step, Is.EqualTo(GirlSeatChangeStep.CallingQuan));
+            Assert.That(_runner.CurrentDialogueId, Is.EqualTo(GirlSeatChangeFlow.CallDialogue));
+            Advance();
+            Advance();
+            Assert.That(_girl.Step, Is.EqualTo(GirlSeatChangeStep.Walking));
+            Assert.That(_seats.GetState(PlayerSeat), Is.EqualTo(SeatState.Free), "Quân leaves the seat");
+            Assert.That(_seats.GetState(GirlSeat), Is.EqualTo(SeatState.Free), "and so does she");
+            Walk();
+            Tick();
+            Assert.That(_girl.Step, Is.EqualTo(GirlSeatChangeStep.AwaitingPlayer));
+            Assert.That(_mover.TryGetPosition(Quan, out Vector2 quanAt) && Mathf.Abs(quanAt.x - (10.75f + 1.85f)) < 0.01f, Is.True,
+                "Quân stands at his stop point beside the seat");
+
+            Assert.That(_girl.TryListen(Girl), Is.True);
+            Assert.That(_runner.CurrentDialogueId, Is.EqualTo(GirlSeatChangeFlow.ConfrontDialogue));
+            Advance();
+            Advance();
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(2), "no station before the photos are handed over");
+            Advance();
+            Assert.That(_runner.CurrentDialogueId, Is.EqualTo(GirlSeatChangeFlow.ConfrontEndDialogue), "the scene goes on");
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(3), "user 2026-12-12: the station passes while the player listens");
+            Assert.That(_seats.GetState(PlayerSeat), Is.EqualTo(SeatState.OccupiedByNpc), "the free seats fill up at that station");
+            Assert.That(_seats.GetState(GirlSeat), Is.EqualTo(SeatState.OccupiedByNpc));
+            for (int i = 0; i < 5; i++)
+            {
+                Advance();
+            }
+
+            Assert.That(_runner.IsRunning, Is.False);
+            Assert.That(_thought.Shown.Last(), Is.EqualTo("Vãi nho, như vậy mà cũng được nữa sao."));
+            Assert.That(_girl.Outcome, Is.EqualTo("seat changed"));
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(3), "one station in total");
+        }
+
+        private void StandUpBeforeQuan()
         {
             ReachBaoChoices();
             Choose("Không, tôi cũng mệt mà.");
@@ -402,10 +489,8 @@ namespace CongQuaExpress.Tests.EditMode
             Walk();
             NextClockStation(); // DL-580: the pause counts while standing too
             Tick();
-
-            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(2));
-            Assert.That(_quan.IsCameo, Is.True);
-            Assert.That(_gameState.CurrentMode, Is.EqualTo(GameMode.Gameplay));
+            Walk();
+            Tick();
         }
 
         [Test]
@@ -779,6 +864,8 @@ namespace CongQuaExpress.Tests.EditMode
             SpotResult pocket = Investigate("QUAN_SHIRT_POCKET");
             Assert.That(pocket.IsClue, Is.True);
             Assert.That(pocket.InfoText, Does.Contain("kẹp tóc màu hồng"));
+            Assert.That(pocket.ThoughtText, Is.EqualTo("Hmmm, đây là bạn gái của anh ta sao, có lẽ mình không nên hỏi thì hơn."),
+                "the girl's clip not seen yet: no recognition");
             Assert.That(_story.Get(StoryFlags.QuanGalleryFound), Is.True);
             Assert.That(_investigate.RemainingAttempts, Is.EqualTo(2), "three completed investigations use 3 of the day's 5 (DL-503)");
         }
@@ -810,6 +897,8 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(_investigate.RemainingAttempts, Is.EqualTo(3), "DL-503: 5 per day");
             SpotResult clip = Investigate("GIRL_HAIR_CLIP");
             Assert.That(clip.IsClue, Is.True);
+            Assert.That(clip.ThoughtText, Is.EqualTo("Khoan... chiếc kẹp tóc màu hồng này giống hệt chi tiết trong mấy tấm ảnh mình vừa xem."),
+                "after Quân's photos the clip is recognised");
             Assert.That(_story.Get(StoryFlags.QuanIdentityConfirmed), Is.True);
             Assert.That(_investigate.RemainingAttempts, Is.EqualTo(2));
             Assert.That(Investigate("GIRL_PINK_WATCH").IsClue, Is.False, "the watch is still affordable and neutral");
@@ -819,6 +908,36 @@ namespace CongQuaExpress.Tests.EditMode
 
             StartGirlDialogue();
             Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Chào bạn...", "Investigate", "Bạn có bạn trai chưa?" }), "the warning unlocks as before");
+        }
+
+        [Test]
+        public void GirlFirst_TheClipIsOnlyDescribed_ThenQuansPhotosAreRecognisedAsHer()
+        {
+            StartGirlDialogue();
+            Choose("Investigate");
+            Tick();
+            SpotResult clip = Investigate("GIRL_HAIR_CLIP");
+            Assert.That(clip.IsClue, Is.True);
+            Assert.That(clip.ThoughtText, Is.EqualTo("Một chiếc kẹp tóc màu hồng, trông dễ thương ghê."),
+                "user 2026-12-12: before Quân's photos the clip is only described");
+            Assert.That(_story.Get(StoryFlags.QuanIdentityConfirmed), Is.True, "the identity flag is still set");
+            _investigate.Exit();
+            Tick();
+            if (_runner.IsRunning)
+            {
+                Leave();
+            }
+
+            ReachQuanChoices();
+            Choose("Investigate");
+            Tick();
+            SpotResult pocket = Investigate("QUAN_SHIRT_POCKET");
+            Assert.That(pocket.IsClue, Is.True);
+            Assert.That(pocket.InfoText, Does.Contain("kẹp tóc màu hồng"));
+            Assert.That(pocket.ThoughtText, Is.EqualTo(
+                "Khoan... cô gái trong ảnh chính là cô gái đang ngồi cạnh mình! Chắc mình nên tìm cớ nói chuyện riêng với cô ấy."),
+                "the player still sits beside her");
+            Assert.That(_story.Get(StoryFlags.QuanGalleryFound), Is.True);
         }
 
         [Test]

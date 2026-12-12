@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D1_GIRL_CONFRONT_END",
+  "nodes": [
+    { "id": "line4_shock", "speaker": "Nhi", "text": "Trời, cậu chụp mình nhiều như vậy à...", "next": "line4_pause" },
+    { "id": "line4_pause", "speaker": "Quân", "text": "...", "next": "line4_reveal" },
+    { "id": "line4_reveal", "speaker": "Nhi", "text": "Thật ra... cũng đẹp đấy.", "next": "line5" },
+    { "id": "line5", "speaker": "Nhi", "text": "Sau này cứ đường đường chính chính mà chụp hình cho mình nhé.", "next": "line6" },
+    { "id": "line6", "speaker": "Quân", "text": "Gì cơ... cậu, cậu nói thật sao. Tớ nhất định sẽ chụp cho cậu thật đẹp." }
+  ]
+}

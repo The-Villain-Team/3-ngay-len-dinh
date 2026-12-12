@@ -12,8 +12,9 @@ namespace CongQuaExpress.Interaction
     public sealed class SpotDefinition
     {
         public SpotDefinition(string id, Rect region, bool isClue, string infoText, string thoughtText, IReadOnlyList<DialogueEffect> effects,
-            string image = null)
+            string image = null, IReadOnlyList<SpotVariant> variants = null)
         {
+            Variants = variants ?? Array.Empty<SpotVariant>();
             Image = string.IsNullOrWhiteSpace(image) ? null : image.Trim();
             if (string.IsNullOrEmpty(id))
             {
@@ -43,6 +44,9 @@ namespace CongQuaExpress.Interaction
         public string InfoText { get; }
 
         public string ThoughtText { get; }
+
+        /// <summary>Alternative texts in data order; the first whose condition holds at completion replaces InfoText / ThoughtText.</summary>
+        public IReadOnlyList<SpotVariant> Variants { get; }
 
         /// <summary>SetFlag effects only (DL-477), applied through <c>IStoryState</c> when the spot is completed. Empty for non-clue spots.</summary>
         public IReadOnlyList<DialogueEffect> Effects { get; }
