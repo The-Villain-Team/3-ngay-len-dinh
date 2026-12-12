@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D0_OFFICE_MAN",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Chú này muốn chợp mắt mà bên cạnh ồn quá...)"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D0_GAME_DUO",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Hai đứa chơi game say mê, chẳng để ý gì xung quanh)"
+    }
+  ]
+}

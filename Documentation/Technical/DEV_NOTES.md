@@ -193,6 +193,7 @@ Don't set TMP outline/underlay from code: it edits the shared font material asse
 |---|---|---|
 | NPC | `NpcIds` const | GameObject + `NpcActor` in the scene, listed in `NpcMoverHost` |
 | Day-only NPC | list it in `NPC/DayRoster` (visible at the day start, or event-only) | GameObject + `NpcActor`, **also in `NpcMoverHost._npcs`** (presence goes through the mover). Real day change = `Story.TransitionToDay(n)` (black screen, scene reload, flags + Merit carried by `Core/DayCarryOver`); `SetDay` / `BeginNewDay` = in place (tests). Day order / secret day 4: `Systems/DayRules`. Flows gate on the day with `StartAllowed` (DL-510, DL-517) |
+| Day-only scene passenger (`DialogueProp`, not an NPC) | – | `NPC/DayProp` on its root: `_days` + `_seatPassengers` (the `Seat_XX/Passenger` renderers it covers; shown again on other days). Applied in `StorySystemsHost.ApplyDayRoster` (DL-585) |
 | Click dialogue | – | JSON in `Data/Dialogue`, add to host `_dialogueFiles` and `_npcDialogues` (Editor) |
 | Investigate spots | – | JSON in `Data/Investigate`, add to host `_spotFiles` (Editor) |
 | Flag / Merit / command / event | `StoryFlags`, `MeritAwards` (+ `MeritConfig.asset`), `CommandIds`, `EventIds` | update `StoryStateTests` / `MeritConfigTests` counts |

@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D0_TOURIST",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Ông khách này đang dò xem còn mấy ga nữa thì xuống)"
+    }
+  ]
+}
