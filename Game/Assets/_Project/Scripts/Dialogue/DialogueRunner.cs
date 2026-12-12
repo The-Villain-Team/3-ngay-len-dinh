@@ -180,15 +180,24 @@ namespace CongQuaExpress.Dialogue
         {
             _node = node;
             _visibleChoices.Clear();
+            bool anyConditionHolds = false;
             foreach (DialogueChoice choice in node.Choices)
             {
-                if (_conditions.Evaluate(choice.Condition) && (ChoiceFilter == null || ChoiceFilter(choice)))
+                if (!_conditions.Evaluate(choice.Condition))
+                {
+                    continue;
+                }
+
+                anyConditionHolds = true;
+                if (ChoiceFilter == null || ChoiceFilter(choice))
                 {
                     _visibleChoices.Add(choice);
                 }
             }
 
-            if (node.HasChoices && _visibleChoices.Count == 0)
+            // Only warn when the data's own conditions hide everything; a ChoiceFilter hiding a node's only choice is intended
+            // (e.g. a cameo whose only choice is Investigate, before the Investigate unlock, DL-557): the node then acts as a thought.
+            if (node.HasChoices && !anyConditionHolds)
             {
                 Debug.LogWarning($"[DialogueRunner] '{_dialogue.Id}' node '{node.Id}': every choice is hidden by its condition. " +
                                  "The node is treated as the last node.");

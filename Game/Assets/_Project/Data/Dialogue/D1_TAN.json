@@ -1,0 +1,17 @@
+{
+  "dialogueId": "D1_TAN",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Anh này đang nói chuyện điện thoại.)",
+      "choices": [
+        {
+          "text": "Investigate",
+          "effects": [ { "type": "Command", "command": "OPEN_INVESTIGATE", "args": "NPC_TAN" } ]
+        }
+      ],
+      "clickOutsideToLeave": true
+    }
+  ]
+}

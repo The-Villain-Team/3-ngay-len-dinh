@@ -1297,6 +1297,8 @@ MonoBehaviour:
   - {fileID: 4900000, guid: 41e1f21f8538a7b45b2308bc4fb0eac3, type: 3}
   - {fileID: 4900000, guid: 14214962fabbd40489272e2408f8194d, type: 3}
   - {fileID: 4900000, guid: 066b3eb36e7150a459b6b257538d7b2d, type: 3}
+  - {fileID: 4900000, guid: 5cfdd1c454eda674aa76efc849c19256, type: 3}
+  - {fileID: 4900000, guid: 5796aa5aeeed93c4a9bd53cb69886abb, type: 3}
   _spotFiles:
   - {fileID: 4900000, guid: de8bcf56e03e45141a6f7668925d1779, type: 3}
   - {fileID: 4900000, guid: 8fc66ccdf3bdafd4391a3ac702ec7277, type: 3}
@@ -1311,6 +1313,9 @@ MonoBehaviour:
   - {fileID: 4900000, guid: 89a48ce81015f244c927632522315059, type: 3}
   - {fileID: 4900000, guid: 217d3fded51e3dd4695dae4e28491ea4, type: 3}
   - {fileID: 4900000, guid: a54bf23df4979b346acf2d1181adc467, type: 3}
+  - {fileID: 4900000, guid: 250dff556b0789e418c95c88725bbb4d, type: 3}
+  - {fileID: 4900000, guid: 2737606c65237bf4aa7208c63efde58e, type: 3}
+  - {fileID: 4900000, guid: dbaffde325eb89e42bd2f656be7966f8, type: 3}
   _router: {fileID: 580666279}
   _npcDialogues:
   - _npcId: NPC_KHANH
@@ -1353,6 +1358,10 @@ MonoBehaviour:
     _dialogueId: D2_MILK_TEA_GIRL
   - _npcId: NPC_GAMER_KID
     _dialogueId: D3_GAMER_KID
+  - _npcId: NPC_TAN
+    _dialogueId: D1_TAN
+  - _npcId: NPC_ANH_DUONG
+    _dialogueId: D0_ANH_DUONG
   _photoView: {fileID: 0}
   _crowdSprites:
   - {fileID: 21300000, guid: 5c8c77eb25c5acd48a566f08e6d9cc64, type: 3}
@@ -9730,7 +9739,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.NpcActor
   _npcId: NPC_TAN
-  _interactable: 0
+  _interactable: 1
 --- !u!61 &337630240
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -35785,7 +35794,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.NpcActor
   _npcId: NPC_ANH_DUONG
-  _interactable: 0
+  _interactable: 1
 --- !u!61 &1432544293
 BoxCollider2D:
   m_ObjectHideFlags: 0
