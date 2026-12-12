@@ -4,7 +4,7 @@
     {
       "id": "request",
       "speaker": "Báo",
-      "text": "Anh mới thi chạy Marathon nên giờ mệt vãi!",
+      "text": "Anh mới thi chạy Marathon tận 30 km nên giờ mệt vãi!",
       "choices": [
         {
           "text": "Được thôi...",
@@ -37,8 +37,8 @@
           "next": "refuse"
         },
         {
-          "text": "Khoảng cách chạy?",
-          "next": "distance_1"
+          "text": "Ngầu...",
+          "next": "praise_1"
         },
         {
           "text": "Investigate",
@@ -69,21 +69,15 @@
       ]
     },
     {
-      "id": "distance_1",
+      "id": "praise_1",
       "speaker": "NVC",
-      "text": "Trời! Sao ngầu vậy anh. Anh chạy bao nhiêu km đấy?",
-      "next": "distance_2"
+      "text": "Trời! Sao ngầu vậy anh. Chạy tận 30 km luôn á?",
+      "next": "praise_2"
     },
     {
-      "id": "distance_2",
+      "id": "praise_2",
       "speaker": "Báo",
-      "text": "Haha, cũng ít thôi em. Hôm nay anh chỉ chạy có 30 km thôi.",
-      "next": "distance_3"
-    },
-    {
-      "id": "distance_3",
-      "speaker": "NVC",
-      "text": "What! Tận 30 km á?",
+      "text": "Haha, cũng ít thôi em. Có 30 km thôi mà.",
       "choices": [
         {
           "text": "Được thôi...",

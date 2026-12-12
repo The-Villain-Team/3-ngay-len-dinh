@@ -26,6 +26,8 @@ it references `Unity.RenderPipelines.Universal.2D.Runtime` for `Light2D`, DL-549
 - Test scene: `Scenes/Test/BaoEvent_Test.unity` (the whole Day 1 slice).
 
 ## Story flow recipe
+Quân / Nhi (DL-582): if the seat beside Nhi is free at Quân's check, `QuanEventFlow` seats him there (`QuanEventStep.TakingSeat`, flag `D1_QUAN_SAT_BESIDE_GIRL`, `IsSeatedBesideGirl`; the host maps his click to `D1_QUAN_SEATED` in code and makes him clickable only then). `GirlSeatChangeFlow` with a seated Quân plays `D1_GIRL_CALL_QUAN` first (step `CallingQuan`); the confrontation is two dialogues with the station charge + carriage fill between them.
+
 Pattern used by `BaoEventFlow`, `QuanEventFlow`, `GirlSeatChangeFlow`, `WorkerEventFlow`:
 1. `public static readonly NpcId X`, `DialogueId`s; a `XxxStep` enum (append new values at the end).
 2. Constructor: `director.Register(new EventDefinition(EventIds.Xxx, Begin, canStart: CanStart))`; optionally
@@ -84,7 +86,7 @@ clickability at runtime (Quân during the girl's listen step).
 ## Investigate
 `Interaction/InvestigateSession`: `Start(npc)`, `BeginHold(spotId)`, `CancelHold()`, `Exit()`, `Tick(dt)`, `IsActive`;
 events `Started`, `SpotCompleted`, `Exited(npc)`. Spots: `Data/Investigate/<NPC>.json` (`npcId`, `spots[]`: `id`, `region`,
-`clue`, `info`, `thought`, `effects`). Daily budget shared by all NPCs: `InvestigateBudget` (5/day, DL-503; value in `InvestigateConfig.asset`). UI: `UI/FocusView`, `UI/InvestigateStage`.
+`clue`, `info`, `thought`, `effects`, optional `variants[]`: `condition`, `info`, `thought` — the first variant whose Story Flag condition holds at completion, checked before the spot's own effects, replaces the texts; user 2026-12-12, PROPOSED; used by Nhi's hair clip / Quân's photos so the order of investigation changes the thought). Daily budget shared by all NPCs: `InvestigateBudget` (5/day, DL-503; value in `InvestigateConfig.asset`). UI: `UI/FocusView`, `UI/InvestigateStage`.
 Leaving: ESC, or a left click outside (user 2026-12-11; `FocusView.HandlePointer`: press + release outside the window, video = off every spot; exits on the release so the click never reaches the world).
 Unlock (DL-557): `Systems/InvestigateUnlock` (host `InvestigateUnlock`) hides every `OPEN_INVESTIGATE` choice through `DialogueRunner.ChoiceFilter` until the
 system window after `D1_BAO_INTRO` has played (`BaoEventFlow.AfterIntro`, step `SkillUnlock`); day 2+, no Báo, or Báo Done = unlocked. Text: `InvestigateUnlock.Script` (first step `QuickChime` = no start delay).

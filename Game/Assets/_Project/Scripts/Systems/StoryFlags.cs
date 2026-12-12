@@ -29,6 +29,9 @@ namespace CongQuaExpress.Systems
         public static readonly StoryFlagId QuanInterventionBlocked = new StoryFlagId("D1_QUAN_INTERVENTION_BLOCKED");
         public static readonly StoryFlagId GirlWarned = new StoryFlagId("D1_GIRL_WARNED");
 
+        /// <summary>Quân took the free seat beside the girl by himself (the player had stood up after Báo's event; user 2026-12-12).</summary>
+        public static readonly StoryFlagId QuanSatBesideGirl = new StoryFlagId("D1_QUAN_SAT_BESIDE_GIRL");
+
         // Khánh side discovery (DL-114: PROPOSAL_INFO after "Thời gian...", MEETING_INFO after "Địa điểm..."; caveat ST-07).
         public static readonly StoryFlagId KhanhProposalInfo = new StoryFlagId("D1_KHANH_PROPOSAL_INFO");
         public static readonly StoryFlagId KhanhMeetingInfo = new StoryFlagId("D1_KHANH_MEETING_INFO");
@@ -154,6 +157,7 @@ namespace CongQuaExpress.Systems
             StoryFlagDefinition.Stored(QuanSeatGiven, StoryFlagCategory.EventOutcome),
             StoryFlagDefinition.Stored(QuanInterventionBlocked, StoryFlagCategory.EventOutcome),
             StoryFlagDefinition.Stored(GirlWarned, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(QuanSatBesideGirl, StoryFlagCategory.EventOutcome),
 
             StoryFlagDefinition.Stored(KhanhProposalInfo, StoryFlagCategory.Discovery),
             StoryFlagDefinition.Stored(KhanhMeetingInfo, StoryFlagCategory.Discovery),

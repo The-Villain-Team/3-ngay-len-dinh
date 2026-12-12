@@ -1,0 +1,7 @@
+{
+  "dialogueId": "D1_GIRL_CALL_QUAN",
+  "nodes": [
+    { "id": "call", "speaker": "Nhi", "text": "Này cậu, ra đằng kia nói chuyện với mình một chút được không?", "next": "answer" },
+    { "id": "answer", "speaker": "Quân", "text": "Hả? À... ừ, được thôi." }
+  ]
+}
