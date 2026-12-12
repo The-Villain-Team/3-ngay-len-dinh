@@ -36,6 +36,9 @@ namespace CongQuaExpress.Player
         /// <summary>True when the character currently faces the viewer's right (Body mirrored).</summary>
         public bool FacingRight => _facingRight;
 
+        /// <summary>Turns the character (talk facing, DL-596); kept until it moves again. Applied in LateUpdate.</summary>
+        public void Face(bool right) => _facingRight = right;
+
         /// <summary>True when the walk has frames and one root-motion distance per frame.</summary>
         public bool HasRootMotion => _walkFrames != null && _walkFrames.Length > 0 && _frameAdvance != null
                                      && _frameAdvance.Length == _walkFrames.Length && _framesPerSecond > 0f;

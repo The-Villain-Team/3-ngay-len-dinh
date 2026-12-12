@@ -51,6 +51,8 @@ namespace CongQuaExpress.Systems
         [Tooltip("Background passenger art (sole pivot), used in turn for the seats filled after the station change (DL-502). " +
                  "Empty: the passengers copy the pink-haired girl's sprite, greyed.")]
         [SerializeField] private Sprite[] _crowdSprites = new Sprite[0];
+        [Tooltip("DL-596: talk expression sprites (Data/TalkExpressions). Empty: no expressions (the talk facing still works).")]
+        [SerializeField] private TalkExpressionSet _talkExpressions;
 
         [Tooltip("DL-566: font of the controls line at the bottom (Quicksand Bold). Empty = the scene's UI font.")]
         [SerializeField] private TMP_FontAsset _controlsHintFont;
@@ -63,6 +65,9 @@ namespace CongQuaExpress.Systems
 
         [Tooltip("DL-564: UI kit sprites for the system window (panel, amber pill, outline pill, lotus, mouse, thought panel). Empty: flat colours.")]
         [SerializeField] private SystemWindowSkin _systemWindowSkin = new SystemWindowSkin();
+
+        [Tooltip("User 2026-12-13: art of the end-of-day phone (Frontend/UI/DayEnd). Incomplete: the old system-window summary shows.")]
+        [SerializeField] private DayEndPhoneArt _dayEndPhoneArt = new DayEndPhoneArt();
 
         private bool _built;
         private NpcDialogueHandler _npcHandler;
@@ -347,7 +352,30 @@ namespace CongQuaExpress.Systems
         /// Shows today's end-of-day Merit summary (real ledger and threshold from <see cref="MeritConfig"/>). Also opened by <see cref="DayEnd"/> at the
         /// final station (DL-534). False while a summary is already open.
         /// </summary>
-        public bool ShowDaySummary() => ShowDaySummary(DaySummary.FromLedger(CurrentDay, Merit, RewardThreshold));
+        public bool ShowDaySummary() => ShowDaySummary(DaySummary.FromLedger(CurrentDay, Merit, RewardThreshold, SharpPhotoCount(), FinalStationName));
+
+        /// <summary>Day 1: sharp photos taken for Quỳnh Anh (flags <c>D1_PHOTO_SHARP_1..3</c>).</summary>
+        public int SharpPhotoCount()
+        {
+            if (StoryState == null)
+            {
+                return 0;
+            }
+
+            int count = 0;
+            foreach (StoryFlagId flag in new[] { StoryFlags.PhotoSharp1, StoryFlags.PhotoSharp2, StoryFlags.PhotoSharp3 })
+            {
+                if (StoryState.Get(flag))
+                {
+                    count++;
+                }
+            }
+
+            return count;
+        }
+
+        /// <summary>Name of the day's last station ("Bến xe Suối Tiên" on day 1), shown on the day-end phone.</summary>
+        public string FinalStationName => Journey != null ? Journey.GetStationName(Journey.FinalStationIndex) : string.Empty;
 
         /// <summary>DL-534: today's summary for <see cref="DayEnd"/>; <paramref name="closed"/> runs once when the player closes it.</summary>
         private bool ShowDayEndSummary(System.Action closed)
@@ -392,8 +420,19 @@ namespace CongQuaExpress.Systems
 
             if (DaySummaryWindow == null)
             {
-                TMP_Text any = FindAnyObjectByType<TMP_Text>(FindObjectsInactive.Include);
-                DaySummaryWindow = new DaySummaryFlow(_gameStateHost.GameState, DaySummaryView.Create(transform, any != null ? any.font : null));
+                // The game UI font (Nunito, DL-555) from the dialogue box; any text as a fallback.
+                TMP_Text any = _dialogueView != null ? _dialogueView.GetComponentInChildren<TMP_Text>(true) : null;
+                if (any == null)
+                {
+                    any = FindAnyObjectByType<TMP_Text>(FindObjectsInactive.Include);
+                }
+
+                TMP_FontAsset font = any != null ? any.font : null;
+                // User 2026-12-13: the phone in the player's hand; the old window only while its art is missing.
+                IDaySummaryView view = _dayEndPhoneArt != null && _dayEndPhoneArt.IsComplete
+                    ? DayEndPhoneView.Create(transform, font, _dayEndPhoneArt, _systemWindowSkin)
+                    : DaySummaryView.Create(transform, font);
+                DaySummaryWindow = new DaySummaryFlow(_gameStateHost.GameState, view);
             }
 
             return DaySummaryWindow.Show(summary);
@@ -588,6 +627,7 @@ namespace CongQuaExpress.Systems
             }
 
             BuildPictures(sets);
+            DialogueActing.Create(gameObject, Runner, _talkExpressions, _player); // DL-596: talk expressions + facing
 
             if (_router != null)
             {

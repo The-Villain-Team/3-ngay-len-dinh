@@ -23,7 +23,7 @@
       ]
     },
     { "id": "refuse_nvc", "speaker": "NVC", "text": "Đồng bạn học à, xin lỗi nhé, nhưng chân tôi cũng mỏi lắm.", "next": "refuse_quan" },
-    { "id": "refuse_quan", "speaker": "Quân", "text": "Được, nhưng cậu không biết mình đang đắc tội với cao nhân nào đâu..." },
+    { "id": "refuse_quan", "expression": "Sage", "speaker": "Quân", "text": "Được, nhưng cậu không biết mình đang đắc tội với cao nhân nào đâu..." },
     { "id": "why_nvc", "speaker": "NVC", "text": "Cho tôi một lý do hợp lý đi.", "next": "why_quan" },
     {
       "id": "why_quan",

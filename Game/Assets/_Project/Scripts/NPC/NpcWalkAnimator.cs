@@ -43,6 +43,18 @@ namespace CongQuaExpress.NPC
 
         public bool FacingRight => _facingRight;
 
+        /// <summary>Turns the NPC (talk facing, DL-596); kept until it walks again. Not mirrored while seated.</summary>
+        public void Face(bool right)
+        {
+            _facingRight = right;
+            if (_body != null && !(_seatPose != null && _seatPose.IsSitting))
+            {
+                Vector3 scale = _body.transform.localScale;
+                scale.x = Mathf.Abs(scale.x) * (right ? -1f : 1f);
+                _body.transform.localScale = scale;
+            }
+        }
+
         /// <summary>Frame shown after <paramref name="seconds"/> of walking (the cycle loops; starts on frame 0; -1 without frames).</summary>
         public static int FrameAt(float seconds, float framesPerSecond, int frameCount)
         {

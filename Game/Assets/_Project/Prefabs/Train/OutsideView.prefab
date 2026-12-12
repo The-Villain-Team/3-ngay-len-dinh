@@ -82,7 +82,7 @@ SpriteRenderer:
   m_SortingOrder: 1
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: 7dca3eda8569bc84781f4f4af6a85f14, type: 3}
-  m_Color: {r: 0.21960784, g: 0.24313726, b: 0.36862746, a: 1}
+  m_Color: {r: 0.85882354, g: 0.76862746, b: 0.7254902, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0

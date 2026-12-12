@@ -2,7 +2,7 @@
   "dialogueId": "D1_BAO_REQUEST",
   "nodes": [
     {
-      "id": "request",
+      "id": "request", "expression": "Boast",
       "speaker": "Báo",
       "text": "Anh mới thi chạy Marathon tận 30 km nên giờ mệt vãi!",
       "choices": [
@@ -75,7 +75,7 @@
       "next": "praise_2"
     },
     {
-      "id": "praise_2",
+      "id": "praise_2", "expression": "Boast",
       "speaker": "Báo",
       "text": "Haha, cũng ít thôi em. Có 30 km thôi mà.",
       "choices": [
@@ -148,19 +148,19 @@
       "text": "À, không sao đâu. Anh hỏi thử thôi."
     },
     {
-      "id": "expose",
+      "id": "expose", "expression": "Smug",
       "speaker": "NVC",
       "text": "Này, cái đồng hồ của anh bảo anh mới chạy có 300m thôi mà.",
       "next": "expose_reply1"
     },
     {
-      "id": "expose_reply1",
+      "id": "expose_reply1", "expression": "Busted",
       "speaker": "Báo",
       "text": "Ơ... ơ... chắc là nó bị hỏng ở đâu đó rồi.",
       "next": "expose_reply2"
     },
     {
-      "id": "expose_reply2",
+      "id": "expose_reply2", "expression": "Busted",
       "speaker": "Báo",
       "text": "À mà thôi, anh cũng hồi phục rồi, chắc không cần ngồi ghế nữa. Cảm ơn em nhiều nhé."
     }

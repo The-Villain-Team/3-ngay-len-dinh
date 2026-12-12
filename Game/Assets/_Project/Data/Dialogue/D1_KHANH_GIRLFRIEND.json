@@ -128,22 +128,22 @@
     { "id": "hello_nvc", "speaker": "NVC", "text": "Chào bạn.", "next": "hello_gf" },
     { "id": "hello_gf", "speaker": "Bạn gái", "text": "Chào cậu.", "next": "menu" },
     { "id": "flirt_nvc_1", "speaker": "NVC", "text": "Cậu có tin vào tình yêu sét đánh không? Hay để tớ đi ngang qua thêm lần nữa?", "next": "flirt_gf_1" },
-    { "id": "flirt_gf_1", "speaker": "Bạn gái", "text": "...Hả?", "next": "flirt_gf_2" },
-    { "id": "flirt_gf_2", "speaker": "Bạn gái", "text": "Xin lỗi nha, mình có bạn trai rồi", "next": "flirt_nvc_2" },
-    { "id": "flirt_nvc_2", "speaker": "NVC", "text": "À... ờ... tớ đùa thôi. Tớ đi ngang qua toa khác vậy.", "next": "flirt_think" },
-    { "id": "flirt_think", "speaker": "NVC (nghĩ)", "text": "(Mình vừa làm cái quái gì vậy... Thôi, coi như chưa có chuyện gì xảy ra.)", "next": "menu" },
+    { "id": "flirt_gf_1", "expression": "Flustered", "speaker": "Bạn gái", "text": "...Hả?", "next": "flirt_gf_2" },
+    { "id": "flirt_gf_2", "expression": "Flustered", "speaker": "Bạn gái", "text": "Xin lỗi nha, mình có bạn trai rồi", "next": "flirt_nvc_2" },
+    { "id": "flirt_nvc_2", "expression": "Sheepish", "speaker": "NVC", "text": "À... ờ... tớ đùa thôi. Tớ đi ngang qua toa khác vậy.", "next": "flirt_think" },
+    { "id": "flirt_think", "expression": "Sheepish", "speaker": "NVC (nghĩ)", "text": "(Mình vừa làm cái quái gì vậy... Thôi, coi như chưa có chuyện gì xảy ra.)", "next": "menu" },
     { "id": "flirt_again_think", "speaker": "NVC (nghĩ)", "text": "(Thôi, giữ lại chút liêm sỉ cuối cùng đi)", "next": "menu" },
     { "id": "think_nvc_1", "speaker": "NVC", "text": "Bạn có chuyện gì buồn à?", "next": "think_gf_1" },
-    { "id": "think_gf_1", "speaker": "Bạn gái", "text": "À... không có gì đâu. Chỉ là mình đang có chút chuyện khó nghĩ.", "next": "think_nvc_2" },
+    { "id": "think_gf_1", "expression": "Sad", "speaker": "Bạn gái", "text": "À... không có gì đâu. Chỉ là mình đang có chút chuyện khó nghĩ.", "next": "think_nvc_2" },
     { "id": "think_nvc_2", "speaker": "NVC", "text": "Nếu không phiền thì bạn có thể kể thử xem.", "next": "think_pause" },
     { "id": "think_pause", "speaker": "Bạn gái", "text": "...", "next": "think_gf_2" },
-    { "id": "think_gf_2", "speaker": "Bạn gái", "text": "Thật ra mình sắp đi du học.", "next": "think_nvc_3" },
+    { "id": "think_gf_2", "expression": "Sad", "speaker": "Bạn gái", "text": "Thật ra mình sắp đi du học.", "next": "think_nvc_3" },
     { "id": "think_nvc_3", "speaker": "NVC", "text": "Ồ, vậy là chuyện tốt mà?", "next": "think_gf_3" },
-    { "id": "think_gf_3", "speaker": "Bạn gái", "text": "Ừ, nhưng mình đã quen bạn trai được 2 năm rồi. Mình không biết phải nói với anh ấy như thế nào.", "next": "think_nvc_4" },
+    { "id": "think_gf_3", "expression": "Sad", "speaker": "Bạn gái", "text": "Ừ, nhưng mình đã quen bạn trai được 2 năm rồi. Mình không biết phải nói với anh ấy như thế nào.", "next": "think_nvc_4" },
     { "id": "think_nvc_4", "speaker": "NVC", "text": "Bạn định nói gì với anh ấy?", "next": "think_gf_4" },
-    { "id": "think_gf_4", "speaker": "Bạn gái", "text": "Mình đang nghĩ có lẽ nên chia tay trước khi đi. Mình không muốn anh ấy phải chờ đợi hay bị ràng buộc vì mình.", "next": "think_gf_5" },
+    { "id": "think_gf_4", "expression": "Sad", "speaker": "Bạn gái", "text": "Mình đang nghĩ có lẽ nên chia tay trước khi đi. Mình không muốn anh ấy phải chờ đợi hay bị ràng buộc vì mình.", "next": "think_gf_5" },
     {
-      "id": "think_gf_5",
+      "id": "think_gf_5", "expression": "Sad",
       "speaker": "Bạn gái",
       "text": "Mình vẫn chưa biết nên bắt đầu từ đâu. Mình sợ nếu nói ra thì mọi chuyện sẽ thay đổi.",
       "choices": [
@@ -157,10 +157,10 @@
         }
       ]
     },
-    { "id": "rainbow_nvc_1", "speaker": "NVC", "text": "Đừng buồn nhé bởi vì..", "next": "rainbow_nvc_2" },
+    { "id": "rainbow_nvc_1", "expression": "Concerned", "speaker": "NVC", "text": "Đừng buồn nhé bởi vì..", "next": "rainbow_nvc_2" },
     { "id": "rainbow_nvc_2", "speaker": "NVC", "text": "Muốn có những ngày cầu vồng phải có những ngày mưa nặng hạt", "next": "rainbow_gf" },
     {
-      "id": "rainbow_gf",
+      "id": "rainbow_gf", "expression": "Touched",
       "speaker": "Bạn gái",
       "text": "Mình... cảm ơn nhé",
       "choices": [
@@ -177,7 +177,7 @@
     },
     { "id": "follow_talked_nvc", "speaker": "NVC", "text": "Bạn đã nói chuyện này với anh ấy chưa?", "next": "follow_talked" },
     {
-      "id": "follow_talked",
+      "id": "follow_talked", "expression": "Sad",
       "speaker": "Bạn gái",
       "text": "Chưa. Mình cứ định nói rồi lại thôi. Mỗi lần gặp anh ấy, mình lại không nỡ.",
       "choices": [
@@ -194,7 +194,7 @@
     },
     { "id": "follow_breakup_nvc", "speaker": "NVC", "text": "Bạn có thật sự muốn chia tay không?", "next": "follow_breakup" },
     {
-      "id": "follow_breakup",
+      "id": "follow_breakup", "expression": "Sad",
       "speaker": "Bạn gái",
       "text": "Mình không biết nữa. Mình chỉ sợ yêu xa sẽ khiến cả hai mệt mỏi. Mình không muốn đến lúc phải trách móc nhau vì những chuyện như vậy.",
       "choices": [
