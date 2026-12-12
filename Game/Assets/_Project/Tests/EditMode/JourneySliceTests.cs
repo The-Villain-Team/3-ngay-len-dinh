@@ -69,10 +69,10 @@ namespace CongQuaExpress.Tests.EditMode
             Set(serialized, "_baoStopOffsetX", 2.85f);
             Set(serialized, "_standUpTimeoutSeconds", 5f);
             Set(serialized, "_arrivalTimeoutSeconds", 10f);
-            Set(serialized, "_baoRefuseStationCost", 1f);
-            Set(serialized, "_baoExposeStationCost", 1f);
+            Set(serialized, "_baoRefuseStationCost", 0f); // DL-581: a refusal no longer moves the train at once
+            Set(serialized, "_baoExposeStationCost", 0f);
             Set(serialized, "_seatChangeStationCost", 1f);
-            Set(serialized, "_quanRefuseStationCost", 1f);
+            Set(serialized, "_quanRefuseStationCost", 0f);
             Set(serialized, "_girlSeatChangeStationCost", 1f);
             Set(serialized, "_quanStopOffsetX", 1.85f);
             Set(serialized, "_quanStandOffsetX", -0.9f);
@@ -86,7 +86,7 @@ namespace CongQuaExpress.Tests.EditMode
             _director = new EventDirector(new ConditionEvaluator(_story));
             _journey = new TrainJourney();
             _journey.StationArrived += _director.NotifyStationArrived;
-            _director.RegisterDeferredCommand(new CommandId(CommandIds.SpendStations), argument => _journey.SpendCommand(argument), false);
+            _journey.RegisterSpendCommand(_director.Commands);
 
             string[] dialogues = { "D1_BAO_INTRO", "D1_BAO_REQUEST", "D1_QUAN_INTRO", "D1_QUAN_REQUEST", "D1_PINK_HAIR_GIRL", "D1_GIRL_CONFRONT", "D1_KHANH", "D1_KHANH_GIRLFRIEND", "D1_CHUONG", "D1_WORKER_INTRO", "D1_WORKER_REQUEST" };
             DialogueLibrary library = DialogueLibrary.Build(DialogueLoader.CreateDefault(_tuning.Merit),
@@ -157,7 +157,7 @@ namespace CongQuaExpress.Tests.EditMode
         // ---------- Báo × station time ----------
 
         [Test]
-        public void BaoRefusal_ExactlyOneStation_OnlyAfterBaoHasLeft_ThenQuanAsksForTheSeat()
+        public void BaoRefusal_NoJump_QuanComesWithTheNextStation()
         {
             ReachBaoChoices();
             Choose("Không, tôi cũng mệt mà.");
@@ -168,16 +168,19 @@ namespace CongQuaExpress.Tests.EditMode
 
             Walk();
             Assert.That(_bao.State, Is.EqualTo(EventRunState.Done));
-            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(2), "exactly one station after the refusal completed");
-            Assert.That(_journey.StationsSpent, Is.EqualTo(1));
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(1), "DL-581: the refusal no longer moves the train at once");
+            Assert.That(_journey.StationsSpent, Is.Zero);
 
             _director.NotifyStationArrived(1); // a late duplicate report changes nothing
             Tick();
             Tick();
-            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(2));
+            Assert.That(_quan.State, Is.EqualTo(EventRunState.NotRun), "DL-581: Quân waits for the next station");
 
-            // Quân (station 2) started at the arrival: the player refused Báo and still sits on the original seat next to the girl. The
-            // walk helper also walked him to his stop point, so his intro is due.
+            // The station clock (time on the train) reaches station 2: Quân starts there; the player refused Báo and still sits on the
+            // original seat next to the girl.
+            NextClockStation();
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(2));
+            Walk();
             Assert.That(_quan.State, Is.EqualTo(EventRunState.Running));
             Assert.That(_quan.IsCameo, Is.False);
             Assert.That(_quan.Step, Is.EqualTo(QuanEventStep.Intro));
@@ -203,6 +206,9 @@ namespace CongQuaExpress.Tests.EditMode
         [Test]
         public void BaoExpose_ChargesItsConfiguredCostOnce_InvestigateItselfIsFree()
         {
+            var serialized = new SerializedObject(_events); // DL-581: 0 in the project; the configured-cost path is still tested
+            Set(serialized, "_baoExposeStationCost", 1f);
+            serialized.ApplyModifiedPropertiesWithoutUndo();
             ReachBaoChoices();
             Choose("Investigate");
             Tick();
@@ -224,6 +230,8 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(_story.Get(StoryFlags.BaoExposed), Is.True);
             Assert.That(_journey.CurrentStationIndex, Is.EqualTo(2));
             Assert.That(_journey.StationsSpent, Is.EqualTo(1));
+            Tick();
+            Assert.That(_quan.WaitsForStation, Is.True, "DL-581: the outcome's own station does not bring Quân; the next one does");
         }
 
         [Test]
@@ -311,7 +319,7 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(_journey.StationsSpent, Is.EqualTo(1));
             Assert.That(_gameState.CurrentMode, Is.EqualTo(GameMode.Gameplay));
 
-            Tick();
+            NextClockStation(); // DL-580
             Tick();
             Assert.That(_quan.IsCameo, Is.True, "GDD §6.4: Báo got the seat → Quân becomes a cameo");
             Assert.That(_quan.Outcome, Is.EqualTo("cameo"));
@@ -361,7 +369,7 @@ namespace CongQuaExpress.Tests.EditMode
         }
 
         [Test]
-        public void Approach_ChargesOnlyWhenTheSitAtTheSeatIsAccepted()
+        public void Approach_ChargesTheMomentThePlayerConfirms()
         {
             System.Action<SeatRequestResult> arrived = null;
             SeatId? walkedTo = null;
@@ -373,12 +381,12 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(seatChange.Intercept(FarSeat), Is.True);
             _prompt.Confirm();
             Assert.That(walkedTo, Is.EqualTo(FarSeat), "confirming walks to the seat");
-            Assert.That(_journey.StationsSpent, Is.Zero, "no time before sitting");
+            Assert.That(_journey.StationsSpent, Is.EqualTo(1), "DL-580: the station passes at once, not after the walk");
             Assert.That(_gameState.CurrentMode, Is.EqualTo(GameMode.Gameplay), "free to walk");
 
             arrived(_player.Sit(FarSeat));
             Assert.That(_player.CurrentSeat, Is.EqualTo(FarSeat));
-            Assert.That(_journey.StationsSpent, Is.EqualTo(1));
+            Assert.That(_journey.StationsSpent, Is.EqualTo(1), "charged once per confirmation");
         }
 
         // ---------- Quân ----------
@@ -392,7 +400,7 @@ namespace CongQuaExpress.Tests.EditMode
             Tick();
             _player.FinishStandUp(); // the player gets up while Báo walks away
             Walk();
-            Tick();
+            NextClockStation(); // DL-580: the pause counts while standing too
             Tick();
 
             Assert.That(_journey.CurrentStationIndex, Is.EqualTo(2));
@@ -466,7 +474,7 @@ namespace CongQuaExpress.Tests.EditMode
         }
 
         [Test]
-        public void QuanRefusal_HeStepsAside_OneStationAfterHeArrived()
+        public void QuanRefusal_HeStepsAside_NoStationJump()
         {
             ReachQuanChoices();
             Choose("Không");
@@ -480,7 +488,7 @@ namespace CongQuaExpress.Tests.EditMode
             Walk();
 
             Assert.That(_quan.Outcome, Is.EqualTo("refused"));
-            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(3));
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(2), "DL-581: the refusal no longer moves the train at once");
             Assert.That(_seats.GetState(PlayerSeat), Is.EqualTo(SeatState.OccupiedByPlayer));
             Assert.That(_mover.TryGetPosition(Quan, out Vector2 at) && Mathf.Abs(at.x - StandX) < 0.01f, Is.True, "he stays in the car");
             Assert.That(_merit.DailyMerit, Is.Zero);
@@ -519,6 +527,8 @@ namespace CongQuaExpress.Tests.EditMode
             RefuseBao();
             Tick();
             Walk();
+            NextClockStation();
+            Walk();
             Tick();
             _runner.Abort();
 
@@ -535,7 +545,7 @@ namespace CongQuaExpress.Tests.EditMode
         {
             KeepTheWorkerAway();
             RefuseQuanAfterFindingTheGallery();
-            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(3));
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(2));
 
             StartGirlDialogue();
             Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Chào bạn...", "Investigate" }));
@@ -560,7 +570,7 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(_runner.IsRunning, Is.False);
             Assert.That(_story.Get(StoryFlags.GirlWarned), Is.True);
             Assert.That(_merit.DailyMerit, Is.EqualTo(3));
-            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(3), "no time until the seat change has completed");
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(2), "no time until the seat change has completed");
 
             Tick();
             Tick();
@@ -584,17 +594,17 @@ namespace CongQuaExpress.Tests.EditMode
 
             Assert.That(_thought.Shown.Last(), Is.EqualTo("Vãi nho, như vậy mà cũng được nữa sao."));
             Assert.That(_girl.Outcome, Is.EqualTo("seat changed"));
-            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(4), "exactly one station once the event completed");
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(3), "exactly one station once the event completed");
             Assert.That(_merit.DailyMerit, Is.EqualTo(3), "watching the scene adds no Merit (GDD §11.2)");
             Assert.That(_seats.GetState(GirlSeat), Is.EqualTo(SeatState.OccupiedByNpc), "DL-502: the carriage fills up at the station change");
             Assert.That(_seats.GetOccupant(GirlSeat), Is.EqualTo(SeatOccupant.ForNpc(new NpcId(GirlSeatChangeFlow.CrowdPrefix + GirlSeat.Value))));
 
             // The player is seated, so the worker's request follows (kept away above so the girl's chain runs first); refuse it.
-            // DL-568: he waits out the pause after the exposure first.
+            // DL-581: he waits for the next station after the exposure (its own station does not count).
             _worker.StartAllowed = null;
             Tick();
-            Assert.That(_worker.State, Is.EqualTo(EventRunState.NotRun), "DL-568: no request right after exposing Quân");
-            Tick(_events.WorkerAfterExposePauseSeconds.Value + 1f);
+            Assert.That(_worker.State, Is.EqualTo(EventRunState.NotRun), "DL-581: no request at the exposure's own station");
+            NextClockStation();
             Tick();
             Assert.That(_worker.Step, Is.EqualTo(WorkerEventStep.Approaching));
             Walk();
@@ -638,7 +648,7 @@ namespace CongQuaExpress.Tests.EditMode
             _runner.Abort();
 
             Assert.That(_girl.Outcome, Is.EqualTo("failed: confrontation aborted"));
-            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(3));
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(2));
             Assert.That(_seats.GetState(GirlSeat), Is.EqualTo(SeatState.Free));
             Assert.That(_seats.TryGetSeatOf(SeatOccupant.ForNpc(Girl), out _), Is.False, "she stands, holding no seat");
             Assert.That(_gameState.ActiveModeCount, Is.Zero);
@@ -657,7 +667,7 @@ namespace CongQuaExpress.Tests.EditMode
 
             Assert.That(_girl.State, Is.EqualTo(EventRunState.NotRun));
             Assert.That(_seats.GetOccupant(GirlSeat), Is.EqualTo(SeatOccupant.ForNpc(Girl)));
-            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(3));
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(2));
         }
 
         // ---------- Feedback round (DL-494 – DL-497) ----------
@@ -720,7 +730,7 @@ namespace CongQuaExpress.Tests.EditMode
 
             Assert.That(_girl.Outcome, Does.StartWith("failed: the girl is not seated"));
             Assert.That(_runner.IsRunning, Is.False, "no confrontation");
-            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(3), "a failed event costs no time");
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(2), "a failed event costs no time");
             Assert.That(_gameState.ActiveModeCount, Is.Zero);
         }
 
@@ -815,7 +825,7 @@ namespace CongQuaExpress.Tests.EditMode
         public void DailyBudget_SharedByQuanAndTheGirl_StationsDoNotResetIt_ANewDayDoes()
         {
             RefuseQuanAfterFindingTheGallery(); // 1 used
-            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(3));
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(2));
             StartGirlDialogue();
             Choose("Investigate");
             Tick();
@@ -865,15 +875,15 @@ namespace CongQuaExpress.Tests.EditMode
         // ---------- Khánh ----------
 
         [Test]
-        public void Khanh_AskingAboutTheOccasion_CostsOneStation_AfterTheDialogue_Once()
+        public void Khanh_AskingAboutTheOccasion_CostsOneStation_DuringTheDialogue_Once()
         {
             _player.FinishStandUp(); // standing: Báo (station 1) waits, so the mode check below is about Khánh's dialogue only
             StartKhanh();
             Choose("Không được đem hoa lên tàu.");
             Advance();
             Choose("Có dịp gì quan trọng sao?");
-            Tick();
-            Assert.That(_journey.CurrentStationIndex, Is.Zero, "never inside the dialogue");
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(1), "DL-580: the station passes at the choice, during the talk");
+            Assert.That(_runner.IsRunning, Is.True, "the conversation goes on");
             Assert.That(_view.Lines.Last().Speaker, Is.EqualTo("Khánh"));
 
             Advance(); // the proposal line, then Khánh's menu (DL-501)
@@ -899,7 +909,7 @@ namespace CongQuaExpress.Tests.EditMode
         }
 
         [Test]
-        public void Khanh_OtherChoices_CostNoTime_AndAnAbortedDialogueCostsNothing()
+        public void Khanh_OtherChoices_CostNoTime_AndAnAbortedDialogueKeepsTheChoiceCost()
         {
             StartKhanh();
             Choose("Sao anh lại đem hoa lên tàu vậy");
@@ -922,7 +932,7 @@ namespace CongQuaExpress.Tests.EditMode
             Choose("Có dịp gì quan trọng sao?");
             _runner.Abort();
             Tick();
-            Assert.That(_journey.CurrentStationIndex, Is.Zero);
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(1), "DL-580: charged at the choice, before the abort");
         }
 
         // ---------- Anh công nhân (DL-501) ----------
@@ -933,7 +943,7 @@ namespace CongQuaExpress.Tests.EditMode
             RefuseQuanAfterFindingTheGallery();
             Tick();
             _journey.AdvanceTo(_journey.CurrentStationIndex + 1, "test: next station (DL-503)");
-            WaitOutTheWorkerPause(); // DL-573
+            NextClockStation(); // DL-573
             Tick();
             Walk();
             Tick();
@@ -966,7 +976,7 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(_worker.Outcome, Is.EqualTo("refused"));
             Assert.That(_story.Get(StoryFlags.WorkerRefused), Is.True);
             Assert.That(_merit.DailyMerit, Is.EqualTo(-1));
-            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(station + 1));
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(station), "DL-581: the refusal no longer moves the train at once");
             Assert.That(_gameState.CurrentMode, Is.EqualTo(GameMode.Gameplay));
         }
 
@@ -979,29 +989,27 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(_worker.State, Is.EqualTo(EventRunState.NotRun), "standing player: he does not appear (no cameo)");
             Assert.That(_mover.TryGetPosition(Worker, out _), Is.False, "not present");
 
-            WaitOutTheWorkerPause();
-            Assert.That(_worker.State, Is.EqualTo(EventRunState.NotRun), "DL-573: the pause counts only while seated");
+            NextClockStation();
+            Assert.That(_worker.State, Is.EqualTo(EventRunState.NotRun), "the pause is over, but a standing player never sees him");
+            Assert.That(_worker.WaitsForStation, Is.False, "DL-581: the new station came while the player stood");
 
             Assert.That(_player.Sit(PlayerSeat), Is.EqualTo(SeatRequestResult.Accepted));
             Tick();
-            Assert.That(_worker.State, Is.EqualTo(EventRunState.NotRun), "DL-573: not at once when the player sits");
-            WaitOutTheWorkerPause();
-            Tick();
-            Assert.That(_worker.Step, Is.EqualTo(WorkerEventStep.Approaching), "he comes once the player has sat through the pause");
+            Assert.That(_worker.Step, Is.EqualTo(WorkerEventStep.Approaching), "he comes once the player sits again");
         }
 
         [Test]
-        public void Worker_ComesAfterThePauseAfterQuan_NoStationNeeded_WhileSeated()
+        public void Worker_ComesWithTheNextStationAfterQuan_WhileSeated()
         {
             RefuseQuanAfterFindingTheGallery();
             int station = _journey.CurrentStationIndex;
             Tick();
             Tick();
             Assert.That(_worker.State, Is.EqualTo(EventRunState.NotRun), "DL-573: not right after refusing Quân");
-            WaitOutTheWorkerPause();
+            NextClockStation();
             Tick();
-            Assert.That(_worker.Step, Is.EqualTo(WorkerEventStep.Approaching), "DL-526: Báo → Quân → worker, no station needed");
-            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(station));
+            Assert.That(_worker.Step, Is.EqualTo(WorkerEventStep.Approaching), "DL-581: Báo → Quân → worker, each with a new station");
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(station + 1), "DL-581: he comes with the next station");
         }
 
         [Test]
@@ -1023,7 +1031,7 @@ namespace CongQuaExpress.Tests.EditMode
             Tick();
             _seats.Release(StandSeat, SeatOccupant.ForNpc(new NpcId("BG_T1_09")));
             Walk();
-            Tick();
+            NextClockStation();
             Tick();
 
             Assert.That(_quan.IsCameo, Is.True, "DL-505: with a free seat beside him he does not ask for the player's");
@@ -1035,7 +1043,7 @@ namespace CongQuaExpress.Tests.EditMode
         {
             RefuseQuanAfterFindingTheGallery();
             _seats.Release(StandSeat, SeatOccupant.ForNpc(new NpcId("BG_T1_09")));
-            WaitOutTheWorkerPause();
+            NextClockStation();
             Tick();
             Assert.That(_worker.Step, Is.EqualTo(WorkerEventStep.Approaching), "DL-526: the full-car rule no longer applies to him");
         }
@@ -1085,13 +1093,15 @@ namespace CongQuaExpress.Tests.EditMode
             Advance();
             Tick();
             Walk();
-            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(2));
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(1), "DL-581: no jump at once");
         }
 
         private void ReachQuanChoices()
         {
             RefuseBao();
             Tick();
+            Walk();
+            NextClockStation(); // DL-580: the pause after Báo's event
             Walk();
             Tick();
             for (int i = 0; i < 4; i++)
@@ -1124,13 +1134,12 @@ namespace CongQuaExpress.Tests.EditMode
         /// <summary>DL-526: the worker now comes right after Quân while the player is seated; tests about the girl alone keep him out.</summary>
         private void KeepTheWorkerAway() => _worker.StartAllowed = () => false;
 
-        /// <summary>DL-573: ticks through the worker's pause after Quân's event (counted only while seated, in free play).</summary>
-        private void WaitOutTheWorkerPause()
+        /// <summary>DL-581: the station clock moves the train on (the next requester comes with a new station after the previous one).</summary>
+        private void NextClockStation()
         {
-            for (float t = 0f; t < _events.WorkerAfterExposePauseSeconds.Value + 0.5f; t += 0.5f)
-            {
-                Tick(0.5f);
-            }
+            Tick();
+            _journey.AdvanceTo(_journey.CurrentStationIndex + 1, "test: station clock (DL-581)");
+            Tick();
         }
 
         private void WarnTheGirl()

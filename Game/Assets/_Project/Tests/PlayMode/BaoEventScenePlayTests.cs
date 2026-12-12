@@ -236,7 +236,8 @@ namespace CongQuaExpress.Tests.PlayMode
             yield return WaitUntil(() => Story.InvestigateBudget.Remaining == limit, "a new day restores the budget", 5f);
         }
 
-        /// <summary>Departure → refuse Báo → he leaves (one station) → Quân arrives and asks: his choice list is shown.</summary>
+        /// <summary>Departure → refuse Báo → he leaves (DL-581: no station jump) → the next station (the clock is off here, so the test
+        /// moves the train) → Quân arrives and asks: his choice list is shown.</summary>
         private IEnumerator ReachQuanChoices()
         {
             Object.FindAnyObjectByType<StationArrivalStub>().Fire();
@@ -244,7 +245,9 @@ namespace CongQuaExpress.Tests.PlayMode
             yield return AdvanceUntilChoice(RefuseBao);
             yield return Choose(RefuseBao);
             yield return AdvanceUntilClosed();
-            yield return WaitUntil(() => Story.BaoEvent.State == EventRunState.Done && Station == 2, "Báo to leave (station 2)");
+            yield return WaitUntil(() => Story.BaoEvent.State == EventRunState.Done && Station == 1, "Báo to leave (station 1, no jump)");
+            yield return Frames(2);
+            Story.Journey.AdvanceTo(Station + 1, "test: station clock (DL-581)");
             yield return AdvanceUntilChoice("Không");
             Assert.That(Story.Runner.CurrentDialogueId, Is.EqualTo(QuanEventFlow.RequestDialogue));
         }

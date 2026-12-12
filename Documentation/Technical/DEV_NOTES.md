@@ -68,7 +68,8 @@ player is within an `EventConfig` x range; the host keeps the NPC non-interactiv
   (`DialogueBoxView.ClickOverlay` → `IDialogueLeaveSource.LeaveRequested` → `DialogueRunner.RequestLeave()`; tests call `RequestLeave()`).
   `DialogueBoxView` draws the choice text `Investigate` as a magnifier icon above the box's right edge (DL-505); the data is unchanged.
 - Talk time (DL-505): `Systems/TalkTimeRule` (built by the host) listens to `DialogueRunner.ChoicePicked` and charges 1 station when a
-  clicked conversation ends after ≥ 2 topics (topic = choice whose path reaches another choice list). Excluded: seat-request dialogues.
+  clicked conversation reaches its 2nd topic, at that choice (DL-580; topic = choice whose path reaches another choice list). Excluded: seat-request dialogues.
+  `SPEND_STATIONS` is an immediate command (`TrainJourney.RegisterSpendCommand(director.Commands)`, DL-580): the train moves inside the choice.
   A choice that charges time itself (`ChoiceTimeCost.IsTimeCommand`: `SPEND_STATIONS`, `GIRL_CONFRONT_QUAN`) stops this rule for that talk.
 - "-1 ga" mark (DL-567): host sets `DialogueRunner.ChoiceStationCost` = `Systems/ChoiceTimeCost.Of` (0 once a once key is charged);
   the runner passes the costs to a view implementing `IDialogueChoiceCostView`; `DialogueBoxView` draws icon (`_stationCostIcon` =
@@ -158,7 +159,9 @@ rules `OrderFor` / `WantsFront` in `CharacterDepthLaneTests`.
   Costs live in `Data/EventConfig.asset` (`EventConfig.Stations(config, c => c.X, default)`). Worker (DL-503): triggered at
   construction, starts at a later station than Quân's end **or** after `EventConfig.WorkerSeatedDelaySeconds` of free seated
   gameplay (DL-526: without a Timer no station may ever pass), only while the player is seated and not at the final station; no cameo.
-  After the girl's event (exposing Quân) he also waits `EventConfig.WorkerAfterExposePauseSeconds` (20 s PROPOSED) of free seated gameplay (DL-568; `WorkerEventFlow.SecondsSinceExpose`).
+  Pause between seat requests (DL-580): `Systems/SeatRequestGap` (owned by Quân / worker / each `Day2SeatRequestFlow`, ticked in their `Tick`,
+  checked in `CanStart`) = `EventConfig.SeatRequestGapSeconds` (20 s PROPOSED) of free play, seated or standing, after the previous seat event
+  ends (worker: also after the girl's event). Debug: `QuanEventFlow.SecondsSinceBao`, `WorkerEventFlow.SecondsSinceExpose`, `Day2SeatRequestFlow.SecondsSincePrevious` / `PauseOver`.
 
 ## Camera, thought, modes
 `CameraRig.Overrides` (`ICameraOverride.Push`, dispose to pop); `ThoughtView.ShowThought(text)` (`IThoughtView`, `Closed`);
