@@ -91,6 +91,14 @@ namespace CongQuaExpress.UI
         private bool _summonInThought;
         private float _stepTime;
         private float _startDelay = StartDelay;
+        private bool _fast;
+
+        /// <summary>Fast play (a <see cref="OpeningSystemStepKind.FastChime"/> first step): mascot lead, typing and pop (user 2026-12-13).</summary>
+        public const float FastMascotLeadSeconds = 0.5f;
+        public const float FastCharsPerSecond = 75f;
+        public const float FastOpenSeconds = 0.2f;
+
+        private float MascotLead => _fast ? FastMascotLeadSeconds : MascotLeadSeconds;
         private Stage _stage;
 
         private enum Stage
@@ -140,7 +148,8 @@ namespace CongQuaExpress.UI
             _finished = finished;
             _index = -1;
             _windowOpen = false;
-            _startDelay = _steps.Count > 0 && _steps[0].Kind == OpeningSystemStepKind.QuickChime ? 0f : StartDelay;
+            _fast = _steps.Count > 0 && _steps[0].Kind == OpeningSystemStepKind.FastChime;
+            _startDelay = _steps.Count > 0 && (_steps[0].Kind == OpeningSystemStepKind.QuickChime || _fast) ? 0f : StartDelay;
             gameObject.SetActive(true);
             _window.gameObject.SetActive(false);
             _thoughtRoot.SetActive(false);
@@ -199,7 +208,7 @@ namespace CongQuaExpress.UI
             // DL-563: shortly before the window opens the mascot rises (and grows) to its spot above the window, so the opening
             // window never runs into it.
             if (_mascot.IsShown && !_windowOpen && (_stage == Stage.Summoning || _summonInThought)
-                && _mascot.ShownSeconds >= MascotLeadSeconds - MascotRiseSeconds)
+                && _mascot.ShownSeconds >= MascotLead - MascotRiseSeconds)
             {
                 _mascot.MoveTo(SystemMascotView.RestPosition, SystemMascotView.RestSwing, SystemMascotView.RestScale);
             }
@@ -211,7 +220,7 @@ namespace CongQuaExpress.UI
                     _mascot.Appear(SystemMascotView.FreePosition, SystemMascotView.FreeSwing);
                 }
 
-                if (_stage == Stage.WaitClick && _mascot.IsShown && _mascot.ShownSeconds >= MascotLeadSeconds)
+                if (_stage == Stage.WaitClick && _mascot.IsShown && _mascot.ShownSeconds >= MascotLead)
                 {
                     NextStep(); // the window comes by itself
                     return;
@@ -236,7 +245,7 @@ namespace CongQuaExpress.UI
                     UpdateChime();
                     break;
                 case Stage.Summoning:
-                    if (_mascot.ShownSeconds >= MascotLeadSeconds || !_mascot.IsShown)
+                    if (_mascot.ShownSeconds >= MascotLead || !_mascot.IsShown)
                     {
                         OpenWindow();
                     }
@@ -300,7 +309,8 @@ namespace CongQuaExpress.UI
             {
                 case OpeningSystemStepKind.Chime:
                 case OpeningSystemStepKind.QuickChime:
-                    _quickChime = step.Kind == OpeningSystemStepKind.QuickChime;
+                case OpeningSystemStepKind.FastChime:
+                    _quickChime = step.Kind != OpeningSystemStepKind.Chime;
                     Enter(Stage.Chime);
                     break;
                 case OpeningSystemStepKind.Thought:
@@ -346,7 +356,7 @@ namespace CongQuaExpress.UI
                 _mascot.Appear(SystemMascotView.FreePosition, SystemMascotView.FreeSwing);
             }
 
-            if (_mascot.ShownSeconds < MascotLeadSeconds)
+            if (_mascot.ShownSeconds < MascotLead)
             {
                 Enter(Stage.Summoning);
                 return;
@@ -405,7 +415,7 @@ namespace CongQuaExpress.UI
         private void UpdateOpening()
         {
             // DL-564: a soft pop like the game's other panels (no glitch flicker): fades in, grows from 0.85 with a small overshoot.
-            float k = Mathf.Clamp01(_time / OpenSeconds);
+            float k = Mathf.Clamp01(_time / (_fast ? FastOpenSeconds : OpenSeconds));
             float t = k - 1f;
             float pop = 1f + 2.6f * t * t * t + 1.6f * t * t;
             _window.localScale = Vector3.one * Mathf.LerpUnclamped(0.85f, 1f, pop);
@@ -422,7 +432,7 @@ namespace CongQuaExpress.UI
 
         private void UpdateTyping(float dt)
         {
-            _typed += dt * CharsPerSecond;
+            _typed += dt * (_fast ? FastCharsPerSecond : CharsPerSecond);
             int visible = Mathf.Min(_typing.text.Length, Mathf.FloorToInt(_typed));
             _typing.maxVisibleCharacters = visible;
             if (visible / 2 != _lastTick / 2 && visible < _typing.text.Length && !char.IsWhiteSpace(_typing.text[visible]))

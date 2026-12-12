@@ -95,6 +95,9 @@ namespace CongQuaExpress.Dialogue
         /// <summary>The running dialogue's start context, or <c>default</c> when idle (DL-580: talk time is charged during the talk).</summary>
         public DialogueContext CurrentContext => _context;
 
+        /// <summary>The running dialogue, or null when idle (DL-598: talk acting looks up the next speaker).</summary>
+        public DialogueDefinition CurrentDialogue => _dialogue;
+
         /// <summary>The node being shown, or null when idle (debug / tests).</summary>
         public DialogueNode CurrentNode => _node;
 

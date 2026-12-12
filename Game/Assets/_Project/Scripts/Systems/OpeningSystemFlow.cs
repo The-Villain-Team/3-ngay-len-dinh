@@ -24,6 +24,12 @@ namespace CongQuaExpress.Systems
 
         /// <summary>One short "Ting!" (about 0.4 s); as the first step it also skips the start delay (Investigate unlock, user 2026-12-10).</summary>
         QuickChime,
+
+        /// <summary>
+        /// Like <see cref="QuickChime"/>, and the rest of this window plays fast: the mascot leads by a moment only, the text types
+        /// quicker (user 2026-12-13: the "no more seat requests" notice shows faster than the first windows).
+        /// </summary>
+        FastChime,
     }
 
     /// <summary>One beat of the opening scene.</summary>

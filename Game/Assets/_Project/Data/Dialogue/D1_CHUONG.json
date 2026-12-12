@@ -4,7 +4,7 @@
   "openings": [ { "condition": "", "node": "open_again" } ],
   "nodes": [
     { "id": "start", "speaker": "NVC", "text": "Chào chú, chú là nhân viên ga tàu ạ?", "next": "greet" },
-    { "id": "open_first", "speaker": "NVC (nghĩ)", "text": "Có vẻ anh ấy là nhân viên của ga tàu này.", "next": "start" },
+    { "id": "open_first", "speaker": "NVC (nghĩ)", "text": "Có vẻ chú ấy là nhân viên của ga tàu này.", "next": "start" },
     { "id": "greet", "speaker": "Chương", "text": "Đúng rồi, con cần chú hỗ trợ gì không?", "next": "menu" },
     {
       "id": "menu",
@@ -73,12 +73,12 @@
       ]
     },
     { "id": "job_nvc", "speaker": "NVC", "text": "Làm trên metro chắc vất vả lắm hả chú?", "next": "job_chuong_1" },
-    { "id": "job_chuong_1", "speaker": "Chương", "text": "Haha, chú cũng quen rồi. Chủ yếu là hỗ trợ được bà con cái chú cũng vui lây.", "next": "job_chuong_2" },
+    { "id": "job_chuong_1", "expression": "Laugh", "speaker": "Chương", "text": "Haha, chú cũng quen rồi. Chủ yếu là hỗ trợ được bà con cái chú cũng vui lây.", "next": "job_chuong_2" },
     { "id": "job_chuong_2", "speaker": "Chương", "text": "Mệt thì có mệt nhưng đó là trách nhiệm của chú con ạ.", "next": "menu_after" },
     { "id": "lc_nvc", "speaker": "NVC", "text": "Thẻ nhân viên ở đây có mã số lạ quá chú ha, con tưởng Metro thì sẽ để mã MT.", "next": "lc_chuong_1" },
     { "id": "lc_chuong_1", "speaker": "Chương", "text": "À, ở đây nhân viên nào cũng mã LC hết con", "next": "lc_chuong_2" },
     { "id": "lc_chuong_2", "speaker": "Chương", "text": "Nghe đâu cái này là ông chủ yêu cầu. Ý của ổng LC là viết tắt cho Liêm Chính.", "next": "lc_chuong_3" },
-    { "id": "lc_chuong_3", "speaker": "Chương", "text": "Ban đầu chú thấy mắc cười lắm, mà dần rồi cái thấy nó cũng hay.", "next": "lc_nvc_2" },
+    { "id": "lc_chuong_3", "expression": "Laugh", "speaker": "Chương", "text": "Ban đầu chú thấy mắc cười lắm, mà dần rồi cái thấy nó cũng hay.", "next": "lc_nvc_2" },
     { "id": "lc_nvc_2", "speaker": "NVC", "text": "Dạ dạ, con thấy nó hay thiệt á chú", "next": "menu_after" },
     { "id": "bye_chuong", "speaker": "Chương", "text": "Ừ, cần gì cứ gọi chú nhé." },
     { "id": "bye_after_nvc", "speaker": "NVC", "text": "Dạ thôi, con chúc chú làm việc vui nhen", "next": "bye_after_chuong" },

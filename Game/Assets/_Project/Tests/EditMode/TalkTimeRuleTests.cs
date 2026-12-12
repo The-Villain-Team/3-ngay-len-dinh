@@ -239,6 +239,44 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(ChoiceTimeCost.IsTimeCommand(CommandIds.GirlConfrontQuan), Is.True, "the talk rule does not charge on top");
         }
 
+        [Test]
+        public void CostOf_MarksTheTopicThatWouldCharge_BeforeItIsPicked()
+        {
+            // User 2026-12-13: Khánh's second topic cost a station without the "-1 ga" mark.
+            _runner.StartDialogue(Talk, Click);
+            Assert.That(Cost("Topic 1"), Is.Zero, "the first topic is free");
+            Pick("Topic 1");
+            Advance();
+
+            Assert.That(Cost("Topic 1"), Is.EqualTo(1));
+            Assert.That(Cost("Topic 2"), Is.EqualTo(1));
+            Assert.That(Cost("Bye"), Is.Zero, "a farewell is not a topic");
+            Assert.That(Cost("Investigate"), Is.Zero);
+            Assert.That(Cost("Paid"), Is.Zero, "a SPEND_STATIONS choice has its own mark");
+
+            Pick("Topic 2");
+            Assert.That(_journey.StationsSpent, Is.EqualTo(1));
+            Advance(2);
+            Assert.That(Cost("Topic 1"), Is.Zero, "charged once per conversation");
+        }
+
+        [Test]
+        public void CostOf_IsZero_ForEventAndExcludedDialogues()
+        {
+            _runner.StartDialogue(Talk, ByEvent);
+            Pick("Topic 1");
+            Advance();
+            Assert.That(Cost("Topic 2"), Is.Zero);
+            _runner.Abort();
+
+            _runner.StartDialogue(Excluded, Click);
+            Pick("Topic");
+            Advance();
+            Assert.That(Cost("Topic"), Is.Zero);
+        }
+
+        private int Cost(string text) => _rule.CostOf(_runner.CurrentNode.Choices.First(c => c.Text == text));
+
         private void Pick(string text)
         {
             int index = Array.IndexOf(_view.LastChoices, text);

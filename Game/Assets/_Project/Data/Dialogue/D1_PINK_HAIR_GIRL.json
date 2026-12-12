@@ -14,7 +14,7 @@
         },
         {
           "text": "Bạn có bạn trai chưa?",
-          "condition": "D1_QUAN_GALLERY_FOUND && D1_QUAN_IDENTITY_CONFIRMED && !D1_QUAN_SEAT_GIVEN && !D1_GIRL_WARNED",
+          "condition": "D1_QUAN_GALLERY_FOUND && D1_QUAN_IDENTITY_CONFIRMED && !D1_GIRL_WARNED",
           "effects": [
             { "type": "SetFlag", "flag": "D1_GIRL_WARNED", "value": "true" },
             { "type": "AwardMerit", "awardId": "D1_MERIT_GIRL_WARNED" },
@@ -37,7 +37,7 @@
         },
         {
           "text": "Bạn có bạn trai chưa?",
-          "condition": "D1_QUAN_GALLERY_FOUND && D1_QUAN_IDENTITY_CONFIRMED && !D1_QUAN_SEAT_GIVEN && !D1_GIRL_WARNED",
+          "condition": "D1_QUAN_GALLERY_FOUND && D1_QUAN_IDENTITY_CONFIRMED && !D1_GIRL_WARNED",
           "effects": [
             { "type": "SetFlag", "flag": "D1_GIRL_WARNED", "value": "true" },
             { "type": "AwardMerit", "awardId": "D1_MERIT_GIRL_WARNED" },
@@ -63,7 +63,7 @@
         },
         {
           "text": "Bạn có bạn trai chưa?",
-          "condition": "D1_QUAN_GALLERY_FOUND && D1_QUAN_IDENTITY_CONFIRMED && !D1_QUAN_SEAT_GIVEN && !D1_GIRL_WARNED",
+          "condition": "D1_QUAN_GALLERY_FOUND && D1_QUAN_IDENTITY_CONFIRMED && !D1_GIRL_WARNED",
           "effects": [
             { "type": "SetFlag", "flag": "D1_GIRL_WARNED", "value": "true" },
             { "type": "AwardMerit", "awardId": "D1_MERIT_GIRL_WARNED" },
@@ -75,12 +75,12 @@
       "clickOutsideToLeave": true
     },
     { "id": "warn_1", "speaker": "NVC", "text": "Ờm, mình có thể hỏi bạn có bạn trai chưa được không?", "next": "warn_2" },
-    { "id": "warn_2", "speaker": "Nhi", "text": "Trời, bạn hỏi thẳng như vậy luôn hả?", "next": "warn_3" },
-    { "id": "warn_3", "speaker": "NVC", "text": "Không phải, không phải! Thật ra là do mình có chuyện quan trọng.", "next": "warn_4" },
+    { "id": "warn_2", "expression": "Surprised", "speaker": "Nhi", "text": "Trời, bạn hỏi thẳng như vậy luôn hả?", "next": "warn_3" },
+    { "id": "warn_3", "expression": "Sheepish", "speaker": "NVC", "text": "Không phải, không phải! Thật ra là do mình có chuyện quan trọng.", "next": "warn_4" },
     { "id": "warn_4", "speaker": "Nhi", "text": "Chuyện gì mà bạn phải hỏi mình như vậy chứ?", "next": "warn_5" },
     { "id": "warn_5", "speaker": "NVC", "text": "Ờm... bạn nam mặc áo xanh kia, mình thấy bạn ấy có rất nhiều ảnh của bạn chụp trên metro. Mình thấy hơi lạ nên mới hỏi.", "next": "warn_pause" },
     { "id": "warn_pause", "speaker": "Nhi", "text": "...", "next": "warn_6" },
-    { "id": "warn_6", "speaker": "Nhi", "text": "Gì cơ? Mình đâu có quen bạn ấy. Lát nữa mình sẽ hỏi chuyện này cho rõ ràng. Cảm ơn bạn nhiều nhé.", "next": "warn_7" },
+    { "id": "warn_6", "expression": "Annoyed", "speaker": "Nhi", "text": "Gì cơ? Mình đâu có quen bạn ấy. Lát nữa mình sẽ hỏi chuyện này cho rõ ràng. Cảm ơn bạn nhiều nhé.", "next": "warn_7" },
     { "id": "warn_7", "speaker": "NVC", "text": "Ờm, được... vậy bạn tự cẩn thận nhé." }
   ]
 }

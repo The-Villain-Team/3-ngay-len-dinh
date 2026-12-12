@@ -60,6 +60,16 @@ namespace CongQuaExpress.Train
         /// <summary>Name of the station of the current (or last) stop; empty when the stop came without a journey.</summary>
         public string StationName => _journey != null && _stationIndex >= 0 ? _journey.GetStationName(_stationIndex) : string.Empty;
 
+        /// <summary>
+        /// While this returns true the train stays at the current stop (user 2026-12-13: during the opening scene, so Báo can still board
+        /// through an open door). On release at least <see cref="SecondsAfterHold"/> of the stop remain, so the doors stay open a while.
+        /// Visual only, like the rest of this component. Null = no hold.
+        /// </summary>
+        public System.Func<bool> HoldAtStation { get; set; }
+
+        /// <summary>Stop time left when a hold ends (doors open for most of it).</summary>
+        public const float SecondsAfterHold = 6f;
+
         /// <summary>Starts the station stop now (also called for every journey arrival).</summary>
         public void ArriveAtStation()
         {
@@ -101,6 +111,11 @@ namespace CongQuaExpress.Train
                     break;
                 case Phase.Stopped:
                     _speedFactor = 0f;
+                    if (HoldAtStation != null && HoldAtStation())
+                    {
+                        _phaseTime = Mathf.Min(_phaseTime, Mathf.Max(0f, _dwellSeconds - SecondsAfterHold));
+                    }
+
                     if (_phaseTime >= _dwellSeconds) Enter(Phase.Accelerating);
                     break;
                 case Phase.Accelerating:
