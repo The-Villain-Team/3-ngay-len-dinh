@@ -80,6 +80,7 @@ namespace CongQuaExpress.Tests.EditMode
             Pick("Topic 1");
             Advance();
             Pick("Topic 2");
+            Assert.That(_journey.StationsSpent, Is.EqualTo(1), "DL-580: the station passes at the second topic, during the talk");
             Advance(2);
             Assert.That(_rule.TopicCount, Is.EqualTo(2));
             Pick("Bye");
@@ -170,8 +171,14 @@ namespace CongQuaExpress.Tests.EditMode
         }
 
         [Test]
-        public void AbortedConversation_IsFree()
+        public void AbortedConversation_KeepsTheChargeMadeDuringTheTalk()
         {
+            _runner.StartDialogue(Talk, Click);
+            Pick("Topic 1");
+            Advance();
+            _runner.Abort();
+            Assert.That(_journey.StationsSpent, Is.Zero, "one topic costs nothing");
+
             _runner.StartDialogue(Talk, Click);
             Pick("Topic 1");
             Advance();
@@ -179,7 +186,7 @@ namespace CongQuaExpress.Tests.EditMode
             Advance(2);
             _runner.Abort();
 
-            Assert.That(_journey.StationsSpent, Is.Zero);
+            Assert.That(_journey.StationsSpent, Is.EqualTo(1), "DL-580: the station already passed at the second topic");
         }
 
         [Test]

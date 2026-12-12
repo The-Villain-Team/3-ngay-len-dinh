@@ -26,11 +26,12 @@ namespace CongQuaExpress.Interaction
 
         // JsonUtility silently turns an object or array into "" when the field is a string, so check the raw text first.
         private static readonly Regex NonTextValue = new Regex(
-            "(?<!\\\\)\"(npcId|id|clue|info|thought|type|flag|value|awardId|command|args)\"\\s*:\\s*[\\{\\[]",
+            "(?<!\\\\)\"(npcId|id|clue|info|thought|condition|type|flag|value|awardId|command|args)\"\\s*:\\s*[\\{\\[]",
             RegexOptions.Compiled);
 
         private readonly HashSet<StoryFlagId> _storedFlags = new HashSet<StoryFlagId>();
         private readonly HashSet<StoryFlagId> _compositeFlags = new HashSet<StoryFlagId>();
+        private readonly ConditionEvaluator _conditions;
 
         /// <param name="flagCatalog">The approved Story Flags (normally <see cref="StoryFlags.CreatePrototype1Catalog"/>).</param>
         public SpotSetLoader(IEnumerable<StoryFlagDefinition> flagCatalog)
@@ -40,10 +41,13 @@ namespace CongQuaExpress.Interaction
                 throw new ArgumentNullException(nameof(flagCatalog));
             }
 
-            foreach (StoryFlagDefinition definition in flagCatalog)
+            var catalog = new List<StoryFlagDefinition>(flagCatalog);
+            foreach (StoryFlagDefinition definition in catalog)
             {
                 (definition.IsComposite ? _compositeFlags : _storedFlags).Add(definition.Id);
             }
+
+            _conditions = new ConditionEvaluator(new StoryState(catalog));
         }
 
         /// <summary>Loader for Prototype 1 (the approved flag catalogue).</summary>
@@ -243,7 +247,35 @@ namespace CongQuaExpress.Interaction
                 }
             }
 
-            return valid ? new SpotDefinition(data.id, region, isClue, data.info, data.thought, effects, data.image) : null;
+            SpotVariantData[] variantData = data.variants ?? new SpotVariantData[0];
+            var variants = new List<SpotVariant>(variantData.Length);
+            for (int k = 0; k < variantData.Length; k++)
+            {
+                SpotVariantData v = variantData[k];
+                string variantPath = $"{path}.variants[{k}]";
+                if (v == null || string.IsNullOrWhiteSpace(v.condition))
+                {
+                    error(variantPath + ".condition", "Required: a Story Flag condition.");
+                    valid = false;
+                    continue;
+                }
+
+                if (!_conditions.TryValidate(v.condition, out string conditionError))
+                {
+                    error(variantPath + ".condition", conditionError);
+                    valid = false;
+                    continue;
+                }
+
+                if (string.IsNullOrEmpty(v.info) && string.IsNullOrEmpty(v.thought))
+                {
+                    warning(variantPath, "The variant has neither info nor thought text; completing the spot shows nothing.");
+                }
+
+                variants.Add(new SpotVariant(v.condition, v.info, v.thought));
+            }
+
+            return valid ? new SpotDefinition(data.id, region, isClue, data.info, data.thought, effects, data.image, variants) : null;
         }
 
         private bool TryBuildEffect(DialogueEffectData data, string path, Action<string, string> error, Action<string, string> warning,

@@ -39,6 +39,7 @@ namespace CongQuaExpress.Interaction
         private readonly Dictionary<NpcId, SetRecord> _sets = new Dictionary<NpcId, SetRecord>();
         private readonly IGameState _gameState;
         private readonly IStoryState _storyState;
+        private readonly ConditionEvaluator _conditions;
         private readonly ICameraOverride _camera;
         private readonly INpcMover _npcs;
         private readonly InvestigateConfig _config;
@@ -68,6 +69,7 @@ namespace CongQuaExpress.Interaction
 
             _gameState = gameState ?? throw new ArgumentNullException(nameof(gameState));
             _storyState = storyState ?? throw new ArgumentNullException(nameof(storyState));
+            _conditions = new ConditionEvaluator(_storyState);
             _config = config != null ? config : throw new ArgumentNullException(nameof(config));
             _camera = camera;
             _npcs = npcs;
@@ -305,6 +307,19 @@ namespace CongQuaExpress.Interaction
             record.Set.TryGetSpot(spotId, out SpotDefinition spot);
             ClearHold();
 
+            // Text variants are chosen from the flags as they were before this spot's own effects (user 2026-12-12).
+            string infoText = spot.InfoText;
+            string thoughtText = spot.ThoughtText;
+            foreach (SpotVariant variant in spot.Variants)
+            {
+                if (_conditions.Evaluate(variant.Condition))
+                {
+                    infoText = variant.InfoText;
+                    thoughtText = variant.ThoughtText;
+                    break;
+                }
+            }
+
             // Data first (SpotResult is display data only: flags and counter are already updated when it is raised).
             record.States[spotId] = SpotState.Investigated;
             foreach (DialogueEffect effect in spot.Effects)
@@ -329,7 +344,7 @@ namespace CongQuaExpress.Interaction
             Debug.Log($"[Investigate] Completed '{spotId}' ({(spot.IsClue ? "clue" : "no clue")}; attempts left today: " +
                       $"{DescribeAttempts(_budget.Remaining)}).");
 
-            var result = new SpotResult(spotId, spot.IsClue, spot.InfoText, spot.ThoughtText, consumed);
+            var result = new SpotResult(spotId, spot.IsClue, infoText, thoughtText, consumed);
             int generation = _generation;
             Raise(HoldProgressChanged, spotId, 0f);
             if (generation != _generation)

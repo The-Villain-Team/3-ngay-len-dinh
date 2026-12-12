@@ -2,7 +2,7 @@
 
 > File phụ của `fe-world-art/SKILL.md`. Đọc **trước** khi làm màn Investigate (màn tổng) của bất kỳ NPC nào ở đồ họa B.
 > - Đây là cách làm **mới nhất**. Nó thay bố cục toàn màn 16:9 (phương án C) trong `INVESTIGATE_BACKGROUND_STYLE.md` / `INVESTIGATE_CHARACTER_STYLE.md`. Phần nét vẽ chung của hai file đó vẫn dùng được, trừ khi file này nói khác.
-> - **Màn Investigate của Báo đã được user DUYỆT CHÍNH THỨC (2026-12-11) và là MẪU CHUẨN cho màn Investigate của mọi NPC khác.** Quyết định: **DL-575** (khung, lớp, nền mờ), **DL-576** (viền sáng spot), **DL-577** (duyệt, làm mẫu chuẩn), **DL-579** (UI hai bên, linh vật hướng dẫn), **DL-580** (cận cảnh + đường nón, dòng manh mối, độ trong). NPC mới phải **trông và hoạt động giống Báo**. Chỉ khác những gì riêng của NPC đó: dáng, đạo cụ, các spot. Muốn làm khác Báo ở bất kỳ điểm nào thì **hỏi user trước**.
+> - **Màn Investigate của Báo đã được user DUYỆT CHÍNH THỨC (2026-12-11) và là MẪU CHUẨN cho màn Investigate của mọi NPC khác.** Quyết định: **DL-575** (khung, lớp, nền mờ), **DL-576** (viền sáng spot), **DL-577** (duyệt, làm mẫu chuẩn), **DL-579** (UI hai bên, linh vật hướng dẫn), **DL-583** (cận cảnh + đường nón, dòng manh mối, độ trong). NPC mới phải **trông và hoạt động giống Báo**. Chỉ khác những gì riêng của NPC đó: dáng, đạo cụ, các spot. Muốn làm khác Báo ở bất kỳ điểm nào thì **hỏi user trước**.
 
 ## 0. Mẫu chuẩn Báo: những gì NPC mới phải giống
 
@@ -24,9 +24,9 @@ Xem tận mắt: `BaoEvent_Test` → Play → Investigate Báo. Asset: `Frontend
 | Giữ chuột | màu vàng (màu Fill cũ: 1, .8, .2, .35) **tô bên trong dáng món đồ, từ trái sang phải** theo tiến trình; không còn khung chữ nhật vàng. Viền sáng mạnh hơn khi giữ |
 | Spot đã điều tra | rê chuột vào vẫn hiện viền nhưng mờ hơn (0,35) |
 | Đã thử và bị loại | vạch hổ phách đậm, dày (round 3): user quay lại bản kem mảnh; ngoặc mực, dấu sao, viền xanh lơ (ảnh mẫu `spot_highlight/SHEET_ALL.png`) |
-| Cận cảnh sau khi điều tra (DL-580) | **một khung** mỗi lúc, ở cột trống bên phải; tâm khung **ngang hàng đặc điểm**, không lấn UI, không ra khỏi màn; hiện trong lúc khung suy nghĩ mở, đóng thì ẩn. Viền = **đúng file khung truyện tranh của khung tổng**. Mock: `investigate_video/ui_layout/MOCK_DETAIL_SINGLE_*.png` |
-| Đường nón (DL-580) | ý tưởng từ `ui_layout/Ref.png`, nét vẽ của game: 2 dải **cắt từ viền khung**; mép ngoài chạy **đúng vào 2 đỉnh trái** của khung, không lồi ra; 2 đường **rời chấm ở hai phía** (tiếp tuyến), không chen chúc; trong nón tô kem rất mờ; chấm kem viền navy trên đặc điểm |
-| Dòng manh mối (DL-580) | dòng cam góc trên phải, **mỗi đặc điểm một dòng, theo thứ tự điều tra**, cách nhau rộng; chữ = `info`, không có thì dùng `thought`; **ẩn ngay khi khung cận cảnh hiện**, hiện lại sau; mở lại NPC thì vẫn còn |
+| Cận cảnh sau khi điều tra (DL-583) | **một khung** mỗi lúc, ở cột trống bên phải; tâm khung **ngang hàng đặc điểm**, không lấn UI, không ra khỏi màn; hiện trong lúc khung suy nghĩ mở, đóng thì ẩn. Viền = **đúng file khung truyện tranh của khung tổng**. Mock: `investigate_video/ui_layout/MOCK_DETAIL_SINGLE_*.png` |
+| Đường nón (DL-583) | ý tưởng từ `ui_layout/Ref.png`, nét vẽ của game: 2 dải **cắt từ viền khung**; mép ngoài chạy **đúng vào 2 đỉnh trái** của khung, không lồi ra; 2 đường **rời chấm ở hai phía** (tiếp tuyến), không chen chúc; trong nón tô kem rất mờ; chấm kem viền navy trên đặc điểm |
+| Dòng manh mối (DL-583) | dòng cam góc trên phải, **mỗi đặc điểm một dòng, theo thứ tự điều tra**, cách nhau rộng; chữ = `info`, không có thì dùng `thought`; **ẩn ngay khi khung cận cảnh hiện**, hiện lại sau; mở lại NPC thì vẫn còn |
 | Linh vật hướng dẫn | Lốp Trưởng + bubble ở **giữa cột phải** (theo chiều dọc) |
 | Độ trong suốt | nền thẻ lượt điều tra / hướng dẫn và bubble linh vật **70%**, dòng manh mối **50%**; chữ vẫn đậm |
 | Cận cảnh: đã thử và bị loại | xếp chồng nhiều khung (lệch hay thành cột); vòng tròn + 4 tia ở đặc điểm; vẽ lại khung + nón thành **một khối bằng code** ("xấu quá"); đường mảnh kiểu HUD tách rời khung |
@@ -62,8 +62,8 @@ Xem tận mắt: `BaoEvent_Test` → Play → Investigate Báo. Asset: `Frontend
 | Chuyển động (prefab) | lắc 4 / 1,5, chu kỳ 4 s, rung 0,6, chuột 8, cảnh ngoài ×0,4, lớp trước ×1,12, tay nắm 1,6°, theo lắc 0,35°/đv, nắng **tắt** (alpha 0), bóng cột (.07, .05, .2, .22) mỗi 4–9 s, lướt qua trong 0,45 s | trên `InvestigateVideoView` trong `FocusView.prefab`; dùng chung mọi NPC |
 | Viền sáng spot (bake) | vạch `RING` **3 px**, quầng 3,5 px × 0,45, tính ở 2× rồi thu nhỏ; đường chuyển động làm mượt σ = 2 khung (vòng lặp) | `spot_highlight/tools/stable_glow.py` |
 | Viền sáng spot (Unity) | rê chuột 0,75, giữ 1, đã điều tra/bị khóa 0,35, hiện dần 0,15 s, thở 0; `MAT_SpotGlowUI`: màu (1, .77, .43), lõi (1, .97, .9) từ 0,75 × 0,55, gain 1,33, floor 0,04 | `FocusView` + `InvestigateVideoView` trong `FocusView.prefab` |
-| Khung cận cảnh + nón (PROPOSED, ST-28) | khung **396** (ref px, cạnh ngoài nhìn thấy), cách trên **132**, cách các cạnh khác **24**; đường nón **13 px**; chấm **10 + viền 3 px**; nền nón kem 13% | `InvestigateVideoView` (mục "Detail card") |
-| Dòng manh mối / độ trong (PROPOSED, ST-28) | cách nhau **22**; nền dòng 50%; nền thẻ + bubble 70% | `FocusView._clueBackgroundAlpha`, `_sideBackgroundAlpha`, `MascotGuideView.BackgroundAlpha` |
+| Khung cận cảnh + nón (PROPOSED, ST-29) | khung **396** (ref px, cạnh ngoài nhìn thấy), cách trên **132**, cách các cạnh khác **24**; đường nón **13 px**; chấm **10 + viền 3 px**; nền nón kem 13% | `InvestigateVideoView` (mục "Detail card") |
+| Dòng manh mối / độ trong (PROPOSED, ST-29) | cách nhau **22**; nền dòng 50%; nền thẻ + bubble 70% | `FocusView._clueBackgroundAlpha`, `_sideBackgroundAlpha`, `MascotGuideView.BackgroundAlpha` |
 | Atlas viền trong video | ảnh dưới khung hình cao 768 px, mỗi spot một ô, lề **16 px** (`_glowCellMargin`), khe 8 px; ngoài món v = 0,5 × glow, trong món v = 0,5 + 0,5 × mask | video Báo 1024×2304 |
 
 ## 3. Quy trình cho một NPC mới

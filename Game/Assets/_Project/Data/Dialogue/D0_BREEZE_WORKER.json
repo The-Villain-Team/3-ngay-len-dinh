@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D0_BREEZE_WORKER",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Anh này hóng ké gió quạt của ông bên cạnh)"
+    }
+  ]
+}

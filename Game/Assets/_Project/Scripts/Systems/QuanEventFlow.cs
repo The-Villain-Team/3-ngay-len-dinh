@@ -15,7 +15,7 @@ namespace CongQuaExpress.Systems
     /// without retry, outcome written only after an accepted transfer).
     /// <list type="number">
     /// <item><b>Trigger:</b> arrival at <see cref="EventIds.QuanTriggerStation"/> (the station after Báo's). It starts once Báo's event is
-    /// Done, the mode is Gameplay, nothing is locked, no dialogue runs and Investigate is closed.</item>
+    /// Done and the train has reached a new station since (DL-581: <see cref="SeatRequestGap"/>; the station clock restarts when Báo's event ends), the mode is Gameplay, nothing is locked, no dialogue runs and Investigate is closed.</item>
     /// <item><b>Condition check at start</b> (GDD §6.4): Quân asks for the seat only if the player refused or exposed Báo, did not give
     /// Báo the seat, and still sits on the original seat next to the girl. Otherwise he becomes a <b>cameo</b>: he stands in car 1 at
     /// his standing point and does not follow the player (GDD "Quân không đuổi theo người chơi sang toa khác").</item>
@@ -26,6 +26,9 @@ namespace CongQuaExpress.Systems
     /// time (like Báo's give-seat). A failed transfer: Quân steps aside instead, nothing written, no time.</item>
     /// <item><b>B</b> (<c>QUAN_STEP_ASIDE</c>): Quân walks to his standing point and stays there (the girl's confrontation needs him,
     /// DL-491). Once he is there the refusal is complete and costs its configured station time once (PROPOSED, DL-490).</item>
+    /// <item><b>Seat beside the girl free</b> (user 2026-12-12): when the request conditions fail because the player left the original
+    /// seat and it is Free while the girl is seated, Quân enters at the nearest door and silently takes that seat instead of the cameo
+    /// (<c>D1_QUAN_SAT_BESIDE_GIRL</c>; no dialogue, Merit or time). The girl's warning stays possible.</item>
     /// <item><b>D</b>: Investigate (opened by the shared <c>OPEN_INVESTIGATE</c> handler); on exit the request starts again. Investigate
     /// itself never costs time.</item>
     /// </list>
@@ -36,6 +39,9 @@ namespace CongQuaExpress.Systems
         public static readonly NpcId Girl = new NpcId(NpcIds.PinkHairGirl);
         public static readonly DialogueId IntroDialogue = new DialogueId("D1_QUAN_INTRO");
         public static readonly DialogueId RequestDialogue = new DialogueId("D1_QUAN_REQUEST");
+
+        /// <summary>Click dialogue while Quân sits beside the girl (user 2026-12-12).</summary>
+        public static readonly DialogueId SeatedDialogue = new DialogueId("D1_QUAN_SEATED");
 
         private readonly EventDirector _director;
         private readonly IDialogueRunner _runner;
@@ -52,6 +58,7 @@ namespace CongQuaExpress.Systems
         private readonly Func<SeatId, float?> _nearestDoorX;
         private readonly float _floorY;
         private readonly NpcSeatTransfer _transfer;
+        private readonly SeatRequestGap _gap;
 
         private Vector2 _anchor;
         private GameModeHandle _cutscene;
@@ -83,6 +90,8 @@ namespace CongQuaExpress.Systems
             _transfer = new NpcSeatTransfer(seats, player, mover, Quan, floorY,
                 () => _config != null ? _config.StandUpTimeoutSeconds.Value : 5f, ArrivalTimeout);
 
+            // DL-581: after Báo's event Quân comes with the next station.
+            _gap = new SeatRequestGap(director, journey, EventIds.BaoSeatRequest);
             _director.Register(new EventDefinition(EventIds.QuanSeatRequest, Begin, EventIds.QuanTriggerStation, canStart: CanStart));
             _director.RegisterDeferredCommand(new CommandId(CommandIds.QuanGiveSeat), _ => GiveSeat(), true);
             _director.RegisterDeferredCommand(new CommandId(CommandIds.QuanStepAside), _ => StartStepAside("refused"), true);
@@ -106,6 +115,7 @@ namespace CongQuaExpress.Systems
 
         public void Tick(float deltaTime)
         {
+            _gap.Tick(deltaTime);
             if (_nextDialogue.HasValue && !_runner.IsRunning && !_investigate.IsActive)
             {
                 DialogueId dialogue = _nextDialogue.Value;
@@ -146,6 +156,7 @@ namespace CongQuaExpress.Systems
             _investigate.Exited -= OnInvestigateExited;
             _transfer.Finished -= OnTransferFinished;
             _transfer.Dispose();
+            _gap.Dispose();
             ReleaseOwnHandles();
         }
 
@@ -161,7 +172,13 @@ namespace CongQuaExpress.Systems
 
         private bool CanStart() => DayAllows() &&
             (!_director.IsRegistered(EventIds.BaoSeatRequest) || _director.GetState(EventIds.BaoSeatRequest) == EventRunState.Done)
-            && _gameState.CurrentMode == GameMode.Gameplay && !_gameState.InputLock.IsLocked && !_runner.IsRunning && !_investigate.IsActive;
+            && _gap.Passed && FreePlay();
+
+        private bool FreePlay() =>
+            _gameState.CurrentMode == GameMode.Gameplay && !_gameState.InputLock.IsLocked && !_runner.IsRunning && !_investigate.IsActive;
+
+        /// <summary>True while Quân waits for the next station after Báo's event (debug / tests).</summary>
+        public bool WaitsForStation => _gap.WaitingForStation;
 
         /// <summary>GDD §6.4: refused or exposed Báo, did not give him the seat, still on the original seat next to the girl.</summary>
         private bool ShouldRequest() =>
@@ -174,7 +191,11 @@ namespace CongQuaExpress.Systems
         {
             if (!ShouldRequest())
             {
-                BecomeCameo();
+                if (!TryTakeFreeSeat())
+                {
+                    BecomeCameo();
+                }
+
                 return;
             }
 
@@ -196,6 +217,44 @@ namespace CongQuaExpress.Systems
 
             Step = QuanEventStep.Approaching;
             _timer = ArrivalTimeout();
+        }
+
+        /// <summary>True while Quân sits on the seat beside the girl that he took by himself.</summary>
+        public bool IsSeatedBesideGirl =>
+            _story.Get(StoryFlags.QuanSatBesideGirl) && _originalSeat.IsValid && _seats.GetOccupant(_originalSeat) == SeatOccupant.ForNpc(Quan);
+
+        private bool TryTakeFreeSeat()
+        {
+            if (!_originalSeat.IsValid || _seats.GetState(_originalSeat) != SeatState.Free || !_seats.TryGetSeatOf(SeatOccupant.ForNpc(Girl), out _)
+                || !_seats.TryGetAnchorPosition(_originalSeat, out _anchor)
+                || _seats.PlaceInitial(_originalSeat, SeatOccupant.ForNpc(Quan), false) != SeatRequestResult.Accepted)
+            {
+                return false;
+            }
+
+            float doorX = _nearestDoorX(_originalSeat) ?? _anchor.x;
+            Debug.Log($"[QuanEvent] The seat beside the girl is free: Quân enters at x {doorX:0.00} and takes {_originalSeat}.");
+            Step = QuanEventStep.TakingSeat;
+            if (_mover.Place(Quan, new Vector2(doorX, _floorY)) && _mover.MoveTo(Quan, _anchor.x))
+            {
+                _timer = ArrivalTimeout();
+                return true;
+            }
+
+            SeatedBesideGirl();
+            return true;
+        }
+
+        private void SeatedBesideGirl()
+        {
+            _timer = 0f;
+            _mover.Place(Quan, new Vector2(_anchor.x, _floorY));
+            if (!_story.Set(StoryFlags.QuanSatBesideGirl, true))
+            {
+                Debug.LogError("[QuanEvent] D1_QUAN_SAT_BESIDE_GIRL could not be set.");
+            }
+
+            Finish("seated beside the girl");
         }
 
         private void BecomeCameo()
@@ -347,6 +406,10 @@ namespace CongQuaExpress.Systems
             {
                 Finish(Outcome);
             }
+            else if (Step == QuanEventStep.TakingSeat)
+            {
+                SeatedBesideGirl();
+            }
         }
 
         private void OnTimeout()
@@ -356,6 +419,11 @@ namespace CongQuaExpress.Systems
                 Debug.LogWarning("[QuanEvent] Approach timed out; Quân is placed at the stop point.");
                 _mover.Place(Quan, new Vector2(_anchor.x + (_config != null ? _config.QuanStopOffsetX.Value : 1.85f), _floorY));
                 ArrivedAtStop();
+            }
+            else if (Step == QuanEventStep.TakingSeat)
+            {
+                Debug.LogWarning("[QuanEvent] Walk to the free seat timed out; Quân is placed on it.");
+                SeatedBesideGirl();
             }
             else if (Step == QuanEventStep.SteppingAside)
             {

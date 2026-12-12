@@ -3,7 +3,7 @@ using NUnit.Framework;
 
 namespace CongQuaExpress.Tests.EditMode
 {
-    /// <summary>DL-571: about 10 s seated in free play = next station; standing pauses the count; any new station restarts it.</summary>
+    /// <summary>DL-571 / DL-581: the station clock (time on the train); without a separate advance condition it behaves as DL-571.</summary>
     public sealed class SeatedStationClockTests
     {
         private TrainJourney _journey;
@@ -53,6 +53,33 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(_clock.Elapsed, Is.EqualTo(6f).Within(0.001f));
             _counts = true;
             Run(4f);
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void TimeOnTheTrain_CountsWhileTheTrainCannotMove_ThenMovesAtTheFirstFreeMoment()
+        {
+            // DL-581: time counts in a dialogue or standing; the station passes only when the player is seated in free play.
+            bool canAdvance = false;
+            _clock.Dispose();
+            _clock = new SeatedStationClock(_journey, () => true, () => 15f, () => canAdvance);
+            Run(30f);
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(0), "never during a dialogue / while standing");
+            Assert.That(_clock.Elapsed, Is.EqualTo(15f).Within(0.001f), "the time is up and waits");
+            canAdvance = true;
+            _clock.Tick(0.016f);
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(1), "at once at the first free moment");
+            Assert.That(_clock.Elapsed, Is.Zero);
+        }
+
+        [Test]
+        public void Restart_StartsTheCountAgain()
+        {
+            Run(8f);
+            _clock.Restart(); // DL-581: a seat request ended
+            Run(9.5f);
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(0));
+            Run(0.5f);
             Assert.That(_journey.CurrentStationIndex, Is.EqualTo(1));
         }
 

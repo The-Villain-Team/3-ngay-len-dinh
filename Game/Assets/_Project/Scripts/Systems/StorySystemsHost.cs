@@ -550,7 +550,7 @@ namespace CongQuaExpress.Systems
             Director = new EventDirector(new ConditionEvaluator(StoryState));
             Journey = new TrainJourney();
             Journey.StationArrived += Director.NotifyStationArrived;
-            Director.RegisterDeferredCommand(new CommandId(CommandIds.SpendStations), argument => Journey.SpendCommand(argument), false);
+            Journey.RegisterSpendCommand(Director.Commands); // DL-580: the station passes during the talk, at the choice
 
             DialogueLibrary library = DialogueLibrary.Build(DialogueLoader.CreateDefault(_tuning.Merit), _dialogueFiles,
                 out IReadOnlyList<DialogueIssue> dialogueIssues);
@@ -590,6 +590,12 @@ namespace CongQuaExpress.Systems
                     {
                         map[new NpcId(entry.NpcId)] = new DialogueId(entry.DialogueId);
                     }
+                }
+
+                // Quân's click dialogue while he sits beside the girl (user 2026-12-12); he is clickable only then.
+                if (!map.ContainsKey(QuanEventFlow.Quan))
+                {
+                    map[QuanEventFlow.Quan] = QuanEventFlow.SeatedDialogue;
                 }
 
                 _npcHandler = new NpcDialogueHandler(_router.Router, Runner, map, Investigate);
@@ -707,8 +713,12 @@ namespace CongQuaExpress.Systems
             DayEnd = new DayEndFlow(Journey, _gameStateHost.GameState, ShowDayEndSummary, FinishDay);
             LateBoarding = new LateBoardingFlow(Director, Journey, _seatSystem.Registry, () => CurrentDay);
             LateBoarding.Boarded += SpawnCrowd;
-            SeatedClock = new SeatedStationClock(Journey, SeatedFreePlay,
-                () => _tuning.Events != null ? _tuning.Events.SeatedStationSeconds.Value : EventConfig.DefaultSeatedStationSeconds);
+            // DL-581: time on the train counts seated or standing (also in a dialogue / Investigate); the train moves on only while seated in
+            // free play; while a seat request runs the clock stands still, and its end restarts the count.
+            SeatedClock = new SeatedStationClock(Journey, OnTheTrain,
+                () => _tuning.Events != null ? _tuning.Events.SeatedStationSeconds.Value : EventConfig.DefaultSeatedStationSeconds,
+                () => SeatedFreePlay() && !SeatRequestRunning());
+            Director.EventStateChanged += RestartClockAfterSeatRequest;
             BuildSkipDayButton();
             ApplyDayRoster();
             if (carried != null)
@@ -1027,7 +1037,8 @@ namespace CongQuaExpress.Systems
             GirlSeatChange?.Tick(Time.deltaTime);
             if (_quanActor != null && GirlSeatChange != null)
             {
-                _quanActor.SetInteractable(_quanInteractable || GirlSeatChange.IsAwaitingPlayer);
+                bool seatedQuan = QuanEvent != null && QuanEvent.IsSeatedBesideGirl && GirlSeatChange.Step == GirlSeatChangeStep.Idle;
+                _quanActor.SetInteractable(_quanInteractable || GirlSeatChange.IsAwaitingPlayer || seatedQuan);
             }
 
             WorkerEvent?.Tick(Time.deltaTime);
@@ -1066,6 +1077,39 @@ namespace CongQuaExpress.Systems
         }
 
         /// <summary>DL-571: the player is seated and in free play (no dialogue, Investigate, mini game, system window or day change).</summary>
+        /// <summary>DL-581: time on the train counts (seated or standing, also during a dialogue or Investigate), not while the day changes or ends.</summary>
+        private bool OnTheTrain() => !IsChangingDay && (DayEnd == null || DayEnd.State == DayEndState.Travelling) && !SeatRequestRunning();
+
+        /// <summary>DL-581: a seat request is under way (from the requester's entrance until they leave or sit): the station clock stands still.</summary>
+        private bool SeatRequestRunning()
+        {
+            foreach (string id in SeatRequestEvents)
+            {
+                if (Director.IsRegistered(id) && Director.GetState(id) == EventRunState.Running)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static readonly string[] SeatRequestEvents =
+        {
+            EventIds.BaoSeatRequest, EventIds.QuanSeatRequest, EventIds.GirlSeatChange, EventIds.WorkerSeatRequest,
+            EventIds.HanhSeatRequest, EventIds.NguyenSeatRequest, EventIds.ChuBaySeatRequest, EventIds.LanSeatRequest,
+            EventIds.GiaHuySeatRequest, EventIds.XuanSeatRequest,
+        };
+
+        /// <summary>DL-581: "after Báo is dealt with, start counting": the end of a seat request restarts the station clock.</summary>
+        private void RestartClockAfterSeatRequest(string eventId, EventRunState previous, EventRunState next)
+        {
+            if (next == EventRunState.Done && System.Array.IndexOf(SeatRequestEvents, eventId) >= 0)
+            {
+                SeatedClock?.Restart();
+            }
+        }
+
         private bool SeatedFreePlay() =>
             _seatSystem.Registry.TryGetPlayerSeat(out _) && !IsChangingDay && !Investigate.IsActive
             && (DayEnd == null || DayEnd.State == DayEndState.Travelling)
@@ -1098,6 +1142,10 @@ namespace CongQuaExpress.Systems
             InvestigateGuide?.Dispose();
             DayEnd?.Dispose();
             SeatedClock?.Dispose();
+            if (Director != null)
+            {
+                Director.EventStateChanged -= RestartClockAfterSeatRequest;
+            }
             if (LateBoarding != null)
             {
                 LateBoarding.Boarded -= SpawnCrowd;

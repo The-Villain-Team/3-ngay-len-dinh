@@ -1,0 +1,17 @@
+{
+  "dialogueId": "D1_QUAN_SEATED",
+  "nodes": [
+    {
+      "id": "open",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Anh chàng này ngồi chỗ của mình rồi.)",
+      "choices": [
+        {
+          "text": "Investigate",
+          "effects": [ { "type": "Command", "command": "OPEN_INVESTIGATE", "args": "NPC_QUAN" } ]
+        }
+      ],
+      "clickOutsideToLeave": true
+    }
+  ]
+}

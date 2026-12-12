@@ -160,6 +160,7 @@ namespace CongQuaExpress.Systems
         private readonly Func<SeatId, float?> _nearestConnectorX;
         private readonly float _floorY;
         private readonly NpcSeatTransfer _transfer;
+        private readonly SeatRequestGap _gap;
 
         private SeatId _seat;
         private Vector2 _anchor;
@@ -192,6 +193,10 @@ namespace CongQuaExpress.Systems
             _floorY = floorY;
             _transfer = new NpcSeatTransfer(seats, player, mover, spec.Npc, floorY,
                 () => _config != null ? _config.StandUpTimeoutSeconds.Value : 5f, ArrivalTimeout);
+
+            // DL-581: after the previous requester's event this one comes with a new station (none for the day's first).
+            _gap = new SeatRequestGap(director, journey,
+                string.IsNullOrEmpty(spec.PreviousEventId) ? System.Array.Empty<string>() : new[] { spec.PreviousEventId });
 
             if (spec.TriggerStation >= 0)
             {
@@ -242,6 +247,7 @@ namespace CongQuaExpress.Systems
                 _boardFromStation = (_journey != null ? _journey.CurrentStationIndex : 0) + 1;
             }
 
+            _gap.Tick(deltaTime);
             TickSeatedFallback(deltaTime);
 
             if (Step == WorkerEventStep.Transfer && !_steppedAside && _spec.PlayerStepAsideOffsetX.HasValue && !_player.CurrentSeat.HasValue)
@@ -295,6 +301,7 @@ namespace CongQuaExpress.Systems
             _investigate.Exited -= OnInvestigateExited;
             _transfer.Finished -= OnTransferFinished;
             _transfer.Dispose();
+            _gap.Dispose();
             ReleaseOwnHandles();
         }
 
@@ -331,7 +338,13 @@ namespace CongQuaExpress.Systems
         // ---------- Start ----------
 
         private bool CanStart() => (StartAllowed == null || StartAllowed()) && BoardingAllowed() && PlayerSeatedInFullCar()
-            && _gameState.CurrentMode == GameMode.Gameplay && !_gameState.InputLock.IsLocked && !_runner.IsRunning && !_investigate.IsActive;
+            && _gap.Passed && FreePlay();
+
+        private bool FreePlay() =>
+            _gameState.CurrentMode == GameMode.Gameplay && !_gameState.InputLock.IsLocked && !_runner.IsRunning && !_investigate.IsActive;
+
+        /// <summary>True when a station has been reached since the previous requester's event ended, or there is none (debug / tests).</summary>
+        public bool PauseOver => _gap.Passed;
 
         private bool BoardingAllowed()
         {

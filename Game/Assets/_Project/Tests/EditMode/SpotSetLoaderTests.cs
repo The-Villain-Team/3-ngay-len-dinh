@@ -74,6 +74,36 @@ namespace CongQuaExpress.Tests.EditMode
         }
 
         [Test]
+        public void Variants_AreLoadedInDataOrder()
+        {
+            InvestigateSet set = Load(@"{ 'npcId': 'NPC_X', 'spots': [
+                { 'id': 'A', 'region': { 'width': 1, 'height': 1 }, 'clue': 'false', 'thought': 'plain',
+                  'variants': [ { 'condition': 'D1_BAO_WATCH_FOUND', 'info': 'i1', 'thought': 't1' },
+                                { 'condition': '!D1_BAO_EXPOSED', 'thought': 't2' } ] } ] }", out IReadOnlyList<DialogueIssue> issues);
+
+            Assert.That(issues, Is.Empty, string.Join("\n", issues));
+            set.TryGetSpot("A", out SpotDefinition spot);
+            Assert.That(spot.ThoughtText, Is.EqualTo("plain"));
+            Assert.That(spot.Variants.Select(v => (v.Condition, v.InfoText, v.ThoughtText)), Is.EqualTo(new[]
+            {
+                ("D1_BAO_WATCH_FOUND", "i1", "t1"), ("!D1_BAO_EXPOSED", "", "t2"),
+            }));
+        }
+
+        [TestCase("'condition': 'D1_NOT_A_FLAG'", "Unknown Story Flag")]
+        [TestCase("'condition': ''", "condition")]
+        [TestCase("'condition': 'D1_BAO_WATCH_FOUND &&'", "condition")]
+        public void InvalidVariant_IsRejected(string conditionField, string expectedMessagePart)
+        {
+            InvestigateSet set = Load(@"{ 'npcId': 'NPC_X', 'spots': [
+                { 'id': 'A', 'region': { 'width': 1, 'height': 1 }, 'clue': 'false', 'thought': 't',
+                  'variants': [ { " + conditionField + @", 'thought': 'v' } ] } ] }", out IReadOnlyList<DialogueIssue> issues);
+
+            Assert.That(set, Is.Null);
+            Assert.That(issues.Where(i => i.IsError).Select(i => i.ToString()), Has.Some.Contains(expectedMessagePart));
+        }
+
+        [Test]
         public void DuplicateSpotIds_AreRejected()
         {
             InvestigateSet set = Load(@"{ 'npcId': 'NPC_X', 'spots': [

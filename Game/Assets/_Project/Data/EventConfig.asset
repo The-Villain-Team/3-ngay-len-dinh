@@ -29,21 +29,21 @@ MonoBehaviour:
     _status: 1
     _source: 'DL-484: safety timeout for an NPC walk (a car is about 26 u at 2 u/s); no source value. P1-33'
   _baoRefuseStationCost:
-    _value: 1
+    _value: 0
     _status: 4
-    _source: "User rule (integrated slice): refusing B\xE1o advances exactly 1 station after the outcome completed. DL-488"
+    _source: 'User 2026-12-12 (DL-581): refusing a seat request no longer moves the train at once; the next station comes from the time on the train. Also used by the worker and the day 2 / 3 refusals.'
   _baoExposeStationCost:
-    _value: 1
+    _value: 0
     _status: 1
-    _source: "PROPOSED: Expose is a completed outcome like the refusal and Qu\xE2n follows it (GDD \xA76.3). DL-488"
+    _source: "PROPOSED (DL-581): exposing B\xE1o, like the refusal, no longer moves the train at once."
   _seatChangeStationCost:
     _value: 1
     _status: 4
     _source: 'User rule: confirming a seat change after giving one''s seat away costs 1 station. DL-492'
   _quanRefuseStationCost:
-    _value: 1
+    _value: 0
     _status: 1
-    _source: "PROPOSED: same rule as B\xE1o's refusal. DL-490"
+    _source: "PROPOSED (DL-581): same rule as B\xE1o's refusal, no jump at once."
   _girlSeatChangeStationCost:
     _value: 1
     _status: 1
@@ -61,6 +61,10 @@ MonoBehaviour:
     _value: -0.8
     _status: 1
     _source: "DL-505: Nhi stands beside Qu\xE2n (offset PROPOSED)"
+  _seatedStationSeconds:
+    _value: 15
+    _status: 4
+    _source: 'User 2026-12-12: 15 s on the train = next station (DL-581)'
   _khangSceneRangeX:
     _value: 2.5
     _status: 1

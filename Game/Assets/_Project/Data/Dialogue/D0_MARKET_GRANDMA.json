@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D0_MARKET_GRANDMA",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Bà đi chợ sớm thật)"
+    }
+  ]
+}

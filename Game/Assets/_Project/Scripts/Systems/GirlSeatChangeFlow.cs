@@ -24,16 +24,22 @@ namespace CongQuaExpress.Systems
     /// (timeout: placed). She holds no seat afterwards.</item>
     /// <item><b>Listening (PROPOSED, DL-502):</b> once she stands beside him, the protagonist stands up and thinks <see cref="ListenThought"/>; the
     /// confrontation starts only when the player clicks the girl or Quân (<see cref="TryListen"/>).</item>
-    /// <item><b>Confrontation:</b> <c>D1_GIRL_CONFRONT</c>, then the closing thought; afterwards every free seat of her carriage is
-    /// taken by background passengers (<see cref="CarriageFilled"/>, PROPOSED, DL-502). No Merit (GDD §11.2 "Xem cảnh đối thoại Quân: 0").</item>
-    /// <item><b>Time:</b> once the confrontation completed, the configured station cost is charged once (PROPOSED, DL-491). A failure or
-    /// an aborted confrontation charges nothing; a seat change that already happened stays.</item>
+    /// <item><b>Quân seated beside her</b> (he took the free seat himself, user 2026-12-12): she first asks him to come and talk
+    /// (<see cref="CallDialogue"/>); then both leave their seats, Quân walks to his stop point (seat + <see cref="EventConfig.QuanStopOffsetX"/>)
+    /// and she stands beside him as above.</item>
+    /// <item><b>Confrontation</b> (user 2026-12-12): <c>D1_GIRL_CONFRONT</c> (first part) → the configured station cost is charged once and
+    /// every free seat of her carriage is taken by background passengers (<see cref="CarriageFilled"/>) while the player listens →
+    /// <c>D1_GIRL_CONFRONT_END</c>, then the closing thought. No Merit (GDD §11.2 "Xem cảnh đối thoại Quân: 0"). A failure or an
+    /// aborted first part charges nothing; a seat change that already happened stays.</item>
     /// </list>
     /// </summary>
     public sealed class GirlSeatChangeFlow : IDisposable
     {
         public static readonly NpcId Girl = new NpcId(NpcIds.PinkHairGirl);
         public static readonly DialogueId ConfrontDialogue = new DialogueId("D1_GIRL_CONFRONT");
+        public static readonly DialogueId ConfrontEndDialogue = new DialogueId("D1_GIRL_CONFRONT_END");
+        public static readonly DialogueId CallDialogue = new DialogueId("D1_GIRL_CALL_QUAN");
+        private static readonly SeatOccupant QuanOccupant = SeatOccupant.ForNpc(QuanEventFlow.Quan);
         private static readonly SeatOccupant GirlOccupant = SeatOccupant.ForNpc(Girl);
 
         /// <summary>The protagonist's thought after she sat down (PROPOSED wording, DL-502).</summary>
@@ -61,8 +67,9 @@ namespace CongQuaExpress.Systems
         private float _targetX;
         private GameModeHandle _cutscene;
         private IDisposable _cameraHandle;
-        private bool _startDialogue;
-        private bool _dialogueOurs;
+        private DialogueId? _startDialogue;
+        private DialogueId? _dialogueOurs;
+        private float? _quanTargetX;
         private float _timer;
 
         /// <param name="camera">Optional camera override (<c>CameraRig.Overrides</c>): frames the destination during the seat change and
@@ -123,16 +130,17 @@ namespace CongQuaExpress.Systems
 
             Step = GirlSeatChangeStep.Confrontation;
             FrameCamera(_targetX);
-            StartConfrontation();
+            StartOwnDialogue(ConfrontDialogue);
             return true;
         }
 
         public void Tick(float deltaTime)
         {
-            if (_startDialogue && !_runner.IsRunning && !_investigate.IsActive)
+            if (_startDialogue.HasValue && !_runner.IsRunning && !_investigate.IsActive)
             {
-                _startDialogue = false;
-                StartConfrontation();
+                DialogueId dialogue = _startDialogue.Value;
+                _startDialogue = null;
+                StartOwnDialogue(dialogue);
             }
 
             if (_timer <= 0f || !(deltaTime > 0f))
@@ -191,8 +199,42 @@ namespace CongQuaExpress.Systems
                 return;
             }
 
+            if (_seats.TryGetSeatOf(QuanOccupant, out _))
+            {
+                Step = GirlSeatChangeStep.CallingQuan;
+                StartOwnDialogue(CallDialogue);
+                return;
+            }
+
+            LeaveSeat(quan.x);
+        }
+
+        /// <summary>After <see cref="CallDialogue"/>: Quân leaves his seat for his stop point, then she follows.</summary>
+        private void CallQuanOut()
+        {
+            if (!_seats.TryGetSeatOf(QuanOccupant, out SeatId quanSeat) || !_seats.TryGetAnchorPosition(quanSeat, out Vector2 anchor)
+                || !_mover.TryGetPosition(QuanEventFlow.Quan, out _))
+            {
+                Fail("Quân is no longer seated");
+                return;
+            }
+
+            _seats.Release(quanSeat, QuanOccupant);
+            float quanX = anchor.x + (_config != null ? _config.QuanStopOffsetX.Value : 1.85f);
+            _quanTargetX = quanX;
+            Debug.Log($"[GirlSeatChange] Quân leaves {quanSeat} and walks to x {quanX:0.00}.");
+            if (!_mover.MoveTo(QuanEventFlow.Quan, quanX))
+            {
+                _mover.Place(QuanEventFlow.Quan, new Vector2(quanX, _floorY));
+            }
+
+            LeaveSeat(quanX);
+        }
+
+        private void LeaveSeat(float quanX)
+        {
             _seats.Release(_oldSeat, GirlOccupant);
-            _targetX = quan.x + (_config != null ? _config.GirlStandOffsetX.Value : EventConfig.DefaultGirlStandOffsetX);
+            _targetX = quanX + (_config != null ? _config.GirlStandOffsetX.Value : EventConfig.DefaultGirlStandOffsetX);
             _cutscene = _gameState.EnterMode(GameMode.Cutscene, this);
             FrameCamera(_targetX);
             Debug.Log($"[GirlSeatChange] Nhi leaves {_oldSeat} and goes to stand beside Quân at x {_targetX:0.00}.");
@@ -219,6 +261,11 @@ namespace CongQuaExpress.Systems
         {
             _timer = 0f;
             _mover.Place(Girl, new Vector2(_targetX, _floorY));
+            if (_quanTargetX.HasValue)
+            {
+                _mover.Place(QuanEventFlow.Quan, new Vector2(_quanTargetX.Value, _floorY));
+            }
+
             ReleaseCutscene();
             _cameraHandle?.Dispose();
             _cameraHandle = null;
@@ -228,49 +275,69 @@ namespace CongQuaExpress.Systems
             Debug.Log("[GirlSeatChange] Nhi stands beside Quân; waiting for the player to click her or Quân.");
         }
 
-        private void StartConfrontation()
+        private void StartOwnDialogue(DialogueId dialogue)
         {
-            DialogueStartResult result = _runner.StartDialogue(ConfrontDialogue, new DialogueContext(Girl, DialogueStartSource.EventDirector));
+            DialogueStartResult result = _runner.StartDialogue(dialogue, new DialogueContext(Girl, DialogueStartSource.EventDirector));
             if (result == DialogueStartResult.Started)
             {
-                _dialogueOurs = true;
+                _dialogueOurs = dialogue;
             }
             else if (result == DialogueStartResult.RejectedAlreadyRunning)
             {
-                _startDialogue = true;
+                _startDialogue = dialogue;
             }
             else
             {
-                Fail($"confrontation could not start ({result})");
+                Fail($"dialogue '{dialogue}' could not start ({result})");
             }
         }
 
         private void OnDialogueEnded(DialogueEndedArgs args)
         {
-            if (!_dialogueOurs || args.Dialogue != ConfrontDialogue)
+            if (!_dialogueOurs.HasValue || args.Dialogue != _dialogueOurs.Value)
             {
                 return;
             }
 
-            _dialogueOurs = false;
-            if (args.Reason == DialogueEndReason.Aborted)
+            _dialogueOurs = null;
+            if (args.Dialogue == CallDialogue)
             {
-                Fail("confrontation aborted");
+                if (args.Reason == DialogueEndReason.Aborted)
+                {
+                    Fail("the call to Quân was aborted");
+                    return;
+                }
+
+                CallQuanOut();
                 return;
             }
 
-            if (_closingThought.Length > 0 && _thought != null)
+            if (args.Dialogue == ConfrontDialogue)
+            {
+                if (args.Reason == DialogueEndReason.Aborted)
+                {
+                    Fail("confrontation aborted");
+                    return;
+                }
+
+                // User 2026-12-12: the train reaches the next station while the player listens.
+                int cost = EventConfig.Stations(_config, c => c.GirlSeatChangeStationCost, 1);
+                if (_journey != null && cost > 0)
+                {
+                    _journey.Spend(cost, "Nhi sang đứng cạnh Quân", EventIds.GirlSeatChange);
+                }
+
+                FillCarriage();
+                StartOwnDialogue(ConfrontEndDialogue);
+                return;
+            }
+
+            if (args.Reason != DialogueEndReason.Aborted && _closingThought.Length > 0 && _thought != null)
             {
                 _thought.ShowThought(_closingThought);
             }
 
-            Finish("seat changed");
-            FillCarriage();
-            int cost = EventConfig.Stations(_config, c => c.GirlSeatChangeStationCost, 1);
-            if (_journey != null && cost > 0)
-            {
-                _journey.Spend(cost, "Nhi sang đứng cạnh Quân", EventIds.GirlSeatChange);
-            }
+            Finish(args.Reason == DialogueEndReason.Aborted ? "seat changed (ending aborted)" : "seat changed");
         }
 
         private void FillCarriage()
@@ -327,7 +394,8 @@ namespace CongQuaExpress.Systems
         private void Finish(string outcome)
         {
             _timer = 0f;
-            _startDialogue = false;
+            _startDialogue = null;
+            _quanTargetX = null;
             Outcome = outcome;
             Step = GirlSeatChangeStep.Done;
             ReleaseOwnHandles();
