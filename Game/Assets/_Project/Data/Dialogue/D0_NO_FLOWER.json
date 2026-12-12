@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D0_NO_FLOWER",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Cậu này nhìn bó hoa bên kia như nhìn kẻ thù, còn phủi phủi người như sợ dính phấn hoa)"
+    }
+  ]
+}
