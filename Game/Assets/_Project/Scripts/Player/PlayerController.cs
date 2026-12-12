@@ -183,6 +183,37 @@ namespace CongQuaExpress.Player
         /// <summary>True while a <see cref="WalkToX"/> walk is under way.</summary>
         public bool IsScriptedWalking => _scriptedTargetX.HasValue;
 
+        /// <summary>
+        /// Scripted scene cut (Khánh's proposal, user 2026-12-12): the player stands at <paramref name="x"/> at once, behind a black
+        /// screen. A seat the player holds is released (no stand-up time, no lock); every walk is cancelled. The height is kept.
+        /// </summary>
+        public void PlaceStandingAt(float x)
+        {
+            StopPointerWalk();
+            _scriptedTargetX = null;
+            ReleaseStandingUpLock();
+            SeatId? seat = CurrentSeat;
+            CurrentSeat = null;
+            _machine?.ForceStanding();
+            if (seat.HasValue && _seats != null)
+            {
+                SeatRequestResult result = _seats.Release(seat.Value, SeatOccupant.Player);
+                if (result != SeatRequestResult.Accepted)
+                {
+                    Debug.LogError($"[PlayerController] Seat System rejected the release of {seat.Value}: {result}.", this);
+                }
+            }
+
+            var position = new Vector2(x, _rigidbody != null ? _rigidbody.position.y : transform.position.y);
+            if (_rigidbody != null)
+            {
+                _rigidbody.position = position;
+            }
+
+            transform.position = new Vector3(position.x, position.y, transform.position.z);
+            ApplyPoseVisual();
+        }
+
         public void RequestStandUp()
         {
             if (_machine != null && _machine.RequestStandUp(PlayerTuning.StandUpSeconds.Value))

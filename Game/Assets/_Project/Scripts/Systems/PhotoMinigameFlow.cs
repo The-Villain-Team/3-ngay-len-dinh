@@ -14,7 +14,9 @@ namespace CongQuaExpress.Systems
     /// <item>While the game runs, the mode is <see cref="GameMode.Cutscene"/> (gameplay input locked).</item>
     /// <item>Result: sets <c>D1_PHOTO_DONE</c> and <c>D1_PHOTO_SHARP_n</c> (n = sharp shots, none for 0), then starts
     /// <see cref="ResultDialogue"/>, whose opening depends on those flags. Replayable (user 2026-12-11): each game clears the previous
-    /// result first; each accepting choice costs 1 station (<c>SPEND_STATIONS</c> in the dialogue data). No Merit.</item>
+    /// result first; each accepting choice costs 1 station (<c>SPEND_STATIONS</c> in the dialogue data).</item>
+    /// <item>Merit (user 2026-12-12): a game with at least one sharp shot awards <see cref="MeritAwards.PhotoSharp"/> when it ends, before
+    /// the result dialogue. The ledger gives an award once per run, so a replay never adds more.</item>
     /// <item>All three shots sharp: once the result dialogue has ended (Completed), the selfie of the player and her is shown
     /// (<see cref="IPhotoMinigameView.ShowSelfie"/>, DL-514), again in <see cref="GameMode.Cutscene"/>.</item>
     /// </list>
@@ -30,10 +32,11 @@ namespace CongQuaExpress.Systems
         private readonly IGameState _gameState;
         private readonly IPhotoMinigameView _view;
         private readonly Func<int> _seed;
+        private readonly IMeritLedger _merit;
         private GameModeHandle _mode;
 
         public PhotoMinigameFlow(EventDirector director, IDialogueRunner runner, IStoryState story, IGameState gameState, IPhotoMinigameView view,
-            Func<int> seed = null)
+            Func<int> seed = null, IMeritLedger merit = null)
         {
             if (director == null) throw new ArgumentNullException(nameof(director));
             _runner = runner ?? throw new ArgumentNullException(nameof(runner));
@@ -41,6 +44,7 @@ namespace CongQuaExpress.Systems
             _gameState = gameState ?? throw new ArgumentNullException(nameof(gameState));
             _view = view ?? throw new ArgumentNullException(nameof(view));
             _seed = seed ?? (() => Environment.TickCount);
+            _merit = merit;
             // Not once-per-run (user 2026-12-11): the game can be played again; Begin() only refuses while one is open.
             director.RegisterDeferredCommand(new CommandId(CommandIds.StartPhotoMinigame), _ => Begin(), false);
             _runner.DialogueEnded += OnDialogueEnded;
@@ -137,6 +141,11 @@ namespace CongQuaExpress.Systems
                 case int n when n >= 3:
                     _story.Set(StoryFlags.PhotoSharp3, true);
                     break;
+            }
+
+            if (sharpShots >= 1)
+            {
+                _merit?.Award(MeritAwards.PhotoSharp); // once per run: a replay returns AlreadyAwarded
             }
 
             DialogueStartResult result = _runner.StartDialogue(ResultDialogue, new DialogueContext(Girl, DialogueStartSource.EventDirector));

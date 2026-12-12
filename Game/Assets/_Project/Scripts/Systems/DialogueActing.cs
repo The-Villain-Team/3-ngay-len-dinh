@@ -9,7 +9,7 @@ using UnityEngine;
 namespace CongQuaExpress.Systems
 {
     /// <summary>
-    /// Talk acting in the carriage (user 2026-12-13, DL-596; PROPOSED). Visual only, changes no state.
+    /// Talk acting in the carriage (user 2026-12-13, DL-598; PROPOSED). Visual only, changes no state.
     /// <list type="bullet">
     /// <item><b>Expressions:</b> while a node with <c>"expression"</c> is on screen, the speaker's <c>Body</c> shows the sprite
     /// <c>&lt;current body sprite&gt;_&lt;expression&gt;</c> from <see cref="TalkExpressionSet"/> (standing / seated / strap pose picks its
@@ -25,7 +25,7 @@ namespace CongQuaExpress.Systems
     [DefaultExecutionOrder(200)]
     public sealed class DialogueActing : MonoBehaviour
     {
-        /// <summary>Speaker name in the dialogue data → NPC (Day 1, DL-596). An unknown name falls back to the context NPC.</summary>
+        /// <summary>Speaker name in the dialogue data → NPC (Day 1, DL-598). An unknown name falls back to the context NPC.</summary>
         public static readonly IReadOnlyDictionary<string, string> SpeakerNpcs = new Dictionary<string, string>(StringComparer.Ordinal)
         {
             { "Báo", NpcIds.Bao },
@@ -33,7 +33,7 @@ namespace CongQuaExpress.Systems
             { "Nhi", NpcIds.PinkHairGirl },
             { "Quân", NpcIds.Quan },
             { "Khánh", NpcIds.Khanh },
-            { "Bạn gái", NpcIds.KhanhGirlfriend },
+            { "Minh Anh", NpcIds.KhanhGirlfriend }, // was "Bạn gái" before main renamed her (merge 2026-12-13)
             { "Quỳnh Anh", NpcIds.PhotoGirl },
             { "Anh công nhân", NpcIds.Worker },
         };

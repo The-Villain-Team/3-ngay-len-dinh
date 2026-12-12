@@ -42,6 +42,9 @@ namespace CongQuaExpress.Systems
         /// <summary>The long-haired girl's photo mini game (DL-507, PROPOSED ID): runs after the dialogue ends. Argument: none.</summary>
         public const string StartPhotoMinigame = "START_PHOTO_MINIGAME";
 
+        /// <summary>Khánh's Ending 1 (GDD §9.1): the proposal scene at the girlfriend runs after his dialogue ends. Argument: none.</summary>
+        public const string KhanhPropose = "KHANH_PROPOSE";
+
         // Day 2 (DL-517, PROPOSED IDs). Seat requesters: "<NPC>_GIVE_SEAT" gives the seat, "<NPC>_LEAVE" sends him/her away. Argument: none.
         public const string HanhGiveSeat = "HANH_GIVE_SEAT";
         public const string HanhLeave = "HANH_LEAVE";

@@ -1,6 +1,6 @@
 # NPC_QUAN_Stand_Panic — biểu cảm khi nói chuyện (Q2), Ngày 1
 
-- **Trạng thái:** user duyệt 2026-12-13 (`GPT_QUAN_Q2.png`). Danh sách + câu thoại: `fe-experiment\work\dialogue_expr\PROPOSAL.md` (v2); gắn trong data bằng `"expression"` (DL-596).
+- **Trạng thái:** user duyệt 2026-12-13 (`GPT_QUAN_Q2.png`). Danh sách + câu thoại: `fe-experiment\work\dialogue_expr\PROPOSAL.md` (v2); gắn trong data bằng `"expression"` (DL-598).
 - **Đầu vào user:** biểu cảm = sprite khác của chính nhân vật, art style thường (REF), không mũi không miệng; chỉ vẽ biểu cảm thoại cần (2026-12-12).
 - **Ảnh gốc:** `NPC_QUAN_Stand_Panic.png` (= `fe-experiment\work\dialogue_expr\GPT_QUAN_Q2.png`, 1024×1536 RGBA). Sprite dáng gốc: `NPC_QUAN_Stand`.
 - **Xử lý:** `fe-experiment\tools\pack_expr.py`: alpha ≤25 → 0, ≥250 → 255, xoá màu dưới alpha 0; cắt sát + đệm 6 px → 778×1514.

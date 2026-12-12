@@ -51,7 +51,7 @@ namespace CongQuaExpress.Systems
         [Tooltip("Background passenger art (sole pivot), used in turn for the seats filled after the station change (DL-502). " +
                  "Empty: the passengers copy the pink-haired girl's sprite, greyed.")]
         [SerializeField] private Sprite[] _crowdSprites = new Sprite[0];
-        [Tooltip("DL-596: talk expression sprites (Data/TalkExpressions). Empty: no expressions (the talk facing still works).")]
+        [Tooltip("DL-598: talk expression sprites (Data/TalkExpressions). Empty: no expressions (the talk facing still works).")]
         [SerializeField] private TalkExpressionSet _talkExpressions;
 
         [Tooltip("DL-566: font of the controls line at the bottom (Quicksand Bold). Empty = the scene's UI font.")]
@@ -74,6 +74,21 @@ namespace CongQuaExpress.Systems
         private PropDialogueHandler _propHandler;
         private NpcActor _quanActor;
         private bool _quanInteractable;
+        private NpcWalkAnimator _girlWalk;
+        private NpcWalkAnimator _quanWalk;
+        private bool _pairFacing;
+
+        /// <summary>Nhi / Quân talk spot (user 2026-12-13, PROPOSED): at least this far (u) from Nhi's seat.</summary>
+        public const float TalkSpotMinFromSeat = 3.5f;
+
+        /// <summary>
+        /// Nhi / Quân talk spot: how far (u) past the chosen door, away from her seat, they stand (user 2026-12-13: right next to the
+        /// old market woman, car 1 x 22.85, instead of in the doorway). PROPOSED.
+        /// </summary>
+        public const float TalkSpotPastDoor = 2.4f;
+
+        /// <summary>Nhi / Quân talk spot: no other NPC stands within this distance (u) of it.</summary>
+        public const float TalkSpotClearance = 1.6f;
         private NpcActor _khangActor;
         private bool _khangInteractable;
         private NpcActor _hoaMaiActor;
@@ -131,6 +146,9 @@ namespace CongQuaExpress.Systems
         /// <summary>Null when the scene has no Thiên Bảo (DL-528).</summary>
         public Day3ThiefFlow Day3Thief { get; private set; }
 
+        /// <summary>Khánh's proposal scene (GDD §9.1, user 2026-12-12); null when the scene has no Khánh.</summary>
+        public KhanhProposalFlow KhanhProposal { get; private set; }
+
         /// <summary>Null when the scene has no Thiên Ân. Day 3: he walks back and forth near Thiên Bảo (user 2026-12-05).</summary>
         public Day3AnWander Day3AnWander { get; private set; }
 
@@ -142,6 +160,9 @@ namespace CongQuaExpress.Systems
 
         /// <summary>DL-569: new passengers fill every free seat at the station after the day's last seat request.</summary>
         public LateBoardingFlow LateBoarding { get; private set; }
+
+        /// <summary>"No more seat requests" system notice (user 2026-12-13).</summary>
+        public NoMoreSeatRequestsNotice NoMoreSeatRequests { get; private set; }
 
         /// <summary>DL-569: the "Bỏ qua ngày" button (top right, free play only).</summary>
         public SkipDayButtonView SkipDayButton { get; private set; }
@@ -296,6 +317,7 @@ namespace CongQuaExpress.Systems
                 OpeningSystem.Finished += () => OpeningEnded?.Invoke();
             }
 
+            DoorsReadyForBoarding(); // wires the station hold (finds the outside view once)
             return OpeningSystem.Start();
         }
 
@@ -436,6 +458,54 @@ namespace CongQuaExpress.Systems
             }
 
             return DaySummaryWindow.Show(summary);
+        }
+
+        /// <summary>Scene side of <see cref="KhanhProposalFlow"/>: black screen, player placement, Khánh's greybox kneel.</summary>
+        private sealed class ProposalStage : IKhanhProposalStage
+        {
+            /// <summary>Greybox kneel: Khánh's body is squashed to this height from the feet until kneel art exists (PROPOSED).</summary>
+            private const float KneelHeightRatio = 0.7f;
+
+            private readonly StorySystemsHost _host;
+            private readonly Transform _body;
+            private readonly Vector3 _bodyScale;
+
+            public ProposalStage(StorySystemsHost host, NpcActor khanh)
+            {
+                _host = host;
+                _body = khanh.transform.Find("Body");
+                _bodyScale = _body != null ? _body.localScale : Vector3.one;
+            }
+
+            public void FadeToBlack(System.Action done) => _host.DayView().FadeIn(string.Empty, string.Empty, done);
+
+            public void FadeFromBlack(System.Action done) => _host.DayView().FadeFromBlack(0.8f, done);
+
+            public void PlacePlayerStanding(float x)
+            {
+                if (_host._player != null)
+                {
+                    _host._player.PlaceStandingAt(x);
+                }
+            }
+
+            public void WalkPlayerTo(float x)
+            {
+                if (_host._player != null)
+                {
+                    _host._player.WalkToX(x);
+                }
+            }
+
+            public void SetKhanhKneeling(bool kneeling)
+            {
+                if (_body != null)
+                {
+                    _body.localScale = kneeling
+                        ? new Vector3(_bodyScale.x, _bodyScale.y * KneelHeightRatio, _bodyScale.z)
+                        : _bodyScale;
+                }
+            }
         }
 
         private DayTransitionView DayView()
@@ -627,7 +697,7 @@ namespace CongQuaExpress.Systems
             }
 
             BuildPictures(sets);
-            DialogueActing.Create(gameObject, Runner, _talkExpressions, _player); // DL-596: talk expressions + facing
+            DialogueActing.Create(gameObject, Runner, _talkExpressions, _player); // DL-598: talk expressions + facing
 
             if (_router != null)
             {
@@ -672,7 +742,7 @@ namespace CongQuaExpress.Systems
             {
                 GirlSeatChange = new GirlSeatChangeFlow(Director, Runner, _seatSystem.Registry, _npcs.Mover, Investigate, _thoughtView,
                     _gameStateHost.GameState, _tuning.Events, Journey, girl.transform.position.y, _camera.Overrides,
-                    _tuning.Camera != null ? _tuning.Camera.ViewCenterY.Value : 0f, _player.RequestStandUp);
+                    _tuning.Camera != null ? _tuning.Camera.ViewCenterY.Value : 0f, _player.RequestStandUp) { TalkSpotX = NhiTalkSpotX };
                 _crowdTemplate = girl.GetComponentInChildren<SpriteRenderer>(true);
                 GirlSeatChange.CarriageFilled += SpawnCrowd;
                 if (_npcHandler != null)
@@ -682,6 +752,8 @@ namespace CongQuaExpress.Systems
 
                 _quanActor = FindActor(QuanEventFlow.Quan);
                 _quanInteractable = _quanActor != null && _quanActor.IsInteractable;
+                _girlWalk = girl.GetComponent<NpcWalkAnimator>();
+                _quanWalk = _quanActor != null ? _quanActor.GetComponent<NpcWalkAnimator>() : null;
             }
 
             NpcActor worker = FindActor(WorkerEventFlow.Worker);
@@ -702,7 +774,7 @@ namespace CongQuaExpress.Systems
 
                 if (view != null)
                 {
-                    PhotoMinigame = new PhotoMinigameFlow(Director, Runner, StoryState, _gameStateHost.GameState, view);
+                    PhotoMinigame = new PhotoMinigameFlow(Director, Runner, StoryState, _gameStateHost.GameState, view, merit: Merit);
                 }
             }
 
@@ -729,13 +801,18 @@ namespace CongQuaExpress.Systems
             if (QuanEvent != null) { QuanEvent.StartAllowed = IsDayOne; }
             if (GirlSeatChange != null) { GirlSeatChange.StartAllowed = IsDayOne; }
             if (WorkerEvent != null) { WorkerEvent.StartAllowed = IsDayOne; }
+            // User 2026-12-13: requesters enter through a door, so they wait for the doors to open at a station stop.
+            if (BaoEvent != null) { BaoEvent.DoorsReady = DoorsReadyForBoarding; }
+            if (QuanEvent != null) { QuanEvent.DoorsReady = DoorsReadyForBoarding; }
+            if (WorkerEvent != null) { WorkerEvent.DoorsReady = DoorsReadyForBoarding; }
 
             // Investigate unlock (user 2026-12-10): on day 1 the Investigate choices stay hidden until the system window that follows
             // Báo's first line. Unlocked anyway from day 2, in scenes without Báo, and once Báo's event is over.
             InvestigateUnlock = new InvestigateUnlock(_gameStateHost.GameState, SystemWindow(), InvestigateBudget.Limit,
                 () => CurrentDay >= 2 || BaoEvent == null || BaoEvent.State == EventRunState.Done, Investigate);
             Runner.ChoiceFilter = InvestigateUnlock.IsChoiceAvailable;
-            Runner.ChoiceStationCost = choice => ChoiceTimeCost.Of(choice, Journey, _tuning.Events); // "-1 ga" mark (user 2026-12-11)
+            // "-1 ga" mark (user 2026-12-11); also the talk-time rule's charge on the next topic (user 2026-12-13).
+            Runner.ChoiceStationCost = choice => ChoiceTimeCost.Of(choice, Journey, _tuning.Events) + (TalkTime != null ? TalkTime.CostOf(choice) : 0);
             if (_dialogueView != null) { _dialogueView.InvestigateHintWanted = () => InvestigateUnlock.HintWanted; } // DL-558
             if (_dialogueView != null && _focusView != null)
             {
@@ -778,6 +855,11 @@ namespace CongQuaExpress.Systems
             DayEnd = new DayEndFlow(Journey, _gameStateHost.GameState, ShowDayEndSummary, FinishDay);
             LateBoarding = new LateBoardingFlow(Director, Journey, _seatSystem.Registry, () => CurrentDay);
             LateBoarding.Boarded += SpawnCrowd;
+            NoMoreSeatRequests = new NoMoreSeatRequestsNotice(Director, _gameStateHost.GameState, SystemWindow(), () => CurrentDay,
+                () => _player != null && _player.CurrentSeat.HasValue && _player.Pose == PlayerPose.Sitting,
+                () => _gameStateHost.GameState.CurrentMode == GameMode.Gameplay && !_gameStateHost.GameState.InputLock.IsLocked
+                    && !Runner.IsRunning && (Investigate == null || !Investigate.IsActive)
+                    && (DayEnd == null || DayEnd.State == DayEndState.Travelling) && !IsChangingDay);
             // DL-581: time on the train counts seated or standing (also in a dialogue / Investigate); the train moves on only while seated in
             // free play; while a seat request runs the clock stands still, and its end restarts the count.
             SeatedClock = new SeatedStationClock(Journey, OnTheTrain,
@@ -893,6 +975,7 @@ namespace CongQuaExpress.Systems
                 var flow = new Day2SeatRequestFlow(spec, Director, Runner, StoryState, Merit, _seatSystem.Registry, _player, _npcs.Mover,
                     Investigate, _gameStateHost.GameState, _tuning.Events, Journey, NearestDoorX, NearestConnectorX, actor.transform.position.y);
                 flow.StartAllowed = IsDayTwo;
+                flow.DoorsReady = DoorsReadyForBoarding;
                 _day2Requests.Add(flow);
             }
 
@@ -953,11 +1036,21 @@ namespace CongQuaExpress.Systems
                 var flow = new Day2SeatRequestFlow(spec, Director, Runner, StoryState, Merit, _seatSystem.Registry, _player, _npcs.Mover,
                     Investigate, _gameStateHost.GameState, _tuning.Events, Journey, NearestDoorX, NearestConnectorX, actor.transform.position.y);
                 flow.StartAllowed = IsDayThree;
+                flow.DoorsReady = DoorsReadyForBoarding;
                 flow.CompanionSeated += DrawInFrontOfSeatedNpc;
                 flow.StepPlayerAside = x => _player.WalkToX(x);
                 _day3Requests.Add(flow);
             }
 
+
+            NpcActor khanh = FindActor(KhanhProposalFlow.Khanh);
+            if (khanh != null)
+            {
+                KhanhProposal = new KhanhProposalFlow(Director, Runner, _npcs.Mover, _seatSystem.Registry, _gameStateHost.GameState,
+                    new ProposalStage(this, khanh), _camera != null ? _camera.Overrides : null,
+                    () => Runner.CurrentDialogueId == KhanhProposalFlow.ProposalDialogue ? Runner.CurrentNode?.Id : null,
+                    khanh.transform.position.y, _tuning.Camera != null ? _tuning.Camera.ViewCenterY.Value : 0f);
+            }
 
             if (FindActor(Day3ThiefFlow.Bao) != null)
             {
@@ -1097,14 +1190,19 @@ namespace CongQuaExpress.Systems
             ControlsHint?.SetVisible(!_gameStateHost.GameState.InputLock.IsLocked && (Investigate == null || !Investigate.IsActive));
             SkipDayButton?.SetVisible(CanSkipDay);
             InvestigateGuide?.Tick(Time.deltaTime);
+            NoMoreSeatRequests?.Tick(Time.deltaTime);
             BaoEvent?.Tick(Time.deltaTime);
             QuanEvent?.Tick(Time.deltaTime);
             GirlSeatChange?.Tick(Time.deltaTime);
             if (_quanActor != null && GirlSeatChange != null)
             {
-                bool seatedQuan = QuanEvent != null && QuanEvent.IsSeatedBesideGirl && GirlSeatChange.Step == GirlSeatChangeStep.Idle;
+                // User 2026-12-13: also after the protagonist gave him the seat, so the photos can still be found (late warning).
+                bool seatedQuan = QuanEvent != null && GirlSeatChange.Step == GirlSeatChangeStep.Idle
+                    && (QuanEvent.IsSeatedBesideGirl || (StoryState.Get(StoryFlags.QuanSeatGiven) && QuanEvent.HoldsOriginalSeat));
                 _quanActor.SetInteractable(_quanInteractable || GirlSeatChange.IsAwaitingPlayer || seatedQuan);
             }
+
+            UpdatePairFacing();
 
             WorkerEvent?.Tick(Time.deltaTime);
             if (KhangScam != null)
@@ -1128,6 +1226,7 @@ namespace CongQuaExpress.Systems
             }
 
             Day3Thief?.Tick(Time.deltaTime);
+            KhanhProposal?.Tick(Time.deltaTime);
             Day3AnWander?.Tick(Time.deltaTime);
 
             if (GamerKid != null)
@@ -1205,6 +1304,7 @@ namespace CongQuaExpress.Systems
 
             InvestigateUnlock?.Dispose();
             InvestigateGuide?.Dispose();
+            NoMoreSeatRequests?.Dispose();
             DayEnd?.Dispose();
             SeatedClock?.Dispose();
             if (Director != null)
@@ -1238,6 +1338,7 @@ namespace CongQuaExpress.Systems
 
             _day3Requests.Clear();
             Day3Thief?.Dispose();
+            KhanhProposal?.Dispose();
             DungFindsFamily?.Dispose();
             PhotoMinigame?.Dispose();
             Investigate.Exit();
@@ -1285,6 +1386,145 @@ namespace CongQuaExpress.Systems
         }
 
         private float? NearestDoorX(SeatId seat) => NearestAnchorX(seat, CarriageAnchorKind.Door);
+
+        /// <summary>
+        /// Where Nhi and Quân talk (user 2026-12-13, PROPOSED): a door area of Nhi's carriage (open floor, no seats in front of it) at
+        /// least <see cref="TalkSpotMinFromSeat"/> from her seat, preferably to the RIGHT of it (away from both old seats, which new
+        /// passengers fill during the talk); a door with no other NPC within <see cref="TalkSpotClearance"/> first, then the nearest.
+        /// Null (no train / seat) = the flow's old positions.
+        /// </summary>
+        private float? NhiTalkSpotX(SeatId seat)
+        {
+            if (_train == null || !_seatSystem.TryGetSeat(seat, out Seat component) || !_seatSystem.Seats.TryGetAnchorPosition(seat, out Vector2 at))
+            {
+                return null;
+            }
+
+            float? best = null;
+            int bestRank = int.MaxValue;
+            foreach (Carriage carriage in _train.Carriages)
+            {
+                if (carriage == null || carriage.CarIndex != component.CarIndex)
+                {
+                    continue;
+                }
+
+                foreach (CarriageAnchor anchor in carriage.GetAnchors())
+                {
+                    float door = anchor.Position.x;
+                    if (anchor.Kind != CarriageAnchorKind.Door || Mathf.Abs(door - at.x) < TalkSpotMinFromSeat)
+                    {
+                        continue;
+                    }
+
+                    float x = door + Mathf.Sign(door - at.x) * TalkSpotPastDoor;
+
+                    // Rank: right + clear, right, left + clear, left.
+                    int rank = (x > at.x ? 0 : 2) + (IsFloorClearOfOthers(x, TalkSpotClearance) ? 0 : 1);
+                    if (rank < bestRank || (rank == bestRank && Mathf.Abs(x - at.x) < Mathf.Abs(best.Value - at.x)))
+                    {
+                        best = x;
+                        bestRank = rank;
+                    }
+                }
+            }
+
+            return best;
+        }
+
+        /// <summary>True when no visible NPC other than Nhi and Quân stands within <paramref name="clearance"/> of <paramref name="x"/>.</summary>
+        private bool IsFloorClearOfOthers(float x, float clearance)
+        {
+            foreach (NpcActor actor in FindObjectsByType<NpcActor>(FindObjectsInactive.Exclude))
+            {
+                if (actor.Npc == GirlSeatChangeFlow.Girl || actor.Npc == QuanEventFlow.Quan)
+                {
+                    continue;
+                }
+
+                if (Mathf.Abs(actor.transform.position.x - x) < clearance)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        /// <summary>Doors count as open for boarding from this openness (0 = shut, 1 = open).</summary>
+        public const float BoardingDoorOpenness = 0.6f;
+
+        private CarriageDoors[] _doors;
+        private OutsideViewScroller _scroller;
+
+        /// <summary>
+        /// Boarding gate (user 2026-12-13: Quân and the worker walked in before the doors opened): false while the train brakes for a
+        /// station or stands there with the doors not yet open; true once the doors are open, and while the train runs (no stop under
+        /// way: the event keeps its old timing). Scenes without doors or outside view: always true.
+        /// </summary>
+        public bool DoorsReadyForBoarding()
+        {
+            if (_scroller == null)
+            {
+                _scroller = FindAnyObjectByType<OutsideViewScroller>();
+                _doors = FindObjectsByType<CarriageDoors>(FindObjectsInactive.Exclude);
+                if (_scroller != null)
+                {
+                    // User 2026-12-13: the train waits at the station, doors open, while the opening scene plays, so Báo can board.
+                    _scroller.HoldAtStation = () => OpeningSystem != null && OpeningSystem.IsPlaying;
+                }
+            }
+
+            if (_scroller == null || _doors == null || _doors.Length == 0)
+            {
+                return true;
+            }
+
+            OutsideViewScroller.Phase phase = _scroller.CurrentPhase;
+            if (phase == OutsideViewScroller.Phase.Braking)
+            {
+                return false;
+            }
+
+            if (phase != OutsideViewScroller.Phase.Stopped)
+            {
+                return true;
+            }
+
+            foreach (CarriageDoors doors in _doors)
+            {
+                if (doors != null && doors.Openness >= BoardingDoorOpenness)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>While Nhi and Quân stand at their talk spot they face each other (user 2026-12-13).</summary>
+        private void UpdatePairFacing()
+        {
+            bool talking = GirlSeatChange != null && GirlSeatChange.IsPairTalking && _girlWalk != null && _quanActor != null;
+            if (talking)
+            {
+                float girlX = _girlWalk.transform.position.x;
+                float quanX = _quanActor.transform.position.x;
+                _girlWalk.FaceTowardX = quanX;
+                if (_quanWalk != null)
+                {
+                    _quanWalk.FaceTowardX = girlX;
+                }
+            }
+            else if (_pairFacing)
+            {
+                // They keep facing each other; the override only stops.
+                if (_girlWalk != null) { _girlWalk.FaceTowardX = null; }
+                if (_quanWalk != null) { _quanWalk.FaceTowardX = null; }
+            }
+
+            _pairFacing = talking;
+        }
 
         private float? NearestConnectorX(SeatId seat) => NearestAnchorX(seat, CarriageAnchorKind.Connector);
 

@@ -4,7 +4,7 @@
   "openings": [ { "condition": "", "node": "open_again" } ],
   "nodes": [
     { "id": "start", "speaker": "NVC", "text": "Chào chú, chú là nhân viên ga tàu ạ?", "next": "greet" },
-    { "id": "open_first", "speaker": "NVC (nghĩ)", "text": "Có vẻ anh ấy là nhân viên của ga tàu này.", "next": "start" },
+    { "id": "open_first", "speaker": "NVC (nghĩ)", "text": "Có vẻ chú ấy là nhân viên của ga tàu này.", "next": "start" },
     { "id": "greet", "speaker": "Chương", "text": "Đúng rồi, con cần chú hỗ trợ gì không?", "next": "menu" },
     {
       "id": "menu",

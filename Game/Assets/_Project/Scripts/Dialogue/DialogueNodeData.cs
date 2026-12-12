@@ -30,7 +30,7 @@ namespace CongQuaExpress.Dialogue
         public string image;
 
         /// <summary>
-        /// Optional: the speaker's talk expression while this node is on screen (user 2026-12-13, DL-596; e.g. <c>Smug</c>). The speaker's
+        /// Optional: the speaker's talk expression while this node is on screen (user 2026-12-13, DL-598; e.g. <c>Smug</c>). The speaker's
         /// body shows the sprite named <c>&lt;current body sprite&gt;_&lt;expression&gt;</c> (<c>PLAYER_Stand</c> → <c>PLAYER_Stand_Smug</c>) when it
         /// exists; otherwise the normal sprite stays. Drawn by <c>Systems/DialogueActing</c>.
         /// </summary>

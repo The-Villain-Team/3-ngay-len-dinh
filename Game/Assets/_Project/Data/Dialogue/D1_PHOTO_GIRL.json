@@ -8,6 +8,10 @@
       "text": "(Cô gái nhỏ nhắn cầm máy ảnh hồng.)",
       "choices": [
         { "text": "Bạn đang chụp hình à", "condition": "!D1_PHOTO_DONE", "next": "ask_nvc" },
+        {
+          "text": "Investigate",
+          "effects": [ { "type": "Command", "command": "OPEN_INVESTIGATE", "args": "NPC_PHOTO_GIRL" } ]
+        },
         { "text": "Chào bạn...", "next": "hello_nvc" }
       ],
       "clickOutsideToLeave": true
@@ -26,6 +30,10 @@
           ],
           "next": "again_nvc"
         },
+        {
+          "text": "Investigate",
+          "effects": [ { "type": "Command", "command": "OPEN_INVESTIGATE", "args": "NPC_PHOTO_GIRL" } ]
+        },
         { "text": "Chào bạn...", "next": "hello_nvc" }
       ],
       "clickOutsideToLeave": true
@@ -34,7 +42,7 @@
     {
       "id": "hello_girl",
       "speaker": "Quỳnh Anh",
-      "text": "Chào cậu! Hôm nay trời đẹp ghê, nhìn qua cửa sổ tàu thích thật.",
+      "text": "Chào bạn! Hôm nay trời đẹp ghê, nhìn qua cửa sổ tàu thích thật.",
       "choices": [
         { "text": "Bạn đang chụp hình à", "condition": "!D1_PHOTO_DONE", "next": "ask_nvc" },
         { "text": "Mấy tấm ảnh ổn không bạn?", "condition": "D1_PHOTO_DONE", "next": "after_nvc" },
@@ -46,6 +54,10 @@
             { "type": "Command", "command": "SPEND_STATIONS", "args": "1" }
           ],
           "next": "again_nvc"
+        },
+        {
+          "text": "Investigate",
+          "effects": [ { "type": "Command", "command": "OPEN_INVESTIGATE", "args": "NPC_PHOTO_GIRL" } ]
         }
       ],
       "clickOutsideToLeave": true
@@ -64,17 +76,21 @@
           ],
           "next": "ready_nvc"
         },
-        { "text": "Cố lên nhé", "next": "later_nvc" }
+        { "text": "Cố lên nhé", "next": "later_nvc" },
+        {
+          "text": "Investigate",
+          "effects": [ { "type": "Command", "command": "OPEN_INVESTIGATE", "args": "NPC_PHOTO_GIRL" } ]
+        }
       ],
       "clickOutsideToLeave": true
     },
     { "id": "again_nvc", "speaker": "NVC", "text": "Để mình chụp thêm cho bạn vài tấm nữa nhé." },
     { "id": "ready_nvc", "expression": "Smug", "speaker": "NVC", "text": "Mình chụp cho, mình hay được khen là thợ chụp đại tài đấy" },
-    { "id": "later_nvc", "speaker": "NVC", "text": "Vậy à, vậy cậu cố lên nhé ^^", "next": "later_girl" },
+    { "id": "later_nvc", "speaker": "NVC", "text": "Vậy à, vậy bạn cố lên nhé ^^", "next": "later_girl" },
     { "id": "later_girl", "expression": "ForcedSmile", "speaker": "Quỳnh Anh", "text": "...", "next": "later_nvc_2" },
     { "id": "later_nvc_2", "expression": "Sheepish", "speaker": "NVC", "text": "...", "next": "later_girl_2" },
     { "id": "later_girl_2", "expression": "ForcedSmile", "speaker": "Quỳnh Anh", "text": "...Ờm, mình cảm ơn nhé" },
     { "id": "after_nvc", "speaker": "NVC", "text": "Mấy tấm ảnh lúc nãy ổn không bạn?", "next": "after_girl" },
-    { "id": "after_girl", "speaker": "Quỳnh Anh", "text": "Ổn mà! Cảm ơn cậu lần nữa nha." }
+    { "id": "after_girl", "speaker": "Quỳnh Anh", "text": "Ổn mà! Cảm ơn bạn lần nữa nha." }
   ]
 }

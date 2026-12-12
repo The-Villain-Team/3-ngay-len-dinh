@@ -5,7 +5,7 @@ using UnityEngine;
 namespace CongQuaExpress.Systems
 {
     /// <summary>
-    /// The talk expression sprites (user 2026-12-13, DL-596): one list, looked up by sprite name. An expression sprite is named
+    /// The talk expression sprites (user 2026-12-13, DL-598): one list, looked up by sprite name. An expression sprite is named
     /// <c>&lt;base sprite&gt;_&lt;Expression&gt;</c> (<c>PLAYER_Stand_Smug</c>, <c>NPC_KHANH_Sit_Crushed</c>), so the pose the character is in
     /// picks the variant. Read by <see cref="DialogueActing"/>.
     /// </summary>

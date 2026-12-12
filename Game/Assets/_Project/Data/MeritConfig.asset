@@ -97,3 +97,8 @@ MonoBehaviour:
       _value: D3_MERIT_XUAN_IGNORED
     _value: -1
     _status: 2
+  - _award:
+      _value: D1_MERIT_PHOTO_SHARP
+    _value: 1
+    _status: 2
+  _rewardThreshold: 7

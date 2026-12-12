@@ -187,7 +187,7 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(_mover.TryGetPosition(Quan, out Vector2 stop) && Mathf.Abs(stop.x - 12.6f) < 0.01f, Is.True, "right of the player; the girl sits on the left (DL-498)");
             Tick();
             Assert.That(_runner.CurrentDialogueId, Is.EqualTo(QuanEventFlow.IntroDialogue));
-            Assert.That(_view.Lines.Last(), Is.EqualTo(("Quân", "Này đồng bạn học ơi, tôi có thể nhờ cậu một chuyện không?")));
+            Assert.That(_view.Lines.Last(), Is.EqualTo(("Quân", "Này đồng bạn học ơi, tôi có thể nhờ bạn một chuyện không?")));
         }
 
         [Test]
@@ -497,13 +497,13 @@ namespace CongQuaExpress.Tests.EditMode
         public void QuanWhy_ReturnsToTheTwoChoices()
         {
             ReachQuanChoices();
-            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Được, nhường cậu.", "Không", "Tại sao?", "Investigate" }));
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Được, nhường bạn.", "Không", "Tại sao?", "Investigate" }));
 
             Choose("Tại sao?");
             Advance();
 
             Assert.That(_view.Lines.Last().Speaker, Is.EqualTo("Quân"));
-            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Được, nhường cậu.", "Không", "Investigate" }), "Investigate stays after the reason (DL-499)");
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Được, nhường bạn.", "Không", "Investigate" }), "Investigate stays after the reason (DL-499)");
         }
 
         [Test]
@@ -580,10 +580,10 @@ namespace CongQuaExpress.Tests.EditMode
         }
 
         [Test]
-        public void QuanGiveSeat_FlagsAndMinusTwoOnlyAfterTheTransfer_NoTime_WarningLocked()
+        public void QuanGiveSeat_FlagsAndMinusTwoOnlyAfterTheTransfer_NoTime_LateWarningStillPossible()
         {
             ReachQuanChoices();
-            Choose("Được, nhường cậu.");
+            Choose("Được, nhường bạn.");
             Tick();
             Assert.That(_quan.Step, Is.EqualTo(QuanEventStep.Transfer));
             Assert.That(_story.Get(StoryFlags.QuanSeatGiven), Is.False);
@@ -602,8 +602,51 @@ namespace CongQuaExpress.Tests.EditMode
             _story.Set(StoryFlags.QuanGalleryFound, true);
             _story.Set(StoryFlags.QuanIdentityConfirmed, true);
             StartGirlDialogue();
-            Assert.That(_view.Choices.Last().Contains("Bạn có bạn trai chưa?"), Is.False, "D1_QUAN_INTERVENTION: no warning after giving him the seat");
+            // User 2026-12-13 (replaces the D1_QUAN_INTERVENTION lock): the warning stays possible, with the usual +3.
+            Assert.That(_view.Choices.Last().Contains("Bạn có bạn trai chưa?"), Is.True, "late warning after giving him the seat");
             Assert.That(_seatChange.RequiresConfirmation, Is.True, "a seat was given away");
+            KeepTheWorkerAway();
+            Choose("Bạn có bạn trai chưa?");
+            for (int i = 0; i < 8; i++)
+            {
+                Advance();
+            }
+
+            Assert.That(_story.Get(StoryFlags.GirlWarned), Is.True);
+            Assert.That(_merit.DailyMerit, Is.EqualTo(1), "-2 for the seat, +3 for the warning");
+            Tick();
+            Tick();
+            Assert.That(_girl.Step, Is.EqualTo(GirlSeatChangeStep.CallingQuan), "like when Quân sat beside her by himself");
+            Assert.That(_runner.CurrentDialogueId, Is.EqualTo(GirlSeatChangeFlow.CallDialogue));
+            Advance();
+            Advance();
+            Assert.That(_girl.Step, Is.EqualTo(GirlSeatChangeStep.Walking));
+            Assert.That(_seats.GetState(PlayerSeat), Is.EqualTo(SeatState.Free), "Quân leaves the seat he was given");
+            Walk();
+            Tick();
+            Assert.That(_girl.Step, Is.EqualTo(GirlSeatChangeStep.AwaitingPlayer));
+        }
+
+        [Test]
+        public void Quan_WaitsForTheDoorsToOpen_BeforeHeWalksIn()
+        {
+            // User 2026-12-13: he walked in while the doors were still shut.
+            bool doorsOpen = false;
+            _quan.DoorsReady = () => doorsOpen;
+            RefuseBao();
+            Tick();
+            Walk();
+            NextClockStation();
+            Walk();
+            Tick();
+            Tick();
+            Assert.That(_quan.State, Is.Not.EqualTo(EventRunState.Running), "the doors are still shut");
+            Assert.That(_mover.TryGetPosition(Quan, out _), Is.False, "not in the train yet");
+
+            doorsOpen = true;
+            Tick();
+            Assert.That(_quan.State, Is.EqualTo(EventRunState.Running));
+            Assert.That(_mover.TryGetPosition(Quan, out Vector2 at) && Mathf.Abs(at.x - 6.5f) < 0.01f, Is.True, "he enters at the door");
         }
 
         [Test]
@@ -779,6 +822,34 @@ namespace CongQuaExpress.Tests.EditMode
         }
 
         [Test]
+        public void Girl_AndQuan_WalkToTheTalkSpot_AwayFromHerSeat()
+        {
+            // User 2026-12-13: they talk at a spot clear of other NPCs, away from her seat, facing each other.
+            KeepTheWorkerAway();
+            RefuseQuanAfterFindingTheGallery();
+            _story.Set(StoryFlags.QuanIdentityConfirmed, true);
+            SeatId asked = default;
+            _girl.TalkSpotX = seat => { asked = seat; return 5f; };
+            WarnTheGirl();
+            Tick();
+            Tick();
+            Assert.That(_girl.Step, Is.EqualTo(GirlSeatChangeStep.Walking));
+            Assert.That(_girl.IsPairTalking, Is.False, "not while walking");
+            Walk();
+            Tick();
+
+            float half = EventConfig.DefaultGirlStandOffsetX * GirlSeatChangeFlow.TalkSpotGapScale * 0.5f;
+            Assert.That(asked, Is.EqualTo(GirlSeat));
+            Assert.That(_girl.Step, Is.EqualTo(GirlSeatChangeStep.AwaitingPlayer));
+            Assert.That(_girl.IsPairTalking, Is.True);
+            Assert.That(_girl.QuanStandX, Is.EqualTo(5f - half).Within(0.01f));
+            Assert.That(_mover.TryGetPosition(Quan, out Vector2 quanAt) && Mathf.Abs(quanAt.x - (5f - half)) < 0.01f, Is.True, "Quân walked there");
+            Assert.That(_mover.TryGetPosition(Girl, out Vector2 girlAt) && Mathf.Abs(girlAt.x - (5f + half)) < 0.01f, Is.True, "and so did she");
+            Assert.That(_girl.TryListen(Girl), Is.True);
+            Assert.That(_girl.IsPairTalking, Is.True, "they keep facing each other while talking");
+        }
+
+        [Test]
         public void Worker_NeverCutsIn_BetweenWarningTheGirlAndTheConfrontation()
         {
             // DL-570 bug: when the warning dialogue ended, the worker started in the same director step, before Nhi's seat change.
@@ -835,7 +906,7 @@ namespace CongQuaExpress.Tests.EditMode
             Advance();
             Advance(); // "Đừng nói nhiều, mau đưa cho mình xem thử." → the shock line
 
-            Assert.That(_view.Lines.Last(), Is.EqualTo(("Nhi", "Trời, cậu chụp mình nhiều như vậy à...")));
+            Assert.That(_view.Lines.Last(), Is.EqualTo(("Nhi", "Trời, bạn chụp mình nhiều như vậy à...")));
             Assert.That(_view.Lines.Last().Text, Does.Not.Contain("đẹp"), "the positive reaction is not given away in the shock line");
             Advance();
             Assert.That(_view.Lines.Last(), Is.EqualTo(("Quân", "...")), "a separate beat: the pause before the reveal");

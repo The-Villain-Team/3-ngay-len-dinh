@@ -1,0 +1,15 @@
+{
+  "dialogueId": "D1_KHANH_PROPOSAL",
+  "nodes": [
+    { "id": "p1_gf", "speaker": "Minh Anh", "text": "Khánh? Sao anh lại ở đây...", "next": "p2_khanh" },
+    { "id": "p2_khanh", "speaker": "Khánh", "text": "Em ơi, hãy nghe anh nói trước một điều đã.", "next": "p3_gf" },
+    { "id": "p3_gf", "speaker": "Minh Anh", "text": "Khánh à, thật ra... thật ra em sắp phải đi du học.", "next": "p4_gf" },
+    { "id": "p4_gf", "speaker": "Minh Anh", "text": "Em nghĩ chúng ta...", "next": "p5_khanh" },
+    { "id": "p5_khanh", "speaker": "Khánh", "text": "Không!", "next": "p6_khanh" },
+    { "id": "p6_khanh", "speaker": "Khánh", "text": "Anh không muốn ngăn em đi hay bắt em phải từ bỏ điều em muốn.", "next": "p7_khanh" },
+    { "id": "p7_khanh", "speaker": "Khánh", "text": "Nhưng anh càng không muốn để mất em.", "next": "p8_khanh" },
+    { "id": "p8_khanh", "speaker": "Khánh", "text": "Chúng ta hãy cùng thử cùng nhau tìm cách được không em?", "next": "kneel_khanh" },
+    { "id": "kneel_khanh", "speaker": "Khánh", "text": "Hãy lấy anh nhé, Minh Anh.", "next": "kneel_end_think" },
+    { "id": "kneel_end_think", "speaker": "NVC (nghĩ)", "text": "(Chuyến tàu hôm nay đúng là không bình thường chút nào...)" }
+  ]
+}

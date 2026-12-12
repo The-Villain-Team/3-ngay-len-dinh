@@ -1,6 +1,6 @@
 # NPC_KHANH_Sit_Crushed — biểu cảm khi nói chuyện (K4), Ngày 1
 
-- **Trạng thái:** user duyệt 2026-12-13 (`GPT_KHANH_K4_04.png`, vòng 04). Danh sách + câu thoại: `fe-experiment\work\dialogue_expr\PROPOSAL.md` (v2); gắn trong data bằng `"expression"` (DL-596).
+- **Trạng thái:** user duyệt 2026-12-13 (`GPT_KHANH_K4_04.png`, vòng 04). Danh sách + câu thoại: `fe-experiment\work\dialogue_expr\PROPOSAL.md` (v2); gắn trong data bằng `"expression"` (DL-598).
 - **Đầu vào user:** biểu cảm = sprite khác của chính nhân vật, art style thường (REF), không mũi không miệng; chỉ vẽ biểu cảm thoại cần (2026-12-12).
 - **Ảnh gốc:** `NPC_KHANH_Sit_Crushed.png` (= `fe-experiment\work\dialogue_expr\GPT_KHANH_K4_04.png`, 1024×1536 RGBA). Sprite dáng gốc: `NPC_KHANH_Sit`.
 - **Xử lý:** `fe-experiment\tools\pack_expr.py`: alpha ≤25 → 0, ≥250 → 255, xoá màu dưới alpha 0; cắt sát + đệm 6 px → 581×1482.

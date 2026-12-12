@@ -160,7 +160,13 @@ namespace CongQuaExpress.Systems
 
         private bool DayAllows() => StartAllowed == null || StartAllowed();
 
-        private bool CanStart() => DayAllows() &&
+        /// <summary>
+        /// Boarding gate (user 2026-12-13): the requester enters through a door, so the event starts only while this holds (the host:
+        /// not while the train brakes or stands with the doors still shut). Null = always.
+        /// </summary>
+        public Func<bool> DoorsReady { get; set; }
+
+        private bool CanStart() => DayAllows() && (DoorsReady == null || DoorsReady()) &&
             Done(EventIds.QuanSeatRequest) && Done(EventIds.BaoSeatRequest) && StationLeft() && PlayerSeated()
             && (!_director.IsRegistered(EventIds.GirlSeatChange) || _director.GetState(EventIds.GirlSeatChange) != EventRunState.Running)
             && !ExposeUnderWay()

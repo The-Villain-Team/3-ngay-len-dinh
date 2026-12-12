@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace CongQuaExpress.Tests.EditMode
 {
-    /// <summary>DL-596 talk acting: the "expression" field, the speaker / listener rules and the Day 1 data ↔ sprite set.</summary>
+    /// <summary>DL-598 talk acting: the "expression" field, the speaker / listener rules and the Day 1 data ↔ sprite set.</summary>
     public sealed class DialogueActingTests
     {
         private const string SetPath = "Assets/_Project/Data/TalkExpressions.asset";
@@ -75,7 +75,7 @@ namespace CongQuaExpress.Tests.EditMode
                 }
             }
 
-            Assert.That(checkedNodes, Is.EqualTo(64), "Day 1 lines with an expression (DL-596)");
+            Assert.That(checkedNodes, Is.EqualTo(64), "Day 1 lines with an expression (DL-598)");
         }
 
         [Test]

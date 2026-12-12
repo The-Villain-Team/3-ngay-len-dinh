@@ -43,7 +43,7 @@ namespace CongQuaExpress.NPC
 
         public bool FacingRight => _facingRight;
 
-        /// <summary>Turns the NPC (talk facing, DL-596); kept until it walks again. Not mirrored while seated.</summary>
+        /// <summary>Turns the NPC (talk facing, DL-598); kept until it walks again. Not mirrored while seated.</summary>
         public void Face(bool right)
         {
             _facingRight = right;
@@ -54,6 +54,12 @@ namespace CongQuaExpress.NPC
                 _body.transform.localScale = scale;
             }
         }
+
+        /// <summary>
+        /// While set and the NPC is not walking, it faces this x (a talk partner, e.g. Nhi faces Quân during their talk, user
+        /// 2026-12-13). Null = the usual rule (last walk direction, the protagonist when it stops).
+        /// </summary>
+        public float? FaceTowardX { get; set; }
 
         /// <summary>Frame shown after <paramref name="seconds"/> of walking (the cycle loops; starts on frame 0; -1 without frames).</summary>
         public static int FrameAt(float seconds, float framesPerSecond, int frameCount)
@@ -125,6 +131,11 @@ namespace CongQuaExpress.NPC
 
             bool sitting = _seatPose != null && _seatPose.IsSitting;
             bool walk = _sinceMove <= _stopDelay && !sitting;
+            if (!walk && FaceTowardX.HasValue && Mathf.Abs(FaceTowardX.Value - x) > 0.01f)
+            {
+                _facingRight = FaceTowardX.Value > x;
+            }
+
             if (walk && !_walking)
             {
                 _walking = true;
@@ -159,7 +170,7 @@ namespace CongQuaExpress.NPC
             }
 
             _walking = false;
-            if (_facePlayerWhenStopped)
+            if (_facePlayerWhenStopped && !FaceTowardX.HasValue)
             {
                 if (_player == null)
                 {

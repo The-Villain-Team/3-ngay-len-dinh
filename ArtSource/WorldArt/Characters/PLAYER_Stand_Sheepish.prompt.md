@@ -1,6 +1,6 @@
 # PLAYER_Stand_Sheepish — biểu cảm khi nói chuyện (P3), Ngày 1
 
-- **Trạng thái:** user duyệt 2026-12-13 (`GPT_PLAYER_P3.png`). Danh sách + câu thoại: `fe-experiment\work\dialogue_expr\PROPOSAL.md` (v2); gắn trong data bằng `"expression"` (DL-596).
+- **Trạng thái:** user duyệt 2026-12-13 (`GPT_PLAYER_P3.png`). Danh sách + câu thoại: `fe-experiment\work\dialogue_expr\PROPOSAL.md` (v2); gắn trong data bằng `"expression"` (DL-598).
 - **Đầu vào user:** biểu cảm = sprite khác của chính nhân vật, art style thường (REF), không mũi không miệng; chỉ vẽ biểu cảm thoại cần (2026-12-12).
 - **Ảnh gốc:** `PLAYER_Stand_Sheepish.png` (= `fe-experiment\work\dialogue_expr\GPT_PLAYER_P3.png`, 1024×1536 RGBA). Sprite dáng gốc: `PLAYER_Stand`.
 - **Xử lý:** `fe-experiment\tools\pack_expr.py`: alpha ≤25 → 0, ≥250 → 255, xoá màu dưới alpha 0; cắt sát + đệm 6 px → 540×1491.

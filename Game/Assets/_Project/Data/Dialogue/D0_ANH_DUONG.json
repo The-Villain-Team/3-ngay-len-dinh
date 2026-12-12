@@ -1,0 +1,17 @@
+{
+  "dialogueId": "D0_ANH_DUONG",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Một cô gái siêu xinh đẹp luôn.)",
+      "choices": [
+        {
+          "text": "Investigate",
+          "effects": [ { "type": "Command", "command": "OPEN_INVESTIGATE", "args": "NPC_ANH_DUONG" } ]
+        }
+      ],
+      "clickOutsideToLeave": true
+    }
+  ]
+}

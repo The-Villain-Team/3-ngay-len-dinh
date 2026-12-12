@@ -27,6 +27,9 @@ namespace CongQuaExpress.Systems
     /// <item><b>Quân seated beside her</b> (he took the free seat himself, user 2026-12-12): she first asks him to come and talk
     /// (<see cref="CallDialogue"/>); then both leave their seats, Quân walks to his stop point (seat + <see cref="EventConfig.QuanStopOffsetX"/>)
     /// and she stands beside him as above.</item>
+    /// <item><b>Talk spot</b> (user 2026-12-13, PROPOSED): with a <see cref="TalkSpotX"/> provider (the host: an open floor spot of her carriage,
+    /// away from her seat and from other NPCs), Quân and Nhi both walk there and stand <see cref="EventConfig.GirlStandOffsetX"/> apart,
+    /// centred on it, instead of stopping in front of the seats; null = the positions above.</item>
     /// <item><b>Confrontation</b> (user 2026-12-12): <c>D1_GIRL_CONFRONT</c> (first part) → the configured station cost is charged once and
     /// every free seat of her carriage is taken by background passengers (<see cref="CarriageFilled"/>) while the player listens →
     /// <c>D1_GIRL_CONFRONT_END</c>, then the closing thought. No Merit (GDD §11.2 "Xem cảnh đối thoại Quân: 0"). A failure or an
@@ -71,6 +74,9 @@ namespace CongQuaExpress.Systems
         private DialogueId? _dialogueOurs;
         private float? _quanTargetX;
         private float _timer;
+        private bool _girlArrived;
+        private bool _quanWalking;
+
 
         /// <param name="camera">Optional camera override (<c>CameraRig.Overrides</c>): frames the destination during the seat change and
         /// the confrontation, so the player sees her sit down. Null = the camera keeps following the player.</param>
@@ -110,6 +116,22 @@ namespace CongQuaExpress.Systems
         public float StandX => _targetX;
 
         public EventRunState State => _director.GetState(EventIds.GirlSeatChange);
+
+        /// <summary>
+        /// Talk spot provider (user 2026-12-13): x of the spot where Nhi and Quân talk, for Nhi's seat; null result or no provider = the
+        /// old positions (she stands beside Quân).
+        /// </summary>
+        public Func<SeatId, float?> TalkSpotX { get; set; }
+
+        /// <summary>At a talk spot they stand this many times <see cref="EventConfig.GirlStandOffsetX"/> apart (user 2026-12-13: a bit
+        /// farther apart). PROPOSED.</summary>
+        public const float TalkSpotGapScale = 1.5f;
+
+        /// <summary>Quân's standing point for the talk (x); null until the pair starts moving.</summary>
+        public float? QuanStandX => _quanTargetX;
+
+        /// <summary>True while Nhi and Quân stand at their talk spot (waiting for the player, or talking): they face each other.</summary>
+        public bool IsPairTalking => Step == GirlSeatChangeStep.AwaitingPlayer || Step == GirlSeatChangeStep.Confrontation;
 
         /// <summary>True while the scene waits for the player to click the girl or Quân.</summary>
         public bool IsAwaitingPlayer => Step == GirlSeatChangeStep.AwaitingPlayer;
@@ -152,8 +174,7 @@ namespace CongQuaExpress.Systems
             if (_timer <= 0f && Step == GirlSeatChangeStep.Walking)
             {
                 _timer = 0f;
-                Debug.LogWarning("[GirlSeatChange] Walk timed out; Nhi is placed beside Quân.");
-                _mover.Place(Girl, new Vector2(_targetX, _floorY));
+                Debug.LogWarning("[GirlSeatChange] Walk timed out; Nhi and Quân are placed at their talk spot.");
                 Arrived();
             }
         }
@@ -206,7 +227,7 @@ namespace CongQuaExpress.Systems
                 return;
             }
 
-            LeaveSeat(quan.x);
+            MovePair(quan.x);
         }
 
         /// <summary>After <see cref="CallDialogue"/>: Quân leaves his seat for his stop point, then she follows.</summary>
@@ -220,27 +241,45 @@ namespace CongQuaExpress.Systems
             }
 
             _seats.Release(quanSeat, QuanOccupant);
-            float quanX = anchor.x + (_config != null ? _config.QuanStopOffsetX.Value : 1.85f);
-            _quanTargetX = quanX;
-            Debug.Log($"[GirlSeatChange] Quân leaves {quanSeat} and walks to x {quanX:0.00}.");
-            if (!_mover.MoveTo(QuanEventFlow.Quan, quanX))
-            {
-                _mover.Place(QuanEventFlow.Quan, new Vector2(quanX, _floorY));
-            }
-
-            LeaveSeat(quanX);
+            Debug.Log($"[GirlSeatChange] Quân leaves {quanSeat}.");
+            MovePair(anchor.x + (_config != null ? _config.QuanStopOffsetX.Value : 1.85f));
         }
 
-        private void LeaveSeat(float quanX)
+        /// <summary>
+        /// Nhi leaves her seat; she and Quân walk to the talk spot (<c>talkSpotX</c>), or, without one, she walks to stand beside Quân at
+        /// <paramref name="quanX"/> (user 2026-12-13: they talk where they cover no other NPC, away from the seat).
+        /// </summary>
+        private void MovePair(float quanX)
         {
+            float offset = _config != null ? _config.GirlStandOffsetX.Value : EventConfig.DefaultGirlStandOffsetX;
+            float? spot = TalkSpotX?.Invoke(_oldSeat);
+            if (spot.HasValue)
+            {
+                offset *= TalkSpotGapScale;
+                quanX = spot.Value - offset * 0.5f;
+            }
+
+            _quanTargetX = quanX;
+            _targetX = quanX + offset;
+            _girlArrived = false;
+            _quanWalking = false;
             _seats.Release(_oldSeat, GirlOccupant);
-            _targetX = quanX + (_config != null ? _config.GirlStandOffsetX.Value : EventConfig.DefaultGirlStandOffsetX);
             _cutscene = _gameState.EnterMode(GameMode.Cutscene, this);
-            FrameCamera(_targetX);
-            Debug.Log($"[GirlSeatChange] Nhi leaves {_oldSeat} and goes to stand beside Quân at x {_targetX:0.00}.");
+            FrameCameraAt((quanX + _targetX) * 0.5f);
+            Debug.Log($"[GirlSeatChange] Nhi leaves {_oldSeat}; she stands at x {_targetX:0.00}, Quân at x {quanX:0.00}" +
+                (spot.HasValue ? " (talk spot)." : "."));
+            if (_mover.TryGetPosition(QuanEventFlow.Quan, out Vector2 quan) && Mathf.Abs(quan.x - quanX) > 0.05f)
+            {
+                _quanWalking = _mover.MoveTo(QuanEventFlow.Quan, quanX);
+                if (!_quanWalking)
+                {
+                    _mover.Place(QuanEventFlow.Quan, new Vector2(quanX, _floorY));
+                }
+            }
+
+            Step = GirlSeatChangeStep.Walking;
             if (_mover.MoveTo(Girl, _targetX))
             {
-                Step = GirlSeatChangeStep.Walking;
                 _timer = Mathf.Max(0.1f, _config != null ? _config.ArrivalTimeoutSeconds.Value : 10f);
                 return;
             }
@@ -251,7 +290,25 @@ namespace CongQuaExpress.Systems
 
         private void OnArrived(NpcId npc)
         {
-            if (npc == Girl && Step == GirlSeatChangeStep.Walking)
+            if (Step != GirlSeatChangeStep.Walking)
+            {
+                return;
+            }
+
+            if (npc == Girl)
+            {
+                _girlArrived = true;
+            }
+            else if (npc == QuanEventFlow.Quan)
+            {
+                _quanWalking = false;
+            }
+            else
+            {
+                return;
+            }
+
+            if (_girlArrived && !_quanWalking)
             {
                 Arrived();
             }
@@ -260,6 +317,7 @@ namespace CongQuaExpress.Systems
         private void Arrived()
         {
             _timer = 0f;
+            _quanWalking = false;
             _mover.Place(Girl, new Vector2(_targetX, _floorY));
             if (_quanTargetX.HasValue)
             {
@@ -369,12 +427,16 @@ namespace CongQuaExpress.Systems
 
         private void FrameCamera(float seatX)
         {
+            FrameCameraAt(_mover.TryGetPosition(QuanEventFlow.Quan, out Vector2 quan) ? (quan.x + seatX) * 0.5f : seatX);
+        }
+
+        private void FrameCameraAt(float centerX)
+        {
             if (_camera == null || _cameraHandle != null)
             {
                 return;
             }
 
-            float centerX = _mover.TryGetPosition(QuanEventFlow.Quan, out Vector2 quan) ? (quan.x + seatX) * 0.5f : seatX;
             try
             {
                 _cameraHandle = _camera.Push(new CameraView(new Vector2(centerX, _viewCenterY)), this);
@@ -395,7 +457,7 @@ namespace CongQuaExpress.Systems
         {
             _timer = 0f;
             _startDialogue = null;
-            _quanTargetX = null;
+            _quanWalking = false;
             Outcome = outcome;
             Step = GirlSeatChangeStep.Done;
             ReleaseOwnHandles();
