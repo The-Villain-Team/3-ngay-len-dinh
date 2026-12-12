@@ -1378,6 +1378,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 5012fc4279958c0488de106933c0e56c, type: 3}
   - {fileID: 21300000, guid: 312274adbc1c23c4c917f9ab88647bfd, type: 3}
   - {fileID: 21300000, guid: 637187e2062d53641acbf574cc5af6f7, type: 3}
+  _talkExpressions: {fileID: 11400000, guid: 1e311fb04df056349accdc3b87fd4fb8, type: 2}
   _controlsHintFont: {fileID: 11400000, guid: 6dc75d36a98192f4ba592fc8b190e507, type: 2}
   _playOpeningSystem: 1
   _systemMascotArt:
@@ -1391,6 +1392,22 @@ MonoBehaviour:
     Lotus: {fileID: 21300000, guid: 466353b10bddec54c8c56f92d55efdb4, type: 3}
     Mouse: {fileID: 21300000, guid: adf0a5e30624e984384989303cbd62fc, type: 3}
     ThoughtPanel: {fileID: 21300000, guid: 0d6ce2db91fec314fad917161fba1b36, type: 3}
+  _dayEndPhoneArt:
+    Hand: {fileID: 21300000, guid: e0e8652d8ba691c4a96dc87a817d128c, type: 3}
+    ScreenMask: {fileID: 21300000, guid: cd49b8a0151fca640bbf0c7656bc5e4a, type: 3}
+    Round: {fileID: 21300000, guid: f7f7237932fc6c64282c8a47d28ab4d2, type: 3}
+    Circle: {fileID: 21300000, guid: c51f9e0dbb5e98348b1167dfa575b29b, type: 3}
+    Burst: {fileID: 21300000, guid: c00e2b0752727614eae7a1787702e747, type: 3}
+    Heart: {fileID: 21300000, guid: 9132e010f1d6f6246b2e9a22415eb574, type: 3}
+    AvatarQuynhAnh: {fileID: 21300000, guid: 52144e60d60782d44b56b4f737374d98, type: 3}
+    AvatarCrush: {fileID: 21300000, guid: 37cd4ee16c2b08543a83b185dcc7ade5, type: 3}
+    PhotoSelfie: {fileID: 21300000, guid: f584ea74176de4441b372a8fa07e5bd7, type: 3}
+    PhotoCouple: {fileID: 21300000, guid: be013e11d665c354eb06d563bb3c058f, type: 3}
+    Hatch: {fileID: 21300000, guid: 6572649f7cd02fd4c880678a15ef8b30, type: 3}
+    Halftone: {fileID: 21300000, guid: 44d7bf255d212714c8b4be07ebbe0dd8, type: 3}
+    Paper: {fileID: 21300000, guid: 79108f06c41efb3468052330f4c225d0, type: 3}
+    Station: {fileID: 21300000, guid: 7549d1f52cf3bb94a9fd1e5efae9ddeb, type: 3}
+    Background: {fileID: 21300000, guid: 898284951457bb64289652295eb42e2c, type: 3}
 --- !u!4 &68207782
 Transform:
   m_ObjectHideFlags: 0

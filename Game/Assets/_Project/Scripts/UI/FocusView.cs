@@ -1115,7 +1115,8 @@ namespace CongQuaExpress.UI
             _screenGroup.alpha = 1f;
         }
 
-        private static RenderTexture Blur(RenderTexture source)
+        /// <summary>Cheap blur of a screen capture (also used by <see cref="DayEndPhoneView"/>). The caller owns the result.</summary>
+        internal static RenderTexture Blur(RenderTexture source)
         {
             var temporaries = new List<RenderTexture>();
             RenderTexture current = source;

@@ -66,6 +66,9 @@ EditMode 595 pass, 1 fail not from this work (`ClockRepairTests.Flow_…` expect
   implemented but **not compiled or tested** (the user skipped the tests).
 - Next: compile, run `FocusViewTests` + `BaoEventFlowTests`, then a Play Mode look (ST-29).
 - Rules for other NPCs: `.claude/skills/fe-world-art/INVESTIGATE_PANEL_PIPELINE.md` §0.
+**Talk expressions Day 1 (DL-598, 2026-12-13, branch `chars/expression`):** 31 sprites in game, 64 Day-1 lines tagged with `"expression"`,
+talkers face each other. EditMode `DialogueActingTests` 6/6; full EditMode 715 / 716 (fail = `TrainAmbienceTests.Shake_…`, not this work).
+Play Mode checked by script (Quân intro: Sage / Smug / Panic swap and restore); **not yet played by the user**, not committed.
 
 ## Latest test results (2026-12-05, DL-529)
 

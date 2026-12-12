@@ -172,7 +172,7 @@ namespace CongQuaExpress.DevTools
             Say(_story.StartOpeningSystem() ? "Mở đầu Hệ thống: bắt đầu." : "Mở đầu Hệ thống đang chạy.");
         }
 
-        private void ShowDaySummary(int sampleMerit)
+        private void ShowDaySummary(int sampleMerit, int samplePhotos = 0)
         {
             if (_story.Runner.IsRunning)
             {
@@ -181,13 +181,13 @@ namespace CongQuaExpress.DevTools
             }
 
             DaySummary summary = sampleMerit < 0
-                ? DaySummary.FromLedger(_story.CurrentDay, _story.Merit, _story.RewardThreshold)
-                : SampleDaySummary(sampleMerit);
+                ? DaySummary.FromLedger(_story.CurrentDay, _story.Merit, _story.RewardThreshold, _story.SharpPhotoCount(), _story.FinalStationName)
+                : SampleDaySummary(sampleMerit, samplePhotos);
             Say(_story.ShowDaySummary(summary) ? "Tổng kết ngày: hiện." : "Tổng kết ngày đang mở.");
         }
 
         /// <summary>A fake summary that only the dev panel shows (never touches the ledger): Merit rows adding up to <paramref name="merit"/>.</summary>
-        private DaySummary SampleDaySummary(int merit)
+        private DaySummary SampleDaySummary(int merit, int photos)
         {
             var rows = new List<DaySummaryRow>();
             if (merit >= _story.RewardThreshold)
@@ -203,7 +203,7 @@ namespace CongQuaExpress.DevTools
                 rows.Add(new DaySummaryRow("An ủi anh Khánh", 1));
             }
 
-            return new DaySummary(_story.CurrentDay, rows, _story.RewardThreshold);
+            return new DaySummary(_story.CurrentDay, rows, _story.RewardThreshold, photos, _story.FinalStationName);
         }
 
         private void NextStation()
@@ -557,7 +557,7 @@ namespace CongQuaExpress.DevTools
             Row(("Đóng hội thoại", AbortDialogue), ("Chơi chụp ảnh", StartPhotoGame));
             Row(("Reset chụp ảnh", ResetPhotoGame), ("Chơi đồng hồ (anh Hưng)", StartClockGame));
             Row(("Game điện thoại (nhóc)", StartPhoneGame), ("Mở đầu Hệ thống", StartOpeningSystem));
-            Row(("Tổng kết ngày (thật)", () => ShowDaySummary(-1)), ("Tổng kết mẫu: đủ", () => ShowDaySummary(7)), ("Tổng kết mẫu: thiếu", () => ShowDaySummary(0)));
+            Row(("Tổng kết ngày (thật)", () => ShowDaySummary(-1)), ("Tổng kết mẫu: đủ", () => ShowDaySummary(7)), ("Tổng kết mẫu: thiếu", () => ShowDaySummary(0)), ("Tổng kết mẫu: đủ + 3 ảnh", () => ShowDaySummary(7, 3)));
 
             Header("Tốc độ game");
             RectTransform speedRow = Row(("×1", () => SetSpeed(1f)), ("×2", () => SetSpeed(2f)), ("×4", () => SetSpeed(4f)));
