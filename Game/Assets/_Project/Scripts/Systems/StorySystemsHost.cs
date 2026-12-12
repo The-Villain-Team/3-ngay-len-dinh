@@ -683,7 +683,15 @@ namespace CongQuaExpress.Systems
             Runner.ChoiceFilter = InvestigateUnlock.IsChoiceAvailable;
             Runner.ChoiceStationCost = choice => ChoiceTimeCost.Of(choice, Journey, _tuning.Events); // "-1 ga" mark (user 2026-12-11)
             if (_dialogueView != null) { _dialogueView.InvestigateHintWanted = () => InvestigateUnlock.HintWanted; } // DL-558
-            if (BaoEvent != null) { BaoEvent.AfterIntro = InvestigateUnlock.TryPlay; BaoEvent.SnapStopX = NearestHandStrapX; }
+            if (BaoEvent != null)
+            {
+                BaoEvent.AfterIntro = InvestigateUnlock.TryPlay;
+                // Báo stops so that his raised fist (strap pose, user 2026-12-11) is under the strap; the straps never move.
+                NpcActor baoActor = FindActor(BaoEventFlow.Bao);
+                CongQuaExpress.NPC.NpcStrapPose baoStrap = baoActor != null ? baoActor.GetComponent<CongQuaExpress.NPC.NpcStrapPose>() : null;
+                float fistOffset = baoStrap != null ? baoStrap.GripOffsetX : 0f;
+                BaoEvent.SnapStopX = x => NearestHandStrapX(x + fistOffset) - fistOffset;
+            }
 
             // DL-559: the system window explains the Investigate screen (first time, day 1) instead of the Focus View banner.
             // DL-579: said by the mascot in a speech bubble at the bottom right, clear of the portrait panel.
@@ -1146,7 +1154,8 @@ namespace CongQuaExpress.Systems
             float bestDistance = float.PositiveInfinity;
             foreach (SpriteRenderer strap in FindObjectsByType<SpriteRenderer>(FindObjectsInactive.Exclude))
             {
-                if (strap.sprite == null || !strap.sprite.name.StartsWith("TRN_HandStrap", System.StringComparison.Ordinal))
+                if (strap.sprite == null || !strap.sprite.name.StartsWith("TRN_HandStrap", System.StringComparison.Ordinal)
+                    || Mathf.Abs(strap.transform.lossyScale.y - 1f) > 0.01f) // near row only (the far row is drawn smaller)
                 {
                     continue;
                 }

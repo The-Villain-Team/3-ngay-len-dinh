@@ -68,7 +68,7 @@ namespace CongQuaExpress.UI
         [SerializeField, Range(0f, 1f)] private float _glowHover = 0.75f;
         [Tooltip("Glow strength while the spot is held.")]
         [SerializeField, Range(0f, 1f)] private float _glowHeld = 1f;
-        [Tooltip("Glow strength while the pointer is on a spot already investigated or that cannot be investigated now (PROPOSED).")]
+        [Tooltip("Glow strength while the pointer is on a spot that cannot be investigated now (PROPOSED). An investigated spot shows no glow.")]
         [SerializeField, Range(0f, 1f)] private float _glowDim = 0.35f;
         [Header("Right column of the video screen (DL-579; sprites optional)")]
         [Tooltip("UI_Kit_Panel: background of the cards (28 units of baked shadow).")]
@@ -91,6 +91,11 @@ namespace CongQuaExpress.UI
         private ThoughtView _thought;
         private bool _tutorialUsed;
         private bool _thoughtOpenedByView;
+
+        // The thought and the detail card appear and disappear together (user 2026-12-12): the thought's opacity follows the card's.
+        private bool _thoughtLinked;
+        private float _thoughtLinkTime;
+        private const float ThoughtLinkTimeout = 1.5f; // if the detail clip never shows, the thought appears anyway
         private bool _initialized;
         private int _openCount;
         private RenderTexture _backdropTexture;
@@ -489,6 +494,7 @@ namespace CongQuaExpress.UI
                 _videoView.HideDetail();
             }
 
+            SyncThoughtWithDetail();
             RefreshClueVisibility();
             if (_spotContainer != null)
             {
@@ -589,9 +595,13 @@ namespace CongQuaExpress.UI
             {
                 _thought.ShowThought(result.ThoughtText);
                 _thoughtOpenedByView = true;
-                if (IsVideoShowing)
+                _thoughtLinked = false;
+                if (IsVideoShowing && _videoView.ShowDetail(result.SpotId))
                 {
-                    _videoView.ShowDetail(result.SpotId);
+                    // Hidden until the detail clip is ready, then fades in and out with the card.
+                    _thoughtLinked = true;
+                    _thoughtLinkTime = 0f;
+                    _thought.SetLinkedAlpha(0f);
                 }
             }
 
@@ -813,14 +823,43 @@ namespace CongQuaExpress.UI
             }
         }
 
+        /// <summary>
+        /// Keeps the thought's opacity equal to the detail card's (user 2026-12-12): both appear when the clip is ready and fade out
+        /// together after the player closes the thought; the thought is hidden for good once the card has faded out.
+        /// </summary>
+        private void SyncThoughtWithDetail()
+        {
+            if (!_thoughtLinked || _thought == null)
+            {
+                return;
+            }
+
+            float detailAlpha = IsVideoShowing ? _videoView.DetailAlpha : 0f;
+            if (IsThoughtShowing)
+            {
+                _thoughtLinkTime += Time.unscaledDeltaTime;
+                _thought.SetLinkedAlpha(_thoughtLinkTime > ThoughtLinkTimeout ? 1f : detailAlpha);
+            }
+            else if (_thought.IsFadingOut && detailAlpha > 0f)
+            {
+                _thought.SetLinkedAlpha(detailAlpha);
+            }
+            else
+            {
+                _thoughtLinked = false;
+                _thought.Hide();
+            }
+        }
+
         private void OnExited(NpcId npc)
         {
-            if (_thoughtOpenedByView && IsThoughtShowing)
+            if (_thoughtOpenedByView && _thought != null && (_thought.IsShowing || _thought.IsFadingOut))
             {
                 _thought.Hide();
             }
 
             _thoughtOpenedByView = false;
+            _thoughtLinked = false;
             if (_stage != null)
             {
                 _stage.Hide();
@@ -956,8 +995,9 @@ namespace CongQuaExpress.UI
                 // A light tint keeps the character visible; the solid outline in the same colour marks the spot.
                 // Over a graphic B video nothing marks a spot until the pointer is on it (user 2026-12-11): then the glow hugging the item
                 // shows (or, for a spot without a glow cell, the outline). The tint is dropped (it would recolour the art).
+                // An investigated spot no longer lights up under the pointer (user 2026-12-11).
                 bool video = IsVideoShowing;
-                bool hovered = _hoveredSpotId == spotId;
+                bool hovered = _hoveredSpotId == spotId && state != SpotState.Investigated;
                 bool emphasised = held || (canInvestigate && hovered);
                 bool glow = video && _videoView.HasSpotGlow(spotId);
                 if (glow)

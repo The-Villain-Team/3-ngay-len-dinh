@@ -243,9 +243,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b6b8c288baedcc04ab46addc0857adf3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.CharacterDepthLane
-  _laneDepth: 0.3
   _overlapDistance: 1.3
-  _stepSeconds: 0.15
 --- !u!1 &9101981
 GameObject:
   m_ObjectHideFlags: 0
@@ -868,9 +866,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b6b8c288baedcc04ab46addc0857adf3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.CharacterDepthLane
-  _laneDepth: 0.3
   _overlapDistance: 1.3
-  _stepSeconds: 0.15
 --- !u!114 &46247335
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5931,9 +5927,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b6b8c288baedcc04ab46addc0857adf3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.CharacterDepthLane
-  _laneDepth: 0.3
   _overlapDistance: 1.3
-  _stepSeconds: 0.15
 --- !u!1 &269417846
 GameObject:
   m_ObjectHideFlags: 0
@@ -6535,9 +6529,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b6b8c288baedcc04ab46addc0857adf3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.CharacterDepthLane
-  _laneDepth: 0.3
   _overlapDistance: 1.3
-  _stepSeconds: 0.15
 --- !u!1 &313940304
 GameObject:
   m_ObjectHideFlags: 0
@@ -9249,9 +9241,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b6b8c288baedcc04ab46addc0857adf3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.CharacterDepthLane
-  _laneDepth: 0.3
   _overlapDistance: 1.3
-  _stepSeconds: 0.15
 --- !u!1 &338694333
 GameObject:
   m_ObjectHideFlags: 0
@@ -10872,6 +10862,7 @@ GameObject:
   - component: {fileID: 363852235}
   - component: {fileID: 363852236}
   - component: {fileID: 363852237}
+  - component: {fileID: 363852238}
   m_Layer: 7
   m_Name: NPC_BAO
   m_TagString: Untagged
@@ -10999,9 +10990,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b6b8c288baedcc04ab46addc0857adf3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.CharacterDepthLane
-  _laneDepth: 0.3
   _overlapDistance: 1.3
-  _stepSeconds: 0.15
 --- !u!114 &363852237
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11025,6 +11014,23 @@ MonoBehaviour:
   _teleportDistance: 0.5
   _moveThreshold: 0.0005
   _facePlayerWhenStopped: 1
+--- !u!114 &363852238
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 363852230}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc86a2e23fcbc1242a497d13940e7c70, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.NpcStrapPose
+  _body: {fileID: 506643128}
+  _holdSprite: {fileID: 21300000, guid: b8884962088c01b44b09faff55e75bac, type: 3}
+  _strapSprite: {fileID: 21300000, guid: 1f2a3c8255bc0204aa16002e05c0d5a0, type: 3}
+  _gripPoint: {x: -0.441, y: 2.932}
+  _reach: 0.08
 --- !u!1001 &374626677
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -12113,9 +12119,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b6b8c288baedcc04ab46addc0857adf3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.CharacterDepthLane
-  _laneDepth: 0.3
   _overlapDistance: 1.3
-  _stepSeconds: 0.15
 --- !u!1 &437162236
 GameObject:
   m_ObjectHideFlags: 0
@@ -13014,9 +13018,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b6b8c288baedcc04ab46addc0857adf3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.CharacterDepthLane
-  _laneDepth: 0.3
   _overlapDistance: 1.3
-  _stepSeconds: 0.15
 --- !u!1 &513335197
 GameObject:
   m_ObjectHideFlags: 0
@@ -13701,9 +13703,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b6b8c288baedcc04ab46addc0857adf3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.CharacterDepthLane
-  _laneDepth: 0.3
   _overlapDistance: 1.3
-  _stepSeconds: 0.15
 --- !u!114 &553761230
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -16332,9 +16332,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b6b8c288baedcc04ab46addc0857adf3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.CharacterDepthLane
-  _laneDepth: 0.3
   _overlapDistance: 1.3
-  _stepSeconds: 0.15
 --- !u!1 &688824587
 GameObject:
   m_ObjectHideFlags: 0
@@ -21802,9 +21800,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b6b8c288baedcc04ab46addc0857adf3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.CharacterDepthLane
-  _laneDepth: 0.3
   _overlapDistance: 1.3
-  _stepSeconds: 0.15
 --- !u!1 &932636563
 GameObject:
   m_ObjectHideFlags: 0
@@ -22177,9 +22173,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b6b8c288baedcc04ab46addc0857adf3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.CharacterDepthLane
-  _laneDepth: 0.3
   _overlapDistance: 1.3
-  _stepSeconds: 0.15
 --- !u!1 &964624709
 GameObject:
   m_ObjectHideFlags: 0
@@ -22324,9 +22318,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b6b8c288baedcc04ab46addc0857adf3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.CharacterDepthLane
-  _laneDepth: 0.3
   _overlapDistance: 1.3
-  _stepSeconds: 0.15
 --- !u!1 &970485904
 GameObject:
   m_ObjectHideFlags: 0
@@ -28447,9 +28439,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b6b8c288baedcc04ab46addc0857adf3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.CharacterDepthLane
-  _laneDepth: 0.3
   _overlapDistance: 1.3
-  _stepSeconds: 0.15
 --- !u!114 &1132026935
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -29410,9 +29400,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b6b8c288baedcc04ab46addc0857adf3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.CharacterDepthLane
-  _laneDepth: 0.3
   _overlapDistance: 1.3
-  _stepSeconds: 0.15
 --- !u!1 &1225331991
 GameObject:
   m_ObjectHideFlags: 0
@@ -32858,9 +32846,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b6b8c288baedcc04ab46addc0857adf3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.CharacterDepthLane
-  _laneDepth: 0.3
   _overlapDistance: 1.3
-  _stepSeconds: 0.15
 --- !u!1 &1462423427
 GameObject:
   m_ObjectHideFlags: 0
@@ -33222,9 +33208,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b6b8c288baedcc04ab46addc0857adf3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.CharacterDepthLane
-  _laneDepth: 0.3
   _overlapDistance: 1.3
-  _stepSeconds: 0.15
 --- !u!1 &1480891536
 GameObject:
   m_ObjectHideFlags: 0
@@ -36753,9 +36737,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b6b8c288baedcc04ab46addc0857adf3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.CharacterDepthLane
-  _laneDepth: 0.3
   _overlapDistance: 1.3
-  _stepSeconds: 0.15
 --- !u!1 &1646800200
 GameObject:
   m_ObjectHideFlags: 0
@@ -43452,9 +43434,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b6b8c288baedcc04ab46addc0857adf3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.CharacterDepthLane
-  _laneDepth: 0.3
   _overlapDistance: 1.3
-  _stepSeconds: 0.15
 --- !u!1 &1816602445
 GameObject:
   m_ObjectHideFlags: 0
@@ -43854,9 +43834,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b6b8c288baedcc04ab46addc0857adf3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.CharacterDepthLane
-  _laneDepth: 0.3
   _overlapDistance: 1.3
-  _stepSeconds: 0.15
 --- !u!1 &1833716535
 GameObject:
   m_ObjectHideFlags: 0
@@ -44507,9 +44485,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b6b8c288baedcc04ab46addc0857adf3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.CharacterDepthLane
-  _laneDepth: 0.3
   _overlapDistance: 1.3
-  _stepSeconds: 0.15
 --- !u!1 &1869663336
 GameObject:
   m_ObjectHideFlags: 0
@@ -44649,9 +44625,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b6b8c288baedcc04ab46addc0857adf3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.CharacterDepthLane
-  _laneDepth: 0.3
   _overlapDistance: 1.3
-  _stepSeconds: 0.15
 --- !u!1 &1870242189
 GameObject:
   m_ObjectHideFlags: 0
@@ -44776,9 +44750,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b6b8c288baedcc04ab46addc0857adf3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.CharacterDepthLane
-  _laneDepth: 0.3
   _overlapDistance: 1.3
-  _stepSeconds: 0.15
 --- !u!1 &1870433907
 GameObject:
   m_ObjectHideFlags: 0
@@ -45655,9 +45627,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b6b8c288baedcc04ab46addc0857adf3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.CharacterDepthLane
-  _laneDepth: 0.3
   _overlapDistance: 1.3
-  _stepSeconds: 0.15
 --- !u!1 &1910953280
 GameObject:
   m_ObjectHideFlags: 0
@@ -45782,9 +45752,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b6b8c288baedcc04ab46addc0857adf3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.CharacterDepthLane
-  _laneDepth: 0.3
   _overlapDistance: 1.3
-  _stepSeconds: 0.15
 --- !u!1 &1912678269
 GameObject:
   m_ObjectHideFlags: 0
@@ -46105,9 +46073,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b6b8c288baedcc04ab46addc0857adf3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.CharacterDepthLane
-  _laneDepth: 0.3
   _overlapDistance: 1.3
-  _stepSeconds: 0.15
 --- !u!1 &1926236800
 GameObject:
   m_ObjectHideFlags: 0

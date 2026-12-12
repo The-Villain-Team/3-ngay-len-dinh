@@ -57,6 +57,12 @@ New Quỳnh Anh / strap poses: template proposal waiting for the user (`train_v2
 thought), shape-following hover outline, "Ngày N" screen, UI fades. Play Mode checked by script; **not yet played by the user**, not committed.
 EditMode 595 pass, 1 fail not from this work (`ClockRepairTests.Flow_…` expects the old Anh Hưng choice "Để em thử"); PlayMode 7 pass / 1 flaky in the full run (passes alone) / 2 skipped.
 **Next FE step:** technical tests for the walk (EditMode + PlayMode, also whether 2D shadows follow animated frames), then the user commits.
+**Investigate graphic B (DL-575 – DL-580, branch `investigate/char`):**
+- Báo's portrait panel and spot glow are approved as the reference for every NPC (DL-577).
+- Side UI and the mascot guide (DL-579), the detail card with its cone, the clue list and the see-through UI (DL-580) are
+  implemented but **not compiled or tested** (the user skipped the tests).
+- Next: compile, run `FocusViewTests` + `BaoEventFlowTests`, then a Play Mode look (ST-28).
+- Rules for other NPCs: `.claude/skills/fe-world-art/INVESTIGATE_PANEL_PIPELINE.md` §0.
 
 ## Latest test results (2026-12-05, DL-529)
 
@@ -65,6 +71,7 @@ EditMode 595 pass, 1 fail not from this work (`ClockRepairTests.Flow_…` expect
 
 ## Needs the user's decision (see OPEN_QUESTIONS)
 
+- **ST-28 / DL-579, DL-580 (new):** Investigate detail card size and margins, cone line, clue gap, opacity 70 / 50 %.
 - **ST-27 / DL-569 (new):** skip-day prompt texts, button look, day 1 boarding only after the worker.
 - **ST-26 / DL-566:** W press vs hold, S without prompt, controls line position / opacity / every day, plain sit prompt.
 - **ST-25 / DL-560 (new):** music file to download, volumes, sway strength.
