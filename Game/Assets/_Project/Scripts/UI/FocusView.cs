@@ -84,6 +84,13 @@ namespace CongQuaExpress.UI
         [SerializeField, Range(0f, 1f)] private float _sideBackgroundAlpha = 0.7f;
         [Tooltip("Opacity of the clue lines' orange background (user 2026-12-11: lighter than the cards).")]
         [SerializeField, Range(0f, 1f)] private float _clueBackgroundAlpha = 0.5f;
+        [Header("Open / close transition (user 2026-12-12, PROPOSED)")]
+        [Tooltip("Seconds the blurred, darkened snapshot takes to cover the live game when Investigate opens.")]
+        [SerializeField] private float _backdropFadeSeconds = 0.25f;
+        [Tooltip("Seconds the video screen takes to fade out to the game when Investigate closes (0 = at once).")]
+        [SerializeField] private float _closeSeconds = 0.22f;
+        [Tooltip("Seconds after the Investigate icon appears before its video is prepared (lets the choices finish their fade first).")]
+        [SerializeField] private float _prewarmDelay = 0.35f;
 
         private readonly Dictionary<string, SpotWidget> _widgets = new Dictionary<string, SpotWidget>();
         private readonly Dictionary<NpcId, InvestigateSet> _sets = new Dictionary<NpcId, InvestigateSet>();
@@ -102,6 +109,17 @@ namespace CongQuaExpress.UI
         private string _hoveredSpotId;
         private bool _exitClickArmed;
 
+        // Open / close transition (Play Mode only).
+        private float _backdropShown = 1f;   // 0..1: the snapshot (and its dim) fading in over the live game
+        private float _closeTime = -1f;      // >= 0 while the video screen fades out after the session ended
+        private Graphic _dim;
+        private Color _backdropColor = Color.white;
+        private Color _dimColor;
+        private bool _screenBlocksRaycasts = true;
+        private readonly List<CanvasGroup> _chrome = new List<CanvasGroup>();
+        private NpcId? _prewarmNpc;
+        private float _prewarmAt;
+
         // Clue list of the video screen (user 2026-12-11): one orange line per investigated spot, top-right, in the order found;
         // hidden while the detail card shows. The order is remembered per NPC while the game runs (re-opening shows the lines again).
         private readonly Dictionary<NpcId, List<string>> _clueOrder = new Dictionary<NpcId, List<string>>();
@@ -113,7 +131,23 @@ namespace CongQuaExpress.UI
         private int _clueCount;
         private TextWrappingModes? _infoWrapHome;
 
-        public bool IsShowing => _root != null && _root.activeSelf;
+        /// <summary>True while a session is shown (false during the short fade-out after it ended).</summary>
+        public bool IsShowing => _root != null && _root.activeSelf && _closeTime < 0f;
+
+        /// <summary>
+        /// Prepares the NPC's graphic B video a moment ahead (the story host calls it when the Investigate icon appears), so the screen
+        /// opens without waiting for the video decoder. Play Mode only; no effect for NPCs without a video or while a session is shown.
+        /// </summary>
+        public void Prewarm(NpcId npc)
+        {
+            if (!Application.isPlaying || _videoView == null || IsShowing)
+            {
+                return;
+            }
+
+            _prewarmNpc = npc;
+            _prewarmAt = Time.unscaledTime + _prewarmDelay;
+        }
 
         /// <summary>
         /// DL-559: the first-use tutorial banner (GDD §8.1). The story host turns it off: the "Hệ thống" guide window
@@ -449,6 +483,23 @@ namespace CongQuaExpress.UI
                 _spotTemplate.gameObject.SetActive(false);
             }
 
+            if (_screenGroup != null)
+            {
+                _screenBlocksRaycasts = _screenGroup.blocksRaycasts;
+            }
+
+            // The opening fades the snapshot and its darkening (the "Dim" beside it) in from their prefab colours.
+            if (_backdrop != null)
+            {
+                _backdropColor = _backdrop.color;
+                Transform dim = _backdrop.transform.parent != null ? _backdrop.transform.parent.Find("Dim") : null;
+                _dim = dim != null ? dim.GetComponent<Graphic>() : null;
+                if (_dim != null)
+                {
+                    _dimColor = _dim.color;
+                }
+            }
+
             Hide();
         }
 
@@ -466,6 +517,17 @@ namespace CongQuaExpress.UI
 
         private void Update()
         {
+            AnimateTransition(Time.unscaledDeltaTime);
+            if (_prewarmNpc.HasValue && Time.unscaledTime >= _prewarmAt)
+            {
+                InvestigateVisual warm = IsShowing ? null : FindVisual(_prewarmNpc.Value);
+                _prewarmNpc = null;
+                if (warm != null)
+                {
+                    _videoView.Prewarm(warm);
+                }
+            }
+
             if (_session == null || !_session.IsActive || (InputBlocked != null && InputBlocked()))
             {
                 return;
@@ -525,6 +587,13 @@ namespace CongQuaExpress.UI
 
         private void OnStarted(NpcId npc)
         {
+            if (_closeTime >= 0f)
+            {
+                FinishClose(); // re-opened during the fade-out of the previous session
+            }
+
+            _prewarmNpc = null;
+            _backdropShown = Application.isPlaying && _backdrop != null && _screenGroup != null ? 0f : 1f;
             ClearWidgets();
             _root.SetActive(true);
             Canvas.ForceUpdateCanvases();
@@ -573,6 +642,8 @@ namespace CongQuaExpress.UI
                 RebuildClues();
             }
 
+            CollectChrome();
+            AnimateTransition(0f);
             RefreshAll();
         }
 
@@ -883,6 +954,30 @@ namespace CongQuaExpress.UI
                 _npcView.texture = null;
             }
 
+            // Video screen in Play Mode: a short fade-out to the game (the panel shrinks a little) instead of a cut. Clicks already
+            // go through to the game (the NPC's dialogue re-opens underneath and shows through the fade).
+            if (Application.isPlaying && IsVideoShowing && _closeSeconds > 0f && _root != null && _root.activeSelf)
+            {
+                ClearWidgets();
+                _hoveredSpotId = null;
+                _exitClickArmed = false;
+                _openCount++; // a snapshot still pending is dropped
+                _videoView.BeginClose(_closeSeconds);
+                if (_screenGroup != null)
+                {
+                    _screenGroup.blocksRaycasts = false;
+                }
+
+                _closeTime = 0f;
+                return;
+            }
+
+            FinishClose();
+        }
+
+        private void FinishClose()
+        {
+            _closeTime = -1f;
             if (_videoView != null)
             {
                 _videoView.Hide();
@@ -899,6 +994,93 @@ namespace CongQuaExpress.UI
             }
 
             Hide();
+        }
+
+        /// <summary>
+        /// The parts of the screen that are not backdrop or picture (side cards, spots, greybox window): they appear with the picture.
+        /// Clue lines keep their own fade-in (<see cref="UiFadeIn"/>).
+        /// </summary>
+        private void CollectChrome()
+        {
+            _chrome.Clear();
+            if (!Application.isPlaying || _screenGroup == null)
+            {
+                return;
+            }
+
+            Transform screen = _screenGroup.transform;
+            for (int i = 0; i < screen.childCount; i++)
+            {
+                Transform child = screen.GetChild(i);
+                bool backdrop = _backdrop != null && child == _backdrop.transform;
+                bool video = _videoView != null && child == _videoView.transform;
+                if (backdrop || video || (_dim != null && child == _dim.transform) || child.GetComponent<UiFadeIn>() != null)
+                {
+                    continue;
+                }
+
+                if (!child.TryGetComponent(out CanvasGroup group))
+                {
+                    group = child.gameObject.AddComponent<CanvasGroup>();
+                }
+
+                _chrome.Add(group);
+            }
+        }
+
+        /// <summary>
+        /// Opening: the blurred snapshot fades in over the live game, then the picture comes in and the side cards with it. Closing
+        /// (video screen): everything fades out together. Play Mode only.
+        /// </summary>
+        private void AnimateTransition(float dt)
+        {
+            if (!Application.isPlaying || _root == null || !_root.activeSelf)
+            {
+                return;
+            }
+
+            dt = Mathf.Min(dt, InvestigateVideoView.MaxTransitionStep); // a slow frame slows the motion instead of skipping it
+            if (_closeTime >= 0f)
+            {
+                _closeTime += dt;
+                float left = 1f - Mathf.Clamp01(_closeTime / _closeSeconds);
+                if (_screenGroup != null)
+                {
+                    _screenGroup.alpha = left * left * (3f - 2f * left);
+                }
+
+                if (_closeTime >= _closeSeconds)
+                {
+                    FinishClose();
+                }
+
+                return;
+            }
+
+            if (_backdropShown < 1f && HasBlurredBackdrop)
+            {
+                _backdropShown = Mathf.MoveTowards(_backdropShown, 1f, dt / Mathf.Max(0.01f, _backdropFadeSeconds));
+            }
+
+            float shown = 1f - (1f - _backdropShown) * (1f - _backdropShown);
+            SetGraphicAlpha(_backdrop, _backdropColor, shown);
+            SetGraphicAlpha(_dim, _dimColor, shown);
+            float chrome = IsVideoShowing ? _videoView.Reveal * _videoView.Reveal * (3f - 2f * _videoView.Reveal) : shown;
+            foreach (CanvasGroup group in _chrome)
+            {
+                if (group != null)
+                {
+                    group.alpha = chrome;
+                }
+            }
+        }
+
+        private static void SetGraphicAlpha(Graphic graphic, Color home, float amount)
+        {
+            if (graphic != null)
+            {
+                graphic.color = new Color(home.r, home.g, home.b, home.a * amount);
+            }
         }
 
         /// <summary>
@@ -1371,6 +1553,19 @@ namespace CongQuaExpress.UI
             _hoveredSpotId = null;
             _exitClickArmed = false;
             _openCount++;
+            _closeTime = -1f;
+            _backdropShown = 1f;
+            SetGraphicAlpha(_backdrop, _backdropColor, 1f);
+            SetGraphicAlpha(_dim, _dimColor, 1f);
+            foreach (CanvasGroup group in _chrome)
+            {
+                if (group != null)
+                {
+                    group.alpha = 1f;
+                }
+            }
+
+            _chrome.Clear();
             if (_backdrop != null)
             {
                 _backdrop.enabled = false;
@@ -1385,6 +1580,7 @@ namespace CongQuaExpress.UI
             if (_screenGroup != null)
             {
                 _screenGroup.alpha = 1f;
+                _screenGroup.blocksRaycasts = _screenBlocksRaycasts;
             }
 
             ClearWidgets();

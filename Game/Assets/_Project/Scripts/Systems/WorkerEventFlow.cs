@@ -413,8 +413,18 @@ namespace CongQuaExpress.Systems
             Finish("aborted: " + reason);
         }
 
-        /// <summary>He stops beside the player's seat like Báo does (same configured offset, EventConfig).</summary>
-        private float StopX() => _anchor.x + (_config != null ? _config.BaoStopOffsetX.Value : 2.85f);
+        /// <summary>
+        /// Set by the host (user 2026-12-12, strap pose like Báo): moves the worker's stop x so his raised fist is under the nearest hand
+        /// strap. Null = no snap.
+        /// </summary>
+        public Func<float, float> SnapStopX { get; set; }
+
+        /// <summary>He stops beside the player's seat like Báo does (same configured offset, EventConfig), snapped to a strap if set.</summary>
+        private float StopX()
+        {
+            float x = _anchor.x + (_config != null ? _config.BaoStopOffsetX.Value : 2.85f);
+            return SnapStopX != null ? SnapStopX(x) : x;
+        }
 
         private void ReleaseCutscene()
         {

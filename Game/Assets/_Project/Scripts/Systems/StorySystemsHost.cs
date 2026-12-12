@@ -689,6 +689,11 @@ namespace CongQuaExpress.Systems
             Runner.ChoiceFilter = InvestigateUnlock.IsChoiceAvailable;
             Runner.ChoiceStationCost = choice => ChoiceTimeCost.Of(choice, Journey, _tuning.Events); // "-1 ga" mark (user 2026-12-11)
             if (_dialogueView != null) { _dialogueView.InvestigateHintWanted = () => InvestigateUnlock.HintWanted; } // DL-558
+            if (_dialogueView != null && _focusView != null)
+            {
+                // Smooth opening (user 2026-12-12): the NPC's Investigate video is prepared while the icon is on screen.
+                _dialogueView.InvestigateIconShown = () => _focusView.Prewarm(Runner.CurrentContext.Npc);
+            }
             if (BaoEvent != null)
             {
                 BaoEvent.AfterIntro = InvestigateUnlock.TryPlay;
@@ -697,6 +702,18 @@ namespace CongQuaExpress.Systems
                 CongQuaExpress.NPC.NpcStrapPose baoStrap = baoActor != null ? baoActor.GetComponent<CongQuaExpress.NPC.NpcStrapPose>() : null;
                 float fistOffset = baoStrap != null ? baoStrap.GripOffsetX : 0f;
                 BaoEvent.SnapStopX = x => NearestHandStrapX(x + fistOffset) - fistOffset;
+            }
+
+            if (WorkerEvent != null)
+            {
+                // The worker holds a strap too (user 2026-12-12, like his Investigate art): same snap, his own fist offset.
+                NpcActor workerActor = FindActor(WorkerEventFlow.Worker);
+                CongQuaExpress.NPC.NpcStrapPose workerStrap = workerActor != null ? workerActor.GetComponent<CongQuaExpress.NPC.NpcStrapPose>() : null;
+                if (workerStrap != null)
+                {
+                    float workerFist = workerStrap.GripOffsetX;
+                    WorkerEvent.SnapStopX = x => NearestHandStrapX(x + workerFist) - workerFist;
+                }
             }
 
             // DL-559: the system window explains the Investigate screen (first time, day 1) instead of the Focus View banner.

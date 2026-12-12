@@ -6636,7 +6636,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6572901892476478741, guid: eaf6a284649755a43834599f55a97621, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 0}
   m_SourcePrefab: {fileID: 100100000, guid: eaf6a284649755a43834599f55a97621, type: 3}
 --- !u!4 &1062382095 stripped
 Transform:
@@ -7212,12 +7215,12 @@ MonoBehaviour:
   - {fileID: 21300000, guid: da2f8c5a8945adb4e983a7686b7d774c, type: 3}
   - {fileID: 21300000, guid: 02203f8ad971e4e4f9a07dc8e104843f, type: 3}
   - {fileID: 21300000, guid: 63e7ec9f5b9f2514190ce7a1412dc571, type: 3}
-  _framesPerSecond: 4
+  _framesPerSecond: 5
   _frameAdvance:
-  - 0.375
-  - 0.375
-  - 0.375
-  - 0.375
+  - 0.4
+  - 0.4
+  - 0.4
+  - 0.4
   _moveOnFrameChange: 0
   _turnThreshold: 0.0005
 --- !u!114 &1132026934

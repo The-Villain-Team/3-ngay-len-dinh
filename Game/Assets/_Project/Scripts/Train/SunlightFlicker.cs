@@ -15,6 +15,8 @@ namespace CongQuaExpress.Train
         [Range(0f, 0.3f)] [SerializeField] private float _depth = 0.12f;
         [Tooltip("Roughly how many soft swings per second while cruising.")]
         [Range(0.1f, 2f)] [SerializeField] private float _rate = 0.55f;
+        [Tooltip("Share of the sunlight left while the train stands under the station roof (0.3 = 30%).")]
+        [Range(0f, 1f)] [SerializeField] private float _stationSunLevel = 0.3f;
         [Tooltip("Seconds between searches for the outside-view scroller (the scene may build it late).")]
         [SerializeField] private float _searchInterval = 1f;
 
@@ -22,6 +24,8 @@ namespace CongQuaExpress.Train
         private float[] _baseIntensity;
         private float[] _seed;
         private OutsideViewScroller _scroller;
+        private StationPlatformView _platform;
+        private float _sunLevel = 1f;
         private float _searchCooldown;
         private float _phase;
 
@@ -39,21 +43,25 @@ namespace CongQuaExpress.Train
 
         private void OnDisable()
         {
+            _sunLevel = 1f;
             Apply(0f);
         }
 
         private void Update()
         {
-            if (_scroller == null)
+            if (_scroller == null || _platform == null)
             {
                 _searchCooldown -= Time.unscaledDeltaTime;
                 if (_searchCooldown <= 0f)
                 {
                     _searchCooldown = _searchInterval;
-                    _scroller = FindAnyObjectByType<OutsideViewScroller>();
+                    if (_scroller == null) _scroller = FindAnyObjectByType<OutsideViewScroller>();
+                    if (_platform == null) _platform = FindAnyObjectByType<StationPlatformView>();
                 }
             }
 
+            // the station roof blocks the sun: fade the patches while the platform slides over the windows
+            _sunLevel = Mathf.Lerp(1f, _stationSunLevel, _platform == null ? 0f : _platform.Shade);
             float speed = _scroller == null ? 1f : _scroller.SpeedFactor;
             _phase += Time.deltaTime * _rate * (0.3f + 0.7f * speed); // slower swings when slowing down
             Apply(speed);
@@ -66,7 +74,7 @@ namespace CongQuaExpress.Train
                 if (_lights[i] == null) continue;
                 // smooth noise in [-1, 1]; the child "OnCharacters" lights follow the same swing as their patch
                 float n = (Mathf.PerlinNoise(_phase + _seed[i], 0.37f) - 0.5f) * 2f;
-                _lights[i].intensity = _baseIntensity[i] * (1f + n * _depth * speed);
+                _lights[i].intensity = _baseIntensity[i] * _sunLevel * (1f + n * _depth * speed);
             }
         }
     }

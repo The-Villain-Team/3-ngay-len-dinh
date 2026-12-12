@@ -48,6 +48,20 @@ namespace CongQuaExpress.UI
         [SerializeField] private float _outsideParallax = 0.4f;
         [SerializeField] private float _fadeSeconds = 0.3f;
 
+        [Header("Open / close transition (user 2026-12-12, PROPOSED)")]
+        [Tooltip("Seconds the panel takes to come in, counted from its first decoded video frame (never over an empty picture).")]
+        [SerializeField] private float _openSeconds = 0.42f;
+        [Tooltip("Minimum seconds after Show before the panel comes in: the game blurs away first.")]
+        [SerializeField] private float _openDelay = 0.08f;
+        [Tooltip("Panel scale when it starts to come in; it grows to 1 with a small overshoot.")]
+        [SerializeField] private float _openScale = 0.9f;
+        [Tooltip("The panel rises this far while it comes in, canvas units.")]
+        [SerializeField] private float _openRise = 26f;
+        [Tooltip("Zoom of the blurred backdrop when the panel starts to come in; it settles to 1 (depth).")]
+        [SerializeField] private float _openBackdropZoom = 1.07f;
+        [Tooltip("Panel scale at the end of the closing (Focus View fades the whole screen out meanwhile).")]
+        [SerializeField] private float _closeScale = 0.95f;
+
         [Header("Portrait panel (canvas units at 1920 x 1080)")]
         [Tooltip("Comic frame drawn around the panel: transparent inside, border + soft shadow outside.")]
         [SerializeField] private Texture _frame;
@@ -113,6 +127,9 @@ namespace CongQuaExpress.UI
         private const float DotInk = 3f;
         private static readonly Color FrameNavy = new Color32(0x1E, 0x22, 0x50, 0xFF);
 
+        /// <summary>Longest time step of the open / close motion (1/40 s); Focus View uses the same cap.</summary>
+        public const float MaxTransitionStep = 0.025f;
+
         private const int LightPatchCount = 2;
         private const string GlowPrefix = "SpotGlow ";
         private static readonly int FillId = Shader.PropertyToID("_Fill");
@@ -163,6 +180,16 @@ namespace CongQuaExpress.UI
         private float _frameScale = 1f;
         private string _detailSpot;
 
+        // Opening / closing (Play Mode). In Play Mode the overview clip plays on a runtime player that stays active while the screen
+        // is hidden, so it can be prepared before the click (Prewarm) and kept, paused, after a close (re-opening is instant).
+        private float _reveal;
+        private bool _closing;
+        private float _closeTime;
+        private float _closeSeconds = 0.22f;
+        private VideoPlayer _runtimeOverview;
+        private VideoClip _loadedClip;
+        private bool _overviewFrameReady;
+
         // Detail card (panel mode): built once under the detail group.
         private RectTransform _card;
         private ConeFill _coneFill;
@@ -179,6 +206,34 @@ namespace CongQuaExpress.UI
         public bool IsShowing => _visual != null;
 
         public InvestigateVisual Visual => _visual;
+
+        /// <summary>Opening progress 0..1 (linear; 1 = fully in). Focus View fades its side cards with it.</summary>
+        public float Reveal => _reveal;
+
+        /// <summary>True once the overview clip has a decoded frame in its texture (Play Mode).</summary>
+        public bool IsOverviewReady => _overviewFrameReady;
+
+        /// <summary>
+        /// Play Mode: prepares the NPC's overview clip ahead of <see cref="Show"/> (decoder start-up and first frame), then waits paused,
+        /// so the panel can come in at once on the click. Ignored while a visual is shown; a different clip replaces the warmed one.
+        /// </summary>
+        public void Prewarm(InvestigateVisual visual)
+        {
+            if (!Application.isPlaying || _visual != null || visual == null || visual.Overview == null)
+            {
+                return;
+            }
+
+            LoadOverview(visual.Overview);
+        }
+
+        /// <summary>Starts the closing motion (the panel shrinks a little); the owner fades the screen and calls <see cref="Hide"/> after.</summary>
+        public void BeginClose(float seconds)
+        {
+            _closing = true;
+            _closeTime = 0f;
+            _closeSeconds = Mathf.Max(0.01f, seconds);
+        }
 
         /// <summary>True from ShowDetail until HideDetail, including while the detail clip is still preparing.</summary>
         public bool IsDetailShowing => _detailWanted;
@@ -218,6 +273,8 @@ namespace CongQuaExpress.UI
             gameObject.SetActive(true);
             _scroller = FindAnyObjectByType<OutsideViewScroller>();
             _time = 0f;
+            _reveal = 0f;
+            _closing = false;
             _scroll = 0f;
             _parallaxNow = Vector2.zero;
             SetAlpha(_group, 0f);
@@ -247,7 +304,26 @@ namespace CongQuaExpress.UI
                 _video.uvRect = visual.OverviewUv; // the glow atlas below the picture stays hidden
             }
 
-            _overviewTexture = Play(_overviewPlayer, visual.Overview, _video, () => _targetAlpha = 1f);
+            if (Application.isPlaying)
+            {
+                // Same clip as the warmed one: its first frame is already there and the panel comes in at once.
+                LoadOverview(visual.Overview);
+                if (_video != null)
+                {
+                    _video.texture = _overviewTexture;
+                }
+
+                if (_overviewFrameReady)
+                {
+                    _runtimeOverview.Play();
+                    _targetAlpha = 1f;
+                }
+            }
+            else
+            {
+                _overviewTexture = Play(_overviewPlayer, visual.Overview, _video, () => _targetAlpha = 1f);
+            }
+
             if (_overviewTexture == null)
             {
                 _targetAlpha = 1f; // no clip: show the (empty) layers anyway rather than stay invisible
@@ -360,15 +436,29 @@ namespace CongQuaExpress.UI
         public void Hide()
         {
             _visual = null;
-            if (_overviewPlayer != null)
+            _reveal = 0f;
+            _closing = false;
+            if (Application.isPlaying)
             {
-                _overviewPlayer.Stop();
-                _overviewPlayer.targetTexture = null;
+                // Keep the clip loaded, paused: re-opening the same NPC needs no new decoder start-up.
+                if (_runtimeOverview != null && _runtimeOverview.isPlaying)
+                {
+                    _runtimeOverview.Pause();
+                }
+            }
+            else
+            {
+                if (_overviewPlayer != null)
+                {
+                    _overviewPlayer.Stop();
+                    _overviewPlayer.targetTexture = null;
+                }
+
+                Release(ref _overviewTexture);
             }
 
             StopDetail();
             ClearGlows();
-            Release(ref _overviewTexture);
             if (_video != null)
             {
                 _video.texture = null;
@@ -401,6 +491,12 @@ namespace CongQuaExpress.UI
             DestroyObject(_blurPlain);
             DestroyObject(_blurKeyed);
             DestroyObject(_dotTexture);
+            UnloadOverview();
+            if (_runtimeOverview != null)
+            {
+                DestroyObject(_runtimeOverview.gameObject);
+                _runtimeOverview = null;
+            }
         }
 
         private void Update()
@@ -412,7 +508,19 @@ namespace CongQuaExpress.UI
 
             float dt = Time.unscaledDeltaTime;
             _time += dt;
-            Fade(_group, _targetAlpha, dt);
+            // Opening: only once the first video frame is decoded (_targetAlpha) and the game had a moment to blur away. The step is
+            // capped, so a slow frame (first use of a shader, the snapshot) slows the motion for a moment instead of making it jump.
+            float step = Mathf.Min(dt, MaxTransitionStep);
+            if (_closing)
+            {
+                _closeTime += step;
+            }
+            else if (_targetAlpha > 0f && _time >= _openDelay)
+            {
+                _reveal = Mathf.MoveTowards(_reveal, 1f, step / Mathf.Max(0.01f, _openSeconds));
+            }
+
+            SetAlpha(_group, EaseOutCubic(_reveal));
             if (_detailGroup != null && _detailGroup.gameObject.activeSelf)
             {
                 Fade(_detailGroup, _detailTarget, dt);
@@ -743,9 +851,13 @@ namespace CongQuaExpress.UI
             float pictureWidth = pictureHeight * _visual.PictureAspect;
             float panelWidth = pictureWidth * view.width;
 
+            // Opening / closing motion: the panel and its frame grow in (small overshoot) and rise; the blurred backdrop settles.
+            float panelScale = PanelScale();
+            var lift = new Vector2(0f, PanelLift());
             _panelMask.anchorMin = _panelMask.anchorMax = _panelMask.pivot = new Vector2(0.5f, 0.5f);
             _panelMask.sizeDelta = new Vector2(panelWidth, panelHeight);
-            _panelMask.anchoredPosition = _canvasOffset;
+            _panelMask.anchoredPosition = _canvasOffset + lift;
+            _panelMask.localScale = new Vector3(panelScale, panelScale, 1f);
             _content.sizeDelta = new Vector2(pictureWidth, pictureHeight);
             _content.anchoredPosition = PictureOffset() + _motion;
 
@@ -753,7 +865,7 @@ namespace CongQuaExpress.UI
             {
                 // The whole picture, covering the screen (a little extra so the sway never shows an edge): farther away than the panel.
                 Vector2 picture = _content.sizeDelta;
-                float scale = Mathf.Max(screen.x / Mathf.Max(1f, picture.x), screen.y / Mathf.Max(1f, picture.y)) * 1.03f;
+                float scale = Mathf.Max(screen.x / Mathf.Max(1f, picture.x), screen.y / Mathf.Max(1f, picture.y)) * 1.03f * BackdropZoom();
                 _storyRoot.anchorMin = _storyRoot.anchorMax = _storyRoot.pivot = new Vector2(0.5f, 0.5f);
                 _storyRoot.sizeDelta = Vector2.zero;
                 _storyRoot.anchoredPosition = _canvasOffset;
@@ -767,7 +879,149 @@ namespace CongQuaExpress.UI
                 RectTransform frame = _frameImage.rectTransform;
                 frame.anchorMin = frame.anchorMax = frame.pivot = new Vector2(0.5f, 0.5f);
                 frame.sizeDelta = new Vector2(_frame.width, _frame.height) * scale;
-                frame.anchoredPosition = _canvasOffset;
+                frame.anchoredPosition = _canvasOffset + lift;
+                frame.localScale = new Vector3(panelScale, panelScale, 1f);
+            }
+        }
+
+        // ---------------------------------------------------------------- opening / closing (Play Mode only; EditMode = fully in)
+
+        private float CloseAmount => _closing ? Mathf.Clamp01(_closeTime / _closeSeconds) : 0f;
+
+        private float PanelScale()
+        {
+            if (!Application.isPlaying)
+            {
+                return 1f;
+            }
+
+            float scale = Mathf.LerpUnclamped(_openScale, 1f, EaseOutBack(_reveal));
+            return scale * Mathf.Lerp(1f, _closeScale, EaseInCubic(CloseAmount));
+        }
+
+        private float PanelLift() => Application.isPlaying ? -(1f - EaseOutCubic(_reveal)) * _openRise - EaseInCubic(CloseAmount) * _openRise * 0.5f : 0f;
+
+        private float BackdropZoom() => Application.isPlaying ? Mathf.Lerp(_openBackdropZoom, 1f, EaseOutCubic(_reveal)) : 1f;
+
+        private static float EaseOutCubic(float t)
+        {
+            t = 1f - Mathf.Clamp01(t);
+            return 1f - t * t * t;
+        }
+
+        private static float EaseInCubic(float t)
+        {
+            t = Mathf.Clamp01(t);
+            return t * t * t;
+        }
+
+        /// <summary>Ease out with a small overshoot (about 4% past the end), so the panel "lands".</summary>
+        private static float EaseOutBack(float t)
+        {
+            const float c1 = 1.2f;
+            const float c3 = c1 + 1f;
+            t = Mathf.Clamp01(t) - 1f;
+            return 1f + c3 * t * t * t + c1 * t * t;
+        }
+
+        /// <summary>The overview player in Play Mode: a runtime player on an always-active object beside the canvas (see Prewarm).</summary>
+        private VideoPlayer RuntimeOverviewPlayer()
+        {
+            if (_runtimeOverview != null)
+            {
+                return _runtimeOverview;
+            }
+
+            Canvas canvas = GetComponentInParent<Canvas>(true);
+            var go = new GameObject("InvestigateOverviewPlayer");
+            if (canvas != null)
+            {
+                go.transform.SetParent(canvas.rootCanvas.transform, false);
+            }
+
+            _runtimeOverview = go.AddComponent<VideoPlayer>();
+            _runtimeOverview.playOnAwake = false;
+            _runtimeOverview.waitForFirstFrame = true;
+            _runtimeOverview.skipOnDrop = _overviewPlayer == null || _overviewPlayer.skipOnDrop;
+            return _runtimeOverview;
+        }
+
+        private void LoadOverview(VideoClip clip)
+        {
+            if (clip == null)
+            {
+                return;
+            }
+
+            VideoPlayer player = RuntimeOverviewPlayer();
+            if (_loadedClip == clip && _overviewTexture != null)
+            {
+                return;
+            }
+
+            UnloadOverview();
+            _overviewTexture = new RenderTexture((int)clip.width, (int)clip.height, 0) { name = "Investigate " + clip.name };
+            player.isLooping = true;
+            player.audioOutputMode = VideoAudioOutputMode.None;
+            player.renderMode = VideoRenderMode.RenderTexture;
+            player.targetTexture = _overviewTexture;
+            player.clip = clip;
+            _loadedClip = clip;
+            _overviewFrameReady = false;
+            player.prepareCompleted -= OnOverviewPrepared;
+            player.prepareCompleted += OnOverviewPrepared;
+            player.frameReady -= OnOverviewFrame;
+            player.frameReady += OnOverviewFrame;
+            player.sendFrameReadyEvents = true;
+            player.Prepare();
+        }
+
+        private void UnloadOverview()
+        {
+            if (_runtimeOverview != null)
+            {
+                _runtimeOverview.prepareCompleted -= OnOverviewPrepared;
+                _runtimeOverview.frameReady -= OnOverviewFrame;
+                _runtimeOverview.sendFrameReadyEvents = false;
+                _runtimeOverview.Stop();
+                _runtimeOverview.targetTexture = null;
+                _runtimeOverview.clip = null;
+            }
+
+            if (_video != null && _video.texture == _overviewTexture)
+            {
+                _video.texture = null;
+            }
+
+            Release(ref _overviewTexture);
+            _loadedClip = null;
+            _overviewFrameReady = false;
+        }
+
+        // Prepared: play so the decoder produces the first frame (also while only warming).
+        private void OnOverviewPrepared(VideoPlayer source)
+        {
+            source.prepareCompleted -= OnOverviewPrepared;
+            source.Play();
+        }
+
+        private void OnOverviewFrame(VideoPlayer source, long frame)
+        {
+            if (_overviewFrameReady)
+            {
+                return;
+            }
+
+            _overviewFrameReady = true;
+            source.frameReady -= OnOverviewFrame;
+            source.sendFrameReadyEvents = false;
+            if (_visual == null)
+            {
+                source.Pause(); // warming: keep the first frame and wait for Show
+            }
+            else
+            {
+                _targetAlpha = 1f;
             }
         }
 
@@ -1432,7 +1686,15 @@ namespace CongQuaExpress.UI
                 return null;
             }
 
-            var texture = new RenderTexture((int)clip.width, (int)clip.height, 0) { name = "Investigate " + clip.name };
+            // Mipmapped + trilinear: the detail card shows a ~1254 px clip at ~396 px; without mips the fine hatching aliases and
+            // "bleeds"/crawls while the picture moves (user 2026-12-12). At 1:1 or larger the GPU still samples mip 0.
+            var texture = new RenderTexture((int)clip.width, (int)clip.height, 0)
+            {
+                name = "Investigate " + clip.name,
+                useMipMap = true,
+                autoGenerateMips = true,
+                filterMode = FilterMode.Trilinear,
+            };
             player.playOnAwake = false;
             player.isLooping = true;
             player.audioOutputMode = VideoAudioOutputMode.None;
