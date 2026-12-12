@@ -2,6 +2,7 @@ using System;
 using CongQuaExpress.Core;
 using CongQuaExpress.Dialogue;
 using CongQuaExpress.NPC;
+using CongQuaExpress.Train;
 using UnityEngine;
 
 namespace CongQuaExpress.Systems
@@ -18,6 +19,9 @@ namespace CongQuaExpress.Systems
     /// player who learned on day 1 that real staff codes start with "LC" (<c>D1_CHUONG_LC_KNOWLEDGE</c>) gets the exposing choice after
     /// the milk tea talk; it sets <c>D2_KHANG_EXPOSED</c> and the Merit in the dialogue data and runs <see cref="CommandIds.KhangFlee"/>:
     /// he walks off to the nearest car connector and leaves the train.</item>
+    /// <item><b>After the argument (user 2026-12-13, DL-599):</b> whatever its outcome (exposed, backed off, lost, paid) the dialogue
+    /// data runs <see cref="CommandIds.KhangFlee"/>: he walks off to the car connector and leaves, and Hoa Mai takes the nearest free
+    /// seat in her car (<see cref="SeatsHoaMai"/>; she stands at the seat until she has sit art, like DL-574).</item>
     /// </list>
     /// Plain C#; the host calls <see cref="Tick"/> every frame.
     /// </summary>
@@ -33,6 +37,8 @@ namespace CongQuaExpress.Systems
         private readonly Func<bool> _canStartScene;
         private readonly Func<Vector2?> _playerPosition;
         private readonly float _sceneRangeX;
+        private readonly SeatRegistry _seats;
+        private readonly float _seatRangeX;
         private bool _leaving;
         private bool _sceneRunning;
 
@@ -40,8 +46,11 @@ namespace CongQuaExpress.Systems
         /// <param name="canStartScene">Extra start gate (the day, no Investigate, Gameplay mode, no input lock). Null = always.</param>
         /// <param name="playerPosition">The player's position; null result = unknown (no start).</param>
         public KhangScamFlow(EventDirector director, INpcMover mover, Func<float, float?> exitXFrom, IDialogueRunner runner = null,
-            Func<bool> canStartScene = null, Func<Vector2?> playerPosition = null, float sceneRangeX = EventConfig.DefaultKhangSceneRangeX)
+            Func<bool> canStartScene = null, Func<Vector2?> playerPosition = null, float sceneRangeX = EventConfig.DefaultKhangSceneRangeX,
+            SeatRegistry seats = null, float seatRangeX = DefaultSeatRangeX)
         {
+            _seats = seats;
+            _seatRangeX = Mathf.Max(0f, seatRangeX);
             if (director == null) throw new ArgumentNullException(nameof(director));
             _mover = mover ?? throw new ArgumentNullException(nameof(mover));
             _exitX = exitXFrom ?? (_ => null);
@@ -57,6 +66,12 @@ namespace CongQuaExpress.Systems
                 _runner.DialogueEnded += OnDialogueEnded;
             }
         }
+
+        /// <summary>How far (x) from Hoa Mai a free seat may be; about her own car (PROPOSED).</summary>
+        public const float DefaultSeatRangeX = 18f;
+
+        /// <summary>The seat Hoa Mai took after Khang left; null while she stands.</summary>
+        public SeatId? HoaMaiSeat { get; private set; }
 
         /// <summary>True once he has left the train.</summary>
         public bool HasFled { get; private set; }
@@ -115,6 +130,7 @@ namespace CongQuaExpress.Systems
 
         private void Flee()
         {
+            SeatsHoaMai();
             if (!_mover.TryGetPosition(Khang, out Vector2 at))
             {
                 HasFled = true;
@@ -131,6 +147,44 @@ namespace CongQuaExpress.Systems
             Leave();
         }
 
+        /// <summary>Hoa Mai takes the nearest free seat within <see cref="DefaultSeatRangeX"/> and walks to it. False when there is none.</summary>
+        public bool SeatsHoaMai()
+        {
+            if (HoaMaiSeat.HasValue || _seats == null || !_mover.TryGetPosition(HoaMai, out Vector2 at))
+            {
+                return false;
+            }
+
+            SeatId? best = null;
+            float bestDistance = float.MaxValue;
+            foreach (SeatId seat in _seats.Seats)
+            {
+                if (_seats.GetState(seat) != SeatState.Free || !_seats.TryGetAnchorPosition(seat, out Vector2 anchor))
+                {
+                    continue;
+                }
+
+                float distance = Mathf.Abs(anchor.x - at.x);
+                if (distance <= _seatRangeX && distance < bestDistance)
+                {
+                    best = seat;
+                    bestDistance = distance;
+                }
+            }
+
+            if (!best.HasValue || _seats.TryOccupy(best.Value, SeatOccupant.ForNpc(HoaMai)) != SeatRequestResult.Accepted)
+            {
+                Debug.Log("[KhangScam] No free seat near Hoa Mai; she stays standing.");
+                return false;
+            }
+
+            HoaMaiSeat = best.Value;
+            _seats.TryGetAnchorPosition(best.Value, out Vector2 target);
+            _mover.MoveTo(HoaMai, target.x);
+            Debug.Log($"[KhangScam] Hoa Mai sits down on {best.Value}.");
+            return true;
+        }
+
         private void OnArrived(NpcId npc)
         {
             if (_leaving && npc == Khang)
@@ -144,7 +198,7 @@ namespace CongQuaExpress.Systems
             _leaving = false;
             _mover.Remove(Khang);
             HasFled = true;
-            Debug.Log("[KhangScam] Khang was exposed and left the train.");
+            Debug.Log("[KhangScam] The argument is over: Khang left the train.");
         }
     }
 }

@@ -39,6 +39,10 @@ namespace CongQuaExpress.Dialogue
 
         private readonly List<DialogueChoice> _visibleChoices = new List<DialogueChoice>();
         private readonly HashSet<DialogueId> _startedBefore = new HashSet<DialogueId>();
+
+        // User 2026-12-13: after Investigate the talk goes on from the choices where "Investigate" was picked, not from the start.
+        private DialogueId? _resumeDialogue;
+        private string _resumeNode;
         private DialogueDefinition _dialogue;
         private DialogueContext _context;
         private DialogueNode _node;
@@ -114,11 +118,12 @@ namespace CongQuaExpress.Dialogue
                 return DialogueStartResult.RejectedUnknownDialogue;
             }
 
+            DialogueNode resume = TakeResumeNode(definition);
             _session++;
             _dialogue = definition;
             _context = context;
             _modeHandle = _gameState.EnterMode(GameMode.Dialogue, this);
-            ShowNode(ChooseOpening(definition));
+            ShowNode(resume ?? ChooseOpening(definition));
             return DialogueStartResult.Started;
         }
 
@@ -143,6 +148,39 @@ namespace CongQuaExpress.Dialogue
             }
 
             return definition.StartNode;
+        }
+
+        /// <summary>
+        /// User 2026-12-13: the node whose choice opened Investigate (<c>OPEN_INVESTIGATE</c>), when the next start is that same dialogue
+        /// (the re-open after Investigate): the talk continues at those choices instead of the opening thought. Used once; any other
+        /// dialogue starting first forgets it.
+        /// </summary>
+        private DialogueNode TakeResumeNode(DialogueDefinition definition)
+        {
+            DialogueId? dialogue = _resumeDialogue;
+            string node = _resumeNode;
+            _resumeDialogue = null;
+            _resumeNode = null;
+            if (!dialogue.HasValue || dialogue.Value != definition.Id || !definition.TryGetNode(node, out DialogueNode resume))
+            {
+                return null;
+            }
+
+            _startedBefore.Add(definition.Id);
+            return resume;
+        }
+
+        private static bool OpensInvestigate(DialogueChoice choice)
+        {
+            foreach (DialogueEffect effect in choice.Effects)
+            {
+                if (effect.Kind == DialogueEffectKind.Command && effect.Command.Value == CommandIds.OpenInvestigate)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         public void Abort() => End(DialogueEndReason.Aborted);
@@ -253,6 +291,11 @@ namespace CongQuaExpress.Dialogue
             DialogueChoice choice = _visibleChoices[index];
             _visibleChoices.Clear(); // a second click on the same list must not run the effects twice
             int session = _session;
+            if (OpensInvestigate(choice))
+            {
+                _resumeDialogue = _dialogue.Id;
+                _resumeNode = _node.Id;
+            }
 
             try
             {

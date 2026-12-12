@@ -4,6 +4,10 @@
     {
       "condition": "D2_HUNG_CLOCK_FIXED",
       "node": "after"
+    },
+    {
+      "condition": "D2_HUNG_CLOCK_TRIED",
+      "node": "retry"
     }
   ],
   "nodes": [
@@ -44,8 +48,18 @@
           "text": "Đồng ý",
           "effects": [
             {
+              "type": "SetFlag",
+              "flag": "D2_HUNG_CLOCK_TRIED",
+              "value": "true"
+            },
+            {
               "type": "Command",
               "command": "START_CLOCK_MINIGAME"
+            },
+            {
+              "type": "Command",
+              "command": "SPEND_STATIONS",
+              "args": "1"
             }
           ],
           "next": "yes_nvc"
@@ -94,6 +108,38 @@
       "id": "after_bye",
       "speaker": "Anh Hưng",
       "text": "Có gì đâu, em giúp anh trước mà."
+    },
+    {
+      "id": "retry",
+      "speaker": "Anh Hưng",
+      "text": "Sao rồi em, muốn thử lại cái đồng hồ không?",
+      "choices": [
+        {
+          "text": "Để em thử lại",
+          "effects": [
+            {
+              "type": "Command",
+              "command": "START_CLOCK_MINIGAME"
+            },
+            {
+              "type": "Command",
+              "command": "SPEND_STATIONS",
+              "args": "1"
+            }
+          ],
+          "next": "retry_hung"
+        },
+        {
+          "text": "Thôi ạ",
+          "next": "bye_hung"
+        }
+      ],
+      "clickOutsideToLeave": true
+    },
+    {
+      "id": "retry_hung",
+      "speaker": "Anh Hưng",
+      "text": "Ừ, từ từ thôi nha. Kéo cây này thì cây kia chạy theo đó."
     }
   ]
 }

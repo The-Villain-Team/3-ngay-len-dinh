@@ -41,10 +41,11 @@ namespace CongQuaExpress.Tests.EditMode
                     MeritAwards.WorkerSeatGiven, MeritAwards.WorkerRefused, // DL-501
                     MeritAwards.DungConvinced, // DL-512
                     MeritAwards.ThievesAccused, MeritAwards.AnHelped, // DL-513
-                    MeritAwards.HanhSeatGiven, MeritAwards.HanhRefused, MeritAwards.NguyenSeatGiven, MeritAwards.ChuBayHelped, // DL-517
+                    MeritAwards.HanhSeatGiven, MeritAwards.HanhRefused, MeritAwards.NguyenSeatGiven, // DL-517
                     MeritAwards.LanSeatGiven, MeritAwards.LanRefused, MeritAwards.KhangExposed,
                     MeritAwards.HuyExposed, MeritAwards.HuyTattooPrejudice, MeritAwards.XuanSeatGiven, MeritAwards.XuanIgnored, // DL-528
                     MeritAwards.PhotoSharp, // user 2026-12-12
+                    MeritAwards.NguyenExposed, MeritAwards.KhangBackedOff, // DAY2_PLAN (user 2026-12-13)
                 }));
 
             // DL-213: the values are BASELINE FOR TESTING, not final balance. GDD §11.2: giving Quân the seat loses 2, warning the girl earns 3.
@@ -53,6 +54,7 @@ namespace CongQuaExpress.Tests.EditMode
                 Assert.That(definition.Status, Is.EqualTo(ConfigValueStatus.BaselineForTesting), definition.ToString());
                 if (definition.Award == MeritAwards.QuanSeatGiven || definition.Award == MeritAwards.WorkerRefused
                     || definition.Award == MeritAwards.HanhRefused || definition.Award == MeritAwards.LanRefused
+                    || definition.Award == MeritAwards.NguyenSeatGiven // DAY2_PLAN §3.3: helping the fake collector costs Merit
                     || definition.Award == MeritAwards.HuyTattooPrejudice || definition.Award == MeritAwards.XuanIgnored)
                 {
                     Assert.That(definition.Value, Is.LessThan(0), definition.ToString());

@@ -1,0 +1,43 @@
+{
+  "npcId": "NPC_NGUYEN",
+  "spots": [
+    {
+      "id": "NGUYEN_WATCH",
+      "region": {
+        "x": 0.12,
+        "y": 1.5,
+        "width": 0.16,
+        "height": 0.24
+      },
+      "clue": "true",
+      "info": "Đồng hồ hiệu, mặt vàng sáng loáng.",
+      "thought": "Đồng hồ hiệu đắt tiền. Nghèo mà đeo cái này à?",
+      "effects": [
+        {
+          "type": "SetFlag",
+          "flag": "D2_NGUYEN_WATCH_FOUND",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "NGUYEN_BOX_LABEL",
+      "region": {
+        "x": -0.37,
+        "y": 1.55,
+        "width": 0.48,
+        "height": 0.42
+      },
+      "clue": "true",
+      "info": "Nhãn hộp dán đè lên nhãn \"Quỹ xây trường...\", không có dấu đỏ.",
+      "thought": "Nhãn dán đè lên tên một quỹ khác, bên dưới ghi \"Quỹ xây trường...\".",
+      "effects": [
+        {
+          "type": "SetFlag",
+          "flag": "D2_NGUYEN_LABEL_FOUND",
+          "value": "true"
+        }
+      ]
+    }
+  ]
+}

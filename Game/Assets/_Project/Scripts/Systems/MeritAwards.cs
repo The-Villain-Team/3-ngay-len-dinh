@@ -62,11 +62,12 @@ namespace CongQuaExpress.Systems
         /// <summary>Cô Hạnh, refuse. Baseline −1.</summary>
         public static readonly MeritAwardId HanhRefused = new MeritAwardId("D2_MERIT_HANH_REFUSED");
 
-        /// <summary>Nguyên (fake charity collector), give the seat. Baseline +1; refusing him costs nothing.</summary>
+        /// <summary>
+        /// Nguyên (fake charity collector), give the seat: he uses it to collect money from the whole row. −1 (user 2026-12-13,
+        /// DAY2_PLAN §3.3; was +1); refusing him costs nothing.
+        /// </summary>
         public static readonly MeritAwardId NguyenSeatGiven = new MeritAwardId("D2_MERIT_NGUYEN_SEAT_GIVEN");
 
-        /// <summary>Chú Bảy, helping him carry his water jug off the train. Baseline +2.</summary>
-        public static readonly MeritAwardId ChuBayHelped = new MeritAwardId("D2_MERIT_CHU_BAY_HELPED");
 
         /// <summary>Cô Lan, give the seat. Baseline +2.</summary>
         public static readonly MeritAwardId LanSeatGiven = new MeritAwardId("D2_MERIT_LAN_SEAT_GIVEN");
@@ -76,5 +77,14 @@ namespace CongQuaExpress.Systems
 
         /// <summary>Exposing Khang, the fake station employee. Baseline +2.</summary>
         public static readonly MeritAwardId KhangExposed = new MeritAwardId("D2_MERIT_KHANG_EXPOSED");
+
+        /// <summary>Nguyên exposed: both contradictions said (watch + box label). +2 (user 2026-12-13, DAY2_PLAN §3.3).</summary>
+        public static readonly MeritAwardId NguyenExposed = new MeritAwardId("D2_MERIT_NGUYEN_EXPOSED");
+
+        /// <summary>
+        /// Khang backed off: the player won the first two argument rounds without the LC code, so he lets Hoa Mai go but stays on the
+        /// train. +1 (user 2026-12-13, DAY2_PLAN §3.5).
+        /// </summary>
+        public static readonly MeritAwardId KhangBackedOff = new MeritAwardId("D2_MERIT_KHANG_BACKED_OFF");
     }
 }

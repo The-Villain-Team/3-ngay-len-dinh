@@ -30,6 +30,25 @@ namespace CongQuaExpress.Systems
             "Bến xe Suối Tiên",
         };
 
+        /// <summary>
+        /// The station before Thảo Điền on the real Metro line 1 (Bến Thành … Tân Cảng, Thảo Điền … Bến xe Suối Tiên). Day 3 starts here
+        /// when Anh Hưng's clock was fixed on day 2: one station more for the day (user 2026-12-13, DAY2_PLAN §3.4).
+        /// </summary>
+        public const string BonusStartStation = "Tân Cảng";
+
+        /// <summary>The day's stations: <see cref="Day1Stations"/>, or with <see cref="BonusStartStation"/> in front (10 stations).</summary>
+        public static IReadOnlyList<string> StationsFor(bool bonusStation)
+        {
+            if (!bonusStation)
+            {
+                return Day1Stations;
+            }
+
+            var stations = new List<string>(Day1Stations.Count + 1) { BonusStartStation };
+            stations.AddRange(Day1Stations);
+            return stations;
+        }
+
         private readonly IReadOnlyList<string> _stations;
         private readonly HashSet<string> _spentKeys = new HashSet<string>(StringComparer.Ordinal);
         private bool _advancing;
@@ -63,6 +82,26 @@ namespace CongQuaExpress.Systems
 
         /// <summary>Stations charged by gameplay actions so far (not counting scripted moves such as the opening departure).</summary>
         public int StationsSpent { get; private set; }
+
+        /// <summary>
+        /// Station holds left (user 2026-12-13, DAY2_PLAN §3.4: Anh Hưng's reward on day 2). The next gameplay advance by one or more
+        /// stations — a charge through <see cref="Spend"/> or a holdable <see cref="AdvanceTo"/> (the seated clock) — moves one station
+        /// fewer: the train "waits for a signal" instead. Scripted moves (dev panel, stubs) are never held.
+        /// </summary>
+        public int HeldStations { get; private set; }
+
+        /// <summary>Raised when a hold was used, with the index of the station where the train waited.</summary>
+        public event Action<int> StationHeld;
+
+        /// <summary>Adds <paramref name="count"/> station holds (see <see cref="HeldStations"/>).</summary>
+        public void GrantHold(int count = 1)
+        {
+            if (count > 0)
+            {
+                HeldStations += count;
+                Debug.Log($"[TrainJourney] {count} station hold(s) granted ({HeldStations} left).");
+            }
+        }
 
         /// <summary>The last charge's reason (debug view).</summary>
         public string LastReason { get; private set; } = string.Empty;
@@ -103,8 +142,17 @@ namespace CongQuaExpress.Systems
                 _spentKeys.Add(onceKey);
             }
 
-            StationsSpent += stations;
             LastReason = reason ?? string.Empty;
+            if (TryUseHold(reason))
+            {
+                stations--;
+                if (stations == 0)
+                {
+                    return JourneySpendResult.Held;
+                }
+            }
+
+            StationsSpent += stations;
             Debug.Log($"[TrainJourney] {stations} station(s) spent: {reason}.");
             Advance(stations);
             return JourneySpendResult.Advanced;
@@ -114,8 +162,10 @@ namespace CongQuaExpress.Systems
         /// Scripted move to <paramref name="stationIndex"/> that is not a player action (the opening departure from Bến Thành; until P1-40
         /// the temporary stub reports it, DL-474). Never moves backwards; not counted in <see cref="StationsSpent"/>.
         /// </summary>
+        /// <param name="holdable">True for a gameplay move (the seated clock): a station hold (<see cref="HeldStations"/>) keeps the
+        /// train one station back.</param>
         /// <returns>True when the train moved.</returns>
-        public bool AdvanceTo(int stationIndex, string reason)
+        public bool AdvanceTo(int stationIndex, string reason, bool holdable = false)
         {
             int target = Mathf.Min(stationIndex, FinalStationIndex);
             int pending = CurrentStationIndex + (_advancing ? _queued : 0);
@@ -123,6 +173,15 @@ namespace CongQuaExpress.Systems
             {
                 Debug.Log($"[TrainJourney] Move to station {stationIndex} ({reason}) ignored: the train is already at or past it.");
                 return false;
+            }
+
+            if (holdable && TryUseHold(reason))
+            {
+                target--;
+                if (target <= pending)
+                {
+                    return false;
+                }
             }
 
             Debug.Log($"[TrainJourney] Scripted move to station {target} ({reason}).");
@@ -182,6 +241,30 @@ namespace CongQuaExpress.Systems
             }
 
             return int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out stations) && stations >= 1;
+        }
+
+        private bool TryUseHold(string reason)
+        {
+            if (HeldStations <= 0 || IsAtFinalStation)
+            {
+                return false;
+            }
+
+            HeldStations--;
+            Debug.Log($"[TrainJourney] Station hold used ({reason}): the train waits at {CurrentStationName} ({HeldStations} left).");
+            foreach (Delegate subscriber in StationHeld?.GetInvocationList() ?? Array.Empty<Delegate>())
+            {
+                try
+                {
+                    ((Action<int>)subscriber).Invoke(CurrentStationIndex);
+                }
+                catch (Exception exception)
+                {
+                    Debug.LogException(exception);
+                }
+            }
+
+            return true;
         }
 
         private void Advance(int stations)

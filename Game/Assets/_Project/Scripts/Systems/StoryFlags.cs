@@ -115,14 +115,13 @@ namespace CongQuaExpress.Systems
         public static readonly StoryFlagId PhotoSharp2 = new StoryFlagId("D1_PHOTO_SHARP_2");
         public static readonly StoryFlagId PhotoSharp3 = new StoryFlagId("D1_PHOTO_SHARP_3");
 
-        // Day 2 (DL-517, PROPOSED IDs; user 2026-11-28). Seat requests: Cô Hạnh, Nguyên, Cô Lan (given / refused), Chú Bảy (helped with
-        // his water jug); Khang exposed (needs D1_CHUONG_LC_KNOWLEDGE); talked to Chú Trần (one of the two day 4 conditions); Anh Hưng's
+        // Day 2 (DL-517, PROPOSED IDs; user 2026-11-28). Seat requests: Cô Hạnh, Nguyên, Cô Lan (given / refused) (Chú Bảy removed, DL-600);
+        // Khang exposed (needs D1_CHUONG_LC_KNOWLEDGE); talked to Chú Trần (one of the two day 4 conditions); Anh Hưng's
         // clock mini game won (watch, Achievement and +30 s once the Timer exists).
         public static readonly StoryFlagId HanhSeatGiven = new StoryFlagId("D2_HANH_SEAT_GIVEN");
         public static readonly StoryFlagId HanhRefused = new StoryFlagId("D2_HANH_REFUSED");
         public static readonly StoryFlagId NguyenSeatGiven = new StoryFlagId("D2_NGUYEN_SEAT_GIVEN");
         public static readonly StoryFlagId NguyenRefused = new StoryFlagId("D2_NGUYEN_REFUSED");
-        public static readonly StoryFlagId ChuBayHelped = new StoryFlagId("D2_CHU_BAY_HELPED");
         public static readonly StoryFlagId LanSeatGiven = new StoryFlagId("D2_LAN_SEAT_GIVEN");
         public static readonly StoryFlagId LanRefused = new StoryFlagId("D2_LAN_REFUSED");
         public static readonly StoryFlagId KhangExposed = new StoryFlagId("D2_KHANG_EXPOSED");
@@ -133,6 +132,22 @@ namespace CongQuaExpress.Systems
         // exposing choice); Cô Hạnh's bag (opens "Túi đồ?" in her seat request).
         public static readonly StoryFlagId KhangBadgeFound = new StoryFlagId("D2_KHANG_BADGE_FOUND");
         public static readonly StoryFlagId HanhBagFound = new StoryFlagId("D2_HANH_BAG_FOUND");
+
+        // Day 2 plan (DAY2_PLAN.md §3.3 / §3.5, user 2026-12-13; IDs PROPOSED). Nguyên: the two Investigate clues (watch, box label), which
+        // of them the player has said to him, and the exposure once both were said. Khang: the milk tea talk was heard (opens the argument),
+        // the argument was lost (locked for the day), he backed off without the LC code (+1), the player paid the "fine" for Hoa Mai.
+        public static readonly StoryFlagId NguyenWatchFound = new StoryFlagId("D2_NGUYEN_WATCH_FOUND");
+        public static readonly StoryFlagId NguyenLabelFound = new StoryFlagId("D2_NGUYEN_LABEL_FOUND");
+        public static readonly StoryFlagId NguyenWatchSaid = new StoryFlagId("D2_NGUYEN_WATCH_SAID");
+        public static readonly StoryFlagId NguyenLabelSaid = new StoryFlagId("D2_NGUYEN_LABEL_SAID");
+        public static readonly StoryFlagId NguyenExposed = new StoryFlagId("D2_NGUYEN_EXPOSED");
+        public static readonly StoryFlagId KhangFoodHeard = new StoryFlagId("D2_KHANG_FOOD_HEARD");
+        public static readonly StoryFlagId KhangArgueLost = new StoryFlagId("D2_KHANG_ARGUE_LOST");
+        public static readonly StoryFlagId KhangBackedOff = new StoryFlagId("D2_KHANG_BACKED_OFF");
+        public static readonly StoryFlagId KhangPaidByPlayer = new StoryFlagId("D2_KHANG_PAID_BY_PLAYER");
+
+        // DL-599 (user 2026-12-13): the clock game was started at least once (his talk then offers a retry, 1 station like the first try).
+        public static readonly StoryFlagId HungClockTried = new StoryFlagId("D2_HUNG_CLOCK_TRIED");
 
         // Day 3 (user 2026-11-28): the player picked up Ánh Dương's notebook at the second-to-last station. The Day 3 event that sets it
         // is not built yet; it is the second day 4 condition (DayRules).
@@ -219,7 +234,6 @@ namespace CongQuaExpress.Systems
             StoryFlagDefinition.Stored(HanhRefused, StoryFlagCategory.EventOutcome),
             StoryFlagDefinition.Stored(NguyenSeatGiven, StoryFlagCategory.EventOutcome),
             StoryFlagDefinition.Stored(NguyenRefused, StoryFlagCategory.EventOutcome),
-            StoryFlagDefinition.Stored(ChuBayHelped, StoryFlagCategory.EventOutcome),
             StoryFlagDefinition.Stored(LanSeatGiven, StoryFlagCategory.EventOutcome),
             StoryFlagDefinition.Stored(LanRefused, StoryFlagCategory.EventOutcome),
             StoryFlagDefinition.Stored(KhangExposed, StoryFlagCategory.EventOutcome),
@@ -227,6 +241,16 @@ namespace CongQuaExpress.Systems
             StoryFlagDefinition.Stored(HungClockFixed, StoryFlagCategory.EventOutcome),
             StoryFlagDefinition.Stored(KhangBadgeFound, StoryFlagCategory.Discovery),
             StoryFlagDefinition.Stored(HanhBagFound, StoryFlagCategory.Discovery),
+            StoryFlagDefinition.Stored(NguyenWatchFound, StoryFlagCategory.Discovery),
+            StoryFlagDefinition.Stored(NguyenLabelFound, StoryFlagCategory.Discovery),
+            StoryFlagDefinition.Stored(NguyenWatchSaid, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(NguyenLabelSaid, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(NguyenExposed, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(KhangFoodHeard, StoryFlagCategory.Discovery),
+            StoryFlagDefinition.Stored(KhangArgueLost, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(KhangBackedOff, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(KhangPaidByPlayer, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(HungClockTried, StoryFlagCategory.EventOutcome),
             StoryFlagDefinition.Stored(AnhDuongNotebookPicked, StoryFlagCategory.EventOutcome),
             StoryFlagDefinition.Stored(GamerKidWon, StoryFlagCategory.EventOutcome),
             StoryFlagDefinition.Stored(GamerKidLost, StoryFlagCategory.EventOutcome),

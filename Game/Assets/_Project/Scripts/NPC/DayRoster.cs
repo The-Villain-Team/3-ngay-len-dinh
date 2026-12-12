@@ -32,8 +32,8 @@ namespace CongQuaExpress.NPC
 
         private static readonly string[] Day4Visible = { NpcIds.AnhDuong };
 
-        /// <summary>Day 2 seat requesters, in the order they come (user 2026-11-28): Cô Hạnh first, then Nguyên, Chú Bảy, Cô Lan.</summary>
-        public static readonly string[] Day2Requesters = { NpcIds.CoHanh, NpcIds.Nguyen, NpcIds.ChuBay, NpcIds.CoLan };
+        /// <summary>Day 2 seat requesters, in the order they come: Cô Hạnh, Nguyên, Cô Lan (Chú Bảy removed, DL-600).</summary>
+        public static readonly string[] Day2Requesters = { NpcIds.CoHanh, NpcIds.Nguyen, NpcIds.CoLan };
 
         private static readonly string[] EventOnly = { NpcIds.Bao, NpcIds.Quan, NpcIds.Worker, NpcIds.D3Chuong };
 

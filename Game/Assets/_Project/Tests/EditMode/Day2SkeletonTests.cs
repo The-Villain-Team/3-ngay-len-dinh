@@ -55,14 +55,14 @@ namespace CongQuaExpress.Tests.EditMode
         [Test]
         public void Day2NpcIds_AreSevenDistinctStrings()
         {
-            Assert.That(NpcIds.Day2.Length, Is.EqualTo(7));
-            Assert.That(NpcIds.Day2.Distinct().Count(), Is.EqualTo(7));
+            Assert.That(NpcIds.Day2.Length, Is.EqualTo(6)); // Chú Bảy removed (DL-600)
+            Assert.That(NpcIds.Day2.Distinct().Count(), Is.EqualTo(6));
         }
 
         [Test]
         public void EveryDay2Npc_HasAClickDialogueThatLoads()
         {
-            string[] files = { "D2_NGUYEN", "D2_KHANG", "D2_CHU_BAY", "D2_CO_HANH", "D2_CO_LAN", "D2_CHU_TRAN", "D2_ANH_HUNG" };
+            string[] files = { "D2_NGUYEN", "D2_KHANG", "D2_CO_HANH", "D2_CO_LAN", "D2_CHU_TRAN", "D2_ANH_HUNG" };
             TuningConfig tuning = AssetDatabase.LoadAssetAtPath<TuningConfig>("Assets/_Project/Data/TuningConfig.asset");
             TextAsset[] assets = files.Select(f => AssetDatabase.LoadAssetAtPath<TextAsset>($"Assets/_Project/Data/Dialogue/{f}.json")).ToArray();
             Assert.That(assets, Has.None.Null);

@@ -64,9 +64,9 @@ namespace CongQuaExpress.Systems
             }
 
             Debug.Log($"[SeatedStationClock] {seconds:0.#} s seated: the train goes on to the next station.");
-            if (!_journey.AdvanceTo(_journey.CurrentStationIndex + 1, Reason))
+            if (!_journey.AdvanceTo(_journey.CurrentStationIndex + 1, Reason, holdable: true))
             {
-                Elapsed = 0f; // the train is already moving on (another charge queued); start again
+                Elapsed = 0f; // the train is already moving on (another charge queued), or it waited (a station hold); start again
             }
         }
 

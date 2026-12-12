@@ -50,7 +50,10 @@ namespace CongQuaExpress.Systems
         public const string HanhLeave = "HANH_LEAVE";
         public const string NguyenGiveSeat = "NGUYEN_GIVE_SEAT";
         public const string NguyenLeave = "NGUYEN_LEAVE";
-        public const string ChuBayLeave = "CHU_BAY_LEAVE";
+
+        /// <summary>Nguyên is exposed (both contradictions said) and gets off; no station cost (user 2026-12-13, DAY2_PLAN §3.3).</summary>
+        public const string NguyenExposedLeave = "NGUYEN_EXPOSED_LEAVE";
+
         public const string LanGiveSeat = "LAN_GIVE_SEAT";
         public const string LanLeave = "LAN_LEAVE";
 
