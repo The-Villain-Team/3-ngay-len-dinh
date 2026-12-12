@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D0_INDIA_DUO",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Hai ông nói chuyện rôm rả ghê, ông kia lắc đầu mà hình như là đang đồng ý)"
+    }
+  ]
+}
