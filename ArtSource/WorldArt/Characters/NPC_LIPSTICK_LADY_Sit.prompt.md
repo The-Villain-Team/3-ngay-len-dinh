@@ -1,4 +1,4 @@
-# NPC_LIPSTICK_LADY_Sit — T2-07 chị văn phòng dặm son (DL-583)
+# NPC_LIPSTICK_LADY_Sit — T2-07 chị văn phòng dặm son (DL-588)
 
 - **Nguồn:** ChatGPT, từ bảng `NPC_LIPSTICK_LADY_Sheet.png` (user duyệt 2026-12-12). Prompt gốc + ảnh: `fe-experiment/work/char_lipstick_lady_sit/` (NOTES.md).
   `Look` = GPT_01 (tay TRÁI cầm hộp phấn mở cạnh mặt, tay PHẢI cầm son ngang ngực), `Apply` = GPT_02 (đầu son chạm vùng dưới mặt, không vẽ môi),

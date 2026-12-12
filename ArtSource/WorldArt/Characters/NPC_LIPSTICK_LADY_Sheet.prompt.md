@@ -2,7 +2,7 @@
 
 - **Trạng thái:** user duyệt vòng 06 ngày 2026-12-12. Dùng làm ảnh tham chiếu cho dáng ngồi. Chưa có sprite dáng.
 - **Ảnh gốc:** `NPC_LIPSTICK_LADY_Sheet.png` (= `fe-experiment\work\char_lipstick_lady\GPT_06.png`, chưa hậu kỳ). Nháp + lịch sử 6 vòng: `fe-experiment\work\char_lipstick_lady\INPUT.md`.
-- **Nguồn:** NPC mới do user đặt (2026-12-12), ghế **T2-07**, chỉ ngày 1 (DL-580, DL-583). Bấm vào: NVC nghĩ "(Nét đẹp trưởng thành)" (user).
+- **Nguồn:** NPC mới do user đặt (2026-12-12), ghế **T2-07**, chỉ ngày 1 (DL-585, DL-588). Bấm vào: NVC nghĩ "(Nét đẹp trưởng thành)" (user).
 - **Thiết kế duyệt:** nữ ~28, vibe gợi cảm bạo dạn (user đổi ở vòng 4): tóc đỏ dài xoã gợn sóng ngôi lệch; kính mắt mèo gọng đen tròng oval; áo chữ V đen trong blazer xám mở;
   chân váy bút chì xám than tới gối; tất đen liền (không lưới); giày cao gót đen mũi nhọn; túi hộp đen vai PHẢI; dáng đồng hồ cát. Mặt chỉ hai chấm mắt (không vẽ môi).
 - **Lịch sử:** v1 bob nâu + blazer xám + sơ mi hồng → v1b đuôi gà đen (GPT_01) → v2 mái + ngôi (bỏ) → v3 ngực đầy hơn → v4 đổi vibe (tóc đỏ, áo V, tất lưới) → v5 tất đen liền + kính mắt mèo → v6 kính oval.

@@ -61,7 +61,7 @@ namespace CongQuaExpress.Tests.EditMode
             Set(serialized, "_baoStopOffsetX", 2.85f);
             Set(serialized, "_standUpTimeoutSeconds", 5f);
             Set(serialized, "_arrivalTimeoutSeconds", 10f);
-            Set(serialized, "_baoRefuseStationCost", 1f);
+            Set(serialized, "_baoRefuseStationCost", 0f); // DL-581: a refusal no longer moves the train at once
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
             _gameState = new GameState(new InputLock());
@@ -70,7 +70,7 @@ namespace CongQuaExpress.Tests.EditMode
             _director = new EventDirector(new ConditionEvaluator(_story));
             _journey = new TrainJourney();
             _journey.StationArrived += _director.NotifyStationArrived;
-            _director.RegisterDeferredCommand(new CommandId(CommandIds.SpendStations), argument => _journey.SpendCommand(argument), false);
+            _journey.RegisterSpendCommand(_director.Commands);
 
             DialogueLibrary library = BuildLibrary(out IReadOnlyList<DialogueIssue> issues);
             Assert.That(issues.Where(i => i.IsError), Is.Empty, string.Join("\n", issues));
@@ -227,7 +227,7 @@ namespace CongQuaExpress.Tests.EditMode
         [Test]
         public void Refusals_ChainTheRequests_AtLaterStations_ChuBayHelp_ThenCoLan()
         {
-            // Cô Hạnh: refused (−1, one station).
+            // Cô Hạnh: refused (−1; DL-581: no station jump at once).
             ArriveAtFirstStation();
             ReachChoices();
             Choose("Không");
@@ -244,7 +244,7 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(_story.Get(StoryFlags.HanhRefused), Is.True);
             Assert.That(_merit.DailyMerit, Is.EqualTo(-1));
             int afterHanh = _journey.CurrentStationIndex;
-            Assert.That(afterHanh, Is.EqualTo(2), "the refusal costs one station");
+            Assert.That(afterHanh, Is.EqualTo(1), "DL-581: the refusal no longer moves the train at once");
             Tick();
             Assert.That(_flows[1].State, Is.EqualTo(EventRunState.NotRun), "never at the station where the previous request ended");
 
@@ -558,6 +558,7 @@ namespace CongQuaExpress.Tests.EditMode
 
         private void NextStation()
         {
+            Tick(); // DL-581: a station reached from here on counts for the next requester
             _journey.AdvanceTo(_journey.CurrentStationIndex + 1, "test: next station");
             Tick();
             Tick();
@@ -580,12 +581,12 @@ namespace CongQuaExpress.Tests.EditMode
             Tick();
         }
 
-        private void Tick()
+        private void Tick(float deltaTime = 0.016f)
         {
             _director.Tick();
             foreach (Day2SeatRequestFlow flow in _flows)
             {
-                flow.Tick(0.016f);
+                flow.Tick(deltaTime);
             }
         }
 

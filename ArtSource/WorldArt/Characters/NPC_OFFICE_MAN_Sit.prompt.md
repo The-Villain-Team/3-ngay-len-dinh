@@ -1,4 +1,4 @@
-# NPC_OFFICE_MAN_Sit — T2-06 chú văn phòng khó chịu vì Tân (DL-582)
+# NPC_OFFICE_MAN_Sit — T2-06 chú văn phòng khó chịu vì Tân (DL-587)
 
 - **Nguồn:** ChatGPT. Bảng 3 góc `NPC_OFFICE_MAN_Sheet.png` (user duyệt). Khung ngồi: `NPC_OFFICE_MAN_Sit_Rest.png` (khoanh tay, nhắm mắt nghỉ),
   `_Glare.png` (đầu quay về phía Tân, mắt liếc "\ /", vai rút, hai tay vẫn khoanh). Glare vẽ lần 3: v1 chưa đủ khó chịu, v2 có tay bịt tai (user bỏ tay, giữ mắt liếc).

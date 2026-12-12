@@ -2,7 +2,7 @@
 
 - **Trạng thái:** user duyệt vòng 01 ngày 2026-12-12. Dùng làm ảnh tham chiếu cho dáng ngồi. Chưa có sprite dáng.
 - **Ảnh gốc:** `NPC_TOURIST_Sheet.png` (= `fe-experiment\work\char_tourist\GPT_01.png`, chưa hậu kỳ). Nháp: `fe-experiment\work\char_tourist\` (INPUT.md, PROMPT_01_COPY.txt).
-- **Nguồn:** NPC mới do user đặt (2026-12-12), ghế **T2-08**, chỉ ngày 1 (DL-580). Bấm vào: NVC nghĩ "(Ông khách này đang dò xem còn mấy ga nữa thì xuống)" (Claude đề xuất, user duyệt). ID chưa có trong `NpcIds.cs` (là `DialogueProp`, không cần).
+- **Nguồn:** NPC mới do user đặt (2026-12-12), ghế **T2-08**, chỉ ngày 1 (DL-585). Bấm vào: NVC nghĩ "(Ông khách này đang dò xem còn mấy ga nữa thì xuống)" (Claude đề xuất, user duyệt). ID chưa có trong `NpcIds.cs` (là `DialogueProp`, không cần).
 - **Thiết kế duyệt:** Tây ~58, cao to xương, bụng nhẹ; da `#F0C2AA`; tóc bạc vàng `#CFC4A8` chỉ lộ ở thái dương + gáy; mũ bucket kaki `#CBB98F`; sơ mi ngắn tay xanh ngọc `#7FB7B4` bỏ ngoài; short kaki túi hộp `#A8946C`; tất trắng cổ cao + dép quai hậu nâu `#6A4E3A` (user giữ); ba lô xanh rêu `#5E6B4E` hai quai; bản đồ metro gấp kem `#F3EBD8` có đường tuyến màu, không chữ, cầm tay TRÁI.
 - **Ghi chú chấm:** Đạt. Bản đồ đúng tay trái ở cả 3 góc; dép + tất rõ; không râu, không chữ.
 - **Bước dáng (đề xuất, INPUT §E):** ngồi chính diện, ba lô trên đùi, hai tay mở bản đồ; khung `Read`, `Turn`, `LookUp`.

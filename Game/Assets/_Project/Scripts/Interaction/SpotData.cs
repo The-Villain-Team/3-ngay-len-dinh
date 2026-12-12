@@ -16,5 +16,8 @@ namespace CongQuaExpress.Interaction
         /// <summary>Optional picture key shown with the thought (DL-526, e.g. <c>HANH_BAG</c>); see <c>UI/DialogueImageView</c>.</summary>
         public string image;
         public DialogueEffectData[] effects;
+
+        /// <summary>Optional alternative texts chosen by a Story Flag condition at completion (see <see cref="SpotVariantData"/>).</summary>
+        public SpotVariantData[] variants;
     }
 }

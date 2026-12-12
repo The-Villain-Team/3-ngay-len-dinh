@@ -1,8 +1,8 @@
 # NPC_GAME_DUO: hai học sinh chơi game, T2-01 + T2-02, 1 sprite chung, 4 khung (PROPOSED)
 
-- **Trạng thái:** làm 2026-12-12; Claude đánh giá đạt; **chưa được user xem trong game**. Ngày 1 only (DL-580).
+- **Trạng thái:** làm 2026-12-12; Claude đánh giá đạt; **chưa được user xem trong game**. Ngày 1 only (DL-585).
 - **Thiết kế:** phiếu `fe-experiment\work\char_game_duo\INPUT.md`. Bảng `NPC_GAME_DUO_A_Sheet.png` (A, nóng tính, trái) + `NPC_GAME_DUO_B_Sheet.png` (B, bình thản, phải).
-  User 2026-12-12 (DL-581): đeo **khăn quàng đỏ**, học sinh **cấp 2 (~14)**; khăn chỉ có ở dáng ngồi (bảng không vẽ lại).
+  User 2026-12-12 (DL-586): đeo **khăn quàng đỏ**, học sinh **cấp 2 (~14)**; khăn chỉ có ở dáng ngồi (bảng không vẽ lại).
 - **Khung (ảnh gốc ChatGPT, nền trong suốt):** `NPC_GAME_DUO_Sit_Play1` (= `char_game_duo_sit\GPT_01.png`), `Play2` (= `GPT_B`, A nghiêng máy),
   `PunchL` (= `GPT_C`, A đấm vai B, B né), `PunchR` (= `GPT_D`, B đấm lại, A né; vòng 1 `GPT_D_v1_thickline.png` bỏ vì viền đen dày, vẽ lại có câu "pixel-identical").
   Prompt: `char_game_duo_sit\PROMPT_01.md` (khung A), `PROMPT_02.md` + `PROMPT_0{2,3,4}_*.txt` (khung sau, sửa từ khung A).

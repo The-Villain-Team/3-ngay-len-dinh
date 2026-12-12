@@ -26,6 +26,8 @@ it references `Unity.RenderPipelines.Universal.2D.Runtime` for `Light2D`, DL-549
 - Test scene: `Scenes/Test/BaoEvent_Test.unity` (the whole Day 1 slice).
 
 ## Story flow recipe
+Quân / Nhi (DL-582): if the seat beside Nhi is free at Quân's check, `QuanEventFlow` seats him there (`QuanEventStep.TakingSeat`, flag `D1_QUAN_SAT_BESIDE_GIRL`, `IsSeatedBesideGirl`; the host maps his click to `D1_QUAN_SEATED` in code and makes him clickable only then). `GirlSeatChangeFlow` with a seated Quân plays `D1_GIRL_CALL_QUAN` first (step `CallingQuan`); the confrontation is two dialogues with the station charge + carriage fill between them.
+
 Pattern used by `BaoEventFlow`, `QuanEventFlow`, `GirlSeatChangeFlow`, `WorkerEventFlow`:
 1. `public static readonly NpcId X`, `DialogueId`s; a `XxxStep` enum (append new values at the end).
 2. Constructor: `director.Register(new EventDefinition(EventIds.Xxx, Begin, canStart: CanStart))`; optionally
@@ -68,7 +70,8 @@ player is within an `EventConfig` x range; the host keeps the NPC non-interactiv
   (`DialogueBoxView.ClickOverlay` → `IDialogueLeaveSource.LeaveRequested` → `DialogueRunner.RequestLeave()`; tests call `RequestLeave()`).
   `DialogueBoxView` draws the choice text `Investigate` as a magnifier icon above the box's right edge (DL-505); the data is unchanged.
 - Talk time (DL-505): `Systems/TalkTimeRule` (built by the host) listens to `DialogueRunner.ChoicePicked` and charges 1 station when a
-  clicked conversation ends after ≥ 2 topics (topic = choice whose path reaches another choice list). Excluded: seat-request dialogues.
+  clicked conversation reaches its 2nd topic, at that choice (DL-580; topic = choice whose path reaches another choice list). Excluded: seat-request dialogues.
+  `SPEND_STATIONS` is an immediate command (`TrainJourney.RegisterSpendCommand(director.Commands)`, DL-580): the train moves inside the choice.
   A choice that charges time itself (`ChoiceTimeCost.IsTimeCommand`: `SPEND_STATIONS`, `GIRL_CONFRONT_QUAN`) stops this rule for that talk.
 - "-1 ga" mark (DL-567): host sets `DialogueRunner.ChoiceStationCost` = `Systems/ChoiceTimeCost.Of` (0 once a once key is charged);
   the runner passes the costs to a view implementing `IDialogueChoiceCostView`; `DialogueBoxView` draws icon (`_stationCostIcon` =
@@ -83,7 +86,7 @@ clickability at runtime (Quân during the girl's listen step).
 ## Investigate
 `Interaction/InvestigateSession`: `Start(npc)`, `BeginHold(spotId)`, `CancelHold()`, `Exit()`, `Tick(dt)`, `IsActive`;
 events `Started`, `SpotCompleted`, `Exited(npc)`. Spots: `Data/Investigate/<NPC>.json` (`npcId`, `spots[]`: `id`, `region`,
-`clue`, `info`, `thought`, `effects`). Daily budget shared by all NPCs: `InvestigateBudget` (5/day, DL-503; value in `InvestigateConfig.asset`). UI: `UI/FocusView`, `UI/InvestigateStage`.
+`clue`, `info`, `thought`, `effects`, optional `variants[]`: `condition`, `info`, `thought` — the first variant whose Story Flag condition holds at completion, checked before the spot's own effects, replaces the texts; user 2026-12-12, PROPOSED; used by Nhi's hair clip / Quân's photos so the order of investigation changes the thought). Daily budget shared by all NPCs: `InvestigateBudget` (5/day, DL-503; value in `InvestigateConfig.asset`). UI: `UI/FocusView`, `UI/InvestigateStage`.
 Leaving: ESC, or a left click outside (user 2026-12-11; `FocusView.HandlePointer`: press + release outside the window, video = off every spot; exits on the release so the click never reaches the world).
 Unlock (DL-557): `Systems/InvestigateUnlock` (host `InvestigateUnlock`) hides every `OPEN_INVESTIGATE` choice through `DialogueRunner.ChoiceFilter` until the
 system window after `D1_BAO_INTRO` has played (`BaoEventFlow.AfterIntro`, step `SkillUnlock`); day 2+, no Báo, or Báo Done = unlocked. Text: `InvestigateUnlock.Script` (first step `QuickChime` = no start delay).
@@ -141,6 +144,12 @@ NPC walk (2026-12-10, user-approved code): `NPC/NpcWalkAnimator` (`_body`, `_wal
 while the NPC's transform moves sideways (jumps > `_teleportDistance` = Place, ignored), mirrors `Body` by negative X scale (art faces
 left), restores the Awake (Stand) sprite on stop, never walks while `NpcSeatPose.IsSitting` (runs at order −10, before it). Báo only
 (`BaoEvent_Test`): temporary 4 key poses `NPC_BAO_Walk_01..04` at 5 fps (PPU 313.52, pivot y 7/962), 12-frame set PROPOSED later.
+Strap pose (2026-12-11, user request): `NPC/NpcStrapPose` (order +10, after walk and seat) shows `_holdSprite` while the NPC stands
+still and an active `_strapSprite` strap (the grab-rail `TRN_HandStrap_Short`; the ceiling `Straps_Near` are inactive in carriage v2)
+hangs within `_reach` (0.08) of its fist (`_gripPoint`, Body-local, mirrors with Body). Straps never move or stretch (user): the
+fist height 2.932 ≈ the short strap's handle bar (~2.95), and the host snaps Báo's stop so the FIST is under the nearest strap
+(`SnapStopX = NearestHandStrapX(x + GripOffsetX) − GripOffsetX`, near row only; he stands ~0.44 u right of the strap). Báo only:
+`NPC_BAO_StandStrap` (PPU 377.59). Source + prompt: `fe-experiment/work/bao_strap/`.
 Depth lane (DL-554, DL-578): `NPC/CharacterDepthLane` on the Player and every `NpcActor` sets all child renderers' sorting order by
 state (seated 20 / standing 40 / front 60, +5 Player; passengers keep 0); a character that walks into a standing one goes to "front"
 (drawn over it) until they no longer overlap. Since DL-578 it moves nothing (no step-down / side-step); scenes may still hold the old
@@ -158,7 +167,9 @@ rules `OrderFor` / `WantsFront` in `CharacterDepthLaneTests`.
   Costs live in `Data/EventConfig.asset` (`EventConfig.Stations(config, c => c.X, default)`). Worker (DL-503): triggered at
   construction, starts at a later station than Quân's end **or** after `EventConfig.WorkerSeatedDelaySeconds` of free seated
   gameplay (DL-526: without a Timer no station may ever pass), only while the player is seated and not at the final station; no cameo.
-  After the girl's event (exposing Quân) he also waits `EventConfig.WorkerAfterExposePauseSeconds` (20 s PROPOSED) of free seated gameplay (DL-568; `WorkerEventFlow.SecondsSinceExpose`).
+  Pause between seat requests (DL-580): `Systems/SeatRequestGap` (owned by Quân / worker / each `Day2SeatRequestFlow`, ticked in their `Tick`,
+  checked in `CanStart`) = `EventConfig.SeatRequestGapSeconds` (20 s PROPOSED) of free play, seated or standing, after the previous seat event
+  ends (worker: also after the girl's event). Debug: `QuanEventFlow.SecondsSinceBao`, `WorkerEventFlow.SecondsSinceExpose`, `Day2SeatRequestFlow.SecondsSincePrevious` / `PauseOver`.
 
 ## Camera, thought, modes
 `CameraRig.Overrides` (`ICameraOverride.Push`, dispose to pop); `ThoughtView.ShowThought(text)` (`IThoughtView`, `Closed`);
@@ -178,7 +189,7 @@ Don't set TMP outline/underlay from code: it edits the shared font material asse
 |---|---|---|
 | NPC | `NpcIds` const | GameObject + `NpcActor` in the scene, listed in `NpcMoverHost` |
 | Day-only NPC | list it in `NPC/DayRoster` (visible at the day start, or event-only) | GameObject + `NpcActor`, **also in `NpcMoverHost._npcs`** (presence goes through the mover). Real day change = `Story.TransitionToDay(n)` (black screen, scene reload, flags + Merit carried by `Core/DayCarryOver`); `SetDay` / `BeginNewDay` = in place (tests). Day order / secret day 4: `Systems/DayRules`. Flows gate on the day with `StartAllowed` (DL-510, DL-517) |
-| Day-only scene passenger (`DialogueProp`, not an NPC) | – | `NPC/DayProp` on its root: `_days` + `_seatPassengers` (the `Seat_XX/Passenger` renderers it covers; shown again on other days). Applied in `StorySystemsHost.ApplyDayRoster` (DL-580) |
+| Day-only scene passenger (`DialogueProp`, not an NPC) | – | `NPC/DayProp` on its root: `_days` + `_seatPassengers` (the `Seat_XX/Passenger` renderers it covers; shown again on other days). Applied in `StorySystemsHost.ApplyDayRoster` (DL-585) |
 | Click dialogue | – | JSON in `Data/Dialogue`, add to host `_dialogueFiles` and `_npcDialogues` (Editor) |
 | Investigate spots | – | JSON in `Data/Investigate`, add to host `_spotFiles` (Editor) |
 | Flag / Merit / command / event | `StoryFlags`, `MeritAwards` (+ `MeritConfig.asset`), `CommandIds`, `EventIds` | update `StoryStateTests` / `MeritConfigTests` counts |
@@ -218,6 +229,31 @@ Don't set TMP outline/underlay from code: it edits the shared font material asse
     Spots without a glow cell keep the rectangle outline (hover only) and the rectangle fill.
     Re-baking (new video or new NPC): `fe-experiment/work/investigate_video/spot_highlight/tools/` (bake_masks → stable_glow track / build2 →
     build_video → ffmpeg → gen_apply via `unity command script eval`); scripts hold Báo's constants and scratch paths.
+  - Detail card (DL-583, panel mode only):
+    - `InvestigateVideoView.ShowDetail` builds `DetailCard` once under the `Detail` group, so the group's fade and `StopDetail` still
+      drive it. The detail video renders into the card's `Picture` (middle square of the clip); the full-screen `_detail` image and
+      the group's `Dim` child are turned off. Without `_frame`, or outside panel mode, the old full-screen detail is used.
+    - The frame = `_frame` (`UI_FocusView_ComicFrame.png`, 992 x 1088, nPOT None) cut into 8 RawImages by `uvRect`, never stretched.
+      The pixel constants `FrameInset` 58 / `FrameBorderOut` 40 / `FrameCorner` 120 / band rows 38–61 belong to THAT texture:
+      redraw the frame and you must re-measure them.
+    - The texture has a stray cream pixel on its top-left vertex. `FrameCornerFix` inks it, because the upper cone line ends right
+      there.
+    - Cone lines = RawImages of the frame's top border band (`uvRect`), rotated. Each is shifted into the cone by half its width, so
+      its outer edge meets the frame vertex. Never extend a line past the vertex: it pokes out above or below the frame (the user
+      spotted it). `ConeFill` is a 3-vertex `MaskableGraphic`.
+    - The spot point = the centre of the spot's hover rect (`TryGetSpotRect`, normalised in the video), converted each frame (it
+      sways). The card position is fixed on the first update after `ShowDetail`.
+  - Clue list (DL-583, `FocusView` side layout only):
+    - Lines are runtime copies of `InfoPanel` (first = the original). `ContentSizeFitter` width = preferred, switched to a fixed
+      column width when longer, so the text wraps.
+    - Order per NPC lives in `_clueOrder` (memory only). Spots investigated without a known order are added in data order.
+    - Lines are hidden with `SetActive`, NOT with alpha: `UiFadeIn.Update` pushes the CanvasGroup alpha back to 1 every frame. A
+      re-enable also gives the fade-in.
+    - `ClearClues` (back to the greybox window) destroys the copies and restores the fitter, the pill alpha and the wrap mode.
+  - Opacity: `FocusView._sideBackgroundAlpha` (cards) must equal `MascotGuideView.BackgroundAlpha` (the guide bubble). The bubble has
+    one background layer, and its tail is clipped to the half under the panel: overlapping translucent layers show as darker patches.
+  - Merged from `main` (DL-567): on the video screen a left click anywhere off a spot leaves Investigate. That includes clicks on the
+    clue lines and the detail card.
 - In-game dev panel (DL-509): `DevTools/DevPanel` in `BaoEvent_Test`, F1 / F4 (F4 added 2026-12-11, user request) or the DEV button. Builds its own canvas in code; Editor and
   development builds only. Add a tool = one `Row(("label", Action))` call in `Build()`; use public system APIs only.
 - Unity control = the `unity` CLI (`unity status` from `Game/`), not the `unity-mcp` MCP server (that one finds no Editor).

@@ -183,6 +183,9 @@ namespace CongQuaExpress.UI
         /// <summary>True from ShowDetail until HideDetail, including while the detail clip is still preparing.</summary>
         public bool IsDetailShowing => _detailWanted;
 
+        /// <summary>Current opacity of the detail (0 while the clip is still preparing or once it has faded out); the thought follows it.</summary>
+        public float DetailAlpha => _detailGroup != null && _detailGroup.gameObject.activeSelf ? _detailGroup.alpha : 0f;
+
         /// <summary>Screen rectangle of the overview picture (moves with the sway), for spot placement.</summary>
         public Rect PictureScreenRect
         {

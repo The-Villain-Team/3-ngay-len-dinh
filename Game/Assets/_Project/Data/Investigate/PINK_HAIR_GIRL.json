@@ -17,7 +17,13 @@
       "id": "GIRL_HAIR_CLIP",
       "region": { "x": 0.05, "y": 2.15, "width": 0.4, "height": 0.35 },
       "clue": "true",
-      "thought": "Khoan... chiếc kẹp tóc màu hồng này giống hệt chi tiết trong mấy tấm ảnh mình vừa xem.",
+      "thought": "Một chiếc kẹp tóc màu hồng, trông dễ thương ghê.",
+      "variants": [
+        {
+          "condition": "D1_QUAN_GALLERY_FOUND",
+          "thought": "Khoan... chiếc kẹp tóc màu hồng này giống hệt chi tiết trong mấy tấm ảnh mình vừa xem."
+        }
+      ],
       "effects": [
         { "type": "SetFlag", "flag": "D1_QUAN_IDENTITY_CONFIRMED", "value": "true" }
       ]

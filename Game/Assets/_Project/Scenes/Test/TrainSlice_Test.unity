@@ -355,6 +355,7 @@ MonoBehaviour:
   _note: "Near connector T1\u2192T2 between door 3 and seat 11 (Rev B point PROPOSED). Out of P1 scope (DL-102): static marker only."
   _sprite: {fileID: 1746272579}
   _label: {fileID: 2028732970}
+  _showInPlayMode: 0
 --- !u!114 &46247335
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -422,6 +423,7 @@ MonoBehaviour:
   _note: Window viewpoint at door 2 (Rev B WE, PROPOSED).
   _sprite: {fileID: 940363247}
   _label: {fileID: 901175763}
+  _showInPlayMode: 0
 --- !u!1 &69608553
 GameObject:
   m_ObjectHideFlags: 0
@@ -1638,6 +1640,7 @@ MonoBehaviour:
   _note: "Toa 4 near window (GDD \xA73.4); seat T4-12 PROPOSED (Rev B)."
   _sprite: {fileID: 1412465109}
   _label: {fileID: 1472967340}
+  _showInPlayMode: 0
 --- !u!1 &296297696
 GameObject:
   m_ObjectHideFlags: 0
@@ -2575,9 +2578,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b6b8c288baedcc04ab46addc0857adf3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.CharacterDepthLane
-  _laneDepth: 0.3
   _overlapDistance: 1.3
-  _stepSeconds: 0.15
 --- !u!1001 &353667823
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3372,6 +3373,7 @@ MonoBehaviour:
   _note: Ending 2 fixed window view (DL-216). Location TBD (GD-12); Rev B proposes T4 door 2. Placeholder.
   _sprite: {fileID: 879226772}
   _label: {fileID: 96778185}
+  _showInPlayMode: 0
 --- !u!1 &522752466
 GameObject:
   m_ObjectHideFlags: 0
@@ -3425,6 +3427,7 @@ MonoBehaviour:
   _note: Seat T1-04 (DL-206).
   _sprite: {fileID: 2110452722}
   _label: {fileID: 713253433}
+  _showInPlayMode: 0
 --- !u!1 &524449421
 GameObject:
   m_ObjectHideFlags: 0
@@ -3549,9 +3552,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b6b8c288baedcc04ab46addc0857adf3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.CharacterDepthLane
-  _laneDepth: 0.3
   _overlapDistance: 1.3
-  _stepSeconds: 0.15
 --- !u!1001 &536743638
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3810,6 +3811,7 @@ MonoBehaviour:
   _note: Window viewpoint at door 2 (Rev B WE, PROPOSED).
   _sprite: {fileID: 335558490}
   _label: {fileID: 69608555}
+  _showInPlayMode: 0
 --- !u!1 &553761223
 GameObject:
   m_ObjectHideFlags: 0
@@ -3934,9 +3936,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b6b8c288baedcc04ab46addc0857adf3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.CharacterDepthLane
-  _laneDepth: 0.3
   _overlapDistance: 1.3
-  _stepSeconds: 0.15
 --- !u!1001 &566227036
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4443,6 +4443,7 @@ MonoBehaviour:
   _note: "Toa 2 (GDD \xA73.4); seat T2-05 PROPOSED (Rev B). Cameo, no hover (GDD \xA75.2)."
   _sprite: {fileID: 1865123720}
   _label: {fileID: 147159317}
+  _showInPlayMode: 0
 --- !u!1 &670500530
 GameObject:
   m_ObjectHideFlags: 0
@@ -4646,9 +4647,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b6b8c288baedcc04ab46addc0857adf3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.CharacterDepthLane
-  _laneDepth: 0.3
   _overlapDistance: 1.3
-  _stepSeconds: 0.15
 --- !u!1 &713253431
 GameObject:
   m_ObjectHideFlags: 0
@@ -6900,6 +6899,7 @@ MonoBehaviour:
   _note: T1-03, on the protagonist's left; only the protagonist sits next to her (DL-498; was T1-05, Rev B / DL-205).
   _sprite: {fileID: 409947624}
   _label: {fileID: 9101983}
+  _showInPlayMode: 0
 --- !u!1 &1104233903
 GameObject:
   m_ObjectHideFlags: 0
@@ -7212,28 +7212,12 @@ MonoBehaviour:
   - {fileID: 21300000, guid: da2f8c5a8945adb4e983a7686b7d774c, type: 3}
   - {fileID: 21300000, guid: 02203f8ad971e4e4f9a07dc8e104843f, type: 3}
   - {fileID: 21300000, guid: 63e7ec9f5b9f2514190ce7a1412dc571, type: 3}
-  - {fileID: 21300000, guid: 73e2c4986b4807d4daf9c1829987a5ec, type: 3}
-  - {fileID: 21300000, guid: 5ee80a1b4dda7d24090ad2dd192094e3, type: 3}
-  - {fileID: 21300000, guid: 4a4291d2ce2de3847857d4d2b4ef5826, type: 3}
-  - {fileID: 21300000, guid: 7f43de78a37ea10498cb91f128b53c69, type: 3}
-  - {fileID: 21300000, guid: 0fc3866521c8fa94e8975079a3400bbb, type: 3}
-  - {fileID: 21300000, guid: bcf445d0d4d925946a33b3f662b78ddd, type: 3}
-  - {fileID: 21300000, guid: 77c0bac3967bc3f429195ef602e1b4f1, type: 3}
-  - {fileID: 21300000, guid: a48aae4f81736664c82bf82c490dc300, type: 3}
-  _framesPerSecond: 12
+  _framesPerSecond: 4
   _frameAdvance:
-  - 0.12512231
-  - 0.12512231
-  - 0.12512231
-  - 0.12512231
-  - 0.12512231
-  - 0.12512231
-  - 0.12512231
-  - 0.12512231
-  - 0.12512231
-  - 0.12512231
-  - 0.12512231
-  - 0.12512231
+  - 0.375
+  - 0.375
+  - 0.375
+  - 0.375
   _moveOnFrameChange: 0
   _turnThreshold: 0.0005
 --- !u!114 &1132026934
@@ -7248,9 +7232,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b6b8c288baedcc04ab46addc0857adf3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.CharacterDepthLane
-  _laneDepth: 0.3
   _overlapDistance: 1.3
-  _stepSeconds: 0.15
 --- !u!1 &1159374224
 GameObject:
   m_ObjectHideFlags: 0
@@ -8894,6 +8876,7 @@ MonoBehaviour:
   _note: Ending 1 camera framing belongs to P1-37 staging. Placeholder only.
   _sprite: {fileID: 1952975920}
   _label: {fileID: 1159374226}
+  _showInPlayMode: 0
 --- !u!1 &1412465107
 GameObject:
   m_ObjectHideFlags: 0
@@ -9039,6 +9022,7 @@ MonoBehaviour:
   _note: "B\xE1o's start point TBD (Rev B: door 1, door 2 or a connector; GD-11). Placeholder at door 1."
   _sprite: {fileID: 541670782}
   _label: {fileID: 1205532180}
+  _showInPlayMode: 0
 --- !u!1 &1472967338
 GameObject:
   m_ObjectHideFlags: 0
@@ -9661,6 +9645,7 @@ MonoBehaviour:
   _note: "GD-11 / C-20: Rev B front-lane point x \u2248 8.6 no longer applies (no depth lanes). Placeholder in the aisle."
   _sprite: {fileID: 1833716537}
   _label: {fileID: 1323482651}
+  _showInPlayMode: 0
 --- !u!1 &1587429104
 GameObject:
   m_ObjectHideFlags: 0
@@ -9714,6 +9699,7 @@ MonoBehaviour:
   _note: Point R beside the bench, not in front of P or G (Rev B).
   _sprite: {fileID: 1367659014}
   _label: {fileID: 172861220}
+  _showInPlayMode: 0
 --- !u!1 &1608146351
 GameObject:
   m_ObjectHideFlags: 0
@@ -10856,6 +10842,7 @@ MonoBehaviour:
   _note: "Toa 3 near window (GDD \xA73.4); seat T3-05 PROPOSED (Rev B)."
   _sprite: {fileID: 942539902}
   _label: {fileID: 855293549}
+  _showInPlayMode: 0
 --- !u!1 &1759934164
 GameObject:
   m_ObjectHideFlags: 0
@@ -11550,9 +11537,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b6b8c288baedcc04ab46addc0857adf3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.CharacterDepthLane
-  _laneDepth: 0.3
   _overlapDistance: 1.3
-  _stepSeconds: 0.15
 --- !u!1 &1833716535
 GameObject:
   m_ObjectHideFlags: 0
@@ -11698,6 +11683,7 @@ MonoBehaviour:
   _note: 'Test-only Focus View target on TEST_NPC_T1 (what Focus View frames: P1-30 / P1-31).'
   _sprite: {fileID: 1707050619}
   _label: {fileID: 1164278687}
+  _showInPlayMode: 0
 --- !u!1 &1865123718
 GameObject:
   m_ObjectHideFlags: 0
@@ -11914,9 +11900,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b6b8c288baedcc04ab46addc0857adf3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.CharacterDepthLane
-  _laneDepth: 0.3
   _overlapDistance: 1.3
-  _stepSeconds: 0.15
 --- !u!1001 &1936485392
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -13068,6 +13052,7 @@ MonoBehaviour:
   _note: Window viewpoint at door 2 (Rev B WE, PROPOSED).
   _sprite: {fileID: 1793736531}
   _label: {fileID: 1608146353}
+  _showInPlayMode: 0
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

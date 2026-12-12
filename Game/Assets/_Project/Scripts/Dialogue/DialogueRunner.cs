@@ -92,6 +92,9 @@ namespace CongQuaExpress.Dialogue
         /// <summary>The running dialogue's ID, or <c>default</c> when idle (debug / tests).</summary>
         public DialogueId CurrentDialogueId => _dialogue?.Id ?? default;
 
+        /// <summary>The running dialogue's start context, or <c>default</c> when idle (DL-580: talk time is charged during the talk).</summary>
+        public DialogueContext CurrentContext => _context;
+
         /// <summary>The node being shown, or null when idle (debug / tests).</summary>
         public DialogueNode CurrentNode => _node;
 

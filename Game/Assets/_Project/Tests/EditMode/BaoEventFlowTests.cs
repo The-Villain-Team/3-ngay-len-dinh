@@ -195,11 +195,11 @@ namespace CongQuaExpress.Tests.EditMode
             ReachChoices();
 
             Assert.That(_runner.CurrentDialogueId, Is.EqualTo(BaoEventFlow.RequestDialogue));
-            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Được thôi...", "Không, tôi cũng mệt mà.", "Khoảng cách chạy?", "Investigate" }));
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Được thôi...", "Không, tôi cũng mệt mà.", "Ngầu...", "Investigate" }));
             Assert.That(_view.Lines.Select(l => l.Text).Take(2), Is.EqualTo(new[]
             {
                 "Ê nhóc, cho anh ngồi ghế này được không?",
-                "Anh mới thi chạy Marathon nên giờ mệt vãi!",
+                "Anh mới thi chạy Marathon tận 30 km nên giờ mệt vãi!",
             }));
         }
 
@@ -252,7 +252,7 @@ namespace CongQuaExpress.Tests.EditMode
                 _runner.ChoiceFilter = unlock.IsChoiceAvailable;
                 ReachChoices(); // no AfterIntro hook: the request follows at once, still locked
 
-                Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Được thôi...", "Không, tôi cũng mệt mà.", "Khoảng cách chạy?" }));
+                Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Được thôi...", "Không, tôi cũng mệt mà.", "Ngầu..." }));
             }
         }
 
@@ -481,7 +481,7 @@ namespace CongQuaExpress.Tests.EditMode
             _investigate.Exit();
             Tick();
 
-            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Được thôi...", "Không, tôi cũng mệt mà.", "Khoảng cách chạy?", "Investigate" }));
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Được thôi...", "Không, tôi cũng mệt mà.", "Ngầu...", "Investigate" }));
             Choose(1);
             Advance();
             Tick();

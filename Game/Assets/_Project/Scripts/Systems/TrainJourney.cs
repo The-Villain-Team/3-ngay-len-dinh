@@ -136,8 +136,15 @@ namespace CongQuaExpress.Systems
             (LastReason.Length > 0 ? $" (lần cuối: {LastReason})" : string.Empty);
 
         /// <summary>
-        /// Handler of the <c>SPEND_STATIONS</c> deferred command (DL-488): the EventDirector runs it after the dialogue completed, so an
-        /// aborted dialogue never charges. Argument: <c>"&lt;count&gt;"</c> or <c>"&lt;count&gt;:&lt;onceKey&gt;"</c>.
+        /// Registers <see cref="SpendCommand"/> as the immediate handler of <c>SPEND_STATIONS</c> (DL-580, user 2026-12-12, replaces DL-488's
+        /// "after the dialogue completed"): the train moves on the moment the costly choice is picked, while the conversation goes on.
+        /// </summary>
+        public bool RegisterSpendCommand(ICommandRegistry commands) =>
+            commands != null && commands.Register(new CongQuaExpress.Core.CommandId(CommandIds.SpendStations), argument => SpendCommand(argument));
+
+        /// <summary>
+        /// Handler of the <c>SPEND_STATIONS</c> command (DL-580: runs at once, inside the choice, see <see cref="RegisterSpendCommand"/>).
+        /// Argument: <c>"&lt;count&gt;"</c> or <c>"&lt;count&gt;:&lt;onceKey&gt;"</c>.
         /// </summary>
         public JourneySpendResult SpendCommand(string argument)
         {

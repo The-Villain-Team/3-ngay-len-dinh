@@ -39,7 +39,7 @@ namespace CongQuaExpress.Tests.EditMode
         }
 
         [Test]
-        public void Xuan_AlsoComes_AfterTheFallbackSeconds_WhenThePlayerJustWaitsSeated()
+        public void Xuan_ComesWithTheNextStation_NotByWaitingSeatedAlone()
         {
             _rig.HuyAsksAndExplains();
             _rig.Choose("Từ chối");
@@ -47,12 +47,12 @@ namespace CongQuaExpress.Tests.EditMode
             _rig.FinishLeaving();
             int station = _rig.Journey.CurrentStationIndex;
 
-            WaitSeated(SeatRequestSpec.Day3XuanSeatedFallbackSeconds - 1f);
-            Assert.That(_rig.XuanFlow.State, Is.EqualTo(EventRunState.NotRun), "not before the fallback time");
-
-            WaitSeated(2f);
-            Assert.That(_rig.XuanFlow.State, Is.EqualTo(EventRunState.Running), "user 2026-12-07: waiting seated is enough");
+            WaitSeated(SeatRequestSpec.Day3XuanSeatedFallbackSeconds + 5f);
+            Assert.That(_rig.XuanFlow.State, Is.EqualTo(EventRunState.NotRun), "DL-581: she comes with a new station, not after a seated wait alone");
             Assert.That(_rig.Journey.CurrentStationIndex, Is.EqualTo(station), "no station passed");
+
+            _rig.NextStation(); // the station clock (time on the train)
+            Assert.That(_rig.XuanFlow.State, Is.EqualTo(EventRunState.Running), "the next station brings her");
             _rig.ReachRequest();
             Assert.That(_rig.Mover.IsPresent(Day3TestRig.Bi), Is.True, "Bé Bi came along");
             Assert.That(_rig.Choices, Is.EqualTo(new[] { "Không để tâm", "Nhường ghế", "Investigate" }));

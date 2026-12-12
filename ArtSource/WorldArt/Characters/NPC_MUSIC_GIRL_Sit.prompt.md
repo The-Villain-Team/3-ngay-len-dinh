@@ -1,4 +1,4 @@
-# NPC_MUSIC_GIRL_Sit — T2-03 nữ sinh viên nghe nhạc (DL-582)
+# NPC_MUSIC_GIRL_Sit — T2-03 nữ sinh viên nghe nhạc (DL-587)
 
 - **Nguồn:** ChatGPT. Bảng 3 góc `NPC_MUSIC_GIRL_Sheet.png` (bản indie, user duyệt 2026-12-12; bản đầu quá đơn giản đã bỏ).
   Khung ngồi: `NPC_MUSIC_GIRL_Sit_Bob2.png` (thẳng, mắt "n" vui, túi tote trên đùi, điện thoại tay trái có dây tai nghe),

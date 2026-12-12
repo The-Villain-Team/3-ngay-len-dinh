@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 77c0bac3967bc3f429195ef602e1b4f1
+guid: 36f6deaed3cbb6f4d9ba710fd24295bd
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 1858831274474401865
-    second: PLAYER_Walk_11_0
+      213: -3845831385115081859
+    second: NPC_PINK_HAIR_GIRL_Walk_02_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -50,8 +50,8 @@ TextureImporter:
   spriteExtrude: 1
   spriteMeshType: 1
   alignment: 9
-  spritePivot: {x: 0.5, y: 0.00803}
-  spritePixelsToUnits: 265.74
+  spritePivot: {x: 0.5, y: 0.00775}
+  spritePixelsToUnits: 283.83
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -102,13 +102,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: PLAYER_Walk_11_0
+      name: NPC_PINK_HAIR_GIRL_Walk_02_0
       rect:
         serializedVersion: 2
-        x: 122
-        y: 0
-        width: 275
-        height: 482
+        x: 129
+        y: 4
+        width: 272
+        height: 827
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -117,8 +117,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 940fe641235ebc910800000000000000
-      internalID: 1858831274474401865
+      spriteID: d73ca283bbcd0aac0800000000000000
+      internalID: -3845831385115081859
       vertices: []
       indices: 
       edges: []
@@ -137,7 +137,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      PLAYER_Walk_11_0: 1858831274474401865
+      NPC_PINK_HAIR_GIRL_Walk_02_0: -3845831385115081859
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

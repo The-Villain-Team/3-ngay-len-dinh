@@ -20,6 +20,18 @@
       "clue": "true",
       "info": "Nhiều bức ảnh của cùng một cô gái, đều được chụp trên metro. Cô gái có kẹp tóc màu hồng.",
       "thought": "Hmmm, đây là bạn gái của anh ta sao, có lẽ mình không nên hỏi thì hơn.",
+      "variants": [
+        {
+          "condition": "D1_QUAN_IDENTITY_CONFIRMED && (D1_QUAN_SEAT_GIVEN || D1_QUAN_SAT_BESIDE_GIRL)",
+          "info": "Nhiều bức ảnh của cùng một cô gái, đều được chụp trên metro. Cô gái có kẹp tóc màu hồng.",
+          "thought": "Khoan... cô gái trong ảnh chính là cô gái đang ngồi cạnh anh ta! Chắc mình nên tìm cớ nói chuyện riêng với cô ấy."
+        },
+        {
+          "condition": "D1_QUAN_IDENTITY_CONFIRMED",
+          "info": "Nhiều bức ảnh của cùng một cô gái, đều được chụp trên metro. Cô gái có kẹp tóc màu hồng.",
+          "thought": "Khoan... cô gái trong ảnh chính là cô gái đang ngồi cạnh mình! Chắc mình nên tìm cớ nói chuyện riêng với cô ấy."
+        }
+      ],
       "effects": [
         { "type": "SetFlag", "flag": "D1_QUAN_GALLERY_FOUND", "value": "true" }
       ]

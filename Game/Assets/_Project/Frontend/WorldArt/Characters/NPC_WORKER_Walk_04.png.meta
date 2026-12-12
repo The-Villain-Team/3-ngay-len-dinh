@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 0fc3866521c8fa94e8975079a3400bbb
+guid: 82ccac38b20d1cf4e9779447f27411c7
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 3548499381356715790
-    second: PLAYER_Walk_09_0
+      213: -789278085462299546
+    second: NPC_WORKER_Walk_04_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -50,8 +50,8 @@ TextureImporter:
   spriteExtrude: 1
   spriteMeshType: 1
   alignment: 9
-  spritePivot: {x: 0.5, y: 0.00803}
-  spritePixelsToUnits: 265.74
+  spritePivot: {x: 0.5, y: 0.00758}
+  spritePixelsToUnits: 301.5
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -102,13 +102,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: PLAYER_Walk_09_0
+      name: NPC_WORKER_Walk_04_0
       rect:
         serializedVersion: 2
-        x: 101
-        y: 0
-        width: 220
-        height: 481
+        x: 47
+        y: 5
+        width: 331
+        height: 840
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -117,8 +117,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: e0fd577f26dce3130800000000000000
-      internalID: 3548499381356715790
+      spriteID: 66ce40753cbeb05f0800000000000000
+      internalID: -789278085462299546
       vertices: []
       indices: 
       edges: []
@@ -137,7 +137,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      PLAYER_Walk_09_0: 3548499381356715790
+      NPC_WORKER_Walk_04_0: -789278085462299546
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

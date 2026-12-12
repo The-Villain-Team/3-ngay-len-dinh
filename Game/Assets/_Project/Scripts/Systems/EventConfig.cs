@@ -54,20 +54,13 @@ namespace CongQuaExpress.Systems
         [SerializeField] private TunedFloat _girlStandOffsetX =
             new TunedFloat(DefaultGirlStandOffsetX, ConfigValueStatus.Proposed, "DL-505: Nhi stands beside Quân (offset PROPOSED)");
 
-        [Tooltip("Seconds of free, seated gameplay before Anh công nhân may come: after Quân's event ends, whatever the outcome (DL-573), and " +
-                 "again after the girl's confrontation (exposing Quân, DL-568), so the events never follow each other at once. 0 = no pause. PROPOSED.")]
-        [SerializeField] private TunedFloat _workerAfterExposePauseSeconds =
-            new TunedFloat(DefaultWorkerAfterExposePauseSeconds, ConfigValueStatus.Proposed, "User 2026-12-11: a pause before the worker's request, after Quân's event (DL-573) and after exposing Quân (DL-568) (length PROPOSED)");
-
-        /// <summary>Used when no configuration is given.</summary>
-        public const float DefaultWorkerAfterExposePauseSeconds = 20f;
-
-        [Tooltip("Seconds of free, seated gameplay after which the train reaches the next station by itself; standing pauses the count, " +
-                 "every new station restarts it. 0 = off. User 2026-12-11 (\"khoảng 10 giây\"), DL-571.")]
+        [Tooltip("Seconds on the train per station (DL-581, user 2026-12-12: 15 s). Time counts seated or standing, also during a dialogue or " +
+                 "Investigate; the train moves on only while the player is seated in free play (once the time is up, at the first such moment). " +
+                 "Every new station and the end of every seat request restart the count. 0 = off. Replaces DL-571's 10 s seated-only count.")]
         [SerializeField] private TunedFloat _seatedStationSeconds =
-            new TunedFloat(DefaultSeatedStationSeconds, ConfigValueStatus.BaselineForTesting, "User 2026-12-11: about 10 s seated = next station (DL-571)");
+            new TunedFloat(DefaultSeatedStationSeconds, ConfigValueStatus.Confirmed, "User 2026-12-12: 15 s on the train = next station (DL-581)");
 
-        public const float DefaultSeatedStationSeconds = 10f;
+        public const float DefaultSeatedStationSeconds = 15f;
 
         [Header("Day 2: Khang and Hoa Mai")]
         [Tooltip("The scene between Khang and Hoa Mai starts when the player comes this close on x to either of them (world units). PROPOSED.")]
@@ -118,7 +111,6 @@ namespace CongQuaExpress.Systems
 
         public TunedFloat GirlStandOffsetX => _girlStandOffsetX;
 
-        public TunedFloat WorkerAfterExposePauseSeconds => _workerAfterExposePauseSeconds;
         public TunedFloat SeatedStationSeconds => _seatedStationSeconds;
 
         /// <summary>A station cost from a tuned value, rounded; at least 0. Null config = <paramref name="fallback"/>.</summary>
