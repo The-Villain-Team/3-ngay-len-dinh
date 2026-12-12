@@ -1,7 +1,10 @@
 {
   "dialogueId": "D1_KHANH",
   "firstNode": "open_first",
-  "openings": [ { "condition": "D1_KHANH_PROPOSAL_INFO", "node": "open_known" } ],
+  "openings": [
+    { "condition": "D1_KHANH_PROPOSAL_ENDING", "node": "after_proposal" },
+    { "condition": "D1_KHANH_PROPOSAL_INFO", "node": "open_known" }
+  ],
   "nodes": [
     {
       "id": "open_first",
@@ -100,7 +103,7 @@
     { "id": "time_khanh_1", "speaker": "Khánh", "text": "Thật ra... dạo gần đây cô ấy hơi lạnh nhạt với tôi, dù bọn tôi chẳng có xích mích gì cả.", "next": "time_khanh_2" },
     { "id": "time_khanh_2", "speaker": "Khánh", "text": "Nên tôi nghĩ chắc cô ấy đang chờ một bước tiến mới. Hai năm rồi mà, cũng đến lúc rồi.", "next": "menu" },
     { "id": "place_nvc", "speaker": "NVC", "text": "Anh định cầu hôn ở đâu vậy?", "next": "place_khanh_1" },
-    { "id": "place_khanh_1", "speaker": "Khánh", "text": "Ở ga An Phú. Bọn tôi hẹn nhau lúc 3 giờ.", "next": "place_khanh_2" },
+    { "id": "place_khanh_1", "speaker": "Khánh", "text": "Ở ga Đại học Quốc gia. Bọn tôi hẹn nhau lúc 3 giờ.", "next": "place_khanh_2" },
     { "id": "place_khanh_2", "speaker": "Khánh", "text": "Nhưng tôi căng thẳng quá nên định tới sớm nửa tiếng, đứng đợi sẵn ở đó cho chắc.", "next": "menu" },
     { "id": "tell_1", "speaker": "NVC", "text": "Bạn gái anh... đang ở một toa khác trên chính chuyến tàu này đấy.", "next": "tell_2" },
     { "id": "tell_2", "speaker": "Khánh", "text": "Hả? Thật sao? Cậu gặp cô ấy ở đâu vậy?", "next": "tell_3" },
@@ -125,7 +128,8 @@
           "text": "Hãy cầu hôn cô ấy đi",
           "effects": [
             { "type": "SetFlag", "flag": "D1_KHANH_PROPOSAL_ENDING", "value": "true" },
-            { "type": "AwardMerit", "awardId": "D1_MERIT_KHANH_ENDING_1" }
+            { "type": "AwardMerit", "awardId": "D1_MERIT_KHANH_ENDING_1" },
+            { "type": "Command", "command": "KHANH_PROPOSE" }
           ],
           "next": "e1_nvc_1"
         },
@@ -141,6 +145,7 @@
     { "id": "e1_khanh_1", "speaker": "Khánh", "text": "Gì cơ, cầu hôn ư? Nhưng... nhưng cô ấy...", "next": "e1_nvc_2" },
     { "id": "e1_nvc_2", "speaker": "NVC", "text": "Điều đó không quan trọng đâu anh bạn. Nếu hai người thật lòng yêu nhau thì khoảng cách cũng chỉ là một thử thách mà thôi.", "next": "e1_khanh_2" },
     { "id": "e1_khanh_2", "speaker": "Khánh", "text": "Tôi... tôi hiểu rồi. Cảm ơn anh bạn, tôi không đợi được nữa. Tôi sẽ cầu hôn cô ấy ngay bây giờ!", "next": "e1_nvc_3" },
-    { "id": "e1_nvc_3", "speaker": "NVC", "text": "H-hả, gì cơ? Ngay bây giờ ư?" }
+    { "id": "e1_nvc_3", "speaker": "NVC", "text": "H-hả, gì cơ? Ngay bây giờ ư?" },
+    { "id": "after_proposal", "speaker": "NVC (nghĩ)", "text": "(Hai người họ trông hạnh phúc ghê.)" }
   ]
 }

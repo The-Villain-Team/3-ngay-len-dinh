@@ -7,7 +7,7 @@
   ],
   "nodes": [
     { "id": "sharp0_1", "speaker": "Quỳnh Anh", "text": "Ơ... tấm nào cũng nhòe hết trơn vậy nè.", "next": "sharp0_2" },
-    { "id": "sharp0_2", "speaker": "Quỳnh Anh", "text": "Thôi không sao, tàu rung quá mà. Dù sao cũng cảm ơn cậu nha.", "next": "sharp0_3" },
+    { "id": "sharp0_2", "speaker": "Quỳnh Anh", "text": "Thôi không sao, tàu rung quá mà. Dù sao cũng cảm ơn bạn nha.", "next": "sharp0_3" },
     { "id": "sharp0_3", "speaker": "NVC (nghĩ)", "text": "(Tay mình run hay tàu rung vậy trời...)" },
 
     { "id": "sharp1_1", "speaker": "Quỳnh Anh", "text": "Quaoo, có một tấm đẹp quá nè", "next": "sharp1_2" },

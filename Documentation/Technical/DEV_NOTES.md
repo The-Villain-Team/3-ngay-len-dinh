@@ -41,6 +41,8 @@ Pattern used by `BaoEventFlow`, `QuanEventFlow`, `GirlSeatChangeFlow`, `WorkerEv
    then `journey.Spend(EventConfig.Stations(...), reason, EventIds.Xxx)`.
 8. Wire it in `StorySystemsHost.Build()` + `Update()` + `OnDestroy()`; add a test in `Tests/EditMode/JourneySliceTests.cs`.
 
+Khánh's proposal (DL-583): `KhanhProposalFlow` (deferred command `KHANH_PROPOSE` on "Hãy cầu hôn cô ấy đi") → black screen → Khánh + player placed near the girlfriend (`IKhanhProposalStage`, host class `ProposalStage`: `DayTransitionView` fades, `PlayerController.PlaceStandingAt` / `WalkToX`, greybox kneel = Body y-scale) → camera override → Khánh walks to her → `D1_KHANH_PROPOSAL`; nodes whose id starts with `kneel_` show him kneeling. Photo Merit: `PhotoMinigameFlow` awards `D1_MERIT_PHOTO_SHARP` at ≥ 1 sharp shot (ledger = once per run); a new award also needs a `MeritLabels` entry in `DaySummary`.
+
 Mini games (`ClockMinigameFlow`, `GamerKidFlow`): a plain-C# model + an `IXxxView` built in code on the UI canvas; a dialogue
 `Command` effect starts it after the dialogue (mode Cutscene), the view calls back once, the flow sets a flag and starts the result
 dialogue. Walk-in scenes (`KhangScamFlow`, `GamerKidFlow`): `Tick()` starts the dialogue whose `firstNode` is the scene when the

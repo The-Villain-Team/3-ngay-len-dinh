@@ -89,6 +89,7 @@ namespace CongQuaExpress.Systems
             { MeritAwards.KhanhEnding2.ToString(), "An ủi anh Khánh" },
             { MeritAwards.QuanSeatGiven.ToString(), "Nhường ghế cho Quân" },
             { MeritAwards.GirlWarned.ToString(), "Cảnh báo Nhi về Quân" },
+            { MeritAwards.PhotoSharp.ToString(), "Chụp ảnh đẹp cho Quỳnh Anh" },
             { MeritAwards.WorkerSeatGiven.ToString(), "Nhường ghế cho anh công nhân" },
             { MeritAwards.WorkerRefused.ToString(), "Từ chối nhường ghế anh công nhân" },
             { MeritAwards.HanhSeatGiven.ToString(), "Nhường ghế cho cô Hạnh" },

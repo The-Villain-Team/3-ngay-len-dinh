@@ -44,6 +44,7 @@ namespace CongQuaExpress.Tests.EditMode
                     MeritAwards.HanhSeatGiven, MeritAwards.HanhRefused, MeritAwards.NguyenSeatGiven, MeritAwards.ChuBayHelped, // DL-517
                     MeritAwards.LanSeatGiven, MeritAwards.LanRefused, MeritAwards.KhangExposed,
                     MeritAwards.HuyExposed, MeritAwards.HuyTattooPrejudice, MeritAwards.XuanSeatGiven, MeritAwards.XuanIgnored, // DL-528
+                    MeritAwards.PhotoSharp, // user 2026-12-12
                 }));
 
             // DL-213: the values are BASELINE FOR TESTING, not final balance. GDD §11.2: giving Quân the seat loses 2, warning the girl earns 3.

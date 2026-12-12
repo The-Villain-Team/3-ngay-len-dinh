@@ -150,11 +150,11 @@ namespace CongQuaExpress.Tests.PlayMode
         {
             yield return StartScene();
             yield return ReachQuanChoices();
-            Assert.That(Choices, Is.EqualTo(new[] { "Được, nhường cậu.", "Không", "Tại sao?", "Investigate" }));
+            Assert.That(Choices, Is.EqualTo(new[] { "Được, nhường bạn.", "Không", "Tại sao?", "Investigate" }));
 
             yield return Choose("Tại sao?");
             yield return AdvanceUntilChoice("Không");
-            Assert.That(Choices, Is.EqualTo(new[] { "Được, nhường cậu.", "Không", "Investigate" }), "Investigate stays after the reason (DL-499)");
+            Assert.That(Choices, Is.EqualTo(new[] { "Được, nhường bạn.", "Không", "Investigate" }), "Investigate stays after the reason (DL-499)");
 
             yield return Choose("Investigate");
             yield return WaitUntil(() => Focus.IsShowing, "the Focus View on Quân", 5f);

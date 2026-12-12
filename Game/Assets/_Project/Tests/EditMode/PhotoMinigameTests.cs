@@ -25,6 +25,7 @@ namespace CongQuaExpress.Tests.EditMode
         private RecordingView _view;
         private FakePhotoView _photoView;
         private PhotoMinigameFlow _flow;
+        private MeritLedger _merit;
 
         [SetUp]
         public void SetUp()
@@ -40,11 +41,12 @@ namespace CongQuaExpress.Tests.EditMode
             }, out IReadOnlyList<DialogueIssue> issues);
             Assert.That(issues, Is.Empty, string.Join("\n", issues));
             _view = new RecordingView();
+            _merit = new MeritLedger(tuning.Merit);
             _runner = new DialogueRunner(library, _gameState, _view, _story, new ConditionEvaluator(_story),
-                new MeritLedger(tuning.Merit), _director.Commands);
+                _merit, _director.Commands);
             _director.BindDialogueRunner(_runner);
             _photoView = new FakePhotoView();
-            _flow = new PhotoMinigameFlow(_director, _runner, _story, _gameState, _photoView, () => 1);
+            _flow = new PhotoMinigameFlow(_director, _runner, _story, _gameState, _photoView, () => 1, _merit);
         }
 
         [TearDown]
@@ -426,6 +428,44 @@ namespace CongQuaExpress.Tests.EditMode
         }
 
         [Test]
+        public void Merit_OneSharpShotIsEnough_AndAReplayNeverAddsMore()
+        {
+            // User 2026-12-12: one good photo earns Merit at once (+1 PROPOSED); the ledger awards it once per run.
+            int value = AssetDatabase.LoadAssetAtPath<TuningConfig>("Assets/_Project/Data/TuningConfig.asset")
+                .Merit.Awards.Single(a => a.Award == MeritAwards.PhotoSharp).Value;
+            Assert.That(value, Is.GreaterThan(0));
+
+            Start();
+            Choose("Bạn đang chụp hình à");
+            AdvanceToChoices();
+            Choose(Accept);
+            AdvanceToEnd();
+            _director.Tick();
+            _photoView.Finish(0);
+            Assert.That(_merit.DailyMerit, Is.EqualTo(0), "no sharp shot, no Merit");
+            AdvanceToEnd();
+
+            Start();
+            _photoView.Model = null;
+            Choose("Để mình chụp thêm cho");
+            AdvanceToEnd();
+            _director.Tick();
+            _photoView.Finish(1);
+            Assert.That(_merit.DailyMerit, Is.EqualTo(value), "awarded when the game ends, before her reply");
+            AdvanceToEnd();
+
+            Start();
+            _photoView.Model = null;
+            Choose("Để mình chụp thêm cho");
+            AdvanceToEnd();
+            _director.Tick();
+            _photoView.Finish(3);
+            AdvanceToEnd();
+            _photoView.CloseSelfie();
+            Assert.That(_merit.DailyMerit, Is.EqualTo(value), "a replay adds nothing");
+        }
+
+        [Test]
         public void Declining_DoesNotStartTheGame()
         {
             Start();
@@ -435,7 +475,7 @@ namespace CongQuaExpress.Tests.EditMode
             Choose("Cố lên nhé");
             AdvanceToEnd();
             Assert.That(_view.Lines.Skip(linesBefore).Select(l => l.Speaker + ": " + l.Text),
-                Is.EqualTo(new[] { "NVC: Vậy à, vậy cậu cố lên nhé ^^", "Quỳnh Anh: ...", "NVC: ...", "Quỳnh Anh: ...Ờm, mình cảm ơn nhé" }));
+                Is.EqualTo(new[] { "NVC: Vậy à, vậy bạn cố lên nhé ^^", "Quỳnh Anh: ...", "NVC: ...", "Quỳnh Anh: ...Ờm, mình cảm ơn nhé" }));
             _director.Tick();
             Assert.That(_photoView.Model, Is.Null);
             Assert.That(_story.Get(StoryFlags.PhotoDone), Is.False);

@@ -1,8 +1,8 @@
 {
   "dialogueId": "D1_GIRL_CONFRONT",
   "nodes": [
-    { "id": "line1", "speaker": "Nhi", "text": "Này cậu kia, sao cậu lại giữ ảnh của mình nhiều thế ấy hả?", "next": "line2" },
-    { "id": "line2", "speaker": "Quân", "text": "Hả... hả sao cậu lại biết...", "next": "line3" },
+    { "id": "line1", "speaker": "Nhi", "text": "Này bạn kia, sao bạn lại giữ ảnh của mình nhiều thế ấy hả?", "next": "line2" },
+    { "id": "line2", "speaker": "Quân", "text": "Hả... hả sao bạn lại biết...", "next": "line3" },
     { "id": "line3", "speaker": "Nhi", "text": "Đừng nói nhiều, mau đưa cho mình xem thử." }
   ]
 }
