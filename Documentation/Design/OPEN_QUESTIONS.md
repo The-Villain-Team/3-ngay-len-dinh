@@ -406,6 +406,10 @@ PROPOSED values, in code constants: fade 2.5 s (`StorySystemsHost.IntroFadeSecon
 PROPOSED, please confirm or change: prompt "Bỏ qua ngày này?" / "Ngày sẽ kết thúc ngay và chuyển sang bảng tổng kết." / "Bỏ qua" · "Không"; button = outlined pill 240 × 58 ref px at the old "Bỏ qua" spot; day 1 boarding only after the worker (none if he never comes); new passengers use the 3 crowd sprites until their own art exists.
 - **Affects:** every day after the seat requests; all days (skip). **Blocks:** nothing.
 
+### ST-28: Free time between seat requests, instant station charges (DL-580) — **Open (new, 2026-12-12)**
+PROPOSED, please confirm or change after playing: pause 20 s (user: 15–20 s; `EventConfig.SeatRequestGapSeconds`); it counts while standing too, so a player who stands through it gets the next request as soon as they sit again; Chị Xuân's 10 s seated fallback runs during the pause. A talk can now cost twice: the 2nd topic charges at once, and a `SPEND_STATIONS` choice picked after it charges again (before, such a choice anywhere in the talk replaced the topic charge; now only when picked before the 2nd topic).
+- **Affects:** day 1–3 seat requests, talk costs. **Blocks:** nothing.
+
 ### ST-26: WASD and the controls line (DL-566), seat click (DL-565) — **Open (new, 2026-12-10)**
 PROPOSED, please confirm or change: W = one press stands up (no hold); S sits on the nearest free seat in reach without the plain prompt
 (only the station-cost prompt); the controls line at the bottom-left (48, 112 ref px), white at 32 %, text 42 / keys 56 ref px, shown on every day whenever input is free;

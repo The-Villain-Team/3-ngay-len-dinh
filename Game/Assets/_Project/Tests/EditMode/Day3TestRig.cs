@@ -52,7 +52,7 @@ namespace CongQuaExpress.Tests.EditMode
             serialized.FindProperty("_baoStopOffsetX._value").floatValue = 2.85f;
             serialized.FindProperty("_standUpTimeoutSeconds._value").floatValue = 5f;
             serialized.FindProperty("_arrivalTimeoutSeconds._value").floatValue = 10f;
-            serialized.FindProperty("_baoRefuseStationCost._value").floatValue = 1f;
+            serialized.FindProperty("_baoRefuseStationCost._value").floatValue = 0f; // DL-581: no jump at once
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
             GameState = new GameState(new InputLock());
@@ -62,7 +62,7 @@ namespace CongQuaExpress.Tests.EditMode
             Director = new EventDirector(new ConditionEvaluator(Story));
             Journey = new TrainJourney();
             Journey.StationArrived += Director.NotifyStationArrived;
-            Director.RegisterDeferredCommand(new CommandId(CommandIds.SpendStations), argument => Journey.SpendCommand(argument), false);
+            Journey.RegisterSpendCommand(Director.Commands);
 
             TextAsset[] assets = Dialogues.Select(f => AssetDatabase.LoadAssetAtPath<TextAsset>($"Assets/_Project/Data/Dialogue/{f}.json")).ToArray();
             Assert.That(assets, Has.None.Null);
@@ -156,15 +156,15 @@ namespace CongQuaExpress.Tests.EditMode
 
         // ---------- Driving ----------
 
-        public void Tick()
+        public void Tick(float deltaTime = 0.016f)
         {
             Director.Tick();
             foreach (Day2SeatRequestFlow flow in Flows)
             {
-                flow.Tick(0.016f);
+                flow.Tick(deltaTime);
             }
 
-            Thief.Tick(0.016f);
+            Thief.Tick(deltaTime);
         }
 
         /// <summary>After Thiên Bảo's "...": Bảo runs, Chú Chương blocks him, then his catch dialogue runs to its last line.</summary>
@@ -194,6 +194,7 @@ namespace CongQuaExpress.Tests.EditMode
 
         public void NextStation()
         {
+            Tick(); // DL-581: a station reached from here on counts for the next requester
             Journey.AdvanceTo(Journey.CurrentStationIndex + 1, "test: next station");
             Tick();
             Tick();

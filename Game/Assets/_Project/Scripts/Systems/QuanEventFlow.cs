@@ -15,7 +15,7 @@ namespace CongQuaExpress.Systems
     /// without retry, outcome written only after an accepted transfer).
     /// <list type="number">
     /// <item><b>Trigger:</b> arrival at <see cref="EventIds.QuanTriggerStation"/> (the station after Báo's). It starts once Báo's event is
-    /// Done, the mode is Gameplay, nothing is locked, no dialogue runs and Investigate is closed.</item>
+    /// Done and the train has reached a new station since (DL-581: <see cref="SeatRequestGap"/>; the station clock restarts when Báo's event ends), the mode is Gameplay, nothing is locked, no dialogue runs and Investigate is closed.</item>
     /// <item><b>Condition check at start</b> (GDD §6.4): Quân asks for the seat only if the player refused or exposed Báo, did not give
     /// Báo the seat, and still sits on the original seat next to the girl. Otherwise he becomes a <b>cameo</b>: he stands in car 1 at
     /// his standing point and does not follow the player (GDD "Quân không đuổi theo người chơi sang toa khác").</item>
@@ -52,6 +52,7 @@ namespace CongQuaExpress.Systems
         private readonly Func<SeatId, float?> _nearestDoorX;
         private readonly float _floorY;
         private readonly NpcSeatTransfer _transfer;
+        private readonly SeatRequestGap _gap;
 
         private Vector2 _anchor;
         private GameModeHandle _cutscene;
@@ -83,6 +84,8 @@ namespace CongQuaExpress.Systems
             _transfer = new NpcSeatTransfer(seats, player, mover, Quan, floorY,
                 () => _config != null ? _config.StandUpTimeoutSeconds.Value : 5f, ArrivalTimeout);
 
+            // DL-581: after Báo's event Quân comes with the next station.
+            _gap = new SeatRequestGap(director, journey, EventIds.BaoSeatRequest);
             _director.Register(new EventDefinition(EventIds.QuanSeatRequest, Begin, EventIds.QuanTriggerStation, canStart: CanStart));
             _director.RegisterDeferredCommand(new CommandId(CommandIds.QuanGiveSeat), _ => GiveSeat(), true);
             _director.RegisterDeferredCommand(new CommandId(CommandIds.QuanStepAside), _ => StartStepAside("refused"), true);
@@ -106,6 +109,7 @@ namespace CongQuaExpress.Systems
 
         public void Tick(float deltaTime)
         {
+            _gap.Tick(deltaTime);
             if (_nextDialogue.HasValue && !_runner.IsRunning && !_investigate.IsActive)
             {
                 DialogueId dialogue = _nextDialogue.Value;
@@ -146,6 +150,7 @@ namespace CongQuaExpress.Systems
             _investigate.Exited -= OnInvestigateExited;
             _transfer.Finished -= OnTransferFinished;
             _transfer.Dispose();
+            _gap.Dispose();
             ReleaseOwnHandles();
         }
 
@@ -161,7 +166,13 @@ namespace CongQuaExpress.Systems
 
         private bool CanStart() => DayAllows() &&
             (!_director.IsRegistered(EventIds.BaoSeatRequest) || _director.GetState(EventIds.BaoSeatRequest) == EventRunState.Done)
-            && _gameState.CurrentMode == GameMode.Gameplay && !_gameState.InputLock.IsLocked && !_runner.IsRunning && !_investigate.IsActive;
+            && _gap.Passed && FreePlay();
+
+        private bool FreePlay() =>
+            _gameState.CurrentMode == GameMode.Gameplay && !_gameState.InputLock.IsLocked && !_runner.IsRunning && !_investigate.IsActive;
+
+        /// <summary>True while Quân waits for the next station after Báo's event (debug / tests).</summary>
+        public bool WaitsForStation => _gap.WaitingForStation;
 
         /// <summary>GDD §6.4: refused or exposed Báo, did not give him the seat, still on the original seat next to the girl.</summary>
         private bool ShouldRequest() =>

@@ -95,7 +95,7 @@ namespace CongQuaExpress.Tests.PlayMode
 
             if (Story.SeatedClock != null)
             {
-                Story.SeatedClock.Enabled = false; // DL-571: 10 s seated would move the train on; these tests count stations exactly
+                Story.SeatedClock.Enabled = false; // DL-571 / DL-581: the station clock would move the train on; these tests count stations exactly
             }
         }
 

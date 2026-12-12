@@ -12,14 +12,16 @@ namespace CongQuaExpress.Systems
     /// "Bạn có muốn ngồi ghế này không? / Việc này sẽ khiến chuyến tàu tiến thêm 1 ga." [Ngồi xuống (-1 ga)] [Không].
     /// <list type="bullet">
     /// <item>While the prompt is open the mode is <see cref="GameMode.Dialogue"/> (gameplay input locked, no event starts).</item>
-    /// <item><b>Confirm:</b> the prompt closes and the mode is released first, then the player sits through the Seat System. Only when the
-    /// Seat System accepts is the cost charged, exactly once per confirmation. A rejected sit (the seat was taken meanwhile) costs nothing.</item>
+    /// <item><b>Confirm:</b> the prompt closes and the mode is released first, then the player sits through the Seat System. The cost is
+    /// charged exactly once per confirmation: at once when the sit is accepted, or (with <c>approach</c>) as soon as the walk to the seat
+    /// starts (DL-580). A sit rejected at once (the seat was taken) costs nothing.</item>
     /// <item><b>Cancel</b> (button or Esc): nothing happens; no time, no seat.</item>
     /// <item>For a seat that is not Free the request passes through unchanged (the Seat System rejects it). At the final station a sit costs
     /// nothing (plain prompt with <see cref="AskAlways"/>, else no prompt).</item>
     /// <item><b>DL-565</b> (user 2026-12-10): with <see cref="AskAlways"/> every click on a Free seat asks first; when no time is charged the
     /// prompt is the plain "Bạn có muốn ngồi ghế này không?" [Ngồi xuống] [Không]. With an <c>approach</c> delegate, confirming walks the
-    /// player to the seat and sits there (the cost is charged only once the Seat System accepts the sit at the seat).</item>
+    /// player to the seat and sits there. <b>DL-580</b> (user 2026-12-12): the station passes the moment the walk starts, not after the
+    /// sit; if the seat is taken meanwhile the charge stays (rare; logged).</item>
     /// </list>
     /// </summary>
     public sealed class SeatChangeConfirmation : IDisposable
@@ -121,27 +123,37 @@ namespace CongQuaExpress.Systems
             SeatId seat = PendingSeat.Value;
             int cost = _pendingCost;
             Close();
-            if (_approach != null && _approach(seat, result => OnSat(seat, cost, result)))
+            if (_approach != null && _approach(seat, result => OnSat(seat, 0, result, cost > 0)))
             {
-                return; // walking there; charged when the sit is accepted
+                Charge(seat, cost); // DL-580: the train moves on at once, while the player walks to the seat
+                return;
             }
 
-            OnSat(seat, cost, _sit(seat));
+            OnSat(seat, cost, _sit(seat), false);
         }
 
-        private void OnSat(SeatId seat, int cost, SeatRequestResult result)
+        private void OnSat(SeatId seat, int cost, SeatRequestResult result, bool alreadyCharged)
         {
             LastResult = result;
             if (result == SeatRequestResult.Accepted)
             {
-                if (cost > 0)
-                {
-                    _journey.Spend(cost, $"Đổi chỗ ngồi sang {seat}");
-                }
+                Charge(seat, cost);
+            }
+            else if (alreadyCharged)
+            {
+                Debug.LogWarning($"[SeatChange] Sitting on {seat} was rejected ({result}) after the station was charged (DL-580).");
             }
             else
             {
                 Debug.LogWarning($"[SeatChange] Sitting on {seat} was rejected ({result}); no time is charged.");
+            }
+        }
+
+        private void Charge(SeatId seat, int cost)
+        {
+            if (cost > 0)
+            {
+                _journey.Spend(cost, $"Đổi chỗ ngồi sang {seat}");
             }
         }
 
