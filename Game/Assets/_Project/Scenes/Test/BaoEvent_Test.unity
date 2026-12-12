@@ -45895,8 +45895,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.CharacterDepthLane
   _overlapDistance: 1.3
-<<<<<<< HEAD
-=======
 --- !u!1 &1870298134
 GameObject:
   m_ObjectHideFlags: 0
@@ -46006,7 +46004,6 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 1, y: 2.5}
   m_EdgeRadius: 0
->>>>>>> origin
 --- !u!1 &1870433907
 GameObject:
   m_ObjectHideFlags: 0
