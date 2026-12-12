@@ -1,7 +1,7 @@
 {
   "dialogueId": "D1_QUAN_INTRO",
   "nodes": [
-    { "id": "line1", "speaker": "Quân", "text": "Này đồng bạn học ơi, tôi có thể nhờ cậu một chuyện không?", "next": "line2" },
+    { "id": "line1", "speaker": "Quân", "text": "Này đồng bạn học ơi, tôi có thể nhờ bạn một chuyện không?", "next": "line2" },
     { "id": "line2", "speaker": "NVC", "text": "Đa cấp thì miễn bàn nhé.", "next": "line3" },
     { "id": "line3", "speaker": "Quân", "text": "Không phải, bạn học ơi, nhìn tôi như vậy thì làm sao có thể là đa cấp được chứ?", "next": "line4" },
     { "id": "line4", "speaker": "Quân", "text": "Tôi chỉ muốn xin bạn nhường chỗ ghế này cho tôi thôi." }

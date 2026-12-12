@@ -187,7 +187,7 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(_mover.TryGetPosition(Quan, out Vector2 stop) && Mathf.Abs(stop.x - 12.6f) < 0.01f, Is.True, "right of the player; the girl sits on the left (DL-498)");
             Tick();
             Assert.That(_runner.CurrentDialogueId, Is.EqualTo(QuanEventFlow.IntroDialogue));
-            Assert.That(_view.Lines.Last(), Is.EqualTo(("Quân", "Này đồng bạn học ơi, tôi có thể nhờ cậu một chuyện không?")));
+            Assert.That(_view.Lines.Last(), Is.EqualTo(("Quân", "Này đồng bạn học ơi, tôi có thể nhờ bạn một chuyện không?")));
         }
 
         [Test]
@@ -497,13 +497,13 @@ namespace CongQuaExpress.Tests.EditMode
         public void QuanWhy_ReturnsToTheTwoChoices()
         {
             ReachQuanChoices();
-            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Được, nhường cậu.", "Không", "Tại sao?", "Investigate" }));
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Được, nhường bạn.", "Không", "Tại sao?", "Investigate" }));
 
             Choose("Tại sao?");
             Advance();
 
             Assert.That(_view.Lines.Last().Speaker, Is.EqualTo("Quân"));
-            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Được, nhường cậu.", "Không", "Investigate" }), "Investigate stays after the reason (DL-499)");
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Được, nhường bạn.", "Không", "Investigate" }), "Investigate stays after the reason (DL-499)");
         }
 
         [Test]
@@ -583,7 +583,7 @@ namespace CongQuaExpress.Tests.EditMode
         public void QuanGiveSeat_FlagsAndMinusTwoOnlyAfterTheTransfer_NoTime_WarningLocked()
         {
             ReachQuanChoices();
-            Choose("Được, nhường cậu.");
+            Choose("Được, nhường bạn.");
             Tick();
             Assert.That(_quan.Step, Is.EqualTo(QuanEventStep.Transfer));
             Assert.That(_story.Get(StoryFlags.QuanSeatGiven), Is.False);
@@ -835,7 +835,7 @@ namespace CongQuaExpress.Tests.EditMode
             Advance();
             Advance(); // "Đừng nói nhiều, mau đưa cho mình xem thử." → the shock line
 
-            Assert.That(_view.Lines.Last(), Is.EqualTo(("Nhi", "Trời, cậu chụp mình nhiều như vậy à...")));
+            Assert.That(_view.Lines.Last(), Is.EqualTo(("Nhi", "Trời, bạn chụp mình nhiều như vậy à...")));
             Assert.That(_view.Lines.Last().Text, Does.Not.Contain("đẹp"), "the positive reaction is not given away in the shock line");
             Advance();
             Assert.That(_view.Lines.Last(), Is.EqualTo(("Quân", "...")), "a separate beat: the pause before the reveal");

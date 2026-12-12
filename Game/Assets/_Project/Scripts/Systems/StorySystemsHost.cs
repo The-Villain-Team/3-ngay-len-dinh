@@ -126,6 +126,9 @@ namespace CongQuaExpress.Systems
         /// <summary>Null when the scene has no Thiên Bảo (DL-528).</summary>
         public Day3ThiefFlow Day3Thief { get; private set; }
 
+        /// <summary>Khánh's proposal scene (GDD §9.1, user 2026-12-12); null when the scene has no Khánh.</summary>
+        public KhanhProposalFlow KhanhProposal { get; private set; }
+
         /// <summary>Null when the scene has no Thiên Ân. Day 3: he walks back and forth near Thiên Bảo (user 2026-12-05).</summary>
         public Day3AnWander Day3AnWander { get; private set; }
 
@@ -399,6 +402,54 @@ namespace CongQuaExpress.Systems
             return DaySummaryWindow.Show(summary);
         }
 
+        /// <summary>Scene side of <see cref="KhanhProposalFlow"/>: black screen, player placement, Khánh's greybox kneel.</summary>
+        private sealed class ProposalStage : IKhanhProposalStage
+        {
+            /// <summary>Greybox kneel: Khánh's body is squashed to this height from the feet until kneel art exists (PROPOSED).</summary>
+            private const float KneelHeightRatio = 0.7f;
+
+            private readonly StorySystemsHost _host;
+            private readonly Transform _body;
+            private readonly Vector3 _bodyScale;
+
+            public ProposalStage(StorySystemsHost host, NpcActor khanh)
+            {
+                _host = host;
+                _body = khanh.transform.Find("Body");
+                _bodyScale = _body != null ? _body.localScale : Vector3.one;
+            }
+
+            public void FadeToBlack(System.Action done) => _host.DayView().FadeIn(string.Empty, string.Empty, done);
+
+            public void FadeFromBlack(System.Action done) => _host.DayView().FadeFromBlack(0.8f, done);
+
+            public void PlacePlayerStanding(float x)
+            {
+                if (_host._player != null)
+                {
+                    _host._player.PlaceStandingAt(x);
+                }
+            }
+
+            public void WalkPlayerTo(float x)
+            {
+                if (_host._player != null)
+                {
+                    _host._player.WalkToX(x);
+                }
+            }
+
+            public void SetKhanhKneeling(bool kneeling)
+            {
+                if (_body != null)
+                {
+                    _body.localScale = kneeling
+                        ? new Vector3(_bodyScale.x, _bodyScale.y * KneelHeightRatio, _bodyScale.z)
+                        : _bodyScale;
+                }
+            }
+        }
+
         private DayTransitionView DayView()
         {
             if (_dayView == null)
@@ -662,7 +713,7 @@ namespace CongQuaExpress.Systems
 
                 if (view != null)
                 {
-                    PhotoMinigame = new PhotoMinigameFlow(Director, Runner, StoryState, _gameStateHost.GameState, view);
+                    PhotoMinigame = new PhotoMinigameFlow(Director, Runner, StoryState, _gameStateHost.GameState, view, merit: Merit);
                 }
             }
 
@@ -919,6 +970,15 @@ namespace CongQuaExpress.Systems
             }
 
 
+            NpcActor khanh = FindActor(KhanhProposalFlow.Khanh);
+            if (khanh != null)
+            {
+                KhanhProposal = new KhanhProposalFlow(Director, Runner, _npcs.Mover, _seatSystem.Registry, _gameStateHost.GameState,
+                    new ProposalStage(this, khanh), _camera != null ? _camera.Overrides : null,
+                    () => Runner.CurrentDialogueId == KhanhProposalFlow.ProposalDialogue ? Runner.CurrentNode?.Id : null,
+                    khanh.transform.position.y, _tuning.Camera != null ? _tuning.Camera.ViewCenterY.Value : 0f);
+            }
+
             if (FindActor(Day3ThiefFlow.Bao) != null)
             {
                 NpcActor chuong = FindActor(Day3ThiefFlow.Chuong);
@@ -1088,6 +1148,7 @@ namespace CongQuaExpress.Systems
             }
 
             Day3Thief?.Tick(Time.deltaTime);
+            KhanhProposal?.Tick(Time.deltaTime);
             Day3AnWander?.Tick(Time.deltaTime);
 
             if (GamerKid != null)
@@ -1198,6 +1259,7 @@ namespace CongQuaExpress.Systems
 
             _day3Requests.Clear();
             Day3Thief?.Dispose();
+            KhanhProposal?.Dispose();
             DungFindsFamily?.Dispose();
             PhotoMinigame?.Dispose();
             Investigate.Exit();

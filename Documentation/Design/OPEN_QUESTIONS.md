@@ -31,6 +31,7 @@ Ordered by how much downstream work each question blocks.
 | 9 | [ST-21](#st-21) | Day 3 draw.io implementation (DL-528): unclear arrows, missing lines, pictures, Merit values | Day 3 content |
 | 9 | [ST-22](#st-22) | Opening system scene (DL-530): look, sounds, timings, wording | Day 1 content |
 | 9 | [ST-29](#st-29) | Investigate video screen values (DL-579 / DL-583): detail card, clue lines, opacity | Investigate screen of every NPC |
+| 9 | [ST-30](#st-30) | Khánh's proposal scene and photo Merit (DL-592): +1 value, positions, greybox kneel, wording | Day 1 content |
 | 9 | [ST-18](#st-18) | Photo mini game feel (shot 2 / 3 values, DL-516 mouse controls), selfie caption and layout, girlfriend follow-up flags (DL-514) | Day 1 content |
 | – | [TA-12](#ta-12), [TA-13](#ta-13), [GD-15](#gd-15), [ST-07](#st-07), [ST-08](#st-08), [GD-07](#gd-07), [GD-14](#gd-14), [ST-03](#st-03), [ST-04](#st-04), [ST-05](#st-05), [CFG-01](#cfg-01), [CFG-06](#cfg-06), [TA-09](#ta-09), [SRC-03](#src-03) – [SRC-05](#src-05) | narrower impact | see sections |
 
@@ -418,6 +419,11 @@ PROPOSED, please confirm or change after a Play Mode look:
 ### ST-27: Late boarding and "Bỏ qua ngày" (DL-569) — **Open (new, 2026-12-11)**
 PROPOSED, please confirm or change: prompt "Bỏ qua ngày này?" / "Ngày sẽ kết thúc ngay và chuyển sang bảng tổng kết." / "Bỏ qua" · "Không"; button = outlined pill 240 × 58 ref px at the old "Bỏ qua" spot; day 1 boarding only after the worker (none if he never comes); new passengers use the 3 crowd sprites until their own art exists.
 - **Affects:** every day after the seat requests; all days (skip). **Blocks:** nothing.
+
+<a id="st-30"></a>
+### ST-30: Khánh's proposal scene and photo Merit (DL-592) — **Open (new, 2026-12-12)**
+PROPOSED, please confirm or change after playing: photo Merit **+1** (`MeritConfig.asset`); positions from the girlfriend: Khánh stops 0.9 u in front of her, the player 6.2 u away (edge of the view), both appear 9 u away, camera 2.3 u toward them (`KhanhProposalFlow` constants); kneel = Khánh's body squashed to 70 % height until kneel art exists (no separate "takes out the flowers" pose: his sprite already holds them); the closing thought and the after-scene click thought (Claude's text, approved in the table); Khánh's seat stays free afterwards and the player loses their seat (they were moved). Not decided: after the train passes Đại học Quốc gia without an ending, does "Tôi nghĩ anh nên biết..." still appear? Ending 2's window view is still not built.
+- **Affects:** Day 1 Khánh story, photo game. **Blocks:** nothing.
 
 ### ST-28: Free time between seat requests, instant station charges (DL-580) — **Open (new, 2026-12-12)**
 PROPOSED, please confirm or change after playing: pause 20 s (user: 15–20 s; `EventConfig.SeatRequestGapSeconds`); it counts while standing too, so a player who stands through it gets the next request as soon as they sit again; Chị Xuân's 10 s seated fallback runs during the pause. A talk can now cost twice: the 2nd topic charges at once, and a `SPEND_STATIONS` choice picked after it charges again (before, such a choice anywhere in the talk replaced the topic charge; now only when picked before the 2nd topic).

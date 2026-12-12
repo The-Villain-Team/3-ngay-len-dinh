@@ -7,7 +7,7 @@
       "text": "Ờm được rồi để tôi suy nghĩ đã.",
       "choices": [
         {
-          "text": "Được, nhường cậu.",
+          "text": "Được, nhường bạn.",
           "effects": [ { "type": "Command", "command": "QUAN_GIVE_SEAT" } ]
         },
         {
@@ -23,15 +23,15 @@
       ]
     },
     { "id": "refuse_nvc", "speaker": "NVC", "text": "Đồng bạn học à, xin lỗi nhé, nhưng chân tôi cũng mỏi lắm.", "next": "refuse_quan" },
-    { "id": "refuse_quan", "speaker": "Quân", "text": "Được, nhưng cậu không biết mình đang đắc tội với cao nhân nào đâu..." },
+    { "id": "refuse_quan", "speaker": "Quân", "text": "Được, nhưng bạn không biết mình đang đắc tội với cao nhân nào đâu..." },
     { "id": "why_nvc", "speaker": "NVC", "text": "Cho tôi một lý do hợp lý đi.", "next": "why_quan" },
     {
       "id": "why_quan",
       "speaker": "Quân",
-      "text": "Nói thật với cậu nhé đồng bạn học, thật ra là do chân tui đang mỏi lắm, nếu đứng thêm nữa tôi nghĩ mình sẽ xỉu mất.",
+      "text": "Nói thật với bạn nhé đồng bạn học, thật ra là do chân tui đang mỏi lắm, nếu đứng thêm nữa tôi nghĩ mình sẽ xỉu mất.",
       "choices": [
         {
-          "text": "Được, nhường cậu.",
+          "text": "Được, nhường bạn.",
           "effects": [ { "type": "Command", "command": "QUAN_GIVE_SEAT" } ]
         },
         {

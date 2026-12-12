@@ -18,6 +18,9 @@ namespace CongQuaExpress.Systems
         /// <summary>Choice "Thôi, đừng buồn" (P1-35; awarded at the choice, DL-214). Baseline value +1 (DL-213). Edge cases ST-06.</summary>
         public static readonly MeritAwardId KhanhEnding2 = new MeritAwardId("D1_MERIT_KHANH_ENDING_2");
 
+        /// <summary>Quỳnh Anh's photo game with at least one sharp shot (user 2026-12-12). Value +1 PROPOSED; once per run.</summary>
+        public static readonly MeritAwardId PhotoSharp = new MeritAwardId("D1_MERIT_PHOTO_SHARP");
+
         /// <summary>Quân branch A, give the seat (GDD §6.4 / §11.2 "Trừ 2 Công đức"). Baseline value −2. ID PROPOSED (DL-489).</summary>
         public static readonly MeritAwardId QuanSeatGiven = new MeritAwardId("D1_MERIT_QUAN_SEAT_GIVEN");
 

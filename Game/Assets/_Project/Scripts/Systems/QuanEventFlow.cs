@@ -20,7 +20,7 @@ namespace CongQuaExpress.Systems
     /// Báo the seat, and still sits on the original seat next to the girl. Otherwise he becomes a <b>cameo</b>: he stands in car 1 at
     /// his standing point and does not follow the player (GDD "Quân không đuổi theo người chơi sang toa khác").</item>
     /// <item><b>Request:</b> enters at the nearest door, walks to the stop point (right of the player; the girl sits on the left), then <c>D1_QUAN_INTRO</c> and
-    /// <c>D1_QUAN_REQUEST</c> (choices A "Được, nhường cậu.", B "Không", C "Tại sao?", D "Investigate").</item>
+    /// <c>D1_QUAN_REQUEST</c> (choices A "Được, nhường bạn.", B "Không", C "Tại sao?", D "Investigate").</item>
     /// <item><b>A</b> (<c>QUAN_GIVE_SEAT</c>): seat transfer (<see cref="NpcSeatTransfer"/>). Only after <c>CompleteTransfer</c> =
     /// Accepted: <c>D1_QUAN_SEAT_GIVEN</c>, <c>D1_QUAN_INTERVENTION_BLOCKED</c>, Merit <c>D1_MERIT_QUAN_SEAT_GIVEN</c> (−2). No station
     /// time (like Báo's give-seat). A failed transfer: Quân steps aside instead, nothing written, no time.</item>
