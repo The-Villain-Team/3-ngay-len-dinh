@@ -215,6 +215,7 @@ namespace CongQuaExpress.UI
             {
                 case OpeningSystemStepKind.Chime:
                 case OpeningSystemStepKind.QuickChime:
+                case OpeningSystemStepKind.FastChime:
                     PlaySound(SystemSound.Ting);
                     if (!_mascot.IsShown)
                     {

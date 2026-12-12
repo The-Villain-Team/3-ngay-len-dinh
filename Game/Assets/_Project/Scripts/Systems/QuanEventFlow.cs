@@ -170,7 +170,13 @@ namespace CongQuaExpress.Systems
 
         private bool DayAllows() => StartAllowed == null || StartAllowed();
 
-        private bool CanStart() => DayAllows() &&
+        /// <summary>
+        /// Boarding gate (user 2026-12-13): the requester enters through a door, so the event starts only while this holds (the host:
+        /// not while the train brakes or stands with the doors still shut). Null = always.
+        /// </summary>
+        public Func<bool> DoorsReady { get; set; }
+
+        private bool CanStart() => DayAllows() && (DoorsReady == null || DoorsReady()) &&
             (!_director.IsRegistered(EventIds.BaoSeatRequest) || _director.GetState(EventIds.BaoSeatRequest) == EventRunState.Done)
             && _gap.Passed && FreePlay();
 
@@ -218,6 +224,9 @@ namespace CongQuaExpress.Systems
             Step = QuanEventStep.Approaching;
             _timer = ArrivalTimeout();
         }
+
+        /// <summary>True while Quân sits on the original seat (beside the girl), taken by himself or given by the protagonist.</summary>
+        public bool HoldsOriginalSeat => _originalSeat.IsValid && _seats.GetOccupant(_originalSeat) == SeatOccupant.ForNpc(Quan);
 
         /// <summary>True while Quân sits on the seat beside the girl that he took by himself.</summary>
         public bool IsSeatedBesideGirl =>

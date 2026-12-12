@@ -30,14 +30,15 @@ on `LightingRig` (inside lights 90 %, cooler); dwell 12 s on the scroller; new c
 - Test scene: `Scenes/Test/BaoEvent_Test.unity` (the whole Day 1 slice).
 
 ## Story flow recipe
-Quân / Nhi (DL-582): if the seat beside Nhi is free at Quân's check, `QuanEventFlow` seats him there (`QuanEventStep.TakingSeat`, flag `D1_QUAN_SAT_BESIDE_GIRL`, `IsSeatedBesideGirl`; the host maps his click to `D1_QUAN_SEATED` in code and makes him clickable only then). `GirlSeatChangeFlow` with a seated Quân plays `D1_GIRL_CALL_QUAN` first (step `CallingQuan`); the confrontation is two dialogues with the station charge + carriage fill between them.
+Quân / Nhi (DL-582): if the seat beside Nhi is free at Quân's check, `QuanEventFlow` seats him there (`QuanEventStep.TakingSeat`, flag `D1_QUAN_SAT_BESIDE_GIRL`, `IsSeatedBesideGirl`; the host maps his click to `D1_QUAN_SEATED` in code and makes him clickable only then). `GirlSeatChangeFlow` with a seated Quân plays `D1_GIRL_CALL_QUAN` first (step `CallingQuan`); the confrontation is two dialogues with the station charge + carriage fill between them. Talk spot (DL-596): `GirlSeatChangeFlow.TalkSpotX` (host `NhiTalkSpotX`: a door of her car ≥ `TalkSpotMinFromSeat` from her seat, right side first, then no other NPC within `TalkSpotClearance`, then nearest; DL-597) — both walk there, the flow waits for both arrivals; while `IsPairTalking` the host sets `NpcWalkAnimator.FaceTowardX` so they face each other.
 
 Pattern used by `BaoEventFlow`, `QuanEventFlow`, `GirlSeatChangeFlow`, `WorkerEventFlow`:
 1. `public static readonly NpcId X`, `DialogueId`s; a `XxxStep` enum (append new values at the end).
 2. Constructor: `director.Register(new EventDefinition(EventIds.Xxx, Begin, canStart: CanStart))`; optionally
    `director.RegisterDeferredCommand(new CommandId(CommandIds.Yyy), handler, oncePerRun)` (a dialogue `Command` effect triggers it
    after the dialogue ends); subscribe `runner.DialogueEnded`, `mover.Arrived`.
-3. `CanStart()` usually = `GameMode.Gameplay && !InputLock.IsLocked && !runner.IsRunning && !investigate.IsActive` (+ other events Done).
+3. Door entries (DL-597): flows that `Place` the NPC at a door have `DoorsReady` (host `DoorsReadyForBoarding`: false while braking / stopped with the doors under 0.6 open) in `CanStart`; `OutsideViewScroller.HoldAtStation` (host: opening scene playing) keeps the train at the stop, doors open, then `SecondsAfterHold` more, so Báo boards after the opening.
+   `CanStart()` usually = `GameMode.Gameplay && !InputLock.IsLocked && !runner.IsRunning && !investigate.IsActive` (+ other events Done).
 4. `Begin()`: validate everything **before** changing state; on a problem call `Fail(reason)` (logs a warning, charges no time).
 5. Walks: `mover.MoveTo(npc, x)` + timeout in `Tick` (`EventConfig.ArrivalTimeoutSeconds`), on timeout `mover.Place`.
 6. Cutscenes: `_gameState.EnterMode(GameMode.Cutscene, this)` → handle; camera `ICameraOverride.Push(view, this)` → handle.
@@ -79,6 +80,7 @@ player is within an `EventConfig` x range; the host keeps the NPC non-interactiv
   clicked conversation reaches its 2nd topic, at that choice (DL-580; topic = choice whose path reaches another choice list). Excluded: seat-request dialogues.
   `SPEND_STATIONS` is an immediate command (`TrainJourney.RegisterSpendCommand(director.Commands)`, DL-580): the train moves inside the choice.
   A choice that charges time itself (`ChoiceTimeCost.IsTimeCommand`: `SPEND_STATIONS`, `GIRL_CONFRONT_QUAN`) stops this rule for that talk.
+- Talk-time mark (DL-596): the host adds `TalkTimeRule.CostOf(choice)` (the topic that would trigger the rule) to `ChoiceStationCost`.
 - "-1 ga" mark (DL-567): host sets `DialogueRunner.ChoiceStationCost` = `Systems/ChoiceTimeCost.Of` (0 once a once key is charged);
   the runner passes the costs to a view implementing `IDialogueChoiceCostView`; `DialogueBoxView` draws icon (`_stationCostIcon` =
   HUD station icon) + "-N ga" left of the choice. New cost in data = add `SPEND_STATIONS` to the choice, the mark follows.
@@ -182,7 +184,7 @@ rules `OrderFor` / `WantsFront` in `CharacterDepthLaneTests`.
 follow clamp = `TrainLayout.MinX/MaxX` widened by `CameraConfig.EndMargin` (2.6 u = end-wall art width, DL-546); adding a tuned value
 means updating the count in `TrainSliceAssetTests.EveryTunedValue_HasASource_AndPositiveTimesAndRates`.
 `IGameState.EnterMode(GameMode, owner)` / `CurrentMode` / `InputLock`. Always release by owner when finishing.
-Opening system scene (DL-530): `Systems/OpeningSystemFlow` (text = `DefaultScript()`, step kinds Chime / Thought / Window / Activation / CloseWindow) + `UI/SystemWindowView` (built in code, overlay canvas order 940, click = finish typing / next) + `UI/SystemSounds` (synthesised). The host starts it in `Start` only on a fresh day 1 (`_playOpeningSystem`, no `DayCarryOver`); it holds Cutscene, so station events wait. `StartOpeningSystem()` (dev panel "Mở đầu Hệ thống"), `OpeningSystem.Skip()` (the PlayMode fixture skips it after loading).
+"No more seat requests" notice (DL-596): `Systems/NoMoreSeatRequestsNotice` (host `NoMoreSeatRequests`, ticked in `Update`): after `LateBoardingFlow.LastSeatRequestEvent(day)` is Done and the player sits 1 s in free play, plays once with the shared `SystemWindowView`; first step `FastChime` = fast mode (mascot lead / typing / pop constants `Fast*` in the view). Opening system scene (DL-530): `Systems/OpeningSystemFlow` (text = `DefaultScript()`, step kinds Chime / Thought / Window / Activation / CloseWindow) + `UI/SystemWindowView` (built in code, overlay canvas order 940, click = finish typing / next) + `UI/SystemSounds` (synthesised). The host starts it in `Start` only on a fresh day 1 (`_playOpeningSystem`, no `DayCarryOver`); it holds Cutscene, so station events wait. `StartOpeningSystem()` (dev panel "Mở đầu Hệ thống"), `OpeningSystem.Skip()` (the PlayMode fixture skips it after loading).
 Intro acting (DL-562): `SystemWindowView.StepStarted` → `StorySystemsHost.OpeningStepStarted` (only while `OpeningSystem.IsPlaying`; the Investigate windows share the view) / `OpeningEnded`. `Player/PlayerOpeningActing` (DefaultExecutionOrder 100, after `PlayerController` rewrites the seated sprite every Update) shows the pose from the plain-C# `OpeningActing` (tested in `OpeningActingTests`). Idle loops: `NPC/SpriteFrameLoop` (frames + random hold, optional `NpcSeatPose` gate; frame 0 = the sit sprite) and `NPC/ScreenGlow` (child Light2D point, Characters layer, eases on `FrameChanged`). Used on Nhi, car-1 `Seat_05/06/Passenger` (Chị Thư, Ông Tư). New sit frames: packed like `pack_sit.py` (crop + 6 px, pivot = feet centre / sole), same PPU as the base sprite (Player 361.6, Nhi 462.2; Thư / Tư drawn at the Player's scale = 361.6).
 
 ## HUD (temporary, DL-504)

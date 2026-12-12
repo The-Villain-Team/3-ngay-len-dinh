@@ -70,6 +70,7 @@ namespace CongQuaExpress.Player
             {
                 case OpeningSystemStepKind.Chime:
                 case OpeningSystemStepKind.QuickChime:
+                case OpeningSystemStepKind.FastChime:
                     Enter(Phase.Startled);
                     break;
                 case OpeningSystemStepKind.Thought:
