@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D0_FEVER_GIRL",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Bạn ấy sốt mà vẫn đi tàu, trán còn dán miếng hạ sốt hình gấu)"
+    }
+  ]
+}
