@@ -13801,6 +13801,7 @@ GameObject:
   - component: {fileID: 553761228}
   - component: {fileID: 553761229}
   - component: {fileID: 553761230}
+  - component: {fileID: 553761231}
   m_Layer: 7
   m_Name: NPC_PINK_HAIR_GIRL
   m_TagString: Untagged
@@ -13950,6 +13951,29 @@ MonoBehaviour:
   _minHold: 0.7
   _maxHold: 1.8
   _gate: {fileID: 553761228}
+--- !u!114 &553761231
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 553761223}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0fbb1c0aea273e248ae61813042b70d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.NpcWalkAnimator
+  _body: {fileID: 1728649850}
+  _walkFrames:
+  - {fileID: 21300000, guid: 6c2290deb4f898b4eb637f6451382ea4, type: 3}
+  - {fileID: 21300000, guid: 36f6deaed3cbb6f4d9ba710fd24295bd, type: 3}
+  - {fileID: 21300000, guid: c08b2d0345d3f8e4283bb968ebf42231, type: 3}
+  - {fileID: 21300000, guid: ba126d3059210ec48abdd12c4775178c, type: 3}
+  _framesPerSecond: 5
+  _stopDelay: 0.08
+  _teleportDistance: 0.5
+  _moveThreshold: 0.0005
+  _facePlayerWhenStopped: 1
 --- !u!1 &561481762
 GameObject:
   m_ObjectHideFlags: 0
@@ -22774,6 +22798,7 @@ GameObject:
   - component: {fileID: 964624711}
   - component: {fileID: 964624714}
   - component: {fileID: 964624715}
+  - component: {fileID: 964624716}
   m_Layer: 7
   m_Name: NPC_QUAN
   m_TagString: Untagged
@@ -22905,6 +22930,29 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.CharacterDepthLane
   _overlapDistance: 1.3
+--- !u!114 &964624716
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 964624709}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0fbb1c0aea273e248ae61813042b70d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.NpcWalkAnimator
+  _body: {fileID: 239527170}
+  _walkFrames:
+  - {fileID: 21300000, guid: 0719b9b00f500e8408270cbea66d9ffb, type: 3}
+  - {fileID: 21300000, guid: 09426306e4c79234d8cbd332a02d231e, type: 3}
+  - {fileID: 21300000, guid: b9fc3c8be99f32e439154ef0632e05a2, type: 3}
+  - {fileID: 21300000, guid: e15b258bdfb13ee4ebb4273e20ae759b, type: 3}
+  _framesPerSecond: 5
+  _stopDelay: 0.08
+  _teleportDistance: 0.5
+  _moveThreshold: 0.0005
+  _facePlayerWhenStopped: 1
 --- !u!1 &970485904
 GameObject:
   m_ObjectHideFlags: 0
@@ -29212,28 +29260,12 @@ MonoBehaviour:
   - {fileID: 21300000, guid: da2f8c5a8945adb4e983a7686b7d774c, type: 3}
   - {fileID: 21300000, guid: 02203f8ad971e4e4f9a07dc8e104843f, type: 3}
   - {fileID: 21300000, guid: 63e7ec9f5b9f2514190ce7a1412dc571, type: 3}
-  - {fileID: 21300000, guid: 73e2c4986b4807d4daf9c1829987a5ec, type: 3}
-  - {fileID: 21300000, guid: 5ee80a1b4dda7d24090ad2dd192094e3, type: 3}
-  - {fileID: 21300000, guid: 4a4291d2ce2de3847857d4d2b4ef5826, type: 3}
-  - {fileID: 21300000, guid: 7f43de78a37ea10498cb91f128b53c69, type: 3}
-  - {fileID: 21300000, guid: 0fc3866521c8fa94e8975079a3400bbb, type: 3}
-  - {fileID: 21300000, guid: bcf445d0d4d925946a33b3f662b78ddd, type: 3}
-  - {fileID: 21300000, guid: 77c0bac3967bc3f429195ef602e1b4f1, type: 3}
-  - {fileID: 21300000, guid: a48aae4f81736664c82bf82c490dc300, type: 3}
-  _framesPerSecond: 12
+  _framesPerSecond: 4
   _frameAdvance:
-  - 0.12512231
-  - 0.12512231
-  - 0.12512231
-  - 0.12512231
-  - 0.12512231
-  - 0.12512231
-  - 0.12512231
-  - 0.12512231
-  - 0.12512231
-  - 0.12512231
-  - 0.12512231
-  - 0.12512231
+  - 0.375
+  - 0.375
+  - 0.375
+  - 0.375
   _moveOnFrameChange: 0
   _turnThreshold: 0.0005
 --- !u!114 &1132026934
@@ -46755,6 +46787,7 @@ GameObject:
   - component: {fileID: 1889113532}
   - component: {fileID: 1889113535}
   - component: {fileID: 1889113536}
+  - component: {fileID: 1889113537}
   m_Layer: 7
   m_Name: NPC_WORKER
   m_TagString: Untagged
@@ -46881,6 +46914,29 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.CharacterDepthLane
   _overlapDistance: 1.3
+--- !u!114 &1889113537
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1889113530}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0fbb1c0aea273e248ae61813042b70d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.NpcWalkAnimator
+  _body: {fileID: 269417848}
+  _walkFrames:
+  - {fileID: 21300000, guid: 5da61da4b464c4d4cb39204b9f1b804c, type: 3}
+  - {fileID: 21300000, guid: 8ac9b35060f515643a29fa930038af06, type: 3}
+  - {fileID: 21300000, guid: 8659bf5d8d101814f894b1c5b38592e4, type: 3}
+  - {fileID: 21300000, guid: 82ccac38b20d1cf4e9779447f27411c7, type: 3}
+  _framesPerSecond: 5
+  _stopDelay: 0.08
+  _teleportDistance: 0.5
+  _moveThreshold: 0.0005
+  _facePlayerWhenStopped: 1
 --- !u!1 &1910953280
 GameObject:
   m_ObjectHideFlags: 0
