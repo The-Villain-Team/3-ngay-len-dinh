@@ -115,7 +115,7 @@ namespace CongQuaExpress.Systems
         public static readonly StoryFlagId PhotoSharp2 = new StoryFlagId("D1_PHOTO_SHARP_2");
         public static readonly StoryFlagId PhotoSharp3 = new StoryFlagId("D1_PHOTO_SHARP_3");
 
-        // Day 2 (DL-517, PROPOSED IDs; user 2026-11-28). Seat requests: Cô Hạnh, Nguyên, Cô Lan (given / refused) (Chú Bảy removed, DL-600);
+        // Day 2 (DL-517, PROPOSED IDs; user 2026-11-28). Seat requests: Cô Hạnh, Nguyên, Cô Lan (given / refused) (Chú Bảy removed, DL-603);
         // Khang exposed (needs D1_CHUONG_LC_KNOWLEDGE); talked to Chú Trần (one of the two day 4 conditions); Anh Hưng's
         // clock mini game won (watch, Achievement and +30 s once the Timer exists).
         public static readonly StoryFlagId HanhSeatGiven = new StoryFlagId("D2_HANH_SEAT_GIVEN");
@@ -146,7 +146,7 @@ namespace CongQuaExpress.Systems
         public static readonly StoryFlagId KhangBackedOff = new StoryFlagId("D2_KHANG_BACKED_OFF");
         public static readonly StoryFlagId KhangPaidByPlayer = new StoryFlagId("D2_KHANG_PAID_BY_PLAYER");
 
-        // DL-599 (user 2026-12-13): the clock game was started at least once (his talk then offers a retry, 1 station like the first try).
+        // DL-602 (user 2026-12-13): the clock game was started at least once (his talk then offers a retry, 1 station like the first try).
         public static readonly StoryFlagId HungClockTried = new StoryFlagId("D2_HUNG_CLOCK_TRIED");
 
         // Day 3 (user 2026-11-28): the player picked up Ánh Dương's notebook at the second-to-last station. The Day 3 event that sets it

@@ -19,7 +19,7 @@ namespace CongQuaExpress.Systems
     /// player who learned on day 1 that real staff codes start with "LC" (<c>D1_CHUONG_LC_KNOWLEDGE</c>) gets the exposing choice after
     /// the milk tea talk; it sets <c>D2_KHANG_EXPOSED</c> and the Merit in the dialogue data and runs <see cref="CommandIds.KhangFlee"/>:
     /// he walks off to the nearest car connector and leaves the train.</item>
-    /// <item><b>After the argument (user 2026-12-13, DL-599):</b> whatever its outcome (exposed, backed off, lost, paid) the dialogue
+    /// <item><b>After the argument (user 2026-12-13, DL-602):</b> whatever its outcome (exposed, backed off, lost, paid) the dialogue
     /// data runs <see cref="CommandIds.KhangFlee"/>: he walks off to the car connector and leaves, and Hoa Mai takes the nearest free
     /// seat in her car (<see cref="SeatsHoaMai"/>; she stands at the seat until she has sit art, like DL-574).</item>
     /// </list>

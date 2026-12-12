@@ -107,7 +107,7 @@ namespace CongQuaExpress.Systems
         /// <summary>Bé Bi on Chị Xuân's lap, from the seat anchor (greybox placeholder, PROPOSED).</summary>
         public static readonly Vector2 Day3BiLapOffset = new Vector2(0.2f, 1.0f);
 
-        /// <summary>The Day 2 requesters in order: Cô Hạnh opens the day, then Nguyên, then Cô Lan (Chú Bảy removed, user 2026-12-13, DL-600).</summary>
+        /// <summary>The Day 2 requesters in order: Cô Hạnh opens the day, then Nguyên, then Cô Lan (Chú Bảy removed, user 2026-12-13, DL-603).</summary>
         public static SeatRequestSpec[] Day2() => new[]
         {
             new SeatRequestSpec(EventIds.HanhSeatRequest, NpcIds.CoHanh, "D2_HANH_INTRO", "D2_HANH_REQUEST", CommandIds.HanhGiveSeat,

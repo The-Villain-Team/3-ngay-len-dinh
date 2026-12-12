@@ -28,7 +28,7 @@ namespace CongQuaExpress.NPC
         public const string ChuTran = "NPC_CHU_TRAN";
         public const string AnhHung = "NPC_ANH_HUNG";
 
-        /// <summary>The Day 2 NPCs, in the user's list order (Chú Bảy removed, DL-600).</summary>
+        /// <summary>The Day 2 NPCs, in the user's list order (Chú Bảy removed, DL-603).</summary>
         public static readonly string[] Day2 = { Nguyen, Khang, CoHanh, CoLan, ChuTran, AnhHung };
 
         /// <summary>Day 2: the passenger Khang tries to fine for carrying a sealed milk tea (DL-517, PROPOSED; user: a trivial "offence").</summary>

@@ -48,7 +48,7 @@
     },
     { "id": "a_nvc", "speaker": "NVC", "text": "Ê, bó hoa to vậy đem lên thì chỗ đâu người khác ngồi", "next": "a_khanh" },
     {
-      "id": "a_khanh",
+      "id": "a_khanh", "expression": "Apologetic",
       "speaker": "Khánh",
       "text": "À... xin lỗi nhé anh bạn. Tôi biết là hơi vướng, nhưng hôm nay tôi thật sự cần nó cho một dịp rất quan trọng.",
       "choices": [
@@ -65,9 +65,9 @@
       ]
     },
     { "id": "a1_nvc", "speaker": "NVC", "text": "Cái đó là chuyện của anh chứ. Không lẽ giờ tôi đi bắn nhau cũng được đem xe tăng lên", "next": "a1_khanh" },
-    { "id": "a1_khanh", "speaker": "Khánh", "text": "...Ừ. Tôi xin lỗi." },
+    { "id": "a1_khanh", "expression": "Apologetic", "speaker": "Khánh", "text": "...Ừ. Tôi xin lỗi." },
     { "id": "b_nvc", "speaker": "NVC", "text": "Bó hoa đẹp thật đấy. Anh mang lên tàu để tặng ai à?", "next": "plan" },
-    { "id": "plan", "speaker": "Khánh", "text": "Hehe... nói nhỏ cậu nghe nhé. Tôi đang chuẩn bị cầu hôn bạn gái. Bọn tôi quen nhau được hai năm rồi.", "next": "menu" },
+    { "id": "plan", "expression": "ShyHappy", "speaker": "Khánh", "text": "Hehe... nói nhỏ cậu nghe nhé. Tôi đang chuẩn bị cầu hôn bạn gái. Bọn tôi quen nhau được hai năm rồi.", "next": "menu" },
     {
       "id": "menu",
       "speaker": "Khánh",
@@ -97,22 +97,22 @@
       ],
       "clickOutsideToLeave": true
     },
-    { "id": "luck_nvc", "speaker": "NVC", "text": "Tuyệt thật đấy. Vậy chúc anh may mắn nhé!", "next": "luck_khanh" },
+    { "id": "luck_nvc", "expression": "Happy", "speaker": "NVC", "text": "Tuyệt thật đấy. Vậy chúc anh may mắn nhé!", "next": "luck_khanh" },
     { "id": "luck_khanh", "speaker": "Khánh", "text": "Cảm ơn cậu nhiều. Mong là tới lúc đó tôi không run quá mà tè ra quần.." },
     { "id": "time_nvc", "speaker": "NVC", "text": "Sao anh lại chọn đúng hôm nay vậy?", "next": "time_khanh_1" },
     { "id": "time_khanh_1", "speaker": "Khánh", "text": "Thật ra... dạo gần đây cô ấy hơi lạnh nhạt với tôi, dù bọn tôi chẳng có xích mích gì cả.", "next": "time_khanh_2" },
     { "id": "time_khanh_2", "speaker": "Khánh", "text": "Nên tôi nghĩ chắc cô ấy đang chờ một bước tiến mới. Hai năm rồi mà, cũng đến lúc rồi.", "next": "menu" },
     { "id": "place_nvc", "speaker": "NVC", "text": "Anh định cầu hôn ở đâu vậy?", "next": "place_khanh_1" },
     { "id": "place_khanh_1", "speaker": "Khánh", "text": "Ở ga Đại học Quốc gia. Bọn tôi hẹn nhau lúc 3 giờ.", "next": "place_khanh_2" },
-    { "id": "place_khanh_2", "speaker": "Khánh", "text": "Nhưng tôi căng thẳng quá nên định tới sớm nửa tiếng, đứng đợi sẵn ở đó cho chắc.", "next": "menu" },
-    { "id": "tell_1", "speaker": "NVC", "text": "Bạn gái anh... đang ở một toa khác trên chính chuyến tàu này đấy.", "next": "tell_2" },
-    { "id": "tell_2", "speaker": "Khánh", "text": "Hả? Thật sao? Cậu gặp cô ấy ở đâu vậy?", "next": "tell_3" },
+    { "id": "place_khanh_2", "expression": "Apologetic", "speaker": "Khánh", "text": "Nhưng tôi căng thẳng quá nên định tới sớm nửa tiếng, đứng đợi sẵn ở đó cho chắc.", "next": "menu" },
+    { "id": "tell_1", "expression": "Concerned", "speaker": "NVC", "text": "Bạn gái anh... đang ở một toa khác trên chính chuyến tàu này đấy.", "next": "tell_2" },
+    { "id": "tell_2", "expression": "Shocked", "speaker": "Khánh", "text": "Hả? Thật sao? Cậu gặp cô ấy ở đâu vậy?", "next": "tell_3" },
     { "id": "tell_3", "speaker": "NVC", "text": "Còn một chuyện quan trọng hơn nữa.", "next": "tell_4" },
-    { "id": "tell_4", "speaker": "Khánh", "text": "...Chuyện gì cơ?", "next": "tell_5" },
-    { "id": "tell_5", "speaker": "NVC", "text": "Cô ấy lạnh nhạt với anh là vì sắp đi du học. Hình như cô ấy... đang định nói lời chia tay với anh đấy.", "next": "tell_pause" },
-    { "id": "tell_pause", "speaker": "Khánh", "text": "...", "next": "tell_6" },
+    { "id": "tell_4", "expression": "Shocked", "speaker": "Khánh", "text": "...Chuyện gì cơ?", "next": "tell_5" },
+    { "id": "tell_5", "expression": "Concerned", "speaker": "NVC", "text": "Cô ấy lạnh nhạt với anh là vì sắp đi du học. Hình như cô ấy... đang định nói lời chia tay với anh đấy.", "next": "tell_pause" },
+    { "id": "tell_pause", "expression": "Crushed", "speaker": "Khánh", "text": "...", "next": "tell_6" },
     {
-      "id": "tell_6",
+      "id": "tell_6", "expression": "Crushed",
       "speaker": "Khánh",
       "text": "Trời ơi... sao lại thành ra thế này chứ. Vậy tôi còn cầu hôn cô ấy để làm gì nữa...",
       "choices": [
@@ -141,11 +141,11 @@
     },
     { "id": "e2_nvc", "speaker": "NVC", "text": "Anh bạn, ít ra thì cô ấy sẽ hạnh phúc và được theo đuổi ước mơ của mình mà.", "next": "e2_khanh" },
     { "id": "e2_khanh", "speaker": "Khánh", "text": "Ừm... Cảm ơn cậu, tôi sẽ nói chuyện với cô ấy." },
-    { "id": "e1_nvc_1", "speaker": "NVC", "text": "Hãy cầu hôn cô ấy đi, anh bạn.", "next": "e1_khanh_1" },
+    { "id": "e1_nvc_1", "expression": "Happy", "speaker": "NVC", "text": "Hãy cầu hôn cô ấy đi, anh bạn.", "next": "e1_khanh_1" },
     { "id": "e1_khanh_1", "speaker": "Khánh", "text": "Gì cơ, cầu hôn ư? Nhưng... nhưng cô ấy...", "next": "e1_nvc_2" },
     { "id": "e1_nvc_2", "speaker": "NVC", "text": "Điều đó không quan trọng đâu anh bạn. Nếu hai người thật lòng yêu nhau thì khoảng cách cũng chỉ là một thử thách mà thôi.", "next": "e1_khanh_2" },
-    { "id": "e1_khanh_2", "speaker": "Khánh", "text": "Tôi... tôi hiểu rồi. Cảm ơn anh bạn, tôi không đợi được nữa. Tôi sẽ cầu hôn cô ấy ngay bây giờ!", "next": "e1_nvc_3" },
-    { "id": "e1_nvc_3", "speaker": "NVC", "text": "H-hả, gì cơ? Ngay bây giờ ư?" },
+    { "id": "e1_khanh_2", "expression": "Determined", "speaker": "Khánh", "text": "Tôi... tôi hiểu rồi. Cảm ơn anh bạn, tôi không đợi được nữa. Tôi sẽ cầu hôn cô ấy ngay bây giờ!", "next": "e1_nvc_3" },
+    { "id": "e1_nvc_3", "expression": "Surprised", "speaker": "NVC", "text": "H-hả, gì cơ? Ngay bây giờ ư?" },
     { "id": "after_proposal", "speaker": "NVC (nghĩ)", "text": "(Hai người họ trông hạnh phúc ghê.)" }
   ]
 }

@@ -72,6 +72,13 @@ player is within an `EventConfig` x range; the host keeps the NPC non-interactiv
 - Pictures (DL-526): a node may have `"image": "<KEY>"`; `UI/DialogueImageView` (created by the story host, reads `Runner.CurrentNode`)
   shows it above the box while that node is on screen. Keys are drawn in code (placeholder): `CHU_TRAN_NOTEBOOK`. Add a key = a new
   `Build…()` in the view (or a sprite once real art exists).
+- Talk expressions (DL-598): a node may have `"expression": "<Key>"`; `Systems/DialogueActing` (created by the story host, reads
+  `Runner.CurrentNode`, order 200 = after the pose systems) shows `<current Body sprite>_<Key>` from `Data/TalkExpressions.asset`
+  (assigned on `StorySystemsHost._talkExpressions`) on the speaker, then restores. New expression = PNG named `<Base>_<Key>` in
+  `WorldArt/Characters` (made with `fe-experiment/tools/pack_expr.py`: PPU from a head match + pivot at the feet) + add it to the asset's
+  list + tag the node. New speaker name = add it to `DialogueActing.SpeakerNpcs`. `DialogueActingTests` checks every Day-1 key has a sprite
+  (update its count of 64 when tagging more lines). Same component turns talkers to face each other (`NpcWalkAnimator.Face` /
+  `PlayerWalkAnimator.Face`; standing only). During the opening the protagonist shows `PLAYER_Sit_Look*`, which has no expression variants.
 - Rules (DL-501): every interactive NPC menu offers "Investigate"; topics return to the menu. Leaving (DL-506): no "Mà thôi."
   choice; a node with `"clickOutsideToLeave": true` ends the dialogue (Completed) on a click on the overlay outside the choices
   (`DialogueBoxView.ClickOverlay` → `IDialogueLeaveSource.LeaveRequested` → `DialogueRunner.RequestLeave()`; tests call `RequestLeave()`).

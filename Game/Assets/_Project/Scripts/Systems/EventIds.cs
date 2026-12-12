@@ -28,7 +28,7 @@ namespace CongQuaExpress.Systems
         // Báo); each next one boards at a later station than the one where the previous request ended, only while the player sits.
         public const string HanhSeatRequest = "D2-E01";
         public const string NguyenSeatRequest = "D2-E02";
-        // "D2-E03" was Chú Bảy's request (removed, DL-600); not reused.
+        // "D2-E03" was Chú Bảy's request (removed, DL-603); not reused.
         public const string LanSeatRequest = "D2-E04";
 
         /// <summary>Day 3 seat requests (DL-528): Gia Huy opens the day, then Chị Xuân with Bé Bi. IDs PROPOSED.</summary>

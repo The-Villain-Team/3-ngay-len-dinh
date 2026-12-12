@@ -26,11 +26,16 @@ namespace CongQuaExpress.Systems
     /// </summary>
     public sealed class DaySummary
     {
-        public DaySummary(int day, IReadOnlyList<DaySummaryRow> rows, int threshold)
+        /// <summary>Sharp photos needed for Quỳnh Anh's day-1 reward (all three, user 2026-12-13, PROPOSED).</summary>
+        public const int QuynhAnhPhotos = 3;
+
+        public DaySummary(int day, IReadOnlyList<DaySummaryRow> rows, int threshold, int sharpPhotos = 0, string place = null)
         {
             Day = day;
             Rows = rows ?? Array.Empty<DaySummaryRow>();
             Threshold = Math.Max(0, threshold);
+            SharpPhotos = Math.Max(0, sharpPhotos);
+            Place = place ?? string.Empty;
             foreach (DaySummaryRow row in Rows)
             {
                 if (row.Value > 0)
@@ -60,8 +65,36 @@ namespace CongQuaExpress.Systems
         /// <summary>True when today's Merit reaches the threshold (reward); otherwise the punishment result.</summary>
         public bool Eligible => Total >= Threshold;
 
+        /// <summary>Day 1: sharp photos taken for Quỳnh Anh in the photo mini game (0–3, flags <c>D1_PHOTO_SHARP_n</c>).</summary>
+        public int SharpPhotos { get; }
+
+        /// <summary>Where the day ended (the final station's name); may be empty.</summary>
+        public string Place { get; }
+
+        /// <summary>
+        /// The day's concrete reward or punishment (day 1 only, user 2026-12-12): enough Merit and all three photos sharp = Quỳnh Anh,
+        /// enough Merit = the crush says yes, not enough = the crush has a partner. Other days: <see cref="DayEndOutcome.None"/>.
+        /// </summary>
+        public DayEndOutcome Outcome
+        {
+            get
+            {
+                if (Day != 1)
+                {
+                    return DayEndOutcome.None;
+                }
+
+                if (!Eligible)
+                {
+                    return DayEndOutcome.CrushTaken;
+                }
+
+                return SharpPhotos >= QuynhAnhPhotos ? DayEndOutcome.QuynhAnh : DayEndOutcome.CrushYes;
+            }
+        }
+
         /// <summary>Builds the summary from the ledger's recorded awards (zero-value awards are skipped).</summary>
-        public static DaySummary FromLedger(int day, IMeritLedger ledger, int threshold)
+        public static DaySummary FromLedger(int day, IMeritLedger ledger, int threshold, int sharpPhotos = 0, string place = null)
         {
             var rows = new List<DaySummaryRow>();
             if (ledger != null)
@@ -75,8 +108,24 @@ namespace CongQuaExpress.Systems
                 }
             }
 
-            return new DaySummary(day, rows, threshold);
+            return new DaySummary(day, rows, threshold, sharpPhotos, place);
         }
+    }
+
+    /// <summary>The concrete end-of-day result shown after the Merit summary (day 1, user 2026-12-12).</summary>
+    public enum DayEndOutcome
+    {
+        /// <summary>No concrete content for this day yet: only the Merit summary.</summary>
+        None,
+
+        /// <summary>Enough Merit and three sharp photos: Quỳnh Anh writes back ("cua được Quỳnh Anh").</summary>
+        QuynhAnh,
+
+        /// <summary>Enough Merit: the crush agrees to a date ("quen được crush").</summary>
+        CrushYes,
+
+        /// <summary>Not enough Merit: the crush already has a partner ("crush có bồ").</summary>
+        CrushTaken,
     }
 
     /// <summary>Player-facing names of the Merit awards (wording PROPOSED); unknown IDs show their ID.</summary>

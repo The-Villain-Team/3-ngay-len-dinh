@@ -31,7 +31,7 @@ Ordered by how much downstream work each question blocks.
 | 9 | [ST-21](#st-21) | Day 3 draw.io implementation (DL-528): unclear arrows, missing lines, pictures, Merit values | Day 3 content |
 | 9 | [ST-22](#st-22) | Opening system scene (DL-530): look, sounds, timings, wording | Day 1 content |
 | 9 | [ST-29](#st-29) | Investigate video screen values (DL-579 / DL-583): detail card, clue lines, opacity | Investigate screen of every NPC |
-| 9 | [ST-31](#st-31) | Day 2 plan (DL-598): Claude's lines for Khang / Nguyên, Merit tier edges, station hold, Nguyên spots, Cô Hạnh mini game | Day 2 content |
+| 9 | [ST-31](#st-31) | Day 2 plan (DL-601): Claude's lines for Khang / Nguyên, Merit tier edges, station hold, Nguyên spots, Cô Hạnh mini game | Day 2 content |
 | 9 | [ST-30](#st-30) | Khánh's proposal scene and photo Merit (DL-592): +1 value, positions, greybox kneel, wording | Day 1 content |
 | 9 | [ST-18](#st-18) | Photo mini game feel (shot 2 / 3 values, DL-516 mouse controls), selfie caption and layout, girlfriend follow-up flags (DL-514) | Day 1 content |
 | – | [TA-12](#ta-12), [TA-13](#ta-13), [GD-15](#gd-15), [ST-07](#st-07), [ST-08](#st-08), [GD-07](#gd-07), [GD-14](#gd-14), [ST-03](#st-03), [ST-04](#st-04), [ST-05](#st-05), [CFG-01](#cfg-01), [CFG-06](#cfg-06), [TA-09](#ta-09), [SRC-03](#src-03) – [SRC-05](#src-05) | narrower impact | see sections |
@@ -422,8 +422,8 @@ PROPOSED, please confirm or change: prompt "Bỏ qua ngày này?" / "Ngày sẽ 
 - **Affects:** every day after the seat requests; all days (skip). **Blocks:** nothing.
 
 <a id="st-30"></a>
-### ST-31: Day 2 plan (DL-598) — **Open (new, 2026-12-13)**
-PROPOSED, please confirm or change after playing: Claude's lines (Khang's rounds, Hoa Mai's reactions, Nguyên's poverty line, excuses and exposure, his seated pitch, the "+1 ga" window); greeting tiers ≥ 7 / 1 – 6 / ≤ 0 (user wrote "> 7" and "< 0"); the hold also stops the seated clock once (not the dev panel); Nguyên's Investigate regions (watch, box) measured from his sprite, not checked on screen; day 3 has no greeting yet. Still to design with the user: Cô Hạnh's spill + cleaning mini game (DAY2_PLAN §3.2), a thought at Ánh Dương after Chú Trần. DL-599: Hoa Mai's seat search range 18 u (she takes T2-04, the only free seat in car 2), the retry line "Sao rồi em, muốn thử lại cái đồng hồ không?"; the user edits Nguyên's lines (`DAY2_NGUYEN_DIALOGUE.md`); Chú Bảy removed without replacement (DL-600).
+### ST-31: Day 2 plan (DL-601) — **Open (new, 2026-12-13)**
+PROPOSED, please confirm or change after playing: Claude's lines (Khang's rounds, Hoa Mai's reactions, Nguyên's poverty line, excuses and exposure, his seated pitch, the "+1 ga" window); greeting tiers ≥ 7 / 1 – 6 / ≤ 0 (user wrote "> 7" and "< 0"); the hold also stops the seated clock once (not the dev panel); Nguyên's Investigate regions (watch, box) measured from his sprite, not checked on screen; day 3 has no greeting yet. Still to design with the user: Cô Hạnh's spill + cleaning mini game (DAY2_PLAN §3.2), a thought at Ánh Dương after Chú Trần. DL-602: Hoa Mai's seat search range 18 u (she takes T2-04, the only free seat in car 2), the retry line "Sao rồi em, muốn thử lại cái đồng hồ không?"; the user edits Nguyên's lines (`DAY2_NGUYEN_DIALOGUE.md`); Chú Bảy removed without replacement (DL-603).
 - **Affects:** Day 2 content, day 3 station count. **Blocks:** nothing.
 
 ### ST-30: Khánh's proposal scene and photo Merit (DL-592) — **Open (new, 2026-12-12)**

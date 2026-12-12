@@ -6,7 +6,7 @@
 
 ## Repository state
 
-- **Branch:** `design/day2-flow-review` (from `main` `d28c664`); DL-598 Day 2 work uncommitted.
+- **Branch:** `design/day2-flow-review` (PR #53; `main` merged in 2026-12-13); DL-601 – DL-603 Day 2 work.
 - Unity `6000.6.9f1`, controlled through Unity MCP. Test scene: `Game/Assets/_Project/Scenes/Test/BaoEvent_Test.unity` (whole Day 1 slice).
 
 ## Current work: Day 1 playable story slice
@@ -44,8 +44,8 @@
 | **DL-519:** Day End = final station, station time only (no Timer) | Built by DL-534 |
 | **DL-592 (new, 2026-12-12, branch `feature/photo-merit-khanh-proposal`):** Khánh's proposal scene (black screen → girlfriend's place, player stops at the edge, Khánh proposes, greybox kneel); meeting station → Đại học Quốc gia; photo game: 1 sharp shot = +1 Merit once | Done; EditMode 707/708 (1 old `TrainAmbienceTests` failure); Play Mode checked by script + screenshots. **Not yet played by the user**; values PROPOSED (ST-30) |
 | **DL-596 (new, 2026-12-13, branch `fix/day1-npc-feedback`):** Nhi / Quân walk to a free door area to talk and face each other; Chương = "chú"; "-1 ga" mark for the 2nd-topic charge; fast "no more seat requests" system window. **DL-597:** late warning after giving Quân the seat (+3), requesters wait for open doors, talk spot to the right beside the old woman (last round not tested, user request) | Done; EditMode 724/726 (old `TrainAmbienceTests` shake + `KhanhStoryTests` rainbow speaker "Minh Anh", not from this work); PlayMode all pass. **Not yet played by the user**; values PROPOSED |
-| **DL-598 (new, 2026-12-13, branch `design/day2-flow-review`):** Day 2 plan (`Documentation/Design/DAY2_PLAN.md`): Khang 3-round argument (+1 / +2), Nguyên poverty lie + 2 Investigate clues (+2, seat −1), Anh Hưng +1 ga (day 2 station hold, day 3 from Tân Cảng), day 2 opening window by day 1 Merit; Cô Hạnh mini game postponed | Done; EditMode 749/751 (2 old failures: `TrainAmbienceTests` shake, `KhanhStoryTests` rainbow); PlayMode 9/9 (`GiveBaoTheSeat…` failed 4× then passed 3× with the same code: flaky); Play Mode checked by script (day 2 window). **Not yet played by the user**; wording PROPOSED (ST-31) |
-| **DL-599 (new, 2026-12-13):** Hưng's clock game costs 1 station per try (+ retry offer); Khang leaves after any argument end, Hoa Mai sits on T2-04; every dialogue re-opened after Investigate continues at the choices where it was picked; Nguyên's lines exported for the user. **DL-600:** Chú Bảy removed (requests Hạnh → Nguyên → Lan) | Done; EditMode 753/755 (same 2 old failures); PlayMode 9/9. **Not yet played by the user** |
+| **DL-601 (new, 2026-12-13, branch `design/day2-flow-review`):** Day 2 plan (`Documentation/Design/DAY2_PLAN.md`): Khang 3-round argument (+1 / +2), Nguyên poverty lie + 2 Investigate clues (+2, seat −1), Anh Hưng +1 ga (day 2 station hold, day 3 from Tân Cảng), day 2 opening window by day 1 Merit; Cô Hạnh mini game postponed | Done; EditMode 749/751 (2 old failures: `TrainAmbienceTests` shake, `KhanhStoryTests` rainbow); PlayMode 9/9 (`GiveBaoTheSeat…` failed 4× then passed 3× with the same code: flaky); Play Mode checked by script (day 2 window). **Not yet played by the user**; wording PROPOSED (ST-31) |
+| **DL-602 (new, 2026-12-13):** Hưng's clock game costs 1 station per try (+ retry offer); Khang leaves after any argument end, Hoa Mai sits on T2-04; every dialogue re-opened after Investigate continues at the choices where it was picked; Nguyên's lines exported for the user. **DL-603:** Chú Bảy removed (requests Hạnh → Nguyên → Lan) | Done; EditMode 753/755 (same 2 old failures); PlayMode 9/9. **Not yet played by the user** |
 | Timer (dropped by DL-519), Day End, An Phú events, endings (P1-36 – P1-41), Main-scene integration (P1-45) | Not implemented |
 
 **Frontend:** ChatGPT draws, Claude prompts / evaluates / implements (DL-539 – DL-544; investigate graphic B: character DL-543, background DL-544); see `Documentation/Design/FRONTEND_GUIDE.md`.
@@ -68,6 +68,9 @@ EditMode 595 pass, 1 fail not from this work (`ClockRepairTests.Flow_…` expect
   implemented but **not compiled or tested** (the user skipped the tests).
 - Next: compile, run `FocusViewTests` + `BaoEventFlowTests`, then a Play Mode look (ST-29).
 - Rules for other NPCs: `.claude/skills/fe-world-art/INVESTIGATE_PANEL_PIPELINE.md` §0.
+**Talk expressions Day 1 (DL-598, 2026-12-13, branch `chars/expression`):** 31 sprites in game, 64 Day-1 lines tagged with `"expression"`,
+talkers face each other. EditMode `DialogueActingTests` 6/6; full EditMode 715 / 716 (fail = `TrainAmbienceTests.Shake_…`, not this work).
+Play Mode checked by script (Quân intro: Sage / Smug / Panic swap and restore); **not yet played by the user**, not committed.
 
 ## Latest test results (2026-12-05, DL-529)
 
@@ -76,7 +79,7 @@ EditMode 595 pass, 1 fail not from this work (`ClockRepairTests.Flow_…` expect
 
 ## Needs the user's decision (see OPEN_QUESTIONS)
 
-- **ST-31 / DL-598 (new):** Day 2 lines (Khang, Nguyên), Merit tier edges, station hold, Cô Hạnh mini game design.
+- **ST-31 / DL-601 (new):** Day 2 lines (Khang, Nguyên), Merit tier edges, station hold, Cô Hạnh mini game design.
 
 - **ST-29 / DL-579, DL-583 (new):** Investigate detail card size and margins, cone line, clue gap, opacity 70 / 50 %.
 - **ST-27 / DL-569 (new):** skip-day prompt texts, button look, day 1 boarding only after the worker.

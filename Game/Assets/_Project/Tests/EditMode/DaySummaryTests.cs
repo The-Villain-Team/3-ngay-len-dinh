@@ -47,6 +47,30 @@ namespace CongQuaExpress.Tests.EditMode
         }
 
         [Test]
+        public void Outcome_Day1_QuynhAnhNeedsEnoughMeritAndAllThreePhotos()
+        {
+            var enough = new[] { new DaySummaryRow("a", 7) };
+            var short_ = new[] { new DaySummaryRow("a", 6) };
+
+            Assert.That(new DaySummary(1, enough, 7, 3).Outcome, Is.EqualTo(DayEndOutcome.QuynhAnh));
+            Assert.That(new DaySummary(1, enough, 7, 2).Outcome, Is.EqualTo(DayEndOutcome.CrushYes), "two sharp photos are not enough");
+            Assert.That(new DaySummary(1, enough, 7).Outcome, Is.EqualTo(DayEndOutcome.CrushYes));
+            Assert.That(new DaySummary(1, short_, 7, 3).Outcome, Is.EqualTo(DayEndOutcome.CrushTaken), "photos never make up for Merit");
+            Assert.That(new DaySummary(2, enough, 7, 3).Outcome, Is.EqualTo(DayEndOutcome.None), "only day 1 has concrete content");
+        }
+
+        [Test]
+        public void FromLedger_CarriesPhotosAndPlace()
+        {
+            DaySummary summary = DaySummary.FromLedger(1, Ledger(), 7, 3, "Bến xe Suối Tiên");
+
+            Assert.That(summary.SharpPhotos, Is.EqualTo(3));
+            Assert.That(summary.Place, Is.EqualTo("Bến xe Suối Tiên"));
+            Assert.That(new DaySummary(1, null, 7, -2).SharpPhotos, Is.Zero);
+            Assert.That(new DaySummary(1, null, 7).Place, Is.Empty);
+        }
+
+        [Test]
         public void EmptyDay_IsNotEligibleAndHasNoRows()
         {
             DaySummary summary = DaySummary.FromLedger(2, Ledger(), 7);

@@ -259,7 +259,7 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(_story.Get(StoryFlags.NguyenRefused), Is.True);
             Assert.That(_merit.DailyMerit, Is.EqualTo(-1));
 
-            // Cô Lan comes last, right after Nguyên (Chú Bảy removed, DL-600).
+            // Cô Lan comes last, right after Nguyên (Chú Bảy removed, DL-603).
             NextStation();
             ReachChoices();
             Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Được", "Không", "Trái cây?" }));

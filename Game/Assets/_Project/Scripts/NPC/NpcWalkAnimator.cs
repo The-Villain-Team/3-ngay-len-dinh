@@ -43,6 +43,18 @@ namespace CongQuaExpress.NPC
 
         public bool FacingRight => _facingRight;
 
+        /// <summary>Turns the NPC (talk facing, DL-598); kept until it walks again. Not mirrored while seated.</summary>
+        public void Face(bool right)
+        {
+            _facingRight = right;
+            if (_body != null && !(_seatPose != null && _seatPose.IsSitting))
+            {
+                Vector3 scale = _body.transform.localScale;
+                scale.x = Mathf.Abs(scale.x) * (right ? -1f : 1f);
+                _body.transform.localScale = scale;
+            }
+        }
+
         /// <summary>
         /// While set and the NPC is not walking, it faces this x (a talk partner, e.g. Nhi faces Quân during their talk, user
         /// 2026-12-13). Null = the usual rule (last walk direction, the protagonist when it stops).

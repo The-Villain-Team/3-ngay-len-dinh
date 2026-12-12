@@ -1,8 +1,8 @@
 # Ngày 2: kế hoạch chỉnh sửa
 
-> Cập nhật: 2026-12-13 · Nhánh `design/day2-flow-review` · **Đã làm §3.1, §3.3, §3.4, §3.5 (DL-598); §3.2 Cô Hạnh để sau** (user cần duyệt kỹ). Bản đánh giá ban đầu: `DAY2_FLOW_REVIEW.md`.
+> Cập nhật: 2026-12-13 · Nhánh `design/day2-flow-review` · **Đã làm §3.1, §3.3, §3.4, §3.5 (DL-601); §3.2 Cô Hạnh để sau** (user cần duyệt kỹ). Bản đánh giá ban đầu: `DAY2_FLOW_REVIEW.md`.
 > Quyết định của user ghi **CONFIRMED**; lời thoại / con số Claude viết ghi **PROPOSED** (user duyệt sau).
-> Quyết định: DECISION_LOG DL-598; câu hỏi còn mở: OPEN_QUESTIONS ST-31.
+> Quyết định: DECISION_LOG DL-601; câu hỏi còn mở: OPEN_QUESTIONS ST-31.
 
 ## 1. Vì sao chỉnh
 
@@ -20,7 +20,7 @@ User: **không thêm câu chuyện mới**, **không cần "mồi" âm thanh** k
 
 ## 2. Flow ngày 2 sau khi chỉnh
 
-Vị trí NPC giữ nguyên. Thứ tự xin ghế: Hạnh → Nguyên → Lan (Chú Bảy đã bỏ, DL-600).
+Vị trí NPC giữ nguyên. Thứ tự xin ghế: Hạnh → Nguyên → Lan (Chú Bảy đã bỏ, DL-603).
 
 | Nhịp | Chuyện gì xảy ra |
 |---|---|

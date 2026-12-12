@@ -85,11 +85,11 @@
       "clickOutsideToLeave": true
     },
     { "id": "again_nvc", "speaker": "NVC", "text": "Để mình chụp thêm cho bạn vài tấm nữa nhé." },
-    { "id": "ready_nvc", "speaker": "NVC", "text": "Mình chụp cho, mình hay được khen là thợ chụp đại tài đấy" },
+    { "id": "ready_nvc", "expression": "Smug", "speaker": "NVC", "text": "Mình chụp cho, mình hay được khen là thợ chụp đại tài đấy" },
     { "id": "later_nvc", "speaker": "NVC", "text": "Vậy à, vậy bạn cố lên nhé ^^", "next": "later_girl" },
-    { "id": "later_girl", "speaker": "Quỳnh Anh", "text": "...", "next": "later_nvc_2" },
-    { "id": "later_nvc_2", "speaker": "NVC", "text": "...", "next": "later_girl_2" },
-    { "id": "later_girl_2", "speaker": "Quỳnh Anh", "text": "...Ờm, mình cảm ơn nhé" },
+    { "id": "later_girl", "expression": "ForcedSmile", "speaker": "Quỳnh Anh", "text": "...", "next": "later_nvc_2" },
+    { "id": "later_nvc_2", "expression": "Sheepish", "speaker": "NVC", "text": "...", "next": "later_girl_2" },
+    { "id": "later_girl_2", "expression": "ForcedSmile", "speaker": "Quỳnh Anh", "text": "...Ờm, mình cảm ơn nhé" },
     { "id": "after_nvc", "speaker": "NVC", "text": "Mấy tấm ảnh lúc nãy ổn không bạn?", "next": "after_girl" },
     { "id": "after_girl", "speaker": "Quỳnh Anh", "text": "Ổn mà! Cảm ơn bạn lần nữa nha." }
   ]

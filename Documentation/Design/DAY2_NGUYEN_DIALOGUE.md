@@ -1,6 +1,6 @@
 # Thoại Nguyên (ngày 2) — bản để chỉnh sửa
 
-> Xuất từ dữ liệu game ngày 2026-12-13 (DL-598). Sửa trực tiếp cột **Câu thoại** / **Lựa chọn** rồi gửi lại cho Claude;
+> Xuất từ dữ liệu game ngày 2026-12-13 (DL-601). Sửa trực tiếp cột **Câu thoại** / **Lựa chọn** rồi gửi lại cho Claude;
 > Claude sẽ chép vào file JSON. Cột **ID** và **→ Đi tới** giữ nguyên để Claude biết câu nào là câu nào.
 > "NVC" = nhân vật chính; "NVC (nghĩ)" = suy nghĩ. Lựa chọn có **[Điều kiện]** chỉ hiện khi đủ điều kiện.
 
