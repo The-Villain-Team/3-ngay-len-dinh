@@ -22,7 +22,8 @@ namespace CongQuaExpress.Train
         [Tooltip("Seconds to speed back up after a station.")]
         [SerializeField] private float _accelerateSeconds = 3f;
 
-        private enum Phase { Cruising, Braking, Stopped, Accelerating }
+        /// <summary>Where the train is in a station stop.</summary>
+        public enum Phase { Cruising, Braking, Stopped, Accelerating }
 
         private SpriteRenderer _renderer;
         private StorySystemsHost _host;
@@ -33,9 +34,31 @@ namespace CongQuaExpress.Train
         private float _phaseTime;
         private float _searchCooldown;
         private Phase _phase = Phase.Cruising;
+        private int _stationIndex = -1;
 
         /// <summary>Current speed as a share of the cruising speed (0 = stopped).</summary>
         public float SpeedFactor => _speedFactor;
+
+        /// <summary>Current part of the station stop.</summary>
+        public Phase CurrentPhase => _phase;
+
+        /// <summary>How far the current phase has run, 0 → 1 (always 1 while cruising).</summary>
+        public float PhaseProgress => _phase == Phase.Cruising ? 1f : Mathf.Clamp01(_phaseTime / Mathf.Max(0.01f, PhaseLength));
+
+        /// <summary>Seconds left in the current phase (0 while cruising). While <see cref="Phase.Stopped"/>: seconds until the
+        /// train starts moving again (<see cref="CarriageDoors"/> closes before that).</summary>
+        public float PhaseSecondsLeft => _phase == Phase.Cruising ? 0f : Mathf.Max(0f, PhaseLength - _phaseTime);
+
+        private float PhaseLength => _phase switch
+        {
+            Phase.Braking => _brakeSeconds,
+            Phase.Stopped => _dwellSeconds,
+            Phase.Accelerating => _accelerateSeconds,
+            _ => 0f,
+        };
+
+        /// <summary>Name of the station of the current (or last) stop; empty when the stop came without a journey.</summary>
+        public string StationName => _journey != null && _stationIndex >= 0 ? _journey.GetStationName(_stationIndex) : string.Empty;
 
         /// <summary>Starts the station stop now (also called for every journey arrival).</summary>
         public void ArriveAtStation()
@@ -134,7 +157,11 @@ namespace CongQuaExpress.Train
             }
         }
 
-        private void OnStationArrived(int index) => ArriveAtStation();
+        private void OnStationArrived(int index)
+        {
+            _stationIndex = index;
+            ArriveAtStation();
+        }
 
         private float TileWidth()
         {

@@ -62,7 +62,14 @@ namespace CongQuaExpress.UI
         [SerializeField] private Color _stationCostColor = new Color(1f, 0.78f, 0.35f);
         [SerializeField] private float _stationCostFontSize = 26f;
 
+        [Header("Long lines (user 2026-12-12, PROPOSED)")]
+        [Tooltip("The box (the body text's parent) grows upward by at most this many reference pixels when a line needs more room " +
+                 "than the text area (e.g. the 4-line metro rules). Font size stays the same.")]
+        [SerializeField] private float _maxExtraHeight = 200f;
+
         private readonly List<Button> _choiceButtons = new List<Button>();
+        private RectTransform _panel;
+        private float _panelBaseHeight;
         private readonly List<string> _costMarks = new List<string>();
         private RectTransform _iconSlot;
         private static Sprite _magnifier;
@@ -93,6 +100,12 @@ namespace CongQuaExpress.UI
         /// </summary>
         public Func<bool> InvestigateHintWanted { get; set; }
 
+        /// <summary>
+        /// Set by the story host (user 2026-12-12, PROPOSED): called each time the Investigate icon is shown, so the Investigate video can
+        /// be prepared before the click. Null = nothing.
+        /// </summary>
+        public Action InvestigateIconShown { get; set; }
+
         /// <summary>True while the tutorial hint is on the Investigate icon (tests).</summary>
         public bool IsInvestigateHintShowing => _hintRing != null && _hintRing.gameObject.activeInHierarchy;
 
@@ -107,6 +120,7 @@ namespace CongQuaExpress.UI
             }
 
             _text.text = text ?? string.Empty;
+            FitPanelToText();
             SetAcceptsAdvance(true);
             _shownFrame = Time.frameCount;
         }
@@ -132,6 +146,8 @@ namespace CongQuaExpress.UI
                     {
                         AddHint(button, label);
                     }
+
+                    InvestigateIconShown?.Invoke();
                 }
 
                 button.onClick.AddListener(() => ChoiceSelected?.Invoke(index));
@@ -260,6 +276,34 @@ namespace CongQuaExpress.UI
             Vector2 size = label.GetPreferredValues(text);
             labelRect.sizeDelta = size;
             mark.sizeDelta = new Vector2(x + size.x, Mathf.Max(size.y, _stationCostIcon != null ? iconSize : 0f));
+        }
+
+        /// <summary>Height of the box (the body text's parent) for the current line, in reference pixels (tests).</summary>
+        public float PanelHeight => _text != null && _text.rectTransform.parent is RectTransform panel ? panel.rect.height : 0f;
+
+        /// <summary>
+        /// The body text stretches inside its parent box, which is anchored at its bottom edge. When the line needs more height than
+        /// the text area has at the box's normal height, the box grows upward (capped by <see cref="_maxExtraHeight"/>); otherwise it
+        /// goes back to its normal height. Before this, the 4-line metro rules spilled out of the box (user 2026-12-12).
+        /// </summary>
+        private void FitPanelToText()
+        {
+            if (_text == null || !(_text.rectTransform.parent is RectTransform panel))
+            {
+                return;
+            }
+
+            if (_panel != panel)
+            {
+                _panel = panel;
+                _panelBaseHeight = panel.sizeDelta.y;
+            }
+
+            RectTransform textRect = _text.rectTransform;
+            float baseTextHeight = _panelBaseHeight + textRect.sizeDelta.y; // stretched: text height = box height + its size delta
+            float needed = _text.GetPreferredValues(_text.text, textRect.rect.width, 0f).y;
+            float extra = Mathf.Clamp(needed - baseTextHeight, 0f, Mathf.Max(0f, _maxExtraHeight));
+            panel.sizeDelta = new Vector2(panel.sizeDelta.x, _panelBaseHeight + extra);
         }
 
         /// <summary>Same as a left click on choice <paramref name="index"/>; for tests/tools.</summary>

@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1487507433118345727}
+  - component: {fileID: 7029849594575592662}
   m_Layer: 0
   m_Name: LightingRig
   m_TagString: Untagged
@@ -36,6 +37,24 @@ Transform:
   - {fileID: 2657843846439361045}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7029849594575592662
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 368779322266057711}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6d50e7ae9fe891a4aa49ce03be5516d2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.Train.StationShadeLights
+  _lights:
+  - {fileID: 3088294516680126527}
+  - {fileID: 408300202865018815}
+  - {fileID: 8200267743061303404}
+  _intensityAtStation: 0.9
+  _tintAtStation: {r: 0.95, g: 0.97, b: 1.02, a: 1}
 --- !u!1 &5096408575077366318
 GameObject:
   m_ObjectHideFlags: 0
