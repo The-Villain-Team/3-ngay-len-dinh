@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D0_MOM_KID",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Bé con mê ngắm cảnh, mẹ ngồi bên cạnh trông chừng)"
+    }
+  ]
+}

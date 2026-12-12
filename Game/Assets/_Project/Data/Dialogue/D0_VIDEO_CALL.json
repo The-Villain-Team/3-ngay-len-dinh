@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D0_VIDEO_CALL",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Cô cháu kiên nhẫn chỉ ông từng nút một, dễ thương ghê)"
+    }
+  ]
+}

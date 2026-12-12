@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D0_BOOKWORM",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Tàu rung lắc thế mà vẫn cắm mặt vào sách, mắt đỏ sưng cả lên rồi kìa)"
+    }
+  ]
+}
