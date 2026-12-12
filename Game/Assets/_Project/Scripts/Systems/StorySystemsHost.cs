@@ -501,9 +501,17 @@ namespace CongQuaExpress.Systems
             return false;
         }
 
-        /// <summary>Shows only the NPCs of the current day (<see cref="DayRoster"/>, DL-517), through the mover.</summary>
+        /// <summary>
+        /// Shows only the NPCs of the current day (<see cref="DayRoster"/>, DL-517), through the mover, and the day-only scene passengers
+        /// (<see cref="DayProp"/>).
+        /// </summary>
         private void ApplyDayRoster()
         {
+            foreach (DayProp prop in FindObjectsByType<DayProp>(FindObjectsInactive.Include))
+            {
+                prop.Apply(CurrentDay);
+            }
+
             if (_npcs == null)
             {
                 return;
