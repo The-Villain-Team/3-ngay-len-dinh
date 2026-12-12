@@ -8,6 +8,10 @@
       "text": "(Cô gái nhỏ nhắn cầm máy ảnh hồng.)",
       "choices": [
         { "text": "Bạn đang chụp hình à", "condition": "!D1_PHOTO_DONE", "next": "ask_nvc" },
+        {
+          "text": "Investigate",
+          "effects": [ { "type": "Command", "command": "OPEN_INVESTIGATE", "args": "NPC_PHOTO_GIRL" } ]
+        },
         { "text": "Chào bạn...", "next": "hello_nvc" }
       ],
       "clickOutsideToLeave": true
@@ -25,6 +29,10 @@
             { "type": "Command", "command": "SPEND_STATIONS", "args": "1" }
           ],
           "next": "again_nvc"
+        },
+        {
+          "text": "Investigate",
+          "effects": [ { "type": "Command", "command": "OPEN_INVESTIGATE", "args": "NPC_PHOTO_GIRL" } ]
         },
         { "text": "Chào bạn...", "next": "hello_nvc" }
       ],
@@ -46,6 +54,10 @@
             { "type": "Command", "command": "SPEND_STATIONS", "args": "1" }
           ],
           "next": "again_nvc"
+        },
+        {
+          "text": "Investigate",
+          "effects": [ { "type": "Command", "command": "OPEN_INVESTIGATE", "args": "NPC_PHOTO_GIRL" } ]
         }
       ],
       "clickOutsideToLeave": true
@@ -64,7 +76,11 @@
           ],
           "next": "ready_nvc"
         },
-        { "text": "Cố lên nhé", "next": "later_nvc" }
+        { "text": "Cố lên nhé", "next": "later_nvc" },
+        {
+          "text": "Investigate",
+          "effects": [ { "type": "Command", "command": "OPEN_INVESTIGATE", "args": "NPC_PHOTO_GIRL" } ]
+        }
       ],
       "clickOutsideToLeave": true
     },

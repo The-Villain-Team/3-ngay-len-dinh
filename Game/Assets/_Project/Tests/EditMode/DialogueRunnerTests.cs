@@ -265,6 +265,36 @@ namespace CongQuaExpress.Tests.EditMode
         }
 
         [Test]
+        public void AllChoicesFilteredOut_NoWarning_NodeActsAsLastNode()
+        {
+            // A cameo whose only choice is Investigate, before the Investigate unlock: the node is just a thought, no warning.
+            var warnings = new List<string>();
+            void Capture(string message, string stack, LogType type)
+            {
+                if (type == LogType.Warning)
+                {
+                    warnings.Add(message);
+                }
+            }
+
+            _runner.ChoiceFilter = _ => false;
+            Application.logMessageReceived += Capture;
+            try
+            {
+                _runner.StartDialogue(Choice, Context);
+            }
+            finally
+            {
+                Application.logMessageReceived -= Capture;
+            }
+
+            Assert.That(warnings, Is.Empty);
+            Assert.That(_view.ChoiceCalls, Is.Empty);
+            _view.RaiseAdvance();
+            Assert.That(_runner.IsRunning, Is.False);
+        }
+
+        [Test]
         public void FailingEffects_AreLogged_AndTheDialogueContinues()
         {
             _commands.Throw = true;
