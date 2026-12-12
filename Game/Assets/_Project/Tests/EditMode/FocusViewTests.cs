@@ -655,6 +655,31 @@ namespace CongQuaExpress.Tests.EditMode
         }
 
         [Test]
+        public void Video_InvestigatedSpot_NoGlowOrOutlineUnderThePointer()
+        {
+            InvestigateVisual visual = Object.Instantiate(_prefabVisuals.First(v => v != null && v.Npc == Bao));
+            _created.Add(visual);
+            SetVisuals(_view, visual);
+            var videoView = Object.FindAnyObjectByType<InvestigateVideoView>(FindObjectsInactive.Include);
+
+            _session.Start(Bao);
+            Hold(Watch);
+            _view.HandleCancel(); // closes the thought
+            Assert.That(_session.GetSpotState(Watch), Is.EqualTo(SpotState.Investigated));
+
+            _view.HandlePointer(Center(Watch), false, false);
+
+            Assert.That(videoView.GetSpotGlowTarget(Watch), Is.EqualTo(0f), "an investigated spot does not light up (user 2026-12-11)");
+            Outline outline = Find<RectTransform>("Spot " + Watch).GetComponent<Outline>();
+            Assert.That(outline == null || outline.effectColor.a == 0f, Is.True, "and shows no rectangle");
+
+            _view.HandlePointer(Center(Outfit), false, false);
+            Assert.That(videoView.GetSpotGlowTarget(Outfit), Is.GreaterThan(0.5f), "a spot not yet investigated still glows");
+
+            _session.Exit();
+        }
+
+        [Test]
         public void Video_TheAttemptsAndControlsMoveToTheRightColumn_AndBackForTheWindow()
         {
             InvestigateVisual visual = Object.Instantiate(_prefabVisuals.First(v => v != null && v.Npc == Bao));

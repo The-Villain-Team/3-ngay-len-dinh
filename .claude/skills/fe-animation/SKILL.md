@@ -21,6 +21,9 @@ Trước khi làm, **hỏi user template** `templates/ANIMATION_TEMPLATE.md` (qu
   (cắt, chuẩn cỡ, căn thân, chỉnh màu theo Stand), gắn vào `PlayerWalkAnimator`. Không rig, không ảnh dáng mẫu do Claude vẽ. Chi tiết: `WALK_CYCLE.md`.
 
 ## Tóm tắt đi bộ (đọc `WALK_CYCLE.md` §0, §3, §7 trước khi làm)
+- **Từ 2026-12-12 (DL-584): 4 khung khoá, 5 fps cho mọi nhân vật (như Báo); Player làm lại theo kiểu này** (bản 12 khung cũ lưu ở
+  `ArtSource/WorldArt/Characters/PLAYER_Walk_12f/`). Quy trình nhanh: 1 ảnh ChatGPT 4 tư thế (lưới 1×4) → lọc rác alpha → tách từng hình
+  theo vùng liền → `cut_walk_frames.py --grid=1x1` → PPU sao cho tư thế passing cao bằng Stand. Phần dưới (12 khung) là quy trình cũ.
 - 12 khung, 12 fps, 1 bước = 6 khung, trượt đều. Player duyệt ở vòng 13 (2026-12-08).
 - Làm kiểu **pose-to-pose**: 1 ảnh 4 tư thế khoá → 4 ảnh in-between (2 khung × 2 bản) → chọn bằng số đo. Không xin cả vòng theo mô tả.
 - 3 lỗi gây khựng phải kiểm từ ảnh đầu: **chồng chân X/V ở góc ¾** (chân gần trước = X, chân xa trước = V, không đổi giữa chừng);

@@ -30,6 +30,7 @@ Ordered by how much downstream work each question blocks.
 | 9 | [ST-23](#st-23) | 9-station day and Day End (DL-534): delay, end screen wording | Day flow |
 | 9 | [ST-21](#st-21) | Day 3 draw.io implementation (DL-528): unclear arrows, missing lines, pictures, Merit values | Day 3 content |
 | 9 | [ST-22](#st-22) | Opening system scene (DL-530): look, sounds, timings, wording | Day 1 content |
+| 9 | [ST-29](#st-29) | Investigate video screen values (DL-579 / DL-583): detail card, clue lines, opacity | Investigate screen of every NPC |
 | 9 | [ST-18](#st-18) | Photo mini game feel (shot 2 / 3 values, DL-516 mouse controls), selfie caption and layout, girlfriend follow-up flags (DL-514) | Day 1 content |
 | – | [TA-12](#ta-12), [TA-13](#ta-13), [GD-15](#gd-15), [ST-07](#st-07), [ST-08](#st-08), [GD-07](#gd-07), [GD-14](#gd-14), [ST-03](#st-03), [ST-04](#st-04), [ST-05](#st-05), [CFG-01](#cfg-01), [CFG-06](#cfg-06), [TA-09](#ta-09), [SRC-03](#src-03) – [SRC-05](#src-05) | narrower impact | see sections |
 
@@ -401,6 +402,18 @@ PROPOSED (Claude), please confirm or change after playing it:
 PROPOSED values, in code constants: fade 2.5 s (`StorySystemsHost.IntroFadeSeconds`); music volume 0.6 at start (no fade-in) → 0.15, rumble 0.3 running / 0.08 stopped
 (`TrainAmbience`); sway 0.006 u vibration, 0.05 u jolt every 6 – 12 s (`TrainCameraShake`; full table: [TRAIN_SHAKE_VALUES.md](TRAIN_SHAKE_VALUES.md)). Open: which music file (user downloads one to
 `_Project/Audio/Resources/TrainMusic.mp3`); a volume setting / mute; whether minigame screens should hush the music. Mascot (DL-561): real art, name, does it speak / react, size 190 px at the window's right.
+
+<a id="st-29"></a>
+### ST-29: Investigate video screen values (DL-579, DL-583) — **Open (new, 2026-12-11)**
+PROPOSED, please confirm or change after a Play Mode look:
+- **Detail card:** 396 ref px; top margin 132 (under the clue lines), 24 from the other edges; cone line 13 px; dot 10 + 3 px ring; cone fill cream at 13 %.
+- **Clue lines:** gap 22 (user asked for more than 8); background 50 %.
+- **Opacity:** side cards and mascot bubble 70 % (`FocusView._sideBackgroundAlpha` and `MascotGuideView.BackgroundAlpha`, keep them equal).
+- **DL-579 wording and layout:** still PROPOSED.
+- **Also check:**
+  - The clue lines stack from the top while the card's top margin is fixed. With many lines, the card (hidden lines) and the list could collide on screen height.
+  - A long list may reach the bottom of the screen.
+- **Affects:** every NPC's Investigate screen (the Báo reference, DL-577). **Blocks:** nothing.
 
 ### ST-27: Late boarding and "Bỏ qua ngày" (DL-569) — **Open (new, 2026-12-11)**
 PROPOSED, please confirm or change: prompt "Bỏ qua ngày này?" / "Ngày sẽ kết thúc ngay và chuyển sang bảng tổng kết." / "Bỏ qua" · "Không"; button = outlined pill 240 × 58 ref px at the old "Bỏ qua" spot; day 1 boarding only after the worker (none if he never comes); new passengers use the 3 crowd sprites until their own art exists.
