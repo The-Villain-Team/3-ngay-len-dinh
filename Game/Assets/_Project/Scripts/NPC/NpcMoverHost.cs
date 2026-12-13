@@ -90,7 +90,7 @@ namespace CongQuaExpress.NPC
                 }
 
                 NpcId id = actor.Npc;
-                if (!_mover.Register(id, actor.transform.position, actor.gameObject.activeSelf))
+                if (!_mover.Register(id, actor.transform.position, actor.gameObject.activeSelf, actor.WalkSpeedScale))
                 {
                     Debug.LogError($"[NpcMoverHost] NPC '{id}' has no ID or is listed twice.", actor);
                     continue;

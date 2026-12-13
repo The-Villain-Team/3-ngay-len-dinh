@@ -72,6 +72,27 @@ namespace CongQuaExpress.Tests.EditMode
         }
 
         [Test]
+        public void MoveTo_UsesTheNpcsOwnSpeedScale_AndInvalidScalesCountAsOne()
+        {
+            var slow = new NpcId("NPC_SLOW");
+            var bad = new NpcId("NPC_BAD");
+            Assert.That(_mover.Register(slow, new Vector2(40f, 0f), true, 0.5f), Is.True);
+            Assert.That(_mover.Register(bad, new Vector2(60f, 0f), true, float.NaN), Is.True);
+            _mover.MoveTo(slow, 50f);
+            _mover.MoveTo(bad, 70f);
+            _mover.MoveTo(Bao, 20f);
+
+            _mover.Tick(1f);
+
+            _mover.TryGetPosition(slow, out Vector2 slowPos);
+            _mover.TryGetPosition(bad, out Vector2 badPos);
+            _mover.TryGetPosition(Bao, out Vector2 baoPos);
+            Assert.That(slowPos.x, Is.EqualTo(41f).Within(1e-4f), "scale 0.5 at speed 2 moves 1 unit per second");
+            Assert.That(badPos.x, Is.EqualTo(62f).Within(1e-4f), "a NaN scale counts as 1");
+            Assert.That(baoPos.x, Is.EqualTo(12f).Within(1e-4f), "the default scale is 1");
+        }
+
+        [Test]
         public void MoveTo_SpeedIsReadEveryTick()
         {
             _mover.MoveTo(Bao, 20f);
