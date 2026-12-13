@@ -119,5 +119,23 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(set.Find(sit, "Concerned"), Is.Null, "no seated variant: the normal sprite stays");
             Assert.That(set.Find(null, "Smug"), Is.Null);
         }
+
+        [Test]
+        public void StrapPose_WithoutAVariant_UsesTheStandVariant()
+        {
+            const string dir = "Assets/_Project/Frontend/WorldArt/Characters/";
+            var set = AssetDatabase.LoadAssetAtPath<TalkExpressionSet>(SetPath);
+            Sprite baoStand = AssetDatabase.LoadAssetAtPath<Sprite>(dir + "NPC_BAO_Stand.png");
+            Sprite baoHold = AssetDatabase.LoadAssetAtPath<Sprite>(dir + "NPC_BAO_StandStrap.png");
+            Sprite workerStand = AssetDatabase.LoadAssetAtPath<Sprite>(dir + "NPC_WORKER_Stand.png");
+            Sprite workerHold = AssetDatabase.LoadAssetAtPath<Sprite>(dir + "NPC_WORKER_StandStrap.png");
+
+            // "Ngầu..." → praise_2: Báo holds the strap but has only a Stand "Arrogant" picture.
+            Assert.That(DialogueActing.FindVariant(set, baoHold, baoHold, baoStand, "Arrogant").name, Is.EqualTo("NPC_BAO_Stand_Arrogant"));
+            Assert.That(DialogueActing.FindVariant(set, baoHold, null, null, "Arrogant"), Is.Null, "no strap pose: no fallback");
+            // The strap pose's own variant wins when it exists.
+            Assert.That(DialogueActing.FindVariant(set, workerHold, workerHold, workerStand, "Pain").name, Is.EqualTo("NPC_WORKER_StandStrap_Pain"));
+            Assert.That(DialogueActing.FindVariant(set, workerHold, workerHold, workerStand, "Smile").name, Is.EqualTo("NPC_WORKER_Stand_Smile"));
+        }
     }
 }

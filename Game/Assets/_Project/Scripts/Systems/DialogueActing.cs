@@ -60,6 +60,15 @@ namespace CongQuaExpress.Systems
         };
 
         /// <summary>
+        /// Reactions (user 2026-12-13, PROPOSED): while the node "<c>&lt;dialogue id&gt;/&lt;node id&gt;</c>" is on screen, a character who is
+        /// not speaking already shows an expression (Báo puts his hands on his hips as soon as the player picks "Ngầu...").
+        /// </summary>
+        public static readonly IReadOnlyDictionary<string, KeyValuePair<string, string>> Reactions = new Dictionary<string, KeyValuePair<string, string>>(StringComparer.Ordinal)
+        {
+            { "D1_BAO_REQUEST/praise_1", new KeyValuePair<string, string>("Báo", "Arrogant") },
+        };
+
+        /// <summary>
         /// Next held expressions after <paramref name="node"/> (pure rule, tests): the speaker's own expression, then the node's switches
         /// that <paramref name="hasArt"/> (speaker name, key) can show.
         /// </summary>
@@ -178,6 +187,7 @@ namespace CongQuaExpress.Systems
                 if (node != null)
                 {
                     OnNodeShown(node);
+                    ShowReaction(dialogue, node);
                     if (_heldScene != null)
                     {
                         _target = null; // the held path shows the speaker too
@@ -211,7 +221,53 @@ namespace CongQuaExpress.Systems
 
             NpcSeatPose seat = character.GetComponent<NpcSeatPose>();
             Sprite stand = seat != null && !seat.IsSitting && seat.StandSprite != null ? seat.StandSprite : body.sprite;
-            return _set.Find(stand, key) != null || _set.Find(body.sprite, key) != null;
+            return _set.Find(stand, key) != null || FindArt(_set, body, body.sprite, key) != null;
+        }
+
+        /// <summary>
+        /// The expression sprite for <paramref name="current"/>; when the body holds a hand strap (<see cref="NpcStrapPose"/>, Báo / worker)
+        /// and that pose has no variant, the Stand pose's variant (he lets go for that line; the strap pose returns after it).
+        /// </summary>
+        private static Sprite FindArt(TalkExpressionSet set, SpriteRenderer body, Sprite current, string key)
+        {
+            NpcStrapPose strap = body != null ? body.GetComponentInParent<NpcStrapPose>() : null;
+            return FindVariant(set, current, strap != null ? strap.HoldSprite : null, strap != null ? strap.StandSprite : null, key);
+        }
+
+        /// <summary>
+        /// Pure rule (tests): the variant of <paramref name="current"/>, else, if <paramref name="current"/> is the strap
+        /// <paramref name="holdSprite"/>, the variant of <paramref name="standSprite"/>; else null.
+        /// </summary>
+        public static Sprite FindVariant(TalkExpressionSet set, Sprite current, Sprite holdSprite, Sprite standSprite, string key)
+        {
+            if (set == null || current == null)
+            {
+                return null;
+            }
+
+            Sprite art = set.Find(current, key);
+            if (art == null && holdSprite != null && current == holdSprite && standSprite != null)
+            {
+                art = set.Find(standSprite, key);
+            }
+
+            return art;
+        }
+
+        /// <summary>A <see cref="Reactions"/> entry for this node: shown like a held expression, undone when the node changes.</summary>
+        private void ShowReaction(DialogueDefinition dialogue, DialogueNode node)
+        {
+            if (node.Id == null || !Reactions.TryGetValue(dialogue.Id.Value + "/" + node.Id, out KeyValuePair<string, string> reaction))
+            {
+                return;
+            }
+
+            Transform character = Resolve(reaction.Key);
+            SpriteRenderer body = character != null ? BodyOf(character) : null;
+            if (body != null && body != _target)
+            {
+                _heldShown.Add(new HeldShown { Body = body, Key = reaction.Value });
+            }
         }
 
         private void ShowHeld()
@@ -243,7 +299,7 @@ namespace CongQuaExpress.Systems
                     continue;
                 }
 
-                Sprite art = _set.Find(current, shown.Key);
+                Sprite art = FindArt(_set, shown.Body, current, shown.Key);
                 if (art == null)
                 {
                     shown.Applied = null;
@@ -322,7 +378,7 @@ namespace CongQuaExpress.Systems
                 return;
             }
 
-            Sprite art = _set.Find(current, _node.Expression);
+            Sprite art = FindArt(_set, _target, current, _node.Expression);
             if (art == null)
             {
                 _applied = null; // a pose without this expression (or a walk frame): keep the normal sprite
