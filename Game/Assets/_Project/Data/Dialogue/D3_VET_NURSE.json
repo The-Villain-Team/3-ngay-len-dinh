@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D3_VET_NURSE",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Mình suýt gọi con mèo trên tay chị ấy. Hóa ra là thú bông.)"
+    }
+  ]
+}

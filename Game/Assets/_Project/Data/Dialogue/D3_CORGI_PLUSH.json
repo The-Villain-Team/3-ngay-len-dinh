@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D3_CORGI_PLUSH",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Mình cứ tưởng cún thật, đến lúc thấy đường chỉ trên tai mới nhận ra.)"
+    }
+  ]
+}

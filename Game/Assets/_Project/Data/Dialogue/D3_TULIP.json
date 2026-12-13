@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D3_TULIP",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Bông hoa nghiêng dần về phía lá thư rồi kìa.)"
+    }
+  ]
+}

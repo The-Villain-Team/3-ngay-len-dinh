@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D3_COMIC",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Đọc đến trang nào mà phải lấy truyện che mặt để cười vậy?)"
+    }
+  ]
+}

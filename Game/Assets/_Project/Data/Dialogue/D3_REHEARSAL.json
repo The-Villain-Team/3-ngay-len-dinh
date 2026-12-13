@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D3_REHEARSAL",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Đến đoạn nào mà chị ấy cứ đọc lại từ đầu vậy nhỉ?)"
+    }
+  ]
+}

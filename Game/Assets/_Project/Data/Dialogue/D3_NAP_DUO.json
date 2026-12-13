@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D3_NAP_DUO",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Tàu nghiêng bên nào là hai cái đầu nghiêng theo bên ấy.)"
+    }
+  ]
+}

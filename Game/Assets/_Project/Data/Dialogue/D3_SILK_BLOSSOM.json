@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D3_SILK_BLOSSOM",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Mấy bông hoa trên tay áo dài của bà được thêu từng cánh một.)"
+    }
+  ]
+}

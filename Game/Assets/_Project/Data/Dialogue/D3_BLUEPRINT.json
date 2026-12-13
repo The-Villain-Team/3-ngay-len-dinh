@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D3_BLUEPRINT",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Cùng một căn nhà, một bản trên giấy với một bản trên đùi.)"
+    }
+  ]
+}

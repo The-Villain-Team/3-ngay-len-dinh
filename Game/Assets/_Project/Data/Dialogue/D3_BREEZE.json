@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D3_BREEZE",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Chú ngồi đúng hướng gió từ chiếc quạt bên cạnh rồi.)"
+    }
+  ]
+}

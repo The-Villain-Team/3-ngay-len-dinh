@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D3_BABY_SHOES",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Hai chiếc giày bé đến mức nằm gọn trong một bàn tay.)"
+    }
+  ]
+}

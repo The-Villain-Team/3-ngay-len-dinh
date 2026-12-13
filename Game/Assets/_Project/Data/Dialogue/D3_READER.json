@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D3_READER",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Lại gặp anh mọt sách. Lần này đã đọc gần hết cuốn rồi.)"
+    }
+  ]
+}

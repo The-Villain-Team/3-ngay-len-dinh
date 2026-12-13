@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D3_ORANGE_HEADPHONES",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Hai người đeo hai bộ tai nghe mà gật đầu cùng nhịp ghê.)"
+    }
+  ]
+}

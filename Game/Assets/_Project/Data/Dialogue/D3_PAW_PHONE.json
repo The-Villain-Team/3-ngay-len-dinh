@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D3_PAW_PHONE",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Chú ấy cứ nhìn dấu chân trên điện thoại rồi ngó quanh toa.)"
+    }
+  ]
+}

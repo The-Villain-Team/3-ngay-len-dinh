@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D3_FAN",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Ông quạt một người mà mát cả hai.)"
+    }
+  ]
+}

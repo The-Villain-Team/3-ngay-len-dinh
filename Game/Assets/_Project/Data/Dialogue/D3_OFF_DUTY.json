@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D3_OFF_DUTY",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Hôm nay bác tài cũng được ngồi ghế hành khách.)"
+    }
+  ]
+}
