@@ -156,6 +156,7 @@ namespace CongQuaExpress.Systems
             { MeritAwards.HanhRefused.ToString(), "Từ chối nhường ghế cô Hạnh" },
             { MeritAwards.HanhCleaned.ToString(), "Giúp cô Hạnh nhặt đồ bị rơi" },
             { MeritAwards.ThuShipperHelped.ToString(), "Giúp Thư tìm chỗ shipper đợi" },
+            { MeritAwards.CatReturned.ToString(), "Bắt mèo Mướp về cho bà cụ" },
             { MeritAwards.NguyenSeatGiven.ToString(), "Nhường ghế cho Nguyên" },
             { MeritAwards.LanSeatGiven.ToString(), "Nhường ghế cho cô Lan" },
             { MeritAwards.LanRefused.ToString(), "Từ chối nhường ghế cô Lan" },

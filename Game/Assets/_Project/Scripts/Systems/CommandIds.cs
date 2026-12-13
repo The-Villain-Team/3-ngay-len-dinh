@@ -62,6 +62,9 @@ namespace CongQuaExpress.Systems
         /// <summary>Cô Hạnh's spilled things: the catch mini game runs after the dialogue ends (DL-610, PROPOSED ID). Argument: none.</summary>
         public const string StartHanhCatch = "START_HANH_CATCH";
 
+        /// <summary>Day 3, Mướp the cat: arms the red light / green light chase in car 4 (user 2026-12-14, PROPOSED ID). Argument: none.</summary>
+        public const string StartCatChase = "START_CAT_CHASE";
+
         // Day 3 seat requests (DL-528, PROPOSED IDs).
         public const string HuyGiveSeat = "HUY_GIVE_SEAT";
         public const string HuyLeave = "HUY_LEAVE";

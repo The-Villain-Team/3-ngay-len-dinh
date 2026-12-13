@@ -1,0 +1,7 @@
+{
+  "dialogueId": "D3_CAT_ESCAPED",
+  "nodes": [
+    { "id": "escaped", "speaker": "NVC (nghĩ)", "text": "Nó thấy mình rồi... chui tọt xuống gầm ghế mất tiêu.", "next": "back" },
+    { "id": "back", "speaker": "NVC (nghĩ)", "text": "Thôi, quay lại báo bà một tiếng vậy." }
+  ]
+}

@@ -172,6 +172,13 @@ namespace CongQuaExpress.Systems
         public static readonly StoryFlagId GamerKidWon = new StoryFlagId("D3_GAMER_KID_WON");
         public static readonly StoryFlagId GamerKidLost = new StoryFlagId("D3_GAMER_KID_LOST");
 
+        // Day 3, Mướp the cat (user 2026-12-14; IDs PROPOSED). ACCEPTED = the player offered to catch it; CAUGHT = won the red light /
+        // green light chase (holds the cat); ESCAPED = the last try was lost (cleared when a new try starts); RETURNED = given back.
+        public static readonly StoryFlagId CatHelpAccepted = new StoryFlagId("D3_CAT_HELP_ACCEPTED");
+        public static readonly StoryFlagId CatCaught = new StoryFlagId("D3_CAT_CAUGHT");
+        public static readonly StoryFlagId CatEscaped = new StoryFlagId("D3_CAT_ESCAPED");
+        public static readonly StoryFlagId CatReturned = new StoryFlagId("D3_CAT_RETURNED");
+
         /// <summary>A new list with the 59 flag definitions (the 46 below up to the photo flags, the 10 Day 2 flags and the Day 3
         /// notebook flag, DL-517, and the 2 Day 2 Investigate clue flags, DL-526). Earlier: 46 flag definitions (14 of Prototype 1, the 5 Quân / girl flags, DL-489, the 5 worker / Chương flags, DL-501, the flirt flag, DL-504, the 3 girlfriend follow-up flags, DL-514, the 4 photo flags, DL-507, the 5 Day 3 Xuân – Bi – Dũng flags, DL-512, and the 9 Day 3 Móc túi flags, DL-513).</summary>
         public static IReadOnlyList<StoryFlagDefinition> CreatePrototype1Catalog() => new[]
@@ -278,6 +285,10 @@ namespace CongQuaExpress.Systems
             StoryFlagDefinition.Stored(AnhDuongNotebookPicked, StoryFlagCategory.EventOutcome),
             StoryFlagDefinition.Stored(GamerKidWon, StoryFlagCategory.EventOutcome),
             StoryFlagDefinition.Stored(GamerKidLost, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(CatHelpAccepted, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(CatCaught, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(CatEscaped, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(CatReturned, StoryFlagCategory.EventOutcome),
         };
     }
 }

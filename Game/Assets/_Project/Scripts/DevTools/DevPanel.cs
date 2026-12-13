@@ -168,6 +168,24 @@ namespace CongQuaExpress.DevTools
             Say(_story.ClockMinigame.StartForDebug() ? "Mini game đồng hồ: bắt đầu." : "Mini game đồng hồ đang mở.");
         }
 
+        /// <summary>Starts Mướp's red light / green light chase at once (no dialogue, no station); walk into car 4 to play it fairly.</summary>
+        private void StartCatChase()
+        {
+            if (_story.CatChase == null)
+            {
+                Say("Scene không có bà cụ / mèo Mướp.");
+                return;
+            }
+
+            if (_story.Runner.IsRunning)
+            {
+                Say("Đang có hội thoại: đóng hội thoại trước.");
+                return;
+            }
+
+            Say(_story.CatChase.StartForDebug() ? "Bắt mèo: bắt đầu (đi sang toa 4)." : "Bắt mèo đang chạy.");
+        }
+
         private void StartPhoneGame()
         {
             if (_story.GamerKid == null)
@@ -731,6 +749,7 @@ namespace CongQuaExpress.DevTools
             Row(("Đóng hội thoại", AbortDialogue), ("Chơi chụp ảnh", StartPhotoGame));
             Row(("Reset chụp ảnh", ResetPhotoGame), ("Chơi đồng hồ (anh Hưng)", StartClockGame));
             Row(("Game điện thoại (nhóc)", StartPhoneGame), ("Mở đầu Hệ thống", StartOpeningSystem));
+            Row(("Bắt mèo (đèn xanh đèn đỏ)", StartCatChase));
             Row(("Cảnh cầu hôn (Khánh)", StartKhanhProposal));
             Row(("Game hứng đồ (cô Hạnh)", StartHanhCatch), ("Cô Hạnh đổ đồ", SpillHanh));
             Row(("Popup Công đức +3", () => PreviewMerit(3)), ("Popup Công đức -2", () => PreviewMerit(-2)), ("Spam popup Công đức", SpamMeritPopups));

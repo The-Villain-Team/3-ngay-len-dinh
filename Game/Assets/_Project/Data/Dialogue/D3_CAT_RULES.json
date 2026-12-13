@@ -1,0 +1,7 @@
+{
+  "dialogueId": "D3_CAT_RULES",
+  "nodes": [
+    { "id": "see", "speaker": "NVC (nghĩ)", "text": "Con Mướp kia rồi. Nó cứ chốc chốc lại ngoái đầu nhìn quanh...", "next": "rule" },
+    { "id": "rule", "speaker": "NVC (nghĩ)", "text": "Đèn xanh, đèn đỏ thôi: nó quay đi thì bước tới, nó quay lại thì đứng im như tượng!" }
+  ]
+}

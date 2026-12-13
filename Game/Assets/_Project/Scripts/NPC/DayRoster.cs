@@ -25,6 +25,7 @@ namespace CongQuaExpress.NPC
         private static readonly string[] Day3Visible =
         {
             NpcIds.ThienBao, NpcIds.D3Tan, NpcIds.ThienAn, NpcIds.AnhDung, NpcIds.GamerKid, NpcIds.AnhDuong,
+            NpcIds.CatGranny, NpcIds.Cat, // user 2026-12-14: the cat chase
         };
 
         /// <summary>Day 3 seat requesters (DL-528): Gia Huy, then Chị Xuân with Bé Bi; their events bring them in.</summary>

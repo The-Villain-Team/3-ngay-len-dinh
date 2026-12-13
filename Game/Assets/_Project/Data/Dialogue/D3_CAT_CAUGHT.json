@@ -1,0 +1,7 @@
+{
+  "dialogueId": "D3_CAT_CAUGHT",
+  "nodes": [
+    { "id": "caught", "speaker": "NVC", "text": "Bắt được rồi nhé, Mướp! Về với bà thôi.", "next": "meow" },
+    { "id": "meow", "speaker": "Mướp", "text": "Meooo..." }
+  ]
+}
