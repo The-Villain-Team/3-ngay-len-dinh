@@ -344,14 +344,14 @@ namespace CongQuaExpress.Tests.PlayMode
         // ---------- Investigate (Focus View) ----------
 
         /// <summary>Presses and holds the mouse on a spot until its thought appears, then releases.</summary>
-        protected IEnumerator HoldSpot(string spotId)
+        protected IEnumerator HoldSpot(string spotId, Func<bool> completed = null)
         {
             Rect? rect = Focus.GetSpotScreenRect(spotId);
             Assert.That(rect.HasValue, Is.True, $"spot {spotId} on screen");
             Set(Mouse.position, rect.Value.center, queueEventOnly: true);
             yield return Frames(2);
             Press(Mouse.leftButton, queueEventOnly: true);
-            yield return WaitUntil(() => Thought.IsShowing, $"the thought of {spotId}", 10f);
+            yield return WaitUntil(completed ?? (() => Thought.IsShowing), $"the result of {spotId}", 10f);
             Release(Mouse.leftButton, queueEventOnly: true);
             yield return Frames(2);
         }

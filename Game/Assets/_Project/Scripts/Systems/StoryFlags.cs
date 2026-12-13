@@ -140,13 +140,14 @@ namespace CongQuaExpress.Systems
         public static readonly StoryFlagId KhangBadgeFound = new StoryFlagId("D2_KHANG_BADGE_FOUND");
         public static readonly StoryFlagId HanhBagFound = new StoryFlagId("D2_HANH_BAG_FOUND");
 
-        // Day 2 plan (DAY2_PLAN.md §3.3 / §3.5, user 2026-12-13; IDs PROPOSED). Nguyên: the two Investigate clues (watch, box label), which
-        // of them the player has said to him, and the exposure once both were said. Khang: the milk tea talk was heard (opens the argument),
+        // Day 2 plan (DAY2_PLAN.md §3.3 / §3.5, user 2026-12-13; IDs PROPOSED). Nguyên: the two papers found, their comparison and the exposure. Khang: the milk tea talk was heard (opens the argument),
         // the argument was lost (locked for the day), he backed off without the LC code (+1), the player paid the "fine" for Hoa Mai.
         public static readonly StoryFlagId NguyenWatchFound = new StoryFlagId("D2_NGUYEN_WATCH_FOUND");
         public static readonly StoryFlagId NguyenLabelFound = new StoryFlagId("D2_NGUYEN_LABEL_FOUND");
         public static readonly StoryFlagId NguyenWatchSaid = new StoryFlagId("D2_NGUYEN_WATCH_SAID");
         public static readonly StoryFlagId NguyenLabelSaid = new StoryFlagId("D2_NGUYEN_LABEL_SAID");
+        public static readonly StoryFlagId NguyenPapersFound = new StoryFlagId("D2_NGUYEN_PAPERS_FOUND");
+        public static readonly StoryFlagId NguyenPapersCompared = new StoryFlagId("D2_NGUYEN_PAPERS_COMPARED");
         public static readonly StoryFlagId NguyenExposed = new StoryFlagId("D2_NGUYEN_EXPOSED");
         public static readonly StoryFlagId KhangFoodHeard = new StoryFlagId("D2_KHANG_FOOD_HEARD");
         public static readonly StoryFlagId KhangArgueLost = new StoryFlagId("D2_KHANG_ARGUE_LOST");
@@ -259,6 +260,8 @@ namespace CongQuaExpress.Systems
             StoryFlagDefinition.Stored(NguyenLabelFound, StoryFlagCategory.Discovery),
             StoryFlagDefinition.Stored(NguyenWatchSaid, StoryFlagCategory.EventOutcome),
             StoryFlagDefinition.Stored(NguyenLabelSaid, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(NguyenPapersFound, StoryFlagCategory.Discovery),
+            StoryFlagDefinition.Stored(NguyenPapersCompared, StoryFlagCategory.Discovery),
             StoryFlagDefinition.Stored(NguyenExposed, StoryFlagCategory.EventOutcome),
             StoryFlagDefinition.Stored(KhangFoodHeard, StoryFlagCategory.Discovery),
             StoryFlagDefinition.Stored(KhangArgueLost, StoryFlagCategory.EventOutcome),

@@ -2,6 +2,43 @@
   "npcId": "NPC_NGUYEN",
   "spots": [
     {
+      "id": "NGUYEN_BOX_LABEL",
+      "region": {
+        "x": -0.48,
+        "y": 1.55,
+        "width": 0.24,
+        "height": 0.27
+      },
+      "clue": "true",
+      "info": "Tem «Áo ấm» dán đè lên chữ «Quỹ xây trường».",
+      "thought": "Sao tem áo ấm lại dán đè lên tên một quỹ khác nhỉ?",
+      "effects": [
+        {
+          "type": "SetFlag",
+          "flag": "D2_NGUYEN_LABEL_FOUND",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "NGUYEN_PAPERS",
+      "region": {
+        "x": -0.23,
+        "y": 1.55,
+        "width": 0.23,
+        "height": 0.26
+      },
+      "clue": "true",
+      "info": "Bảng tổng kết và phiếu bàn giao của đợt 018.",
+      "effects": [
+        {
+          "type": "SetFlag",
+          "flag": "D2_NGUYEN_PAPERS_FOUND",
+          "value": "true"
+        }
+      ]
+    },
+    {
       "id": "NGUYEN_WATCH",
       "region": {
         "x": 0.12,
@@ -11,30 +48,11 @@
       },
       "clue": "true",
       "info": "Đồng hồ hiệu, mặt vàng sáng loáng.",
-      "thought": "Đồng hồ hiệu đắt tiền. Nghèo mà đeo cái này à?",
+      "thought": "Đi quyên góp từ sáng mà đeo đồng hồ xịn vậy. Không biết đồng hồ ở đâu ra nhỉ?",
       "effects": [
         {
           "type": "SetFlag",
           "flag": "D2_NGUYEN_WATCH_FOUND",
-          "value": "true"
-        }
-      ]
-    },
-    {
-      "id": "NGUYEN_BOX_LABEL",
-      "region": {
-        "x": -0.37,
-        "y": 1.55,
-        "width": 0.48,
-        "height": 0.42
-      },
-      "clue": "true",
-      "info": "Nhãn hộp dán đè lên nhãn \"Quỹ xây trường...\", không có dấu đỏ.",
-      "thought": "Nhãn dán đè lên tên một quỹ khác, bên dưới ghi \"Quỹ xây trường...\".",
-      "effects": [
-        {
-          "type": "SetFlag",
-          "flag": "D2_NGUYEN_LABEL_FOUND",
           "value": "true"
         }
       ]

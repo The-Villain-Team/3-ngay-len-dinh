@@ -237,7 +237,15 @@ namespace CongQuaExpress.Systems
             _director.RegisterDeferredCommand(new CommandId(spec.LeaveCommand), _ => StartLeave(spec.LeaveIsRefusal ? "refused" : "left"), true);
             if (spec.ExposedLeaveCommand != null)
             {
-                _director.RegisterDeferredCommand(new CommandId(spec.ExposedLeaveCommand), _ => StartLeave("exposed"), true);
+                _director.RegisterDeferredCommand(new CommandId(spec.ExposedLeaveCommand), _ =>
+                {
+                    if (!_story.Get(StoryFlags.NguyenExposed) && _story.Set(StoryFlags.NguyenExposed, true))
+                    {
+                        _merit.Award(MeritAwards.NguyenExposed);
+                    }
+
+                    StartLeave("exposed");
+                }, true);
             }
 
 
