@@ -2,12 +2,12 @@
   "dialogueId": "D3_ANH_DUNG",
   "openings": [
     {
-      "condition": "D3_DUNG_CONVINCED",
+      "condition": "D3_DUNG_WITH_FAMILY && D3_DUNG_CONVINCED",
       "node": "after_happy"
     },
     {
-      "condition": "D3_DUNG_GOES_UNADVISED",
-      "node": "after_tense"
+      "condition": "D3_DUNG_CONVINCED || D3_DUNG_GOES_UNADVISED",
+      "node": "after_left"
     },
     {
       "condition": "D3_DUNG_TALK_ENDED",
@@ -22,13 +22,12 @@
       "choices": [
         {
           "text": "Chào hỏi...",
-          "condition": "!D3_DUNG_IS_BI_FATHER",
-          "next": "greet_nvc_b"
+          "next": "greet_nvc"
         },
         {
-          "text": "Chào hỏi...",
+          "text": "Chị Xuân và bé Bi...",
           "condition": "D3_DUNG_IS_BI_FATHER",
-          "next": "greet_nvc"
+          "next": "know_nvc"
         },
         {
           "text": "Investigate",
@@ -44,17 +43,6 @@
       "clickOutsideToLeave": true
     },
     {
-      "id": "greet_nvc_b",
-      "speaker": "NVC",
-      "text": "Dạ anh ơi...",
-      "next": "greet_dung_b"
-    },
-    {
-      "id": "greet_dung_b",
-      "speaker": "Anh Dũng",
-      "text": "Anh đang không muốn nói chuyện em ơi"
-    },
-    {
       "id": "greet_nvc",
       "speaker": "NVC",
       "text": "Dạ anh ơi...",
@@ -63,14 +51,7 @@
     {
       "id": "greet_dung",
       "speaker": "Anh Dũng",
-      "text": "Anh đang không muốn nói chuyện em ơi",
-      "choices": [
-        {
-          "text": "Chị Xuân bé Bi...",
-          "next": "know_nvc"
-        }
-      ],
-      "clickOutsideToLeave": true
+      "text": "Anh đang không muốn nói chuyện em ơi"
     },
     {
       "id": "know_nvc",
@@ -372,17 +353,41 @@
     {
       "id": "after_happy",
       "speaker": "NVC (nghĩ)",
-      "text": "Cả nhà trông vui vẻ hẳn lên"
-    },
-    {
-      "id": "after_tense",
-      "speaker": "NVC (nghĩ)",
-      "text": "Không khí giữa ba người có vẻ hơi gượng gạo..."
+      "text": "Cả nhà trông vui vẻ hẳn lên",
+      "choices": [
+        {
+          "text": "Hỏi thăm",
+          "next": "after_happy_talk_1"
+        }
+      ],
+      "clickOutsideToLeave": true
     },
     {
       "id": "after_silent",
       "speaker": "Anh Dũng",
       "text": "..."
+    },
+    {
+      "id": "after_left",
+      "speaker": "NVC (nghĩ)",
+      "text": "Anh Dũng đi tìm hai mẹ con rồi."
+    },
+    {
+      "id": "after_happy_talk_1",
+      "speaker": "NVC",
+      "text": "Bi kể anh nghe chuyện bức tranh rồi hả?",
+      "next": "after_happy_talk_2"
+    },
+    {
+      "id": "after_happy_talk_2",
+      "speaker": "Anh Dũng",
+      "text": "Ừ, giờ anh mới biết con vẽ cái huy hiệu kỹ đến vậy.",
+      "next": "after_happy_talk_3"
+    },
+    {
+      "id": "after_happy_talk_3",
+      "speaker": "Anh Dũng",
+      "text": "Cảm ơn em. Anh ở đây nghe con kể thêm một chút."
     }
   ]
 }

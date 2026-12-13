@@ -135,8 +135,19 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(DayRules.NextDay(3, _story), Is.EqualTo(3), "the notebook alone is not enough");
 
             _story.Set(StoryFlags.ChuTranTalked, true);
-            Assert.That(DayRules.NextDay(3, _story), Is.EqualTo(4));
-            Assert.That(DayRules.NextDay(4, _story), Is.EqualTo(4));
+            Assert.That(DayRules.SecretDayUnlocked(_story), Is.True);
+            Assert.That(DayRules.NextDay(3, _story), Is.EqualTo(3), "DL-620 (option A): day 4 is not built, day 3 ends the journey");
+            bool playable = DayRules.SecretDayPlayable;
+            try
+            {
+                DayRules.SecretDayPlayable = true; // once day 4 is built
+                Assert.That(DayRules.NextDay(3, _story), Is.EqualTo(4));
+                Assert.That(DayRules.NextDay(4, _story), Is.EqualTo(4));
+            }
+            finally
+            {
+                DayRules.SecretDayPlayable = playable;
+            }
             Assert.That(StorySystemsHost.LastDay, Is.EqualTo(4));
         }
 

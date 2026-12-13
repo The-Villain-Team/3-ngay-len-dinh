@@ -70,7 +70,7 @@ namespace CongQuaExpress.Tests.EditMode
         {
             Assert.That(LateBoardingFlow.LastSeatRequestEvent(1), Is.EqualTo(EventIds.WorkerSeatRequest));
             Assert.That(LateBoardingFlow.LastSeatRequestEvent(2), Is.EqualTo(EventIds.LanSeatRequest));
-            Assert.That(LateBoardingFlow.LastSeatRequestEvent(3), Is.EqualTo(EventIds.XuanSeatRequest));
+            Assert.That(LateBoardingFlow.LastSeatRequestEvent(3), Is.EqualTo(EventIds.GiaHuySeatRequest)); // DL-620
             Assert.That(LateBoardingFlow.LastSeatRequestEvent(4), Is.Null);
         }
 

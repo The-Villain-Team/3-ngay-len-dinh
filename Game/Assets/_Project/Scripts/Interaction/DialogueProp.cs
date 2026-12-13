@@ -33,5 +33,13 @@ namespace CongQuaExpress.Interaction
 
         /// <summary>Story Flag set when this prop's dialogue starts; empty = none.</summary>
         public string FlagOnRead => _flagOnRead ?? string.Empty;
+
+        /// <summary>Sets up a prop made in code (DL-620: Ánh Dương's sketchbook on the floor).</summary>
+        public void Configure(string dialogueId, string flagOnRead = "")
+        {
+            _dialogueId = dialogueId;
+            _flagOnRead = flagOnRead;
+            _interactable = true;
+        }
     }
 }

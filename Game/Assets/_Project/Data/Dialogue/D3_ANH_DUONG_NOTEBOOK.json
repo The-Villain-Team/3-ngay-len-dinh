@@ -1,0 +1,95 @@
+{
+  "dialogueId": "D3_ANH_DUONG_NOTEBOOK",
+  "openings": [
+    {
+      "condition": "D2_CHU_TRAN_TALKED",
+      "node": "start_known"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Cô gái hay vẽ tranh vừa xuống tàu... hình như cô ấy làm rơi cuốn sổ.)",
+      "next": "pages"
+    },
+    {
+      "id": "pages",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Trong sổ toàn tranh vẽ: nhà ga, hàng cây, những gương mặt trên tàu... đẹp thật.)",
+      "next": "cover"
+    },
+    {
+      "id": "cover",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Bìa sổ ghi một cái tên: Ánh Dương.)",
+      "choices": [
+        {
+          "text": "Nhặt giữ lại",
+          "effects": [
+            {
+              "type": "Command",
+              "command": "NOTEBOOK_PICKED"
+            }
+          ],
+          "next": "keep_nvc"
+        },
+        {
+          "text": "Để đó...",
+          "next": "leave_nvc"
+        }
+      ],
+      "clickOutsideToLeave": true
+    },
+    {
+      "id": "start_known",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Cô gái hay vẽ tranh vừa xuống tàu... hình như cô ấy làm rơi cuốn sổ.)",
+      "next": "pages_known"
+    },
+    {
+      "id": "pages_known",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Trong sổ toàn tranh vẽ: nhà ga, hàng cây, những gương mặt trên tàu... đẹp thật.)",
+      "next": "cover_known"
+    },
+    {
+      "id": "cover_known",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Bìa sổ ghi một cái tên: Ánh Dương.)",
+      "next": "known"
+    },
+    {
+      "id": "known",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Ánh Dương... giống tên con gái chú Trần hôm qua!)",
+      "choices": [
+        {
+          "text": "Nhặt giữ lại",
+          "effects": [
+            {
+              "type": "Command",
+              "command": "NOTEBOOK_PICKED"
+            }
+          ],
+          "next": "keep_nvc"
+        },
+        {
+          "text": "Để đó...",
+          "next": "leave_nvc"
+        }
+      ],
+      "clickOutsideToLeave": true
+    },
+    {
+      "id": "keep_nvc",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Mình giữ giúp vậy, biết đâu có dịp trả lại cho cô ấy.)"
+    },
+    {
+      "id": "leave_nvc",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Chắc nhân viên nhà ga sẽ nhặt giúp...)"
+    }
+  ]
+}

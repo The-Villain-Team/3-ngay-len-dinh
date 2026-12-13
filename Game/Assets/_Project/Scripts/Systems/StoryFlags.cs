@@ -75,7 +75,7 @@ namespace CongQuaExpress.Systems
 
         // Day 3, Anh Dũng's talk from the new draw.io design (DL-533, PROPOSED IDs). CONVINCED (above) = "END hòa giải" (Merit, he goes
         // to his family); GOES_UNADVISED = "BAD END" ("Anh đi đi...": he goes without advice, tense mood); TALK_ENDED = any of the 6
-        // endings (later clicks show only the after-talk line); WITH_FAMILY = set by Day3DungFindsFamily when he walks to Chị Xuân.
+        // endings; WITH_FAMILY is set by Day3DungFindsFamily after he reaches Chị Xuân.
         public static readonly StoryFlagId DungTalkEnded = new StoryFlagId("D3_DUNG_TALK_ENDED");
         public static readonly StoryFlagId DungGoesUnadvised = new StoryFlagId("D3_DUNG_GOES_UNADVISED");
         public static readonly StoryFlagId DungWithFamily = new StoryFlagId("D3_DUNG_WITH_FAMILY");
@@ -87,6 +87,7 @@ namespace CongQuaExpress.Systems
         public static readonly StoryFlagId XuanIgnored = new StoryFlagId("D3_XUAN_IGNORED");
         public static readonly StoryFlagId BiTripAsked = new StoryFlagId("D3_BI_TRIP_ASKED");
         public static readonly StoryFlagId BiDrawingAsked = new StoryFlagId("D3_BI_DRAWING_ASKED");
+        public static readonly StoryFlagId BiDadAsked = new StoryFlagId("D3_BI_DAD_ASKED");
 
         // Day 3, pickpockets (DL-513, rearranged by DL-528; PROPOSED IDs). Investigate clues: Huy's bandage / tattoo, Bảo's tattoo / wallet.
         // WALLET_IS_AN = Thiên Ân told the player about his lost black wallet with a cat. Huy: asked about his injury, exposed by the
@@ -225,6 +226,7 @@ namespace CongQuaExpress.Systems
             StoryFlagDefinition.Stored(XuanIgnored, StoryFlagCategory.EventOutcome),
             StoryFlagDefinition.Stored(BiTripAsked, StoryFlagCategory.EventOutcome),
             StoryFlagDefinition.Stored(BiDrawingAsked, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(BiDadAsked, StoryFlagCategory.EventOutcome),
 
             StoryFlagDefinition.Stored(HuyBandageMismatch, StoryFlagCategory.Discovery),
             StoryFlagDefinition.Stored(HuyTattoo, StoryFlagCategory.Discovery),

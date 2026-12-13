@@ -5,18 +5,19 @@ using CongQuaExpress.NPC;
 namespace CongQuaExpress.Systems
 {
     /// <summary>
-    /// Day 3 (user 2026-12-05): Thiên Ân walks back and forth between two x positions across one or two cars near Thiên Bảo, waiting a
-    /// moment at each end. He stands still whenever the game is not in Gameplay (a dialogue, Investigate, a cutscene) and walks on after.
+    /// Day 3 (user 2026-12-05): Thiên Ân walks back and forth between two x positions, waiting a moment at each end. DL-620 (user
+    /// 2026-12-13): he is in **another car than the two pickpockets** (car 3; Thiên Bảo and Tân stay in car 2), which is more believable:
+    /// his wallet was taken, then he moved on. The first active tick puts him inside his range when the scene placed him elsewhere. He stands still whenever the game is not in Gameplay (a dialogue, Investigate, a cutscene) and walks on after.
     /// Range and pause are PROPOSED. Plain C#; the story host ticks it.
     /// </summary>
     public sealed class Day3AnWander
     {
         public static readonly NpcId An = new NpcId(NpcIds.ThienAn);
 
-        /// <summary>Default walking range: the right part of car 1 to the middle of car 2 (PROPOSED).</summary>
-        public const float DefaultMinX = 24f;
+        /// <summary>Default walking range: the right half of car 3, clear of Ánh Dương (x ≈ 89) (DL-620, PROPOSED).</summary>
+        public const float DefaultMinX = 96f;
 
-        public const float DefaultMaxX = 50f;
+        public const float DefaultMaxX = 114f;
 
         public const float DefaultPauseSeconds = 2f;
 
@@ -28,6 +29,7 @@ namespace CongQuaExpress.Systems
         private readonly float _pauseSeconds;
         private float _pause;
         private bool _walking;
+        private bool _placed;
 
         public Day3AnWander(INpcMover mover, IGameState gameState, Func<bool> active, float minX = DefaultMinX, float maxX = DefaultMaxX,
             float pauseSeconds = DefaultPauseSeconds)
@@ -53,6 +55,18 @@ namespace CongQuaExpress.Systems
                 }
 
                 return;
+            }
+
+            if (!_placed)
+            {
+                _placed = true;
+                if (position.x < _minX || position.x > _maxX)
+                {
+                    _mover.Stop(An);
+                    _mover.Place(An, new UnityEngine.Vector2(_maxX, position.y));
+                    _pause = _pauseSeconds;
+                    return;
+                }
             }
 
             if (_walking)

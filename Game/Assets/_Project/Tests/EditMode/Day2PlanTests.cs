@@ -130,6 +130,28 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(steps.First(s => s.Kind == OpeningSystemStepKind.Window).Text, Does.Contain(expected));
         }
 
+        [TestCase(8, "Chúc mừng Ký chủ đạt điểm cao")]
+        [TestCase(7, "Hôm nay là ngày cuối")]
+        [TestCase(4, "Điểm thi không như ý nhỉ")]
+        [TestCase(0, "Cảnh báo! Cảnh báo!")]
+        public void DayThreeGreeting_PicksTheLineByDayTwosMerit(int merit, string expected)
+        {
+            IReadOnlyList<OpeningSystemStep> steps = DayGreeting.Script(3, merit);
+            Assert.That(steps, Is.Not.Null, "DL-620: day 3 opens with the system too");
+            Assert.That(string.Join("\n", steps.Where(s => s.Kind == OpeningSystemStepKind.Window).Select(s => s.Text)), Does.Contain(expected));
+        }
+
+        [Test]
+        public void CarryOver_KeepsYesterdaysMerit_ApartFromTheTotals()
+        {
+            DayCarryOver.Store(3, new string[0], 12, 2, 4);
+            DayCarryOver.Snapshot snapshot = DayCarryOver.Take();
+            Assert.That(snapshot.YesterdayMerit, Is.EqualTo(4), "day 2 alone, not days 1 + 2");
+            DayCarryOver.Store(2, new string[0], 6, 1);
+            Assert.That(DayCarryOver.Take().YesterdayMerit, Is.EqualTo(5), "without it: the totals' difference (day 2 after day 1)");
+            DayCarryOver.Clear();
+        }
+
         [Test]
         public void Greeting_Warning_HasTheSecondWindow()
         {
@@ -142,7 +164,7 @@ namespace CongQuaExpress.Tests.EditMode
         public void Greeting_OnlyOnDayTwo_AfterADayChange_InFreePlay()
         {
             Assert.That(DayGreeting.Script(1, 5), Is.Null);
-            Assert.That(DayGreeting.Script(3, 5), Is.Null);
+            Assert.That(DayGreeting.Script(4, 5), Is.Null);
 
             var gameState = new GameState(new InputLock());
             var view = new FakeView();

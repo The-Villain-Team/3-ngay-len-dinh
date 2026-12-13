@@ -71,6 +71,9 @@ namespace CongQuaExpress.Systems
         /// <summary>Day 3 (DL-528): after the wallet confrontation Chú Chương takes Thiên Bảo away (and Gia Huy if he was exposed).</summary>
         public const string ThiefCaught = "D3_THIEF_CAUGHT";
 
+        /// <summary>Day 3: the player picks up Ánh Dương's sketchbook (DL-620). Argument: none.</summary>
+        public const string NotebookPicked = "NOTEBOOK_PICKED";
+
         /// <summary>Khang is exposed and slips away to the next car (DL-517). Argument: none.</summary>
         public const string KhangFlee = "KHANG_FLEE";
 
