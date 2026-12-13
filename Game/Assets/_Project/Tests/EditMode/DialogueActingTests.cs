@@ -105,7 +105,25 @@ namespace CongQuaExpress.Tests.EditMode
                 }
             }
 
-            Assert.That(checkedNodes, Is.EqualTo(73), "Day 1 lines with an expression (DL-598; +9 in round 2, team feedback 2026-12-13)");
+            Assert.That(checkedNodes, Is.EqualTo(76), "Day 1 lines with an expression (DL-598; +9 in round 2, team feedback 2026-12-13; +3 Quỳnh Anh, user 2026-12-13)");
+        }
+
+        [Test]
+        public void EveryReactionAndHeldExpression_HasASpriteForItsCharacter()
+        {
+            var set = AssetDatabase.LoadAssetAtPath<TalkExpressionSet>(SetPath);
+            HashSet<string> names = new HashSet<string>(set.Sprites.Select(s => s.name));
+            foreach (KeyValuePair<string, KeyValuePair<string, string>> reaction in DialogueActing.Reactions)
+            {
+                string id = DialogueActing.SpeakerNpcs[reaction.Value.Key];
+                Assert.That(names.Any(n => n.StartsWith(id + "_") && n.EndsWith("_" + reaction.Value.Value)), Is.True,
+                    $"{reaction.Key}: no sprite {id}_<pose>_{reaction.Value.Value}");
+            }
+
+            Assert.That(DialogueActing.Reactions["D1_PHOTO_GIRL/ready_nvc"],
+                Is.EqualTo(new KeyValuePair<string, string>("Quỳnh Anh", "Hopeful")), "shining eyes when the player offers help (user 2026-12-13)");
+            Assert.That(DialogueActing.HeldScenes["D1_PHOTO_GIRL"].Start["Quỳnh Anh"], Is.EqualTo("Talk"), "she looks up at the player (user 2026-12-13)");
+            Assert.That(names, Does.Contain("NPC_PHOTO_GIRL_Stand_Talk"));
         }
 
         [Test]

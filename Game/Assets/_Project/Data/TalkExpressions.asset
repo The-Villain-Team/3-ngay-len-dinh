@@ -55,6 +55,9 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 17f93d3c5531cf844a3447db91c10025, type: 3}
   - {fileID: 21300000, guid: 389f71f6b3768c64c900938f6f67f81f, type: 3}
   - {fileID: 21300000, guid: 1562ab8e70f07334eb59f1eb6e66593a, type: 3}
+  - {fileID: 21300000, guid: bdc69d53ecd5fee4b919e3b4a9f91632, type: 3}
+  - {fileID: 21300000, guid: 8a198a6b27c5ab848b44a2dec2998b74, type: 3}
+  - {fileID: 21300000, guid: ee0514e321c6ffa4594da8e5eb34132a, type: 3}
   _idleGestures:
   - _base: {fileID: 21300000, guid: 29ed4d972a8a87549bd641e8aa6a8280, type: 3}
     _steps:
