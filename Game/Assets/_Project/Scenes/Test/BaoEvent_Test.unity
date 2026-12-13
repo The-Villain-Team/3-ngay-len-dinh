@@ -1691,6 +1691,9 @@ MonoBehaviour:
   - {fileID: 4900000, guid: 4dd4d8f0b50c72644b37b6088c168931, type: 3}
   - {fileID: 4900000, guid: e5068c0274262d043a92a14dbda6dd93, type: 3}
   - {fileID: 4900000, guid: 7cc9f1a894ed90241a061f8f9c7ac1ac, type: 3}
+  - {fileID: 4900000, guid: 28a55c1a21f2ce849aab92f6df110ec4, type: 3}
+  - {fileID: 4900000, guid: f0c0a0bd124045c409fdc2eb1356560d, type: 3}
+  - {fileID: 4900000, guid: c8411e9db8cd25f43a2f97af2ddf86e1, type: 3}
   _spotFiles:
   - {fileID: 4900000, guid: de8bcf56e03e45141a6f7668925d1779, type: 3}
   - {fileID: 4900000, guid: 8fc66ccdf3bdafd4391a3ac702ec7277, type: 3}

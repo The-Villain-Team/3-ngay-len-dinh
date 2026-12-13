@@ -54,6 +54,7 @@ namespace CongQuaExpress.Tests.EditMode
                 "D0_METRO_RULES_READ", // user 2026-12-13
                 "D3_ANH_DUONG_NOTEBOOK_PICKED",
                 "D3_GAMER_KID_WON", "D3_GAMER_KID_LOST", // DL-527
+                "D2_HANH_SPILLED", "D2_HANH_CLEANED", "D2_HANH_CLEAN_LOST", "D2_HANH_SPILL_SKIPPED", // DAY2_PLAN §3.2
             };
 
             Assert.That(_state.Definitions.Select(d => d.Id.Value), Is.EquivalentTo(expected));

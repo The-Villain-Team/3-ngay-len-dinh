@@ -128,6 +128,13 @@ namespace CongQuaExpress.Systems
         public static readonly StoryFlagId ChuTranTalked = new StoryFlagId("D2_CHU_TRAN_TALKED");
         public static readonly StoryFlagId HungClockFixed = new StoryFlagId("D2_HUNG_CLOCK_FIXED");
 
+        // Cô Hạnh's spilled things after a refusal (DAY2_PLAN §3.2, DL-610, PROPOSED IDs): spilled, the player helped (catch game won),
+        // a lost try, the player left it to her.
+        public static readonly StoryFlagId HanhSpilled = new StoryFlagId("D2_HANH_SPILLED");
+        public static readonly StoryFlagId HanhCleaned = new StoryFlagId("D2_HANH_CLEANED");
+        public static readonly StoryFlagId HanhCleanLost = new StoryFlagId("D2_HANH_CLEAN_LOST");
+        public static readonly StoryFlagId HanhSpillSkipped = new StoryFlagId("D2_HANH_SPILL_SKIPPED");
+
         // Day 2 Investigate clues (user 2026-11-30, PROPOSED IDs): Khang's staff badge (with D1_CHUONG_LC_KNOWLEDGE it opens the "LC"
         // exposing choice); Cô Hạnh's bag (opens "Túi đồ?" in her seat request).
         public static readonly StoryFlagId KhangBadgeFound = new StoryFlagId("D2_KHANG_BADGE_FOUND");
@@ -242,6 +249,10 @@ namespace CongQuaExpress.Systems
             StoryFlagDefinition.Stored(KhangExposed, StoryFlagCategory.EventOutcome),
             StoryFlagDefinition.Stored(ChuTranTalked, StoryFlagCategory.Discovery),
             StoryFlagDefinition.Stored(HungClockFixed, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(HanhSpilled, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(HanhCleaned, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(HanhCleanLost, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(HanhSpillSkipped, StoryFlagCategory.EventOutcome),
             StoryFlagDefinition.Stored(KhangBadgeFound, StoryFlagCategory.Discovery),
             StoryFlagDefinition.Stored(HanhBagFound, StoryFlagCategory.Discovery),
             StoryFlagDefinition.Stored(NguyenWatchFound, StoryFlagCategory.Discovery),
