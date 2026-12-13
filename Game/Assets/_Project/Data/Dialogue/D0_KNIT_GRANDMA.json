@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D0_KNIT_GRANDMA",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Bà cụ đan len thoăn thoắt, cuộn len lăn lóc dưới chân)"
+    }
+  ]
+}

@@ -86,5 +86,8 @@ namespace CongQuaExpress.Systems
         /// train. +1 (user 2026-12-13, DAY2_PLAN §3.5).
         /// </summary>
         public static readonly MeritAwardId KhangBackedOff = new MeritAwardId("D2_MERIT_KHANG_BACKED_OFF");
+
+        /// <summary>Helped Cô Hạnh with her spilled things (catch game won, once). +1 (DAY2_PLAN §3.2, DL-610, PROPOSED).</summary>
+        public static readonly MeritAwardId HanhCleaned = new MeritAwardId("D2_MERIT_HANH_CLEANED");
     }
 }

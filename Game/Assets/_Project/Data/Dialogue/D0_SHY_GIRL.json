@@ -1,0 +1,19 @@
+{
+  "dialogueId": "D0_SHY_GIRL",
+  "firstNode": "start",
+  "openings": [
+    { "condition": "D1_KHANH_PROPOSAL_ENDING", "node": "after_proposal" }
+  ],
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Bạn nữ bên cạnh cứ định vỗ vai an ủi chị ấy, rồi lại rụt tay về)"
+    },
+    {
+      "id": "after_proposal",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Bạn ấy còn mừng hơn cả người được cầu hôn)"
+    }
+  ]
+}

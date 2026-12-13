@@ -50,7 +50,7 @@ namespace CongQuaExpress.Tests.EditMode
         [Test]
         public void ProposalScene_NobodyFallsBackToTheDefaultPose_AndSheListensFromNoOn()
         {
-            // DL-608 (user 2026-12-13): the listener keeps its last expression; Khánh listens while she says she is leaving, and from
+            // DL-615 (user 2026-12-13): the listener keeps its last expression; Khánh listens while she says she is leaving, and from
             // "Không!" on Minh Anh listens (if that art exists).
             var loader = DialogueLoader.CreateDefault(AssetDatabase.LoadAssetAtPath<TuningConfig>("Assets/_Project/Data/TuningConfig.asset").Merit);
             DialogueLoadResult result = loader.Load(File.ReadAllText("Assets/_Project/Data/Dialogue/D1_KHANH_PROPOSAL.json"), "proposal");

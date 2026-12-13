@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D0_FOOTBALL_KID",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Cậu nhóc mặc áo số 10 ôm khư khư quả bóng, chân cứ đá đá trong không khí)"
+    }
+  ]
+}

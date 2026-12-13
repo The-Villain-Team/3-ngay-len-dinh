@@ -8,8 +8,8 @@
   "nodes": [
     {
       "id": "open_first",
-      "speaker": "NVC (nghĩ)",
-      "text": "(Cô gái cứ nhìn ra cửa sổ, trông nặng lòng.)",
+      "speaker": "Minh Anh",
+      "text": "Hả... bạn gọi mình à?",
       "choices": [
         { "text": "Chào bạn...", "next": "hello_nvc" },
         {

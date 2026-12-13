@@ -47,7 +47,13 @@ Dùng lại cửa sổ "Hệ thống Tích Đức" (DL-530, `OpeningSystemFlow`)
 
 PROPOSED: 7 thuộc mức trên, 0 thuộc mức dưới (user viết "> 7" và "< 0"); sửa lỗi gõ "kỳ chú" → "ký chủ". Ngày 3: chưa có câu.
 
-### 3.2 Cô Hạnh: đổ túi cơm + mini game dọn dẹp — CONFIRMED (ý tưởng), PROPOSED (con số) — **CHƯA LÀM** (user duyệt sau)
+### 3.2 Cô Hạnh: đổ đồ + mini game — **ĐÃ LÀM (DL-610)**, thay bản DL-609
+
+> DL-610 (user 2026-12-13): từ chối → cô đi sang chỗ trống ngoài màn hình và đứng đó; khoảng 3 s sau có tiếng đổ đồ, nhân vật chính nghĩ
+> "Bên kia có tiếng động gì vậy nhỉ?" / "Thôi kệ, khi nào rảnh mình qua xem thử". Không chờ sang ga sau (tránh đè lượt Nguyên). Bấm vào cô:
+> "Để cháu giúp cô" → **game hứng đồ rớt** (20 s, hứng ≥ 11/14 đồ của cô, rác / dép / chuột (chuột phóng ngang bất ngờ) thì không được hứng, 3 tim, tàu giật liên tục không báo trước), mỗi lần tốn 1 ga, thắng +1.
+> Cô trong camera → thấy luôn (câu nghĩ khác); ngoài camera trong 24 u → nghe tiếng từ phía cô; xa hơn → không có gì, vẫn có thể bắt gặp cô.
+> Nội dung gốc bên dưới (bản 3 pha cũ) giữ để đối chiếu, không còn dùng.
 
 - Từ chối nhường ghế (−1 như cũ) → cô ra đứng; **tới ga sau** tàu phanh, túi cơm đổ ra sàn.
 - Bấm vào cô: **"Để cháu dọn giúp cô"** → mini game. **Mỗi lần chơi tốn 1 ga** (kể cả lần đầu, như Quỳnh Anh). Thua: chơi

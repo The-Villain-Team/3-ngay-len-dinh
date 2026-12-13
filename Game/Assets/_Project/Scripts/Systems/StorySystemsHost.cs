@@ -193,6 +193,9 @@ namespace CongQuaExpress.Systems
         /// <summary>Null when the scene has no gamer kid (DL-527).</summary>
         public GamerKidFlow GamerKid { get; private set; }
 
+        /// <summary>Cô Hạnh's spilled bag + clean-up game (DAY2_PLAN §3.2); null when the scene has no Cô Hạnh.</summary>
+        public HanhSpillFlow HanhSpill { get; private set; }
+
         /// <summary>The opening "Hệ thống Tích Đức" scene (DL-530); null unless it was started this run (day 1, no day change).</summary>
         public OpeningSystemFlow OpeningSystem { get; private set; }
 
@@ -208,8 +211,8 @@ namespace CongQuaExpress.Systems
         private SystemWindowView _systemWindow;
         private MascotGuideView _mascotGuide;
 
-        /// <summary>Merit a day needs for the reward result (configuration, 7).</summary>
-        public int RewardThreshold => _tuning.Merit.RewardThreshold;
+        /// <summary>Merit today needs for the reward result (configuration: day 1 = 5, user 2026-12-13; other days 7).</summary>
+        public int RewardThreshold => _tuning.Merit.RewardThresholdFor(CurrentDay);
 
         /// <summary>The end-of-day Merit summary window (UI only, opened from the dev panel for now); null until first shown.</summary>
         public DaySummaryFlow DaySummaryWindow { get; private set; }
@@ -792,7 +795,7 @@ namespace CongQuaExpress.Systems
                 }
 
                 _npcHandler = new NpcDialogueHandler(_router.Router, Runner, map, Investigate);
-                _propHandler = new PropDialogueHandler(_router.Router, Runner); // clickable props such as the metro rules sign
+                _propHandler = new PropDialogueHandler(_router.Router, Runner, StoryState); // clickable props such as the metro rules sign
             }
 
             // The seat the player starts the day on ("ghế ban đầu", GDD §6.4).
@@ -870,6 +873,12 @@ namespace CongQuaExpress.Systems
                 System.Func<NpcId, bool> previous = _npcHandler.Intercept;
                 _npcHandler.Intercept = npc => (previous != null && previous(npc)) || SeatRequestBlocksClick(npc);
                 _npcHandler.SkipReopenAfterInvestigate = SeatRequestReopensAfterInvestigate;
+            }
+
+            if (_npcHandler != null && HanhSpill != null)
+            {
+                System.Func<NpcId, bool> previous = _npcHandler.Intercept;
+                _npcHandler.Intercept = npc => (previous != null && previous(npc)) || HanhSpill.TryHandleClick(npc);
             }
 
             if (BaoEvent != null) { BaoEvent.StartAllowed = IsDayOne; }
@@ -1076,11 +1085,289 @@ namespace CongQuaExpress.Systems
                 _hoaMaiInteractable = _hoaMaiActor != null && _hoaMaiActor.InteractableSetting;
             }
 
+            BuildHanhSpill();
+
             if (FindActor(ClockMinigameFlow.Hung) != null && _dialogueView != null)
             {
                 Canvas canvas = _dialogueView.GetComponentInParent<Canvas>(true);
                 ClockMinigameView view = ClockMinigameView.Create(canvas != null ? canvas.rootCanvas.transform : _dialogueView.transform.parent);
                 ClockMinigame = new ClockMinigameFlow(Director, Runner, StoryState, _gameStateHost.GameState, view);
+            }
+        }
+
+        /// <summary>
+        /// DAY2_PLAN §3.2 / DL-610: after a refusal Cô Hạnh walks to a free spot out of view; a moment later her things spill there (sound
+        /// + two thoughts) and the catch game is offered when the player goes over and clicks her.
+        /// </summary>
+        private void BuildHanhSpill()
+        {
+            NpcActor hanh = FindActor(HanhSpillFlow.Hanh);
+            Day2SeatRequestFlow hanhRequest = _day2Requests.Find(f => f.Spec.Npc == HanhSpillFlow.Hanh);
+            if (hanh == null || hanhRequest == null || _dialogueView == null)
+            {
+                return;
+            }
+
+            Canvas canvas = _dialogueView.GetComponentInParent<Canvas>(true);
+            HanhCatchView view = HanhCatchView.Create(canvas != null ? canvas.rootCanvas.transform : _dialogueView.transform.parent);
+            hanhRequest.RefusalStandX = HanhStandX;
+            HanhSpill = new HanhSpillFlow(Director, Runner, StoryState, Merit, _gameStateHost.GameState, view,
+                new HanhSpillStage(this, hanh), Journey,
+                () => hanhRequest.StandsAfterRefusal && _npcs.Mover.TryGetPosition(HanhSpillFlow.Hanh, out _),
+                () => IsDayTwo() && !IsChangingDay && !Investigate.IsActive && _gameStateHost.GameState.CurrentMode == GameMode.Gameplay
+                      && !_gameStateHost.GameState.InputLock.IsLocked);
+        }
+
+        /// <summary>Extra distance beyond the camera's half width so Cô Hạnh stands fully out of view (PROPOSED).</summary>
+        private const float HanhOutOfViewMargin = 1.5f;
+
+        /// <summary>No other NPC within this distance of Cô Hạnh's stand spot (PROPOSED).</summary>
+        private const float HanhStandClearance = 1.2f;
+
+        /// <summary>
+        /// DL-610 (user 2026-12-13): where Cô Hạnh stands after a refusal: a door area (open floor) of the player's car that is out of view
+        /// from the player's seat and has no other NPC nearby; the farthest such door first, then one that is out of view only. Null = the
+        /// flow's connector fallback.
+        /// </summary>
+        private float? HanhStandX(SeatId seat)
+        {
+            if (_train == null || !_seatSystem.TryGetSeat(seat, out Seat component) || !_seatSystem.Seats.TryGetAnchorPosition(seat, out Vector2 at))
+            {
+                return null;
+            }
+
+            Camera view = Camera.main;
+            float halfWidth = view != null && view.orthographic ? view.orthographicSize * view.aspect : 6.2f;
+            float? best = null;
+            int bestRank = int.MaxValue;
+            foreach (Carriage carriage in _train.Carriages)
+            {
+                if (carriage == null || carriage.CarIndex != component.CarIndex)
+                {
+                    continue;
+                }
+
+                foreach (CarriageAnchor anchor in carriage.GetAnchors())
+                {
+                    float x = anchor.Position.x;
+                    if (anchor.Kind != CarriageAnchorKind.Door || Mathf.Abs(x - at.x) < halfWidth + HanhOutOfViewMargin)
+                    {
+                        continue;
+                    }
+
+                    int rank = IsFloorClearOf(x, HanhStandClearance, HanhSpillFlow.Hanh) ? 0 : 1;
+                    if (rank < bestRank || (rank == bestRank && Mathf.Abs(x - at.x) > Mathf.Abs(best.Value - at.x)))
+                    {
+                        best = x;
+                        bestRank = rank;
+                    }
+                }
+            }
+
+            return best;
+        }
+
+        /// <summary>True when no visible NPC other than <paramref name="except"/> stands within <paramref name="clearance"/> of x.</summary>
+        private bool IsFloorClearOf(float x, float clearance, NpcId except)
+        {
+            foreach (NpcActor actor in FindObjectsByType<NpcActor>(FindObjectsInactive.Exclude))
+            {
+                if (actor.Npc != except && Mathf.Abs(actor.transform.position.x - x) < clearance)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        /// <summary>Greybox mess on the floor beside Cô Hạnh: a small puddle and her things (look PROPOSED).</summary>
+        private sealed class HanhSpillStage : IHanhSpillStage
+        {
+            private readonly StorySystemsHost _host;
+            private readonly NpcActor _hanh;
+            private GameObject _mess;
+
+            public HanhSpillStage(StorySystemsHost host, NpcActor hanh)
+            {
+                _host = host;
+                _hanh = hanh;
+            }
+
+            /// <summary>Within this distance of the player she is heard when out of view (PROPOSED; about half a carriage).</summary>
+            private const float HearRange = 24f;
+
+            /// <summary>Her x counts as in view up to this far beyond the camera edge (part of her sprite shows).</summary>
+            private const float InViewMargin = 0.3f;
+
+            private float _pan;
+
+            private Vector2 HanhPosition()
+            {
+                Vector2 at = _hanh.transform.position;
+                if (_host._npcs != null && _host._npcs.Mover.TryGetPosition(HanhSpillFlow.Hanh, out Vector2 position))
+                {
+                    at = position;
+                }
+
+                return at;
+            }
+
+            /// <summary>User 2026-12-13: in the camera view = seen; out of view within <see cref="HearRange"/> = heard (sound from her side); else none.</summary>
+            public HanhSpillNotice Notice()
+            {
+                float hanh = HanhPosition().x;
+                float player = _host._player != null ? _host._player.transform.position.x : hanh;
+                Camera view = Camera.main;
+                if (view != null && view.orthographic)
+                {
+                    float halfWidth = view.orthographicSize * view.aspect;
+                    if (Mathf.Abs(hanh - view.transform.position.x) <= halfWidth + InViewMargin)
+                    {
+                        _pan = 0f;
+                        return HanhSpillNotice.Seen;
+                    }
+                }
+
+                float offset = hanh - player;
+                if (Mathf.Abs(offset) > HearRange)
+                {
+                    return HanhSpillNotice.None;
+                }
+
+                _pan = Mathf.Sign(offset) * Mathf.Lerp(0.55f, 0.9f, Mathf.Abs(offset) / HearRange);
+                return HanhSpillNotice.Heard;
+            }
+
+            public void ShowSpill()
+            {
+                HideSpill();
+                Vector2 at = HanhPosition();
+
+                SpriteRenderer reference = _hanh.GetComponentInChildren<SpriteRenderer>(true);
+                _mess = new GameObject("HanhSpill_Mess");
+                _mess.transform.position = new Vector3(at.x + 0.9f, at.y, 0f);
+                Sprite circle = SpillCircle();
+                Add("Puddle", circle, new Vector2(-0.2f, 0.04f), new Vector2(1.2f, 0.22f), new Color(0.62f, 0.42f, 0.16f, 0.8f), reference, -2);
+                Sprite square = Sprite.Create(Texture2D.whiteTexture, new Rect(0f, 0f, 4f, 4f), new Vector2(0.5f, 0f), 4f);
+                Add("RiceBox", square, new Vector2(-0.6f, 0f), new Vector2(0.38f, 0.22f), new Color(0.97f, 0.95f, 0.86f), reference, -1);
+                Add("Orange", circle, new Vector2(0.25f, 0.1f), new Vector2(0.2f, 0.2f), new Color(1f, 0.55f, 0.15f), reference, -1);
+                Add("Orange2", circle, new Vector2(1.3f, 0.1f), new Vector2(0.2f, 0.2f), new Color(1f, 0.55f, 0.15f), reference, -1);
+                Add("Bottle", square, new Vector2(0.75f, 0f), new Vector2(0.4f, 0.13f), new Color(0.45f, 0.75f, 1f), reference, -1);
+            }
+
+            /// <summary>Synthesised "things falling" clatter (stand-in until a real sound file exists, user 2026-12-13).</summary>
+            public void PlaySpillSound()
+            {
+                if (_clip == null)
+                {
+                    _clip = SpillClip();
+                }
+
+                var go = new GameObject("HanhSpill_Sound");
+                AudioSource source = go.AddComponent<AudioSource>();
+                source.spatialBlend = 0f;
+                source.panStereo = _pan; // from her side (user 2026-12-13)
+                source.volume = 0.8f;
+                source.PlayOneShot(_clip);
+                UnityEngine.Object.Destroy(go, _clip.length + 0.2f);
+            }
+
+            private static AudioClip _clip;
+
+            /// <summary>A plastic thud, a few bouncing knocks and something rolling: short noise bursts with falling pitch.</summary>
+            private static AudioClip SpillClip()
+            {
+                const int rate = 44100;
+                float[] hits = { 0f, 0.09f, 0.21f, 0.3f, 0.44f, 0.6f };
+                float length = 1.3f;
+                var samples = new float[(int)(rate * length)];
+                var random = new System.Random(11);
+                for (int h = 0; h < hits.Length; h++)
+                {
+                    int start = (int)(hits[h] * rate);
+                    float gain = h == 0 ? 1f : 0.65f - h * 0.08f;
+                    float tone = 180f + random.Next(0, 160);
+                    int count = (int)(0.12f * rate);
+                    for (int i = 0; i < count && start + i < samples.Length; i++)
+                    {
+                        float t = i / (float)rate;
+                        float envelope = Mathf.Exp(-t * 38f);
+                        float noise = (float)(random.NextDouble() * 2.0 - 1.0);
+                        samples[start + i] += gain * envelope * (0.6f * noise + 0.5f * Mathf.Sin(2f * Mathf.PI * tone * t));
+                    }
+                }
+
+                // The fruit rolling away: soft rumble fading out.
+                int rollStart = (int)(0.65f * rate);
+                for (int i = rollStart; i < samples.Length; i++)
+                {
+                    float t = (i - rollStart) / (float)rate;
+                    float wobble = 0.5f + 0.5f * Mathf.Sin(2f * Mathf.PI * 9f * t);
+                    samples[i] += 0.12f * Mathf.Exp(-t * 4f) * wobble * (float)(random.NextDouble() * 2.0 - 1.0);
+                }
+
+                for (int i = 0; i < samples.Length; i++)
+                {
+                    samples[i] = Mathf.Clamp(samples[i] * 0.7f, -1f, 1f);
+                }
+
+                AudioClip clip = AudioClip.Create("HanhSpill", samples.Length, 1, rate, false);
+                clip.SetData(samples, 0);
+                return clip;
+            }
+
+            public void HideSpill()
+            {
+                if (_mess != null)
+                {
+                    UnityEngine.Object.Destroy(_mess);
+                    _mess = null;
+                }
+            }
+
+            private void Add(string name, Sprite sprite, Vector2 offset, Vector2 size, Color color, SpriteRenderer reference, int orderOffset)
+            {
+                var go = new GameObject(name);
+                go.transform.SetParent(_mess.transform, false);
+                go.transform.localPosition = offset;
+                go.transform.localScale = new Vector3(size.x, size.y, 1f);
+                SpriteRenderer renderer = go.AddComponent<SpriteRenderer>();
+                renderer.sprite = sprite;
+                renderer.color = color;
+                if (reference != null)
+                {
+                    renderer.sortingLayerID = reference.sortingLayerID;
+                    renderer.sortingOrder = reference.sortingOrder + orderOffset;
+                }
+            }
+
+            private static Sprite _circle;
+
+            private static Sprite SpillCircle()
+            {
+                if (_circle != null)
+                {
+                    return _circle;
+                }
+
+                const int size = 64;
+                var texture = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+                var pixels = new Color32[size * size];
+                float r = size / 2f;
+                for (int y = 0; y < size; y++)
+                {
+                    for (int x = 0; x < size; x++)
+                    {
+                        float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(r, r));
+                        pixels[y * size + x] = new Color32(255, 255, 255, (byte)(Mathf.Clamp01(r - d) * 255f));
+                    }
+                }
+
+                texture.SetPixels32(pixels);
+                texture.Apply();
+                _circle = Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), size);
+                return _circle;
             }
         }
 
@@ -1311,6 +1598,7 @@ namespace CongQuaExpress.Systems
                 request.Tick(Time.deltaTime);
             }
 
+            HanhSpill?.Tick(Time.deltaTime);
             Day3Thief?.Tick(Time.deltaTime);
             KhanhProposal?.Tick(Time.deltaTime);
             Day3AnWander?.Tick(Time.deltaTime);
@@ -1381,6 +1669,7 @@ namespace CongQuaExpress.Systems
             SeatChange?.Dispose();
             ReleaseTransitionLock();
             ClockMinigame?.Dispose();
+            HanhSpill?.Dispose();
             GamerKid?.Dispose();
             OpeningSystem?.Dispose();
             if (_systemWindow != null)

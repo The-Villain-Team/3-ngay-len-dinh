@@ -150,7 +150,7 @@ namespace CongQuaExpress.UI
             }
         }
 
-        /// <summary>The system mascot's teasing line after the reaction strip (user 2026-12-13, DL-607; wording PROPOSED). Null: no mascot.</summary>
+        /// <summary>The system mascot's teasing line after the reaction strip (user 2026-12-13, DL-614; wording PROPOSED). Null: no mascot.</summary>
         public static string MascotLine(DayEndOutcome outcome)
         {
             switch (outcome)

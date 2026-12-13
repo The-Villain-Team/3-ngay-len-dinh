@@ -217,6 +217,35 @@ namespace CongQuaExpress.DevTools
             }
         }
 
+        private void SpillHanh()
+        {
+            if (_story.HanhSpill == null)
+            {
+                Say("Scene không có cô Hạnh (hoặc chưa có hội thoại).");
+                return;
+            }
+
+            _story.HanhSpill.SpillForDebug();
+            Say("Cô Hạnh: đổ đồ (tiếng động + 2 câu nghĩ).");
+        }
+
+        private void StartHanhCatch()
+        {
+            if (_story.HanhSpill == null)
+            {
+                Say("Scene không có cô Hạnh (hoặc chưa có hội thoại).");
+                return;
+            }
+
+            if (_story.Runner.IsRunning)
+            {
+                Say("Đang có hội thoại: đóng hội thoại trước.");
+                return;
+            }
+
+            Say(_story.HanhSpill.StartForDebug() ? "Game hứng đồ: bắt đầu." : "Game hứng đồ đang mở.");
+        }
+
         private void StartOpeningSystem()
         {
             if (_story.Runner.IsRunning)
@@ -703,6 +732,7 @@ namespace CongQuaExpress.DevTools
             Row(("Reset chụp ảnh", ResetPhotoGame), ("Chơi đồng hồ (anh Hưng)", StartClockGame));
             Row(("Game điện thoại (nhóc)", StartPhoneGame), ("Mở đầu Hệ thống", StartOpeningSystem));
             Row(("Cảnh cầu hôn (Khánh)", StartKhanhProposal));
+            Row(("Game hứng đồ (cô Hạnh)", StartHanhCatch), ("Cô Hạnh đổ đồ", SpillHanh));
             Row(("Popup Công đức +3", () => PreviewMerit(3)), ("Popup Công đức -2", () => PreviewMerit(-2)), ("Spam popup Công đức", SpamMeritPopups));
             Row(("Màn cuối ngày: cả flow (bấm lần lượt 3 kết cục)", PlayDayEndDemo));
             Row(("Tổng kết ngày (thật)", () => ShowDaySummary(-1)), ("Tổng kết mẫu: đủ", () => ShowDaySummary(7)), ("Tổng kết mẫu: thiếu", () => ShowDaySummary(0)), ("Tổng kết mẫu: đủ + 3 ảnh", () => ShowDaySummary(7, 3)));

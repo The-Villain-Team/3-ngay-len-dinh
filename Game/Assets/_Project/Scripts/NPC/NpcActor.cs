@@ -16,6 +16,10 @@ namespace CongQuaExpress.NPC
         [SerializeField] private string _npcId;
         [SerializeField] private bool _interactable;
 
+        [Tooltip("Multiplier on the shared NPC walk speed (TuningConfig.Npc.WalkSpeed). 1 = shared speed; below 1 walks slower " +
+                 "(Cô Lan, user 2026-12-13). Read once when the mover registers the NPC.")]
+        [SerializeField, Min(0.1f)] private float _walkSpeedScale = 1f;
+
         public InteractableKind Kind => InteractableKind.Npc;
 
         public bool IsInteractable => _interactable && isActiveAndEnabled;
@@ -27,6 +31,9 @@ namespace CongQuaExpress.NPC
         public void SetInteractable(bool value) => _interactable = value;
 
         public NpcId Npc => string.IsNullOrWhiteSpace(_npcId) ? default : new NpcId(_npcId);
+
+        /// <summary>Multiplier on the shared walk speed for this NPC (1 = shared speed).</summary>
+        public float WalkSpeedScale => _walkSpeedScale;
 
         public SeatId Seat => default;
 

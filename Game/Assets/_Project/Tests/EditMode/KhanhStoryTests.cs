@@ -182,14 +182,15 @@ namespace CongQuaExpress.Tests.EditMode
         public void ClickDialogues_NeverOpenWithTheNpcSpeaking()
         {
             // User, 2026-11-25: a click on an NPC opens with the player's own thought; the NPC speaks only after a choice.
-            foreach (DialogueId dialogue in new[] { Khanh, Girlfriend })
+            // User, 2026-12-13 (DL-607): Minh Anh's window thought is removed; her click opens with her own short line instead.
+            for (int i = 0; i < 3; i++)
             {
-                for (int i = 0; i < 3; i++)
-                {
-                    Start(dialogue);
-                    Assert.That(_view.Lines.Last().Speaker, Is.EqualTo("NVC (nghĩ)"), $"{dialogue} start #{i + 1}");
-                    Leave();
-                }
+                Start(Khanh);
+                Assert.That(_view.Lines.Last().Speaker, Is.EqualTo("NVC (nghĩ)"), $"{Khanh} start #{i + 1}");
+                Leave();
+                Start(Girlfriend);
+                Assert.That(_view.Lines.Last(), Is.EqualTo(("Minh Anh", "Hả... bạn gọi mình à?")), $"{Girlfriend} start #{i + 1}");
+                Leave();
             }
         }
 

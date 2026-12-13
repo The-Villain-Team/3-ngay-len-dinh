@@ -1,6 +1,5 @@
 {
   "dialogueId": "D2_CO_HANH",
-  "firstNode": "open_first",
   "nodes": [
     {
       "id": "start",
@@ -27,12 +26,6 @@
         }
       ],
       "clickOutsideToLeave": true
-    },
-    {
-      "id": "open_first",
-      "speaker": "NVC (nghĩ)",
-      "text": "Cô vẫn ôm chặt cái túi.",
-      "next": "start"
     },
     {
       "id": "where_nvc",

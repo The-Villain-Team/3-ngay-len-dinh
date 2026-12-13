@@ -15,7 +15,7 @@ namespace CongQuaExpress.Systems
     /// <c>&lt;current body sprite&gt;_&lt;expression&gt;</c> from <see cref="TalkExpressionSet"/> (standing / seated / strap pose picks its
     /// own variant; a walk frame or a pose without that variant keeps the normal sprite). When the node changes or the dialogue ends,
     /// the sprite it replaced comes back, unless another system changed the body sprite meanwhile. In a staged scene
-    /// (<see cref="HeldScenes"/>) every listed character keeps its last expression while listening instead (DL-608).</item>
+    /// (<see cref="HeldScenes"/>) every listed character keeps its last expression while listening instead (DL-615).</item>
     /// <item><b>Facing:</b> when a dialogue that has protagonist lines starts, the protagonist and the NPC of the dialogue context turn
     /// to face each other; on every line the speaker turns to its listener (the previous other speaker, else the next one, else the
     /// partner). Only standing, not walking characters turn (seated art is front view). The facing stays after the talk.</item>
@@ -40,7 +40,7 @@ namespace CongQuaExpress.Systems
         };
 
         /// <summary>
-        /// Staged scenes where nobody falls back to the default pose between lines (team feedback 2026-12-13, DL-608): every listed
+        /// Staged scenes where nobody falls back to the default pose between lines (team feedback 2026-12-13, DL-615): every listed
         /// character keeps its last expression while listening, from a start expression on, with optional switches at given nodes.
         /// </summary>
         public static readonly IReadOnlyDictionary<string, HeldExpressionScene> HeldScenes = new Dictionary<string, HeldExpressionScene>(StringComparer.Ordinal)

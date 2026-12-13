@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D0_OLD_COUPLE",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Hai ông bà ngồi tựa vào nhau, ông vỗ nhẹ lưng bà)"
+    }
+  ]
+}

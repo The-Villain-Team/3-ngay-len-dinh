@@ -135,7 +135,7 @@ namespace CongQuaExpress.UI
         private const float RevealSeconds = 0.8f;   // black → phone / reaction
         private const float EndSeconds = 1.0f;      // reaction → black, then closed
 
-        // Reaction comic strip (DL-607, PROPOSED): panels slam in one by one, then the gag FX, the typed thought, the mascot.
+        // Reaction comic strip (DL-614, PROPOSED): panels slam in one by one, then the gag FX, the typed thought, the mascot.
         private const float FirstPanelAt = 0.5f;
         private const float PanelInterval = 1.4f;
         private const float PanelPopSeconds = 0.45f;
@@ -998,7 +998,7 @@ namespace CongQuaExpress.UI
         }
 
         /// <summary>
-        /// The player's reaction (DL-607): a comic strip of 1–3 ink-framed panels on a dark ground, gag effects on the last one,
+        /// The player's reaction (DL-614): a comic strip of 1–3 ink-framed panels on a dark ground, gag effects on the last one,
         /// his typed thought in a bubble under it and the system mascot teasing him (bottom left). Panels are built per show.
         /// </summary>
         private void BuildReaction()

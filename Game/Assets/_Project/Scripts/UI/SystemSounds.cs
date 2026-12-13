@@ -34,11 +34,11 @@ namespace CongQuaExpress.UI
         /// <summary>Merit lost: two soft falling notes, a gentle "uh-oh", not harsh.</summary>
         MeritLoss,
 
-        /// <summary>A comic panel slams onto the screen (day-end reaction, DL-607): a soft low thud.</summary>
+        /// <summary>A comic panel slams onto the screen (day-end reaction, DL-614): a soft low thud.</summary>
         Slam,
     }
 
-    /// <summary>Longer gag stings of the day-end reaction strip (DL-607; not system-window sounds, so not in <see cref="SystemSound"/>).</summary>
+    /// <summary>Longer gag stings of the day-end reaction strip (DL-614; not system-window sounds, so not in <see cref="SystemSound"/>).</summary>
     public enum GagSound
     {
         /// <summary>Failure (crush taken): a "wah wah wah wahhh" falling brass line.</summary>

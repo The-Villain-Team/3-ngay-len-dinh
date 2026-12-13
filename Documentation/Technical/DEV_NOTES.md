@@ -52,7 +52,7 @@ Mini games (`ClockMinigameFlow`, `GamerKidFlow`): a plain-C# model + an `IXxxVie
 `Command` effect starts it after the dialogue (mode Cutscene), the view calls back once, the flow sets a flag and starts the result
 dialogue. Walk-in scenes (`KhangScamFlow`, `GamerKidFlow`): `Tick()` starts the dialogue whose `firstNode` is the scene when the
 player is within an `EventConfig` x range; the host keeps the NPC non-interactive until `IntroDone`. Phone game numbers:
-`PhoneSwordGame` constants; dev panel (F1) "Game điện thoại (nhóc)".
+`PhoneSwordGame` constants; dev panel (F1) "Game điện thoại (nhóc)". Cô Hạnh (DL-610): `HanhSpillFlow` (after a refusal `Day2SeatRequestFlow.RefusalStandX` ← host `HanhStandX` puts her out of view; `SpillDelaySeconds` of free play while `StandsAfterRefusal` → spill; `IHanhSpillStage.Notice()` (host `HanhSpillStage`: camera view = Seen → `D2_HANH_SPILL_SEEN`, within `HearRange` = Heard → panned synthesised clatter + `D2_HANH_SPILL_HEARD`, else None) and the greybox mess; clicks on her go through `NpcDialogueHandler.Intercept` → `D2_HANH_SPILL`, openings by flag) + `HanhCatchGame` (constants) + `UI/HanhCatchView`; dev panel "Game hứng đồ (cô Hạnh)", "Cô Hạnh đổ đồ" (the thoughts wait for day 2 free play).
 
 ## EventDirector
 `Systems/EventDirector.cs`. `Register`, `Trigger(id)`, `Complete(id, outcome)`, `GetState(id)` (NotRun/Running/Done),
@@ -79,7 +79,7 @@ player is within an `EventConfig` x range; the host keeps the NPC non-interactiv
   list + tag the node. New speaker name = add it to `DialogueActing.SpeakerNpcs`. `DialogueActingTests` checks every Day-1 key has a sprite
   (update its count of 73 when tagging more lines). Same component turns talkers to face each other (`NpcWalkAnimator.Face` /
   `PlayerWalkAnimator.Face`; standing only). During the opening the protagonist shows `PLAYER_Sit_Look*`, which has no expression variants.
-- Idle gestures (DL-608): `Systems/IdleGestures` (host-built, order 190) plays `TalkExpressions.asset` → `_idleGestures` (base sprite +
+- Idle gestures (DL-615): `Systems/IdleGestures` (host-built, order 190) plays `TalkExpressions.asset` → `_idleGestures` (base sprite +
   frames `<Base>_Idle_NN` with seconds) on any NPC whose Body shows the base, every `_idleMinPause`–`_idleMaxPause` s; stops when a
   dialogue runs or another system changes the sprite. Idle frames are sized by a LEG match (`fe-experiment/tools/idle_leg_check.py`), not
   the head, so they never jump. Proposal kneel / moved = `<Stand>_Kneel` / `_Moved` in the same set, swapped by the host's `ProposalStage`.

@@ -159,6 +159,9 @@ namespace CongQuaExpress.Systems
         /// <summary>True once the proposal scene has played.</summary>
         public bool Done => _phase == Phase.Done;
 
+        /// <summary>True while the proposal dialogue itself is on screen (Khánh has reached her).</summary>
+        public bool InProposalDialogue => _phase == Phase.Dialogue;
+
         /// <summary>True while Khánh kneels (tests).</summary>
         public bool IsKneeling => _kneeling;
 

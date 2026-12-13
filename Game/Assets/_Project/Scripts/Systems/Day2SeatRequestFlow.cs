@@ -16,8 +16,9 @@ namespace CongQuaExpress.Systems
             string leaveCommand, StoryFlagId? givenFlag, MeritAwardId? givenAward, int triggerStation, string previousEventId,
             bool leaveIsRefusal, string label, string companionNpc = null, float seatedFallbackSeconds = 0f,
             bool continueTalkAfterSeat = false, Vector2? companionLapOffset = null, float? playerStepAsideOffsetX = null,
-            string exposedLeaveCommand = null)
+            string exposedLeaveCommand = null, float? standAfterRefusalInsideX = null)
         {
+            StandAfterRefusalInsideX = standAfterRefusalInsideX;
             ExposedLeaveCommand = string.IsNullOrEmpty(exposedLeaveCommand) ? null : exposedLeaveCommand;
             PlayerStepAsideOffsetX = playerStepAsideOffsetX;
             SeatedFallbackSeconds = Mathf.Max(0f, seatedFallbackSeconds);
@@ -53,6 +54,16 @@ namespace CongQuaExpress.Systems
         /// refusal). Nguyên (user 2026-12-13, DAY2_PLAN §3.3). Null = none.
         /// </summary>
         public string ExposedLeaveCommand { get; }
+
+        /// <summary>
+        /// Null = a refused requester leaves the car. Otherwise she stays standing in the car (Cô Hạnh, DAY2_PLAN §3.2 / DL-609: "cô ra
+        /// đứng", out of view, then her bag spills): at <see cref="Day2SeatRequestFlow.RefusalStandX"/> when the host gives a spot, else
+        /// this far inside the car from the nearest connector.
+        /// </summary>
+        public float? StandAfterRefusalInsideX { get; }
+
+        /// <summary>Cô Hạnh stands this far inside the car from the connector after a refusal (PROPOSED).</summary>
+        public const float HanhStandInsideX = 2.2f;
         public StoryFlagId? GivenFlag { get; }
         public MeritAwardId? GivenAward { get; }
 
@@ -110,9 +121,10 @@ namespace CongQuaExpress.Systems
         /// <summary>The Day 2 requesters in order: Cô Hạnh opens the day, then Nguyên, then Cô Lan (Chú Bảy removed, user 2026-12-13, DL-603).</summary>
         public static SeatRequestSpec[] Day2() => new[]
         {
-            new SeatRequestSpec(EventIds.HanhSeatRequest, NpcIds.CoHanh, "D2_HANH_INTRO", "D2_HANH_REQUEST", CommandIds.HanhGiveSeat,
-                CommandIds.HanhLeave, StoryFlags.HanhSeatGiven, MeritAwards.HanhSeatGiven, EventIds.BaoTriggerStation, null, true, "Cô Hạnh"),
-            new SeatRequestSpec(EventIds.NguyenSeatRequest, NpcIds.Nguyen, "D2_NGUYEN_INTRO", "D2_NGUYEN_REQUEST", CommandIds.NguyenGiveSeat,
+            new SeatRequestSpec(EventIds.HanhSeatRequest, NpcIds.CoHanh, null, "D2_HANH_REQUEST", CommandIds.HanhGiveSeat,
+                CommandIds.HanhLeave, StoryFlags.HanhSeatGiven, MeritAwards.HanhSeatGiven, EventIds.BaoTriggerStation, null, true, "Cô Hạnh",
+                standAfterRefusalInsideX: HanhStandInsideX),
+            new SeatRequestSpec(EventIds.NguyenSeatRequest, NpcIds.Nguyen, null, "D2_NGUYEN_REQUEST", CommandIds.NguyenGiveSeat,
                 CommandIds.NguyenLeave, StoryFlags.NguyenSeatGiven, MeritAwards.NguyenSeatGiven, -1, EventIds.HanhSeatRequest, true, "Nguyên",
                 continueTalkAfterSeat: true, exposedLeaveCommand: CommandIds.NguyenExposedLeave), // seated: he collects from the row (−1)
             new SeatRequestSpec(EventIds.LanSeatRequest, NpcIds.CoLan, "D2_LAN_INTRO", "D2_LAN_REQUEST", CommandIds.LanGiveSeat,
@@ -178,6 +190,8 @@ namespace CongQuaExpress.Systems
         private int? _boardFromStation;
         private float _seatedWait;
         private bool _steppedAside;
+        private bool _staysStanding;
+        private float _standX;
 
         public Day2SeatRequestFlow(SeatRequestSpec spec, EventDirector director, IDialogueRunner runner, IStoryState story, IMeritLedger merit,
             SeatRegistry seats, IPlayer player, INpcMover mover, IInvestigateSession investigate, IGameState gameState, EventConfig config,
@@ -241,6 +255,9 @@ namespace CongQuaExpress.Systems
         /// <summary>"refused", "left", "exposed", "seat given", "failed: …", "aborted: …"; empty while it runs.</summary>
         public string Outcome { get; private set; } = string.Empty;
 
+        /// <summary>True once a refused requester with <see cref="SeatRequestSpec.StandAfterRefusalInsideX"/> stands in the car.</summary>
+        public bool StandsAfterRefusal => _staysStanding && Step == WorkerEventStep.Done;
+
         public EventRunState State => _director.GetState(_spec.EventId);
 
         /// <summary>
@@ -248,6 +265,12 @@ namespace CongQuaExpress.Systems
         /// Null = no step aside.
         /// </summary>
         public Action<float> StepPlayerAside { get; set; }
+
+        /// <summary>
+        /// Set by the host: where a refused requester with <see cref="SeatRequestSpec.StandAfterRefusalInsideX"/> stands (from the player's
+        /// seat). Null or a null result = the connector fallback.
+        /// </summary>
+        public Func<SeatId, float?> RefusalStandX { get; set; }
 
         /// <summary>Extra start condition set by the host (day 2 only). Null = always allowed.</summary>
         public Func<bool> StartAllowed { get; set; }
@@ -572,6 +595,31 @@ namespace CongQuaExpress.Systems
             Outcome = outcome;
             Step = WorkerEventStep.Leaving;
             float? connector = _nearestConnectorX(_seat);
+            float? spot = outcome == "refused" && _spec.StandAfterRefusalInsideX.HasValue ? RefusalStandX?.Invoke(_seat) : null;
+            if (outcome == "refused" && _spec.StandAfterRefusalInsideX.HasValue && (spot.HasValue || connector.HasValue) && !_spec.Companion.HasValue)
+            {
+                if (spot.HasValue)
+                {
+                    _standX = spot.Value;
+                }
+                else
+                {
+                    float inward = Mathf.Sign(_anchor.x - connector.Value);
+                    _standX = connector.Value + (inward == 0f ? 1f : inward) * _spec.StandAfterRefusalInsideX.Value;
+                }
+
+                _staysStanding = true;
+                if (_mover.MoveTo(_spec.Npc, _standX))
+                {
+                    _timer = ArrivalTimeout();
+                    return;
+                }
+
+                _mover.Place(_spec.Npc, new Vector2(_standX, _floorY));
+                Finish(outcome);
+                return;
+            }
+
             if (_spec.Companion.HasValue && (!connector.HasValue || !_mover.MoveTo(_spec.Companion.Value, connector.Value)))
             {
                 _mover.Remove(_spec.Companion.Value);
@@ -612,7 +660,11 @@ namespace CongQuaExpress.Systems
             }
             else if (Step == WorkerEventStep.Leaving)
             {
-                _mover.Remove(_spec.Npc);
+                if (!_staysStanding)
+                {
+                    _mover.Remove(_spec.Npc);
+                }
+
                 Finish(Outcome);
             }
         }
@@ -627,7 +679,16 @@ namespace CongQuaExpress.Systems
             }
             else if (Step == WorkerEventStep.Leaving)
             {
-                _mover.Remove(_spec.Npc);
+                if (_staysStanding)
+                {
+                    _mover.Stop(_spec.Npc);
+                    _mover.Place(_spec.Npc, new Vector2(_standX, _floorY));
+                }
+                else
+                {
+                    _mover.Remove(_spec.Npc);
+                }
+
                 RemoveCompanion();
                 Finish(Outcome);
             }

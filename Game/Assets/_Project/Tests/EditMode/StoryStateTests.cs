@@ -51,8 +51,10 @@ namespace CongQuaExpress.Tests.EditMode
                 "D2_KHANG_BADGE_FOUND", "D2_HANH_BAG_FOUND", // DL-526
                 "D2_NGUYEN_WATCH_FOUND", "D2_NGUYEN_LABEL_FOUND", "D2_NGUYEN_WATCH_SAID", "D2_NGUYEN_LABEL_SAID", "D2_NGUYEN_EXPOSED", // DAY2_PLAN
                 "D2_KHANG_FOOD_HEARD", "D2_KHANG_ARGUE_LOST", "D2_KHANG_BACKED_OFF", "D2_KHANG_PAID_BY_PLAYER", "D2_HUNG_CLOCK_TRIED",
+                "D0_METRO_RULES_READ", // user 2026-12-13
                 "D3_ANH_DUONG_NOTEBOOK_PICKED",
                 "D3_GAMER_KID_WON", "D3_GAMER_KID_LOST", // DL-527
+                "D2_HANH_SPILLED", "D2_HANH_CLEANED", "D2_HANH_CLEAN_LOST", "D2_HANH_SPILL_SKIPPED", // DAY2_PLAN §3.2
             };
 
             Assert.That(_state.Definitions.Select(d => d.Id.Value), Is.EquivalentTo(expected));
