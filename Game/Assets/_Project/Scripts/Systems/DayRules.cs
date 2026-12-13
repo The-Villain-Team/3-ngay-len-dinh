@@ -19,7 +19,7 @@ namespace CongQuaExpress.Systems
         public const int SecretDay = 4;
 
         /// <summary>
-        /// False while day 4 has no content (user 2026-12-13, DL-620, option A): day 3 then always ends the journey; when the day 4
+        /// False while day 4 has no content (user 2026-12-13, DL-623, option A): day 3 then always ends the journey; when the day 4
         /// conditions are met, the end screen only hints at it (<see cref="SecretDayHint"/>). Set true once day 4 is built.
         /// </summary>
         public static bool SecretDayPlayable = false;

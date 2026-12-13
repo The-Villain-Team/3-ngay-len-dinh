@@ -76,8 +76,8 @@ player is within an `EventConfig` x range; the host keeps the NPC non-interactiv
   `Runner.CurrentNode`, order 200 = after the pose systems) shows `<current Body sprite>_<Key>` from `Data/TalkExpressions.asset`
   (assigned on `StorySystemsHost._talkExpressions`) on the speaker, then restores. New expression = PNG named `<Base>_<Key>` in
   `WorldArt/Characters` (made with `fe-experiment/tools/pack_expr.py`: PPU from a head match + pivot at the feet) + add it to the asset's
-  list + tag the node. New speaker name = add it to `DialogueActing.SpeakerNpcs`. `DialogueActingTests` checks every Day-1 key has a sprite
-  (update its count of 73 when tagging more lines). Same component turns talkers to face each other (`NpcWalkAnimator.Face` /
+  list + tag the node. New speaker name = add it to `DialogueActing.SpeakerNpcs`. `DialogueActingTests` checks every tagged key has a sprite
+  (counts per day: Day 1 = 76, Day 2 = 74; update them when tagging more lines). Day-2 sprites: `fe-experiment/tools/pack_expr.py` with `SET=day2`. Same component turns talkers to face each other (`NpcWalkAnimator.Face` /
   `PlayerWalkAnimator.Face`; standing only). Strap pose (`NpcStrapPose`, Báo / worker always stop under a strap): with no
   `<StandStrap>_<Key>` sprite the Stand variant is used (`DialogueActing.FindVariant`; he lets go for that line). `DialogueActing.Reactions` (`"<dialogue>/<node>"` → character, key): a non-speaker reacts while that
   node shows (Báo `Arrogant` already on `D1_BAO_REQUEST/praise_1`, right after "Ngầu..."). During the opening the protagonist shows `PLAYER_Sit_Look*`, which has no expression variants.

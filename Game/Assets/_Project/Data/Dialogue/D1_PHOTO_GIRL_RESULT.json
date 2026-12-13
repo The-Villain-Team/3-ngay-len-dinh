@@ -13,7 +13,7 @@
     { "id": "sharp1_1", "expression": "Excited", "speaker": "Quỳnh Anh", "text": "Quaoo, có một tấm đẹp quá nè", "next": "sharp1_2" },
     { "id": "sharp1_2", "speaker": "Quỳnh Anh", "text": "Mình thích tấm này lắm, cảm ơn bạn nhiều nha" },
 
-    { "id": "sharp2_1", "speaker": "Quỳnh Anh", "text": "Trời, hầu như tấm nào cũng đẹp hết luôn", "next": "sharp2_2" },
+    { "id": "sharp2_1", "expression": "Excited", "speaker": "Quỳnh Anh", "text": "Trời, hầu như tấm nào cũng đẹp hết luôn", "next": "sharp2_2" },
     { "id": "sharp2_2", "speaker": "Quỳnh Anh", "text": "Bạn giỏi quá à, mình cảm ơn bạn nhiều nha" },
 
     { "id": "sharp3_1", "expression": "Disappointed", "speaker": "Quỳnh Anh", "text": "...", "next": "sharp3_2" },

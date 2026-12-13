@@ -145,6 +145,10 @@ Một lần xác nhận chỉ hiện một câu. Kiểm tra đường đang ch�
 
 ## Phần thưởng cuối ngày 2 · Cô giáo là mẹ Thư
 
+> **Ghi chú (DL-621, user 2026-12-13):** phần thưởng đổi từ "bộ đề suy luận" sang **giấy khen "Người tốt việc tốt"** do cô giáo (mẹ Thư)
+> đề bạt với nhà trường. `[end_17]`/`[end_18]` bên dưới là bản cũ; thoại hiện tại nằm trong `DayEndChatScript.ThuBonusChat` (bước 6).
+> Nếu đã vạch trần Nguyên, điện thoại kết thúc bằng tin báo Nguyên bị bắt (sau các tin của cô giáo).
+
 Đặt cảnh sau bảng tổng kết Công đức và trước khi sang ngày 3. Trình bày qua điện thoại như cảnh cuối ngày của game. Điểm cao xuất hiện trước qua thông báo trường, sau đó nhánh thưởng thêm mới mở cuộc trò chuyện với cô giáo.
 
 | Điều kiện khi tổng kết | Kết quả |

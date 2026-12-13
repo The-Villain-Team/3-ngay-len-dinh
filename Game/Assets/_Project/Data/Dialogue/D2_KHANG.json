@@ -64,7 +64,7 @@
       "next": "intro_3"
     },
     {
-      "id": "intro_3",
+      "id": "intro_3", "expression": "Bossy",
       "speaker": "Khang",
       "text": "Tôi không cần biết, tôi chỉ làm theo luật thôi.",
       "next": "intro_think_1"
@@ -87,7 +87,7 @@
       "next": "block_khang"
     },
     {
-      "id": "block_khang",
+      "id": "block_khang", "expression": "Busted",
       "speaker": "Khang",
       "text": "À, ừm...",
       "choices": [
@@ -113,19 +113,19 @@
       "clickOutsideToLeave": true
     },
     {
-      "id": "ask_nvc",
+      "id": "ask_nvc", "expression": "Firm",
       "speaker": "NVC",
       "text": "Có chuyện gì vậy anh? Sao cô ấy khóc to thế ạ?",
       "next": "ask_khang_1"
     },
     {
-      "id": "ask_khang_1",
+      "id": "ask_khang_1", "expression": "Shrug",
       "speaker": "Khang",
       "text": "Haiz, cậu xem, tôi cũng đâu có muốn làm khó cô ấy.",
       "next": "ask_khang_2"
     },
     {
-      "id": "ask_khang_2",
+      "id": "ask_khang_2", "expression": "Shrug",
       "speaker": "Khang",
       "text": "Nhưng mà luật trên tàu đã ghi rất rõ ràng rồi, không được đem đồ ăn lên tàu.",
       "next": "ask_khang_3"
@@ -176,13 +176,13 @@
       "next": "food_girl"
     },
     {
-      "id": "food_girl",
+      "id": "food_girl", "expression": "Protest",
       "speaker": "Hoa Mai",
       "text": "Nhưng mà em còn chưa mở nắp mà, huhu T-T",
       "next": "food_khang_2"
     },
     {
-      "id": "food_khang_2",
+      "id": "food_khang_2", "expression": "Bossy",
       "speaker": "Khang",
       "text": "Thôi cô đừng có cãi nữa, giờ một là cô đưa tiền phạt. Hai là tôi khoá thẻ metro của cô, từ sau không cho cô đi nữa.",
       "next": "food_think"
@@ -226,25 +226,25 @@
       "clickOutsideToLeave": true
     },
     {
-      "id": "expose_nvc",
+      "id": "expose_nvc", "expression": "Firm",
       "speaker": "NVC",
       "text": "Nhân viên metro ở đây ai cũng có mã LC hết. Anh cho em xem thẻ nhân viên được không?",
       "next": "expose_khang_1"
     },
     {
-      "id": "expose_khang_1",
+      "id": "expose_khang_1", "expression": "Busted",
       "speaker": "Khang",
       "text": "Hả? À... thì... mã của tôi là BL... bộ phận... lưu động!",
       "next": "expose_girl"
     },
     {
-      "id": "expose_girl",
+      "id": "expose_girl", "expression": "Protest",
       "speaker": "Hoa Mai",
       "text": "Vậy anh đâu phải nhân viên thật! Anh định lừa tiền em hả?",
       "next": "expose_khang_2"
     },
     {
-      "id": "expose_khang_2",
+      "id": "expose_khang_2", "expression": "Busted",
       "speaker": "Khang",
       "text": "Thôi... thôi tôi còn ca khác! Tới giờ đổi ca rồi!"
     },
@@ -259,12 +259,12 @@
       "text": "Mình nên đọc nội quy trước."
     },
     {
-      "id": "bye_khang",
+      "id": "bye_khang", "expression": "Bossy",
       "speaker": "Khang",
       "text": "Biết điều vậy là tốt."
     },
     {
-      "id": "argue_nvc",
+      "id": "argue_nvc", "expression": "Firm",
       "speaker": "NVC",
       "text": "Khoan đã anh, em thấy anh phạt vậy chưa đúng lắm.",
       "next": "r1"
@@ -311,13 +311,13 @@
       ]
     },
     {
-      "id": "r1_ok_nvc",
+      "id": "r1_ok_nvc", "expression": "Firm",
       "speaker": "NVC",
       "text": "Bảng nội quy ghi là không được ăn uống trên tàu, đâu có cấm mang theo. Ly trà sữa còn chưa mở nắp mà anh.",
       "next": "r1_ok_girl"
     },
     {
-      "id": "r1_ok_girl",
+      "id": "r1_ok_girl", "expression": "Protest",
       "speaker": "Hoa Mai",
       "text": "Đúng rồi, em đâu có uống!",
       "next": "r2"
@@ -390,19 +390,19 @@
       ]
     },
     {
-      "id": "r2_ok_nvc",
+      "id": "r2_ok_nvc", "expression": "Firm",
       "speaker": "NVC",
       "text": "Phạt thì phải có biên bản, biên lai đàng hoàng chứ anh? Đâu ai thu tiền mặt kiểu vậy.",
       "next": "r2_ok_girl"
     },
     {
-      "id": "r2_ok_girl",
+      "id": "r2_ok_girl", "expression": "Protest",
       "speaker": "Hoa Mai",
       "text": "Phải đó, anh đưa biên lai đây!",
       "next": "r3"
     },
     {
-      "id": "r3",
+      "id": "r3", "expression": "Bossy",
       "speaker": "Khang",
       "text": "Cậu là ai mà hỏi lắm thế? Tôi là nhân viên ở đây!",
       "choices": [
@@ -443,19 +443,19 @@
       ]
     },
     {
-      "id": "backoff_nvc",
+      "id": "backoff_nvc", "expression": "Firm",
       "speaker": "NVC",
       "text": "Phạt thì phải có biên bản, biên lai đàng hoàng chứ anh? Đâu ai thu tiền mặt kiểu vậy.",
       "next": "backoff_girl"
     },
     {
-      "id": "backoff_girl",
+      "id": "backoff_girl", "expression": "Protest",
       "speaker": "Hoa Mai",
       "text": "Phải đó, anh đưa biên lai đây!",
       "next": "backoff_khang"
     },
     {
-      "id": "backoff_khang",
+      "id": "backoff_khang", "expression": "Busted",
       "speaker": "Khang",
       "text": "Hừ... thôi được rồi, lần này tôi bỏ qua. Cô cất ly trà sữa đi.",
       "next": "backoff_think"
@@ -484,7 +484,7 @@
       "next": "lose_law"
     },
     {
-      "id": "lose_law",
+      "id": "lose_law", "expression": "Bossy",
       "speaker": "Khang",
       "text": "Luật là luật. Cậu đừng xen vào nữa.",
       "next": "lose_girl"
@@ -502,13 +502,13 @@
       "next": "lose_girl"
     },
     {
-      "id": "lose_sorry_nvc",
+      "id": "lose_sorry_nvc", "expression": "Sheepish",
       "speaker": "NVC",
       "text": "Dạ... em xin lỗi anh.",
       "next": "lose_sorry"
     },
     {
-      "id": "lose_sorry",
+      "id": "lose_sorry", "expression": "Bossy",
       "speaker": "Khang",
       "text": "Biết điều vậy là tốt.",
       "next": "lose_girl"
@@ -525,7 +525,7 @@
       "next": "lose_pay_khang"
     },
     {
-      "id": "lose_pay_khang",
+      "id": "lose_pay_khang", "expression": "Bossy",
       "speaker": "Khang",
       "text": "Vậy mới phải chứ. Lần sau cô nhớ đấy!",
       "next": "lose_pay_think"

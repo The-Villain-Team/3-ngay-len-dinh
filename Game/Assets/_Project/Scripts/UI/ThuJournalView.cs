@@ -8,22 +8,28 @@ using static CongQuaExpress.UI.ShipperMapView;
 
 namespace CongQuaExpress.UI
 {
+    /// <summary>
+    /// The journal button + page of Thư's day-2 reward: the "Người tốt việc tốt" certificate her mother (the player's teacher) put him
+    /// up for (user 2026-12-13; replaced the practice set). The page shows the certificate picture (a blank paper by ChatGPT,
+    /// <see cref="DayEndPhoneArt.PhotoCertificate"/>) with the text written by code; without the picture a plain paper stands in.
+    /// </summary>
     public sealed class ThuJournalView : MonoBehaviour
     {
-        public const string ItemName = "Bộ đề suy luận có lời giải";
+        public const string ItemName = DayEndChatScript.CertificateItem;
 
         private static readonly Color Ink = new Color32(30, 51, 58, 255);
         private static readonly Color Paper = new Color32(255, 252, 242, 255);
         private static readonly Color Teal = new Color32(23, 105, 95, 255);
+        private static readonly Color CertPaper = new Color32(250, 238, 214, 255);
+        private static readonly Color CertRed = new Color32(156, 60, 60, 255);
 
         private IStoryState _story;
         private IGameState _game;
         private GameModeHandle _mode;
         private Button _open;
         private RectTransform _overlay;
-        private GameObject _solutions;
 
-        public static ThuJournalView Create(Transform parent, TMP_FontAsset font, IStoryState story, IGameState game)
+        public static ThuJournalView Create(Transform parent, TMP_FontAsset font, IStoryState story, IGameState game, Sprite certificate = null)
         {
             var root = new GameObject("ThuJournalCanvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             root.transform.SetParent(parent, false);
@@ -36,11 +42,11 @@ namespace CongQuaExpress.UI
             var view = root.AddComponent<ThuJournalView>();
             view._story = story;
             view._game = game;
-            view.Build((RectTransform)root.transform, font);
+            view.Build((RectTransform)root.transform, font, certificate);
             return view;
         }
 
-        private void Build(RectTransform root, TMP_FontAsset font)
+        private void Build(RectTransform root, TMP_FontAsset font, Sprite certificate)
         {
             _open = CreateButton(root, "Nhật ký", -193, 86, 165, 48, Teal, Paper, font, Open, out _, Vector2.one);
             _open.gameObject.SetActive(false);
@@ -52,29 +58,51 @@ namespace CongQuaExpress.UI
 
             RectTransform page = Box(_overlay, "Nhật ký", -510, -346, 1020, 692, new Vector2(0.5f, 0.5f));
             Fill(page, Paper);
-            Label(page, "Title", ItemName, 44, 24, 766, 61, 38, Ink, font, true);
+            Label(page, "Title", ItemName, 44, 24, 766, 61, 34, Ink, font, true);
             CreateButton(page, "Đóng", 832, 29, 144, 48, Teal, Paper, font, Close, out _);
-            Label(page, "Source", "Cô giáo gửi sau chuyến metro ngày 2", 44, 87, 932, 36, 24, Teal, font);
+            Label(page, "Source", DayEndChatScript.CertificateSource, 44, 87, 932, 36, 24, Teal, font);
 
-            const string exercises =
-                "<b>Câu 1</b>  Ba đường Bàng, Trúc, Cau cắt Mộc Lan từ Tây sang Đông theo thứ tự đó. Nhà thuốc nằm phía Đông đường Cau. Bạn đứng trên Mộc Lan và đi về phía Đông đến nhà thuốc, qua đúng một ngã tư. Bạn đang ở giữa hai đường nào?\n\n" +
-                "<b>Câu 2</b>  Một người đi về phía Tây trên Hoa Sứ, qua Trúc rồi rẽ trái ở Bàng. Tới Mộc Lan, người đó lại rẽ trái. Lúc này người đó đang đi theo hướng nào?";
-            var questionText = Label(page, "Đề bài", exercises, 44, 140, 932, 242, 26, Ink, font, align: TextAlignmentOptions.TopLeft);
-            questionText.textWrappingMode = TextWrappingModes.Normal;
-            CreateButton(page, "Xem lời giải", 44, 394, 220, 48, Teal, Paper, font, RevealSolutions, out _);
+            // The certificate under the title: 760 wide, as tall as its picture says (the plain stand-in is A4 landscape).
+            const float w = 760f;
+            float h = certificate != null ? Mathf.Round(w * certificate.rect.height / certificate.rect.width) : 537f;
+            RectTransform cert = Box(page, "Certificate", (1020f - w) * 0.5f, 136f + (537f - h) * 0.5f, w, h);
+            if (certificate != null)
+            {
+                Image picture = Fill(cert, Color.white);
+                picture.sprite = certificate;
+                picture.preserveAspect = true;
+            }
+            else
+            {
+                Fill(cert, CertRed);
+                Fill(Box(cert, "Paper", 10f, 10f, w - 20f, h - 20f), CertPaper);
+            }
 
-            const string answers =
-                "<b>Câu 1</b>  Giữa Trúc và Cau. Ngã tư duy nhất phía trước là Cau. Nếu bắt đầu giữa Bàng và Trúc thì sẽ đi qua cả Trúc lẫn Cau.\n\n" +
-                "<b>Câu 2</b>  Hướng Đông. Rẽ trái khi đang đi về Tây đưa người đó xuống hướng Nam. Rẽ trái thêm một lần khi đang đi về Nam thì quay sang hướng Đông.";
-            var solutionText = Label(page, "Lời giải", answers, 44, 468, 932, 180, 26, Ink, font, align: TextAlignmentOptions.TopLeft);
-            solutionText.textWrappingMode = TextWrappingModes.Normal;
-            _solutions = solutionText.gameObject;
+            CertificateText(cert, font, w, h, 1f);
             _overlay.gameObject.SetActive(false);
+        }
+
+        /// <summary>The certificate's words over its picture, in a <paramref name="w"/> × <paramref name="h"/> box (scale 1 = 760 px wide).</summary>
+        internal static void CertificateText(Transform cert, TMP_FontAsset font, float w, float h, float scale)
+        {
+            float s = scale;
+            Label(cert, "Head", DayEndChatScript.CertificateTitle, 0f, h * 0.17f, w, 70f * s, 56f * s, CertRed, font, true,
+                TextAlignmentOptions.Center).characterSpacing = 8f;
+            Label(cert, "Honour", DayEndChatScript.CertificateHonour, 0f, h * 0.33f, w, 50f * s, 36f * s, Ink, font, true,
+                TextAlignmentOptions.Center);
+            Label(cert, "Recipient", DayEndChatScript.CertificateRecipient, 0f, h * 0.47f, w, 40f * s, 28f * s, Ink, font, false,
+                TextAlignmentOptions.Center);
+            TMP_Text reason = Label(cert, "Reason", DayEndChatScript.CertificateReason, w * 0.15f, h * 0.56f, w * 0.7f, 70f * s, 22f * s, Ink,
+                font, false, TextAlignmentOptions.Top);
+            reason.textWrappingMode = TextWrappingModes.Normal;
+            reason.fontStyle = FontStyles.Italic;
+            Label(cert, "Signer", DayEndChatScript.CertificateSigner, w * 0.55f, h * 0.76f, w * 0.35f, 36f * s, 22f * s, Ink, font, true,
+                TextAlignmentOptions.Center);
         }
 
         private void Update()
         {
-            _open.gameObject.SetActive(_story.Get(StoryFlags.ThuPracticeSetReceived)
+            _open.gameObject.SetActive(_story.Get(StoryFlags.ThuCertificateReceived)
                 && _game.CurrentMode == GameMode.Gameplay && !_game.InputLock.IsLocked);
             if (_mode != null && Keyboard.current?.escapeKey.wasPressedThisFrame == true)
             {
@@ -84,17 +112,14 @@ namespace CongQuaExpress.UI
 
         private void Open()
         {
-            if (_mode != null || !_story.Get(StoryFlags.ThuPracticeSetReceived) || _game.InputLock.IsLocked)
+            if (_mode != null || !_story.Get(StoryFlags.ThuCertificateReceived) || _game.InputLock.IsLocked)
             {
                 return;
             }
 
             _mode = _game.EnterMode(GameMode.Cutscene, this);
-            _solutions.SetActive(false);
             _overlay.gameObject.SetActive(true);
         }
-
-        private void RevealSolutions() => _solutions.SetActive(true);
 
         private void Close()
         {

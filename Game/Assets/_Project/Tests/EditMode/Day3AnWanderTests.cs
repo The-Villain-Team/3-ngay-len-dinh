@@ -61,7 +61,7 @@ namespace CongQuaExpress.Tests.EditMode
         [Test]
         public void DefaultRange_IsInCar3_AwayFromThePickpockets_AndHeIsMovedThereFirst()
         {
-            Assert.That(Day3AnWander.DefaultMinX, Is.GreaterThan(80f), "car 3 starts at about x 80 (DL-620)");
+            Assert.That(Day3AnWander.DefaultMinX, Is.GreaterThan(80f), "car 3 starts at about x 80 (DL-623)");
             Assert.That(Day3AnWander.DefaultMaxX, Is.LessThan(117f));
             var mover = new NpcMover(() => 2f);
             mover.Register(Day3AnWander.An, new Vector2(46.3f, 0f), true); // where the scene puts him, near Thiên Bảo (x 43)

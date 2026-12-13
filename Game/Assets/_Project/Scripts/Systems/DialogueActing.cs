@@ -26,7 +26,7 @@ namespace CongQuaExpress.Systems
     [DefaultExecutionOrder(200)]
     public sealed class DialogueActing : MonoBehaviour
     {
-        /// <summary>Speaker name in the dialogue data → NPC (Day 1, DL-598). An unknown name falls back to the context NPC.</summary>
+        /// <summary>Speaker name in the dialogue data → NPC (Day 1, DL-598; Day 2 added 2026-12-14). An unknown name falls back to the context NPC.</summary>
         public static readonly IReadOnlyDictionary<string, string> SpeakerNpcs = new Dictionary<string, string>(StringComparer.Ordinal)
         {
             { "Báo", NpcIds.Bao },
@@ -37,6 +37,14 @@ namespace CongQuaExpress.Systems
             { "Minh Anh", NpcIds.KhanhGirlfriend }, // was "Bạn gái" before main renamed her (merge 2026-12-13)
             { "Quỳnh Anh", NpcIds.PhotoGirl },
             { "Anh công nhân", NpcIds.Worker },
+            // Day 2 (user 2026-12-14)
+            { "Nguyên", NpcIds.Nguyen },
+            { "Khang", NpcIds.Khang },
+            { "Hoa Mai", NpcIds.MilkTeaGirl },
+            { "Cô Hạnh", NpcIds.CoHanh },
+            { "Cô Lan", NpcIds.CoLan },
+            { "Chú Trần", NpcIds.ChuTran },
+            { "Anh Hưng", NpcIds.AnhHung },
         };
 
         /// <summary>
@@ -57,7 +65,15 @@ namespace CongQuaExpress.Systems
                         { "p5_khanh", new KeyValuePair<string, string>("Minh Anh", "Listen") },
                     })
             },
+            // Quỳnh Anh looks up from her camera at the player for the whole talk (user 2026-12-13): "Talk" from the first line on,
+            // her own line expressions (Happy, Excited, ...) stay while she listens. Without the Talk art she keeps her normal sprite.
+            { "D1_PHOTO_GIRL", QuynhAnhLooksAtThePlayer() },
+            { "D1_PHOTO_GIRL_RESULT", QuynhAnhLooksAtThePlayer() },
         };
+
+        private static HeldExpressionScene QuynhAnhLooksAtThePlayer() => new HeldExpressionScene(
+            new Dictionary<string, string>(StringComparer.Ordinal) { { "Quỳnh Anh", "Talk" } },
+            new Dictionary<string, KeyValuePair<string, string>>(StringComparer.Ordinal));
 
         /// <summary>
         /// Reactions (user 2026-12-13, PROPOSED): while the node "<c>&lt;dialogue id&gt;/&lt;node id&gt;</c>" is on screen, a character who is
@@ -66,6 +82,8 @@ namespace CongQuaExpress.Systems
         public static readonly IReadOnlyDictionary<string, KeyValuePair<string, string>> Reactions = new Dictionary<string, KeyValuePair<string, string>>(StringComparer.Ordinal)
         {
             { "D1_BAO_REQUEST/praise_1", new KeyValuePair<string, string>("Báo", "Arrogant") },
+            // The player offers to take her photo: shining eyes, camera held at her chest (user 2026-12-13).
+            { "D1_PHOTO_GIRL/ready_nvc", new KeyValuePair<string, string>("Quỳnh Anh", "Hopeful") },
         };
 
         /// <summary>

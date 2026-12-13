@@ -70,6 +70,19 @@ namespace CongQuaExpress.Systems
         [SerializeField] private DayEndPhoneArt _dayEndPhoneArt = new DayEndPhoneArt();
         [SerializeField] private Sprite _thuPhoneDown;
 
+        [Tooltip("User 2026-12-13: sprites of the shared minigame frame (Frontend/UI/Kit + Frontend/UI/Minigame). Empty slots: flat colours.")]
+        [SerializeField] private MinigameFrameArt _minigameFrameArt = new MinigameFrameArt();
+
+        [Tooltip("User 2026-12-13: art of the photo minigame (Frontend/UI/PhotoMinigame + DayEnd avatar / selfie). Empty slots: code placeholders.")]
+        [SerializeField] private PhotoMinigameArt _photoMinigameArt = new PhotoMinigameArt();
+
+        [Tooltip("User 2026-12-13: Anh Hưng's wooden clock for the clock repair (Frontend/UI/ClockMinigame) + his stand sprite (face). Empty: round greybox clock.")]
+        [SerializeField] private ClockMinigameArt _clockMinigameArt = new ClockMinigameArt();
+
+        [Tooltip("User 2026-12-13: Cô Hạnh's bag + falling items for her catch game (Frontend/UI/HanhCatchMinigame) + her stand sprite (face). Empty: flat shapes.")]
+        [SerializeField] private HanhCatchMinigameArt _hanhCatchMinigameArt = new HanhCatchMinigameArt();
+        [SerializeField] private PhoneGameMinigameArt _phoneGameMinigameArt = new PhoneGameMinigameArt();
+
         private bool _built;
         private NpcDialogueHandler _npcHandler;
         private PropDialogueHandler _propHandler;
@@ -148,7 +161,7 @@ namespace CongQuaExpress.Systems
         /// <summary>Null when the scene has no Thiên Ân. Day 3: he walks back and forth near Thiên Bảo (user 2026-12-05).</summary>
         public Day3AnWander Day3AnWander { get; private set; }
 
-        /// <summary>Day 3: Ánh Dương gets off at the second-to-last station and drops her sketchbook (DL-620, greybox).</summary>
+        /// <summary>Day 3: Ánh Dương gets off at the second-to-last station and drops her sketchbook (DL-623, greybox).</summary>
         public Day3NotebookFlow Day3Notebook { get; private set; }
 
         /// <summary>The greybox sketchbook on the floor (tests, debug).</summary>
@@ -416,8 +429,10 @@ namespace CongQuaExpress.Systems
         private bool ShowDayEndSummary(System.Action closed)
         {
             bool thuBonus = CurrentDay == 2 && StoryState.Get(StoryFlags.ThuShipperCompleted)
-                && !StoryState.Get(StoryFlags.ThuPracticeSetReceived);
-            DaySummary summary = DaySummary.FromLedger(CurrentDay, Merit, RewardThreshold, SharpPhotoCount(), FinalStationName, thuBonus);
+                && !StoryState.Get(StoryFlags.ThuCertificateReceived);
+            bool nguyenExposed = CurrentDay == 2 && StoryState.Get(StoryFlags.NguyenExposed);
+            DaySummary summary = DaySummary.FromLedger(CurrentDay, Merit, RewardThreshold, SharpPhotoCount(), FinalStationName, thuBonus,
+                nguyenExposed);
             if (!ShowDaySummary(summary))
             {
                 return false;
@@ -445,7 +460,7 @@ namespace CongQuaExpress.Systems
             ReleaseTransitionLock();
             _transitionLock = _gameStateHost.GameState.InputLock.Acquire(InputLockReason.Transition, this);
             Debug.Log($"[StorySystemsHost] Day {CurrentDay} was the last day: end screen.");
-            // DL-620 (option A): day 4 is not built yet; meeting its conditions only adds a hint under the end title.
+            // DL-623 (option A): day 4 is not built yet; meeting its conditions only adds a hint under the end title.
             bool hint = !DayRules.SecretDayPlayable && CurrentDay == DayRules.LastRegularDay && DayRules.SecretDayUnlocked(StoryState);
             DayView().FadeIn(JourneyEndTitle, hint ? DayRules.SecretDayHint : string.Empty, null);
         }
@@ -473,7 +488,7 @@ namespace CongQuaExpress.Systems
                 if (_dayEndPhoneArt != null && _dayEndPhoneArt.IsComplete)
                 {
                     DayEndPhoneView phone = DayEndPhoneView.Create(transform, font, _dayEndPhoneArt, _systemWindowSkin, _systemMascotArt);
-                    phone.PracticeSetReceived = () => StoryState.Set(StoryFlags.ThuPracticeSetReceived, true);
+                    phone.CertificateReceived = () => StoryState.Set(StoryFlags.ThuCertificateReceived, true);
                     view = phone;
                 }
                 else
@@ -810,7 +825,7 @@ namespace CongQuaExpress.Systems
             if (_focusView != null)
             {
                 _focusView.Bind(Investigate, sets, _investigateStage, _thoughtView);
-                _focusView.BindNguyenComparison(StoryState);
+                _focusView.BindNguyenComparison(StoryState, _minigameFrameArt);
             }
 
             BuildPictures(sets);
@@ -890,7 +905,8 @@ namespace CongQuaExpress.Systems
                 if (view == null && _dialogueView != null)
                 {
                     Canvas canvas = _dialogueView.GetComponentInParent<Canvas>(true);
-                    view = PhotoMinigameView.Create(canvas != null ? canvas.rootCanvas.transform : _dialogueView.transform.parent);
+                    view = PhotoMinigameView.Create(canvas != null ? canvas.rootCanvas.transform : _dialogueView.transform.parent, _minigameFrameArt,
+                        _photoMinigameArt);
                 }
 
                 if (view != null)
@@ -1143,7 +1159,8 @@ namespace CongQuaExpress.Systems
             if (FindActor(ClockMinigameFlow.Hung) != null && _dialogueView != null)
             {
                 Canvas canvas = _dialogueView.GetComponentInParent<Canvas>(true);
-                ClockMinigameView view = ClockMinigameView.Create(canvas != null ? canvas.rootCanvas.transform : _dialogueView.transform.parent);
+                ClockMinigameView view = ClockMinigameView.Create(canvas != null ? canvas.rootCanvas.transform : _dialogueView.transform.parent,
+                    _minigameFrameArt, _clockMinigameArt);
                 ClockMinigame = new ClockMinigameFlow(Director, Runner, StoryState, _gameStateHost.GameState, view);
             }
         }
@@ -1158,7 +1175,7 @@ namespace CongQuaExpress.Systems
 
             TMP_Text text = _dialogueView.GetComponentInChildren<TMP_Text>(true);
             TMP_FontAsset font = text != null ? text.font : null;
-            ThuJournalView.Create(transform, font, StoryState, _gameStateHost.GameState);
+            ThuJournalView.Create(transform, font, StoryState, _gameStateHost.GameState, _dayEndPhoneArt?.PhotoCertificate);
             ThuPhonePose pose = thu.gameObject.AddComponent<ThuPhonePose>();
             pose.Bind(Runner, StoryState, _thuPhoneDown);
             var view = ShipperMapView.Create(transform, font, _dayEndPhoneArt?.Heart);
@@ -1181,7 +1198,8 @@ namespace CongQuaExpress.Systems
             }
 
             Canvas canvas = _dialogueView.GetComponentInParent<Canvas>(true);
-            HanhCatchView view = HanhCatchView.Create(canvas != null ? canvas.rootCanvas.transform : _dialogueView.transform.parent);
+            HanhCatchView view = HanhCatchView.Create(canvas != null ? canvas.rootCanvas.transform : _dialogueView.transform.parent,
+                _minigameFrameArt, _hanhCatchMinigameArt);
             hanhRequest.RefusalStandX = HanhStandX;
             HanhSpill = new HanhSpillFlow(Director, Runner, StoryState, Merit, _gameStateHost.GameState, view,
                 new HanhSpillStage(this, hanh), Journey,
@@ -1560,7 +1578,8 @@ namespace CongQuaExpress.Systems
             }
 
             Canvas canvas = _dialogueView.GetComponentInParent<Canvas>(true);
-            PhoneGameView view = PhoneGameView.Create(canvas != null ? canvas.rootCanvas.transform : _dialogueView.transform.parent);
+            PhoneGameView view = PhoneGameView.Create(canvas != null ? canvas.rootCanvas.transform : _dialogueView.transform.parent,
+                _minigameFrameArt, _phoneGameMinigameArt);
             // Walking past him plays the bump once (user 2026-11-30); until it ended he cannot be clicked.
             GamerKid = new GamerKidFlow(Director, Runner, StoryState, _gameStateHost.GameState, view, _npcs.Mover,
                 () => IsDayThree() && !IsChangingDay && !Investigate.IsActive && _gameStateHost.GameState.CurrentMode == GameMode.Gameplay

@@ -2,7 +2,7 @@
 
 > Concise snapshot (target ≤ 4 KB) for a fresh Claude Code session. Replace outdated content; no history (that lives in Git,
 > DECISION_LOG and `Documentation/Archive/`). Details: ARCHITECTURE §1, TASK_INDEX, DECISION_LOG, OPEN_QUESTIONS.
-> **Last updated:** 2026-12-13
+> **Last updated:** 2026-12-14
 
 ## Repository state
 
@@ -47,7 +47,8 @@
 | **DL-601 (new, 2026-12-13, branch `design/day2-flow-review`):** Day 2 plan (`Documentation/Design/DAY2_PLAN.md`): Khang 3-round argument (+1 / +2), Nguyên poverty lie + 2 Investigate clues (+2, seat −1), Anh Hưng +1 ga (day 2 station hold, day 3 from Tân Cảng), day 2 opening window by day 1 Merit; Cô Hạnh mini game postponed | Done; EditMode 749/751 (2 old failures: `TrainAmbienceTests` shake, `KhanhStoryTests` rainbow); PlayMode 9/9 (`GiveBaoTheSeat…` failed 4× then passed 3× with the same code: flaky); Play Mode checked by script (day 2 window). **Not yet played by the user**; wording PROPOSED (ST-31) |
 | **DL-602 (new, 2026-12-13):** Hưng's clock game costs 1 station per try (+ retry offer); Khang leaves after any argument end, Hoa Mai sits on T2-04; every dialogue re-opened after Investigate continues at the choices where it was picked; Nguyên's lines exported for the user. **DL-603:** Chú Bảy removed (requests Hạnh → Nguyên → Lan) | Done; EditMode 753/755 (same 2 old failures); PlayMode 9/9. **Not yet played by the user** |
 | **DL-610 (new, 2026-12-13, branch `minigame/co-hanh-spill`, replaces DL-609):** Cô Hạnh refused → stands out of view (x 30 from T1-04), 3 s later her things spill: in view = seen, out of view within 24 u = panned sound + "Bên kia có tiếng động gì vậy nhỉ?" / "Thôi kệ...", farther = nothing; click her → catch game (11/14 of her things, litter / slipper / 3 dashing mice cost hearts, unannounced jolts every 1.4 – 2.6 s, 1 station per try, +1 once) | Done; `HanhSpillTests` 14/14, `Day2StoryTests` 36/36; EditMode 781/783 (2 old failures: `TrainAmbienceTests` shake, `KhanhStoryTests` rainbow); Play Mode checked by script (stand spot x 30, catch game screen). Spill thoughts not seen in Play Mode (they wait for day 2). **Not yet played by the user**; numbers / lines PROPOSED (ST-31) |
-| **DL-620 (new, 2026-12-13, branch `feature/day3-flow`):** Day 3 flow: Chị Xuân + Bé Bi first, Gia Huy second; Thiên Ân in car 3; day 3 opening window by day 2 Merit; gamer kid gives a lottery ticket; Ánh Dương's sketchbook greybox (sets the day 4 condition); day 4 closed with an end-screen hint | Code done; compiled outside Unity (dotnet); **Unity tests not run yet** (Editor did not answer the CLI); `D3_ANH_DUONG_NOTEBOOK.json` still to be added to `BaoEvent_Test` `_dialogueFiles`; wording PROPOSED (ST-32) |
+| **DL-622 (new, 2026-12-14):** all 4 minigames skinned on the shared frame `UI/MinigameFrame` (Photo, Clock, Hạnh catch, kid's phone game); art by ChatGPT, logic unchanged; handoffs in `fe-experiment/work/minigame_ui/` | Done; `Day3GamerKidTests` 11/11, `HanhSpillTests` 14/14, screens checked by screenshot. **Not fully playtested**: "RẦM!" / "SẴN SÀNG…" / "x3" stamps, real mouse + A / D; Nguyên's papers still greybox |
+| **DL-623 (new, 2026-12-13, branch `feature/day3-flow`):** Day 3 flow: Chị Xuân + Bé Bi first, Gia Huy second; Thiên Ân in car 3; day 3 opening window by day 2 Merit; gamer kid gives a lottery ticket; Ánh Dương's sketchbook greybox (sets the day 4 condition); day 4 closed with an end-screen hint | Code done; compiled outside Unity (dotnet); **Unity tests not run yet** (Editor did not answer the CLI); `D3_ANH_DUONG_NOTEBOOK.json` still to be added to `BaoEvent_Test` `_dialogueFiles`; wording PROPOSED (ST-32) |
 | Timer (dropped by DL-519), Day End, An Phú events, endings (P1-36 – P1-41), Main-scene integration (P1-45) | Not implemented |
 
 **Frontend:** ChatGPT draws, Claude prompts / evaluates / implements (DL-539 – DL-544; investigate graphic B: character DL-543, background DL-544); see `Documentation/Design/FRONTEND_GUIDE.md`.
@@ -73,6 +74,9 @@ EditMode 595 pass, 1 fail not from this work (`ClockRepairTests.Flow_…` expect
 **Talk expressions Day 1 (DL-598, 2026-12-13, branch `chars/expression`):** 31 sprites in game, 64 Day-1 lines tagged with `"expression"`,
 talkers face each other. EditMode `DialogueActingTests` 6/6; full EditMode 715 / 716 (fail = `TrainAmbienceTests.Shake_…`, not this work).
 Play Mode checked by script (Quân intro: Sage / Smug / Panic swap and restore); **not yet played by the user**, not committed.
+**Talk expressions Day 2 + Nguyên walk (2026-12-14, branch `endscreen/day2`):** 20 sprites (user-approved), 74 Day-2 lines tagged, Day-2
+speakers added to `DialogueActing.SpeakerNpcs`; Nguyên 4-frame walk (5 fps) on `NPC_NGUYEN` in `BaoEvent_Test`. EditMode `Dialogue*` 129/129,
+`Day2*` 57/57. **No Play Mode check** (user: related tests only); not played by the user, not committed. Source: `fe-experiment/work/dialogue_expr_day2/`.
 
 ## Latest test results (2026-12-05, DL-529)
 

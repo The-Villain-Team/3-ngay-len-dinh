@@ -137,7 +137,7 @@ namespace CongQuaExpress.Tests.EditMode
         public void DayThreeGreeting_PicksTheLineByDayTwosMerit(int merit, string expected)
         {
             IReadOnlyList<OpeningSystemStep> steps = DayGreeting.Script(3, merit);
-            Assert.That(steps, Is.Not.Null, "DL-620: day 3 opens with the system too");
+            Assert.That(steps, Is.Not.Null, "DL-623: day 3 opens with the system too");
             Assert.That(string.Join("\n", steps.Where(s => s.Kind == OpeningSystemStepKind.Window).Select(s => s.Text)), Does.Contain(expected));
         }
 

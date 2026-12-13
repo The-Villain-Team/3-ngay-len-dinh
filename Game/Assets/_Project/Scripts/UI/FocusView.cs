@@ -81,6 +81,12 @@ namespace CongQuaExpress.UI
         [SerializeField] private Sprite _keySprite;
         [Tooltip("UI_Kit_Dot: one dot per investigation left today.")]
         [SerializeField] private Sprite _dotSprite;
+        [Tooltip("Nguyên's comparison screen (user 2026-12-13): blank summary sheet art; the words are placed by code.")]
+        [SerializeField] private Sprite _nguyenSummaryPaper;
+        [Tooltip("Nguyên's comparison screen: blank handover sheet art.")]
+        [SerializeField] private Sprite _nguyenHandoverPaper;
+        [Tooltip("Nguyên's comparison screen: the red pen loop placed on each paper.")]
+        [SerializeField] private Sprite _nguyenPenCircle;
         [Tooltip("Opacity of the BACKGROUNDS of the side cards (attempts, controls); the text stays opaque (user 2026-12-11: more " +
                  "see-through, less in the way). Keep equal to MascotGuideView.BackgroundAlpha (the guide bubble).")]
         [SerializeField, Range(0f, 1f)] private float _sideBackgroundAlpha = 0.7f;
@@ -237,7 +243,7 @@ namespace CongQuaExpress.UI
             }
         }
 
-        public void BindNguyenComparison(IStoryState story)
+        public void BindNguyenComparison(IStoryState story, MinigameFrameArt frameArt = null)
         {
             _nguyenStory = story;
             _nguyenComparison = new NguyenComparisonView(_root.transform, _hintText != null ? _hintText.font : TMP_Settings.defaultFontAsset, () =>
@@ -247,7 +253,7 @@ namespace CongQuaExpress.UI
                 {
                     _session.Exit();
                 }
-            });
+            }, _nguyenSummaryPaper, _nguyenHandoverPaper, _nguyenPenCircle, frameArt, _sideBackgroundAlpha);
         }
 
         private bool NguyenPapersFound() => _nguyenStory.Get(StoryFlags.NguyenPapersFound);

@@ -4,6 +4,7 @@ using CongQuaExpress.Systems;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 using static CongQuaExpress.UI.ClockRepairUi;
 
 namespace CongQuaExpress.UI
@@ -17,12 +18,16 @@ namespace CongQuaExpress.UI
     /// </summary>
     internal sealed class ClockGearStage
     {
+        // UI pass 2026-12-13 (fe-experiment/work/minigame_ui/INPUT_02_clock.md): the movement sits in the opening of Anh Hưng's wooden
+        // clock seen from the back; the tray of loose gears is a navy panel on the RIGHT (the tall clock leaves no room under it) with
+        // "Gỡ hết" under it; a coral chip over the clock base says what is wrong. Screen area between the top bar and the hint pill.
         private const float MaxBoardScale = 1.1f;
-        private const float ScreenTop = 445f; // canvas units: top of the clock case
-        private const float ScreenHeight = 950f; // canvas units available for case + status + tray
-        private const float ScreenWidth = 1250f;
+        private const float AreaTop = 425f;
+        private const float AreaBottom = -440f;
+        private const float AreaWidth = 1640f;
+        private const float TrayGapScreen = 70f;
+        private const float ButtonStrip = 100f; // screen units under the tray for "Gỡ hết"
         private const float CaseRim = 58f; // wood + bezel + shadow around the movement plate (see ClockRepairUi.AddClockCase)
-        private const float StatusStrip = 44f;
         private const float SnapDistance = 80f;
         private const float RimSpeed = 150f; // UI units per second at the pitch circle
         private const float Margin = 30f;
@@ -30,17 +35,19 @@ namespace CongQuaExpress.UI
         private const float ToothDegrees = 30f; // ratchet has 12 teeth
         private const float GrindRepeatSeconds = 1.2f;
 
-        private static readonly Color CrankColor = new Color(0.5f, 0.6f, 0.75f);
-        private static readonly Color OutputColor = new Color(0.86f, 0.64f, 0.25f);
-        private static readonly Color PieceColor = new Color(0.8f, 0.72f, 0.5f);
-        private static readonly Color Good = new Color(0.45f, 1f, 0.5f);
-        private static readonly Color Bad = new Color(1f, 0.5f, 0.4f);
+        private static readonly Color CrankColor = new Color(0.82f, 0.88f, 1f);
+        private static readonly Color OutputColor = new Color(1f, 0.84f, 0.7f);
+        private static readonly Color PieceColor = Color.white;
 
         private readonly Component _owner;
         private readonly Action<ClockSound> _play;
         private readonly TMP_Text _fontSource;
+        private readonly MinigameFrame _frame;
+        private readonly ClockMinigameArt _art;
         private readonly RectTransform _root;
         private readonly RectTransform _board;
+        private readonly RectTransform _statusChip;
+        private readonly RectTransform _clearButton;
         private readonly List<RectTransform> _built = new List<RectTransform>();
 
         private GearPuzzle _puzzle;
@@ -63,21 +70,34 @@ namespace CongQuaExpress.UI
         private bool _inputEnabled;
         private string _lastStatus;
 
-        public ClockGearStage(Component owner, RectTransform parent, TMP_Text fontSource, Action<ClockSound> play)
+        public ClockGearStage(Component owner, RectTransform parent, TMP_Text fontSource, Action<ClockSound> play, MinigameFrame frame,
+            ClockMinigameArt art)
         {
             _owner = owner;
             _play = play;
             _fontSource = fontSource;
+            _frame = frame;
+            _art = art ?? new ClockMinigameArt();
             _root = NewRect("GearStage", parent);
             Stretch(_root);
             _board = Place(NewRect("Board", _root), Vector2.zero, new Vector2(100f, 100f));
-            AddButton(_root, "ClearButton", new Vector2(720f, -200f), new Vector2(220f, 64f), "Gỡ hết", new Color(0.3f, 0.3f, 0.36f), fontSource,
-                OnClear);
+            _clearButton = (RectTransform)frame.BuildButton("ClearButton", _root, "Gỡ hết", OnClear).transform;
+
+            _statusChip = Place(NewRect("Status", _root), Vector2.zero, new Vector2(300f, 52f + 36f));
+            frame.Sliced(_statusChip, frame.Art.PillCoral, MinigameFrame.Coral);
+            _status = frame.Text(MinigameFrame.Stretch(NewRect("Text", _statusChip)), string.Empty, 26f, MinigameFrame.Cream, true);
+            _statusChip.gameObject.SetActive(false);
             _root.gameObject.SetActive(false);
         }
 
         /// <summary>The level was solved (the output ran engaged long enough).</summary>
         public bool Completed => _puzzle != null && _puzzle.IsSolved;
+
+        /// <summary>Where the movement plate is on screen after <see cref="Show"/> (centre and radius in the parent's units): the back
+        /// cover is laid over it before the gears.</summary>
+        public Vector2 PlateScreenCentre { get; private set; }
+
+        public float PlateScreenRadius { get; private set; }
 
         public void Show(GearPuzzle puzzle)
         {
@@ -86,6 +106,8 @@ namespace CongQuaExpress.UI
             _grindTimer = 0f;
             _inputEnabled = false;
             _lastStatus = null;
+            _status.text = string.Empty;
+            _statusChip.gameObject.SetActive(false);
             Rebuild();
             Animate(0f);
             _root.gameObject.SetActive(true);
@@ -276,7 +298,7 @@ namespace CongQuaExpress.UI
                 {
                     if (report.Outputs[i] == GearTestResult.WrongDirection)
                     {
-                        text = _puzzle.OutputCount == 1 ? "Quay ngược chiều!" : $"{OutputName(i)} quay ngược chiều!";
+                        text = _puzzle.OutputCount == 1 ? "Ngược chiều!" : $"{OutputName(i)} ngược chiều!";
                         break;
                     }
                 }
@@ -289,7 +311,12 @@ namespace CongQuaExpress.UI
 
             _lastStatus = text;
             _status.text = text;
-            _status.color = Bad;
+            _statusChip.gameObject.SetActive(!string.IsNullOrEmpty(text));
+            if (!string.IsNullOrEmpty(text))
+            {
+                _statusChip.sizeDelta = new Vector2(Mathf.Ceil(_status.GetPreferredValues(text).x) + 64f + 36f, _statusChip.sizeDelta.y);
+                _statusChip.SetAsLastSibling();
+            }
         }
 
         private void Drop(int piece, Vector2 at)
@@ -416,32 +443,55 @@ namespace CongQuaExpress.UI
             }
 
             plateRadius += Margin;
-            float caseDiameter = (plateRadius + CaseRim) * 2f;
 
-            float largest = 0f, trayWidth = -TrayGap;
+            // The clock (board units): the back picture with its opening = the plate, or the old round case without art.
+            bool picture = _art.Back != null;
+            float pxToBoard = plateRadius / ClockArtGeometry.OpeningRadius;
+            Vector2 clockSize = picture ? ClockArtGeometry.Size * pxToBoard : Vector2.one * (plateRadius + CaseRim) * 2f;
+            Vector2 openingFromClock = picture ? ClockArtGeometry.OpeningOffset * pxToBoard : Vector2.zero;
+
+            // Tray: one column up to 3 gears, else two; a cell fits the largest gear.
+            float largest = 0f;
             for (int i = 0; i < _puzzle.PieceCount; i++)
             {
-                float r = GearPuzzle.Radius[(int)_puzzle.Piece(i)];
-                largest = Mathf.Max(largest, r);
-                trayWidth += r * 2f + TrayGap;
+                largest = Mathf.Max(largest, GearPuzzle.Radius[(int)_puzzle.Piece(i)]);
             }
 
-            float trayHeight = largest * 2f / 0.92f + 40f;
-            float trayRectWidth = Mathf.Max(trayWidth + 80f, 600f);
+            int columns = _puzzle.PieceCount > 3 ? 2 : 1;
+            int rows = Mathf.Max(1, Mathf.CeilToInt(_puzzle.PieceCount / (float)columns));
+            float cell = largest * 2f / 0.92f + TrayGap;
+            var traySize = new Vector2(columns * cell + 50f, rows * cell + 50f);
 
-            // Scale the whole board so small levels are not tiny and big ones still fit.
-            float scale = Mathf.Min(MaxBoardScale, ScreenHeight / (caseDiameter + StatusStrip + trayHeight),
-                ScreenWidth / Mathf.Max(caseDiameter, trayRectWidth));
+            // Scale the whole board so small levels are not tiny and big ones still fit (clock height, tray height, both side by side).
+            float height = AreaTop - AreaBottom;
+            float scale = Mathf.Min(MaxBoardScale, Mathf.Min(height / clockSize.y, (height - ButtonStrip) / traySize.y),
+                (AreaWidth - TrayGapScreen) / (clockSize.x + traySize.x));
             _board.localScale = Vector3.one * scale;
-            float top = ScreenTop / scale;
 
-            var caseCentre = new Vector2(0f, top - caseDiameter / 2f);
+            // Screen layout: clock and tray side by side, centred together.
+            float total = (clockSize.x + traySize.x) * scale + TrayGapScreen;
+            var clockScreen = new Vector2(-total / 2f + clockSize.x * scale / 2f, (AreaTop + AreaBottom) / 2f);
+            var trayScreen = new Vector2(total / 2f - traySize.x * scale / 2f, clockScreen.y + ButtonStrip / 2f);
+            _clearButton.anchoredPosition = new Vector2(trayScreen.x, trayScreen.y - traySize.y * scale / 2f - ButtonStrip / 2f);
+            _statusChip.anchoredPosition = new Vector2(clockScreen.x, clockScreen.y - clockSize.y * scale / 2f + 70f);
+
+            Vector2 caseCentre = clockScreen / scale + openingFromClock;
+            PlateScreenCentre = caseCentre * scale;
+            PlateScreenRadius = plateRadius * scale;
             Vector2 mechanismCentre = caseCentre - centre;
-            Track(AddClockCase(_board, "Case", caseCentre, plateRadius, BrassDark, out _));
-            float statusY = top - caseDiameter - StatusStrip / 2f + 6f;
-            float trayCentreY = top - caseDiameter - StatusStrip - trayHeight / 2f;
-            RectTransform tray = Track(Place(NewRect("Tray", _board), new Vector2(0f, trayCentreY), new Vector2(trayRectWidth, trayHeight)));
-            AddImage(tray, new Color(0.2f, 0.3f, 0.24f, 0.9f)); // a green work mat
+            if (picture)
+            {
+                Track(AddClockPicture(_board, "Case", _art.Back, caseCentre, plateRadius, ClockArtGeometry.OpeningOffset, ClockArtGeometry.OpeningRadius));
+            }
+            else
+            {
+                Track(AddClockCase(_board, "Case", caseCentre, plateRadius, BrassDark, out _));
+            }
+
+            Vector2 trayCentre = trayScreen / scale;
+            RectTransform tray = Track(Place(NewRect("Tray", _board), trayCentre, traySize + Vector2.one * 56f / scale));
+            Image trayImage = _frame.Sliced(tray, _frame.Art.Panel, MinigameFrame.Navy);
+            trayImage.pixelsPerUnitMultiplier = scale;
 
             _mechanism = Track(Place(NewRect("Mechanism", _board), mechanismCentre, new Vector2(100f, 100f)));
             for (int shaft = 0; shaft < shafts; shaft++)
@@ -449,9 +499,9 @@ namespace CongQuaExpress.UI
                 GearShaft info = _puzzle.Shaft(shaft);
                 if (!info.IsFixed)
                 {
-                    AddImage(Place(NewRect("EmptyShaft" + shaft, _mechanism), info.Position, new Vector2(70f, 70f)),
-                        new Color(0.7f, 0.7f, 0.65f, 0.7f), Ring());
-                    AddImage(Place(NewRect("Pin" + shaft, _mechanism), info.Position, new Vector2(14f, 14f)), new Color(0.5f, 0.5f, 0.5f), Circle());
+                    AddImage(Place(NewRect("EmptyShaft" + shaft, _mechanism), info.Position, new Vector2(78f, 78f)),
+                        new Color(MinigameFrame.Cream.r, MinigameFrame.Cream.g, MinigameFrame.Cream.b, 0.85f), DashedRing());
+                    AddImage(Place(NewRect("Pin" + shaft, _mechanism), info.Position, new Vector2(18f, 18f)), new Color(0.75f, 0.72f, 0.66f), Knob());
                 }
             }
 
@@ -472,18 +522,16 @@ namespace CongQuaExpress.UI
             _pieces = new RectTransform[count];
             _pieceAngle = new float[count];
             _trayPositions = new Vector2[count];
-            float x = -trayWidth / 2f;
             for (int i = 0; i < count; i++)
             {
-                float radius = GearPuzzle.Radius[(int)_puzzle.Piece(i)];
-                x += radius;
+                int column = i % columns;
+                int row = i / columns;
+                var inTray = new Vector2((column - (columns - 1) / 2f) * cell, ((rows - 1) / 2f - row) * cell);
                 // Tray positions are kept in mechanism coordinates (the pieces live there).
-                _trayPositions[i] = new Vector2(x, trayCentreY - 10f) - mechanismCentre;
-                x += radius + TrayGap;
+                _trayPositions[i] = trayCentre + inTray - mechanismCentre;
                 int shaft = _puzzle.ShaftOfPiece(i);
                 Vector2 at = shaft >= 0 ? _puzzle.Shaft(shaft).Position : _trayPositions[i];
                 _pieces[i] = GearRect("Piece" + i, at, _puzzle.Piece(i), PieceColor);
-                AddImage(Place(NewRect("Pin", _pieces[i]), Vector2.zero, new Vector2(16f, 16f)), new Color(0.2f, 0.15f, 0.1f), Circle());
             }
 
             // Arrows, pawls and names must stay visible over any gear placed next to an output.
@@ -491,10 +539,6 @@ namespace CongQuaExpress.UI
             {
                 rect.SetAsLastSibling();
             }
-
-            // A short status between the case and the tray (empty while nothing is wrong).
-            _status = AddText(Track(Place(NewRect("Status", _board), new Vector2(0f, statusY), new Vector2(trayRectWidth, 40f))), _fontSource,
-                string.Empty, 30f, Bad);
         }
 
         private void BuildCrank(GearShaft info)
@@ -503,26 +547,25 @@ namespace CongQuaExpress.UI
             RectTransform arrow = Place(NewRect("CrankArrow", _mechanism), info.Position, Vector2.one * radius * 2.9f);
             arrow.localScale = new Vector3(_puzzle.DriverSpin < 0 ? 1f : -1f, 1f, 1f);
             arrow.localEulerAngles = new Vector3(0f, 0f, 90f); // arc on the left side
-            AddImage(arrow, new Color(1f, 1f, 1f, 0.75f), CurvedArrow());
+            AddImage(arrow, new Color(MinigameFrame.Navy.r, MinigameFrame.Navy.g, MinigameFrame.Navy.b, 0.4f), CurvedArrow());
 
             RectTransform gear = GearRect("Crank", info.Position, info.Size, CrankColor);
             _fixedGears[_puzzle.DriverIndex] = gear;
             RectTransform handle = NewRect("Handle", gear);
             handle.anchorMin = handle.anchorMax = new Vector2(0.5f, 0.5f);
             handle.pivot = new Vector2(0.5f, 0f);
-            handle.sizeDelta = new Vector2(14f, radius * 0.9f);
+            handle.sizeDelta = new Vector2(16f, radius * 0.9f);
             handle.anchoredPosition = Vector2.zero;
-            AddImage(handle, new Color(0.25f, 0.25f, 0.3f));
-            AddImage(Place(NewRect("Knob", handle), new Vector2(0f, handle.sizeDelta.y * 0.5f), new Vector2(34f, 34f)), new Color(0.6f, 0.2f, 0.15f),
-                Circle());
-            AddImage(Place(NewRect("Pin", gear), Vector2.zero, new Vector2(20f, 20f)), new Color(0.1f, 0.1f, 0.1f), Circle());
+            AddImage(handle, new Color(0.33f, 0.2f, 0.11f));
+            AddImage(Place(NewRect("Knob", handle), new Vector2(0f, handle.sizeDelta.y * 0.5f), new Vector2(38f, 38f)), MinigameFrame.Coral, Knob());
+            AddImage(Place(NewRect("Pin", gear), Vector2.zero, new Vector2(22f, 22f)), new Color(0.75f, 0.72f, 0.66f), Knob());
         }
 
         private void BuildOutput(GearShaft info, int output)
         {
             float radius = GearPuzzle.Radius[(int)info.Size];
             int mirror = _mirror[output];
-            var arrowColor = new Color(0.35f, 0.95f, 0.45f);
+            Color arrowColor = MinigameFrame.Navy; // the direction it must turn (was green; amber vanished on the brass plate)
             RectTransform arrow = Place(NewRect("RequiredArrow", _mechanism), info.Position, Vector2.one * radius * 2.9f);
             _onTop.Add(arrow);
             arrow.localScale = new Vector3(mirror, 1f, 1f);
@@ -532,19 +575,22 @@ namespace CongQuaExpress.UI
             RectTransform gear = GearRect("Output", info.Position, info.Size, OutputColor);
             _fixedGears[_puzzle.OutputIndices[output]] = gear;
             RectTransform name = Place(NewRect("Name", _mechanism), info.Position + new Vector2(0f, radius / 0.92f + 22f), new Vector2(200f, 34f));
-            AddText(name, _fontSource, OutputName(output), 26f, new Color(1f, 0.85f, 0.5f));
+            name.sizeDelta = new Vector2(150f + 36f, 40f + 36f); // pill + its 18 px shadow margin
+            _frame.Sliced(name, _frame.Art.Pill, MinigameFrame.Navy);
+            _frame.Text(MinigameFrame.Stretch(NewRect("Text", name)), OutputName(output), 22f, MinigameFrame.Cream, true);
+            name.anchoredPosition += new Vector2(0f, 8f);
             _onTop.Add(name);
             RectTransform ratchet = Place(NewRect("Ratchet", gear), Vector2.zero, gear.sizeDelta * 0.62f);
             ratchet.localScale = new Vector3(mirror, 1f, 1f);
-            AddImage(ratchet, new Color(0.3f, 0.24f, 0.12f), Ratchet());
+            AddImage(ratchet, new Color(0.42f, 0.28f, 0.14f), Ratchet());
             // A short hand on the ratchet: shows that the clock movement turns.
             RectTransform hand = NewRect("Hand", ratchet);
             hand.anchorMin = hand.anchorMax = new Vector2(0.5f, 0.5f);
             hand.pivot = new Vector2(0.5f, 0f);
             hand.sizeDelta = new Vector2(8f, ratchet.sizeDelta.x * 0.36f);
             hand.anchoredPosition = Vector2.zero;
-            AddImage(hand, new Color(0.95f, 0.9f, 0.75f));
-            AddImage(Place(NewRect("Pin", gear), Vector2.zero, new Vector2(20f, 20f)), new Color(0.1f, 0.1f, 0.1f), Circle());
+            AddImage(hand, MinigameFrame.Cream);
+            AddImage(Place(NewRect("Pin", gear), Vector2.zero, new Vector2(22f, 22f)), new Color(0.75f, 0.72f, 0.66f), Knob());
 
             // Pawl: a lever pivoted beside the top of the ratchet, its tip resting on the teeth.
             float ratchetRadius = ratchet.sizeDelta.x / 2f;
@@ -558,11 +604,11 @@ namespace CongQuaExpress.UI
             pawl.anchoredPosition = pivot;
             _pawlBase[output] = Mathf.Atan2(along.y, along.x) * Mathf.Rad2Deg;
             pawl.localEulerAngles = new Vector3(0f, 0f, _pawlBase[output]);
-            AddImage(pawl, new Color(0.82f, 0.84f, 0.9f));
+            AddImage(pawl, new Color(0.88f, 0.86f, 0.82f));
             _pawls[output] = pawl;
             _onTop.Add(pawl);
-            RectTransform pawlPin = Place(NewRect("PawlPin", _mechanism), pivot, new Vector2(22f, 22f));
-            AddImage(pawlPin, new Color(0.25f, 0.25f, 0.28f), Circle());
+            RectTransform pawlPin = Place(NewRect("PawlPin", _mechanism), pivot, new Vector2(24f, 24f));
+            AddImage(pawlPin, new Color(0.6f, 0.58f, 0.55f), Knob());
             _onTop.Add(pawlPin);
         }
 
@@ -571,7 +617,7 @@ namespace CongQuaExpress.UI
         {
             float diameter = GearPuzzle.Radius[(int)size] * 2f / 0.92f;
             RectTransform rect = Place(NewRect(name, _mechanism), position, new Vector2(diameter, diameter));
-            AddImage(rect, color, Gear());
+            AddImage(rect, color, BrassGear());
             return rect;
         }
 

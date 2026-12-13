@@ -30,7 +30,7 @@ namespace CongQuaExpress.Tests.EditMode
         public void Xuan_OpensDayThree_WithBi()
         {
             _rig.ArriveAtFirstStation();
-            Assert.That(_rig.XuanFlow.Step, Is.EqualTo(WorkerEventStep.Approaching), "DL-620: the family comes first");
+            Assert.That(_rig.XuanFlow.Step, Is.EqualTo(WorkerEventStep.Approaching), "DL-623: the family comes first");
             Assert.That(_rig.Mover.IsPresent(Day3TestRig.Bi), Is.True);
             Assert.That(_rig.Mover.IsPresent(Day3TestRig.Xuan), Is.False);
             _rig.Walk();

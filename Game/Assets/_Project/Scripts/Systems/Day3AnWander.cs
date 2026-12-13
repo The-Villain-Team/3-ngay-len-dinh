@@ -5,7 +5,7 @@ using CongQuaExpress.NPC;
 namespace CongQuaExpress.Systems
 {
     /// <summary>
-    /// Day 3 (user 2026-12-05): Thiên Ân walks back and forth between two x positions, waiting a moment at each end. DL-620 (user
+    /// Day 3 (user 2026-12-05): Thiên Ân walks back and forth between two x positions, waiting a moment at each end. DL-623 (user
     /// 2026-12-13): he is in **another car than the two pickpockets** (car 3; Thiên Bảo and Tân stay in car 2), which is more believable:
     /// his wallet was taken, then he moved on. The first active tick puts him inside his range when the scene placed him elsewhere. He stands still whenever the game is not in Gameplay (a dialogue, Investigate, a cutscene) and walks on after.
     /// Range and pause are PROPOSED. Plain C#; the story host ticks it.
@@ -14,7 +14,7 @@ namespace CongQuaExpress.Systems
     {
         public static readonly NpcId An = new NpcId(NpcIds.ThienAn);
 
-        /// <summary>Default walking range: the right half of car 3, clear of Ánh Dương (x ≈ 89) (DL-620, PROPOSED).</summary>
+        /// <summary>Default walking range: the right half of car 3, clear of Ánh Dương (x ≈ 89) (DL-623, PROPOSED).</summary>
         public const float DefaultMinX = 96f;
 
         public const float DefaultMaxX = 114f;

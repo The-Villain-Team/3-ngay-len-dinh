@@ -33,7 +33,7 @@ namespace CongQuaExpress.Systems
     }
 
     /// <summary>
-    /// Day 3, Ánh Dương's sketchbook (user 2026-12-13, DL-620; greybox, wording PROPOSED). The day 4 condition
+    /// Day 3, Ánh Dương's sketchbook (user 2026-12-13, DL-623; greybox, wording PROPOSED). The day 4 condition
     /// <c>D3_ANH_DUONG_NOTEBOOK_PICKED</c> (DL-517) is set here.
     /// <list type="number">
     /// <item>At the second-to-last station of day 3 (Đại học Quốc gia, also with the Tân Cảng start) Ánh Dương walks to the nearest door

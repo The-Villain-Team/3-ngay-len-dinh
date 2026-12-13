@@ -12,7 +12,7 @@ using UnityEngine;
 namespace CongQuaExpress.Tests.EditMode
 {
     /// <summary>
-    /// Day 3, Ánh Dương's sketchbook (DL-620): she gets off at the second-to-last station and drops it; picking it up sets the day 4
+    /// Day 3, Ánh Dương's sketchbook (DL-623): she gets off at the second-to-last station and drops it; picking it up sets the day 4
     /// condition; the next station takes it away; the protagonist recognises the name after Chú Trần's talk. Day 4 stays closed
     /// (option A).
     /// </summary>

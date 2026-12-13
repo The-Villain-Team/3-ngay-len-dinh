@@ -31,7 +31,7 @@ Ordered by how much downstream work each question blocks.
 | 9 | [ST-21](#st-21) | Day 3 draw.io implementation (DL-528): unclear arrows, missing lines, pictures, Merit values | Day 3 content |
 | 9 | [ST-22](#st-22) | Opening system scene (DL-530): look, sounds, timings, wording | Day 1 content |
 | 9 | [ST-29](#st-29) | Investigate video screen values (DL-579 / DL-583): detail card, clue lines, opacity | Investigate screen of every NPC |
-| 9 | [ST-32](#st-32) | Day 3 flow (DL-620): opening lines, An's range, sketchbook wording / look / timing, day 4 hint, day-end rewards (teammate) | Day 3 content |
+| 9 | [ST-32](#st-32) | Day 3 flow (DL-623): opening lines, An's range, sketchbook wording / look / timing, day 4 hint, day-end rewards (teammate) | Day 3 content |
 | 9 | [ST-31](#st-31) | Day 2 plan (DL-601): Claude's lines for Khang / Nguyên, Merit tier edges, station hold, Nguyên spots, Cô Hạnh mini game | Day 2 content |
 | 9 | [ST-30](#st-30) | Khánh's proposal scene and photo Merit (DL-592): +1 value, positions, greybox kneel, wording | Day 1 content |
 | 9 | [ST-18](#st-18) | Photo mini game feel (shot 2 / 3 values, DL-516 mouse controls), selfie caption and layout, girlfriend follow-up flags (DL-514) | Day 1 content |
@@ -423,7 +423,7 @@ PROPOSED, please confirm or change: prompt "Bỏ qua ngày này?" / "Ngày sẽ 
 - **Affects:** every day after the seat requests; all days (skip). **Blocks:** nothing.
 
 <a id="st-30"></a>
-### ST-32: Day 3 flow (DL-620) — **Open (new, 2026-12-13)**
+### ST-32: Day 3 flow (DL-623) — **Open (new, 2026-12-13)**
 PROPOSED, please confirm or change after playing: the day 3 opening lines (Claude's, "dùng tạm"); Thiên Ân's walking range x 96–114 in car 3; Ánh Dương gets off at the second-to-last station and her sketchbook (brown greybox, 0.55 × 0.18 u) is gone at the next station; the notebook lines and "Nhặt giữ lại" / "Để đó..."; the end-screen hint for day 4. Still open from `DAY3_FLOW_REVIEW.md`: the wallet lock after "Chúc may mắn", Tân's sudden "ĐÚNG RỒI!!", Thiên Bảo's tattoo, Anh Dũng's position, Investigate budget. Day-end rewards are built by a teammate.
 - **Affects:** Day 3 content. **Blocks:** nothing.
 

@@ -28,6 +28,10 @@ namespace CongQuaExpress.UI
         public Sprite AvatarCrush;
         public Sprite PhotoSelfie;
         public Sprite PhotoCouple;
+        [Tooltip("UI_DayEnd_Certificate: the blank 'Người tốt việc tốt' certificate paper, landscape (the words are written by code). Empty: a plain paper.")]
+        public Sprite PhotoCertificate;
+        [Tooltip("UI_DayEnd_NewsArrest: the news photo of Nguyên taken away by the police (day 2). Empty: a navy block.")]
+        public Sprite PhotoNewsArrest;
         [Tooltip("UI_DayEnd_Hatch: faint ink hatching of the screen (tiled).")]
         public Sprite Hatch;
         [Tooltip("UI_DayEnd_Halftone: halftone dots over the backdrop (tiled).")]
@@ -44,21 +48,36 @@ namespace CongQuaExpress.UI
         public Sprite[] CrushYesPanels = new Sprite[0];
         [Tooltip("UI_DayEnd_React_QuynhAnh_1..3: comic strip after Quỳnh Anh's thanks. Empty: no reaction.")]
         public Sprite[] QuynhAnhPanels = new Sprite[0];
+        [Tooltip("UI_DayEnd_React_Score_1..3: day 2, high test score (peeks → disbelief → smug). Empty: no reaction.")]
+        public Sprite[] ScorePanels = new Sprite[0];
+        [Tooltip("UI_DayEnd_React_Certificate_1..3: day 2, Thư's certificate (twist → touched → pretend ceremony). Empty: no reaction.")]
+        public Sprite[] CertificatePanels = new Sprite[0];
+        [Tooltip("UI_DayEnd_React_News_1..3: day 2, news of Nguyên's arrest (reads → 'that's me' → detective). Empty: no reaction.")]
+        public Sprite[] NewsPanels = new Sprite[0];
 
-        /// <summary>The outcome's comic panels in order, at most 3, empty slots skipped.</summary>
-        public List<Sprite> Reaction(DayEndOutcome outcome)
+        /// <summary>The reaction's comic panels in order, at most 3, empty slots skipped.</summary>
+        public List<Sprite> Reaction(DayEndReaction reaction)
         {
             Sprite[] panels;
-            switch (outcome)
+            switch (reaction)
             {
-                case DayEndOutcome.CrushTaken:
+                case DayEndReaction.CrushTaken:
                     panels = CrushTakenPanels;
                     break;
-                case DayEndOutcome.CrushYes:
+                case DayEndReaction.CrushYes:
                     panels = CrushYesPanels;
                     break;
-                case DayEndOutcome.QuynhAnh:
+                case DayEndReaction.QuynhAnh:
                     panels = QuynhAnhPanels;
+                    break;
+                case DayEndReaction.Score:
+                    panels = ScorePanels;
+                    break;
+                case DayEndReaction.Certificate:
+                    panels = CertificatePanels;
+                    break;
+                case DayEndReaction.News:
+                    panels = NewsPanels;
                     break;
                 default:
                     panels = null;
@@ -164,6 +183,7 @@ namespace CongQuaExpress.UI
         private static readonly Color Minus = Hex(0x9C3C5C);
         private static readonly Color BadChip = Hex(0xE592A6);
         private static readonly Color DayChipColor = Hex(0xE8D7C2);
+        private static readonly Color CertPaper = Hex(0xFAEED6);
         private static readonly Color Faded = new Color(0.137f, 0.118f, 0.282f, 0.55f);
 
         private enum Phase
@@ -213,7 +233,7 @@ namespace CongQuaExpress.UI
         private Vector2 _thoughtHome;
         private Vector2 _mascotSayHome;
         private readonly List<FxBit> _fx = new List<FxBit>();
-        private DayEndOutcome _reactionOutcome;
+        private DayEndReaction _reactionOutcome;
         private int _soundedPanels;
         private bool _gagSounded;
         private int _typedChars;
@@ -254,7 +274,7 @@ namespace CongQuaExpress.UI
 
         public bool IsOpen => _phase != Phase.Hidden && _phase != Phase.Holdover;
 
-        /// <summary>1 = the Merit summary, 2 = the outcome chat; 0 when hidden.</summary>
+        /// <summary>1 = the Merit summary, 2+ = the follow-up chats (<see cref="DayEndChatScript.FollowUpChats"/>); 0 when hidden.</summary>
         public int Step => _phase == Phase.Hidden ? 0 : _step;
 
         /// <summary>True once every message of the current step has popped in (the hint shows).</summary>
@@ -291,7 +311,10 @@ namespace CongQuaExpress.UI
         }
 
         private int _step;
-        public Action PracticeSetReceived { get; set; }
+        private List<DayEndChat> _followUps = new List<DayEndChat>();
+
+        /// <summary>Called once when the "Đã lưu vào nhật ký" message of Thư's certificate pops in.</summary>
+        public Action CertificateReceived { get; set; }
 
         public static DayEndPhoneView Create(Transform parent, TMP_FontAsset font, DayEndPhoneArt art, SystemWindowSkin skin, SystemMascotArt mascotArt = null)
         {
@@ -319,6 +342,7 @@ namespace CongQuaExpress.UI
             _summary = summary ?? throw new ArgumentNullException(nameof(summary));
             _closed = closed;
             _step = 1;
+            _followUps = DayEndChatScript.FollowUpChats(summary);
             _pendingChat = null;
             _phase = Phase.Intro;
             gameObject.SetActive(true); // active first: TMP measures text only once it is awake
@@ -345,7 +369,6 @@ namespace CongQuaExpress.UI
                 _backdrop.texture = _art.Background.texture;
                 _backdrop.uvRect = new Rect(0f, 0f, 1f, 1f);
                 _backdrop.enabled = true;
-                if (summary.Outcome == DayEndOutcome.HighTestScore) StartOpening();
             }
             else if (Application.isPlaying)
             {
@@ -380,7 +403,7 @@ namespace CongQuaExpress.UI
         {
             _hint.alpha = 0f;
             _time = 0f;
-            DayEndOutcome outcome = _summary.Outcome;
+            DayEndReaction outcome = DayEndChatScript.ReactionOf(_summary);
             List<Sprite> panels = _art.Reaction(outcome);
             string thought = DayEndChatScript.ReactionThought(outcome);
             if (panels.Count == 0 || thought == null)
@@ -491,7 +514,7 @@ namespace CongQuaExpress.UI
                 _gagSounded = true;
                 if (_audio != null && Application.isPlaying)
                 {
-                    _audio.PlayOneShot(SystemSounds.Clip(_reactionOutcome == DayEndOutcome.CrushTaken ? GagSound.SadTrombone : GagSound.HappyJingle));
+                    _audio.PlayOneShot(SystemSounds.Clip(_reactionOutcome == DayEndReaction.CrushTaken ? GagSound.SadTrombone : GagSound.HappyJingle));
                 }
             }
 
@@ -614,12 +637,10 @@ namespace CongQuaExpress.UI
                     }
 
                     Play(SystemSound.Next);
-                    DayEndChat outcome = _phase == Phase.Step1
-                        ? DayEndChatScript.OutcomeChat(_summary)
-                        : DayEndChatScript.ThuBonusChat(_summary, _step + 1);
+                    DayEndChat outcome = _step - 1 < _followUps.Count ? _followUps[_step - 1] : null;
                     if (outcome != null)
                     {
-                        _phase = _step == 1 && _summary.Day == 2 ? Phase.Intro : Phase.Switching;
+                        _phase = Phase.Switching; // the black "Tối hôm đó..." screen always opens the chain, never sits between chats
                         _time = 0f;
                         _pendingChat = outcome;
                     }
@@ -826,7 +847,7 @@ namespace CongQuaExpress.UI
             pop.Shown = true;
             if (pop.JournalReward)
             {
-                PracticeSetReceived?.Invoke();
+                CertificateReceived?.Invoke();
             }
         }
 
@@ -941,7 +962,6 @@ namespace CongQuaExpress.UI
             _backdrop.enabled = true;
             _time = 0f;
             _phase = Phase.Intro;
-            if (_summary.Outcome == DayEndOutcome.HighTestScore) StartOpening();
         }
 
         private void ReleaseBackdrop()
@@ -1163,7 +1183,7 @@ namespace CongQuaExpress.UI
         {
             var random = new System.Random(7);
             float R(float a, float b) => a + (float)random.NextDouble() * (b - a);
-            if (_reactionOutcome == DayEndOutcome.CrushTaken)
+            if (_reactionOutcome == DayEndReaction.CrushTaken)
             {
                 // Manga "gloom" lines hanging over the top of the panel.
                 for (int i = 0; i < 11; i++)
@@ -1177,7 +1197,7 @@ namespace CongQuaExpress.UI
                 return;
             }
 
-            bool hearts = _reactionOutcome == DayEndOutcome.QuynhAnh;
+            bool hearts = _reactionOutcome == DayEndReaction.QuynhAnh;
             for (int i = 0; i < 8; i++)
             {
                 bool heart = hearts && i % 2 == 0;
@@ -1434,7 +1454,8 @@ namespace CongQuaExpress.UI
 
                 bool result = message.name == "Result";
                 bool journal = message.name == "JournalReward";
-                AddPop(message, at, result || journal ? SystemSound.Ting : SystemSound.Type, journal);
+                bool article = message.name == "Article";
+                AddPop(message, at, result || journal || article ? SystemSound.Ting : SystemSound.Type, journal);
                 at += MessageInterval;
             }
         }
@@ -1471,6 +1492,8 @@ namespace CongQuaExpress.UI
                     return TextBubble("JournalReward", message.Text, Amber, true, 0f, 0, out height);
                 case DayEndMessageKind.Thought:
                     return TextBubble("Thought", "<i>" + message.Text + "</i>", ScreenPaper, false, 0f, 0, out height);
+                case DayEndMessageKind.Article:
+                    return ArticleCard(message, out height);
                 default:
                 {
                     RectTransform bubble = TextBubble(outgoing ? "Out" : "In", message.Text, outgoing ? BubbleOut : BubbleIn, outgoing, 0f,
@@ -1495,6 +1518,7 @@ namespace CongQuaExpress.UI
             TMP_Text label = Label("Text", root, 19.5f, InkText, bold, 0f, 0f, 10f, 10f, TextAlignmentOptions.TopLeft);
             label.characterSpacing = spacing;
             label.lineSpacing = -6f;
+            label.richText = true; // the script writes <b> (score, speaker names) and <i> (thoughts); set before measuring
             label.text = text;
             const float padX = 15f + 3f;
             const float padY = 10f + 3f;
@@ -1587,14 +1611,22 @@ namespace CongQuaExpress.UI
         {
             const float pad = 6f + 3f;
             const float pw = 276f;
-            const float ph = 190f;
+            Sprite sprite = PhotoSprite(photo);
+            // The certificate is wider than the chat photos: its box follows its picture.
+            float ph = photo == DayEndPhoto.Certificate && sprite != null ? Mathf.Round(pw * sprite.rect.height / sprite.rect.width) : 190f;
             float w = pw + 2f * pad;
             height = ph + 2f * pad;
             RectTransform root = TopLeft("Photo", _content, 0f, 0f, w, height);
             Bubble(root, 0f, 0f, w, height, BubbleIn, 18f, 3f, 4f, 1);
-            Sprite sprite = photo == DayEndPhoto.Selfie ? _art.PhotoSelfie : _art.PhotoCouple;
-            Img("Picture", root, sprite, sprite != null ? Color.white : Navy, pad, pad, pw, ph);
-            if (photo == DayEndPhoto.Selfie)
+            Color empty = photo == DayEndPhoto.Certificate ? CertPaper : Navy;
+            Img("Picture", root, sprite, sprite != null ? Color.white : empty, pad, pad, pw, ph);
+            if (photo == DayEndPhoto.Certificate)
+            {
+                // Blank paper art: the words are always written by code (ChatGPT cannot spell Vietnamese reliably).
+                RectTransform words = TopLeft("Words", root, pad, pad, pw, ph);
+                ThuJournalView.CertificateText(words, _font, pw, ph, pw / 760f);
+            }
+            else if (photo == DayEndPhoto.Selfie)
             {
                 TMP_Text caption = Label("Caption", root, 15f, Navy, true, 0f, 0f, 10f, 22f, TextAlignmentOptions.Center);
                 caption.text = DayEndChatScript.SelfieCaption;
@@ -1606,6 +1638,66 @@ namespace CongQuaExpress.UI
                 Place(caption.rectTransform, cx, cy + 2f, cw, 24f);
             }
 
+            return root;
+        }
+
+        private Sprite PhotoSprite(DayEndPhoto photo)
+        {
+            switch (photo)
+            {
+                case DayEndPhoto.Selfie:
+                    return _art.PhotoSelfie;
+                case DayEndPhoto.Couple:
+                    return _art.PhotoCouple;
+                case DayEndPhoto.Certificate:
+                    return _art.PhotoCertificate;
+                case DayEndPhoto.NewsArrest:
+                    return _art.PhotoNewsArrest;
+                default:
+                    return null;
+            }
+        }
+
+        /// <summary>A news article card (day 2, Nguyên): source line, bold headline, photo, excerpt; full chat width.</summary>
+        private RectTransform ArticleCard(DayEndMessage message, out float height)
+        {
+            const float w = ScreenW - 2f * ChatSide;
+            const float padX = 15f + 3f;
+            const float innerW = w - 2f * padX;
+            RectTransform root = TopLeft("Article", _content, 0f, 0f, w, 10f);
+            var body = TopLeft("Body", root, 0f, 0f, w, 10f);
+            float y = 12f + 3f;
+
+            TMP_Text source = Label("Source", body, 13f, Minus, true, padX, y, innerW, 18f, TextAlignmentOptions.TopLeft);
+            source.characterSpacing = 6f;
+            source.text = DayEndChatScript.NewsSource.ToUpperInvariant() + "  ·  TIN NÓNG";
+            y += 18f + 6f;
+
+            TMP_Text headline = Label("Headline", body, 19.5f, InkText, true, padX, y, innerW, 10f, TextAlignmentOptions.TopLeft);
+            headline.lineSpacing = -6f;
+            headline.text = message.Text;
+            float hh = Mathf.Ceil(headline.GetPreferredValues(message.Text, innerW, 0f).y);
+            headline.rectTransform.sizeDelta = new Vector2(innerW, hh);
+            y += hh + 8f;
+
+            Sprite sprite = PhotoSprite(message.Photo);
+            // The news photo keeps its own shape (3:2) instead of being squashed into a strip.
+            float ph = sprite != null ? Mathf.Round((innerW - 5f) * sprite.rect.height / sprite.rect.width) + 5f : 170f;
+            Img("PictureBorder", body, null, Ink, padX, y, innerW, ph);
+            Img("Picture", body, sprite, sprite != null ? Color.white : Navy, padX + 2.5f, y + 2.5f, innerW - 5f, ph - 5f);
+            y += ph + 8f;
+
+            TMP_Text excerpt = Label("Excerpt", body, 15f, InkText, false, padX, y, innerW, 10f, TextAlignmentOptions.TopLeft);
+            excerpt.lineSpacing = -4f;
+            excerpt.text = message.Detail;
+            float eh = Mathf.Ceil(excerpt.GetPreferredValues(message.Detail, innerW, 0f).y);
+            excerpt.rectTransform.sizeDelta = new Vector2(innerW, eh);
+            y += eh + 12f + 3f;
+
+            height = y;
+            root.sizeDelta = new Vector2(w, height);
+            Bubble(root, 0f, 0f, w, height, BubbleIn, 18f, 3f, 4f, 1);
+            body.SetAsLastSibling();
             return root;
         }
 
@@ -1696,6 +1788,10 @@ namespace CongQuaExpress.UI
                 case DayEndContact.School:
                     Img("SchoolAvatar", _content, _art.Circle, Hex(0x426F78), ax + 5f, ay + 5f, 48f, 48f);
                     Label("SchoolInitial", _content, 26f, Cream, true, ax + 5f, ay + 5f, 48f, 48f, TextAlignmentOptions.Center).text = "S";
+                    break;
+                case DayEndContact.News:
+                    Img("NewsAvatar", _content, _art.Circle, Minus, ax + 5f, ay + 5f, 48f, 48f);
+                    Label("NewsInitial", _content, 20f, Cream, true, ax + 5f, ay + 5f, 48f, 48f, TextAlignmentOptions.Center).text = "TN";
                     break;
                 default:
                     Sprite face = chat.Contact == DayEndContact.QuynhAnh ? _art.AvatarQuynhAnh : _art.AvatarCrush;

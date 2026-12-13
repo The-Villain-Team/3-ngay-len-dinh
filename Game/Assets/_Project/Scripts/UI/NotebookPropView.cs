@@ -5,7 +5,7 @@ using UnityEngine;
 namespace CongQuaExpress.UI
 {
     /// <summary>
-    /// Greybox of Ánh Dương's sketchbook on the floor (DL-620): a small brown rectangle made in code, on the "Interactable" layer with a
+    /// Greybox of Ánh Dương's sketchbook on the floor (DL-623): a small brown rectangle made in code, on the "Interactable" layer with a
     /// <see cref="DialogueProp"/> that opens <see cref="Day3NotebookFlow.Dialogue"/>. Replace with real art later (size / colour PROPOSED).
     /// </summary>
     public sealed class NotebookPropView : INotebookProp

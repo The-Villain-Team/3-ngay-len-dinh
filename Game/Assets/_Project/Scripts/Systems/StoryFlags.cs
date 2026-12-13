@@ -130,7 +130,8 @@ namespace CongQuaExpress.Systems
         public static readonly StoryFlagId HungClockFixed = new StoryFlagId("D2_HUNG_CLOCK_FIXED");
         public static readonly StoryFlagId ThuDeclined = new StoryFlagId("D2_THU_DECLINED");
         public static readonly StoryFlagId ThuShipperCompleted = new StoryFlagId("D2_THU_SHIPPER_COMPLETED");
-        public static readonly StoryFlagId ThuPracticeSetReceived = new StoryFlagId("D2_THU_PRACTICE_SET_RECEIVED");
+        /// <summary>Thư's day-end reward: the "Người tốt việc tốt" certificate (user 2026-12-13, replaced the practice set).</summary>
+        public static readonly StoryFlagId ThuCertificateReceived = new StoryFlagId("D2_THU_CERTIFICATE_RECEIVED");
 
         // Cô Hạnh's spilled things after a refusal (DAY2_PLAN §3.2, DL-610, PROPOSED IDs): spilled, the player helped (catch game won),
         // a lost try, the player left it to her.
@@ -256,7 +257,7 @@ namespace CongQuaExpress.Systems
             StoryFlagDefinition.Stored(ChuTranTalked, StoryFlagCategory.Discovery),
             StoryFlagDefinition.Stored(ThuDeclined, StoryFlagCategory.EventOutcome),
             StoryFlagDefinition.Stored(ThuShipperCompleted, StoryFlagCategory.EventOutcome),
-            StoryFlagDefinition.Stored(ThuPracticeSetReceived, StoryFlagCategory.EndingResult),
+            StoryFlagDefinition.Stored(ThuCertificateReceived, StoryFlagCategory.EndingResult),
             StoryFlagDefinition.Stored(HungClockFixed, StoryFlagCategory.EventOutcome),
             StoryFlagDefinition.Stored(HanhSpilled, StoryFlagCategory.EventOutcome),
             StoryFlagDefinition.Stored(HanhCleaned, StoryFlagCategory.EventOutcome),

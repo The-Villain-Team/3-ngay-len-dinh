@@ -122,7 +122,7 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(_story.Get(StoryFlags.GamerKidWon), Is.True);
             Assert.That(_view.Lines.Last().Text, Does.Contain("thợ chơi game đại tài"));
             Advance();
-            Assert.That(_view.Lines.Last().Text, Does.Contain("tờ vé số"), "DL-620: he gives the lottery ticket");
+            Assert.That(_view.Lines.Last().Text, Does.Contain("tờ vé số"), "DL-623: he gives the lottery ticket");
             Advance();
             Advance();
             Assert.That(_runner.IsRunning, Is.False);

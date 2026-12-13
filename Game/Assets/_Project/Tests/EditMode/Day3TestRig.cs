@@ -131,7 +131,7 @@ namespace CongQuaExpress.Tests.EditMode
         public Day3ThiefFlow Thief { get; }
         public int Day { get; set; } = 3;
 
-        // DL-620: Chị Xuân with Bé Bi opens day 3, Gia Huy comes second.
+        // DL-623: Chị Xuân with Bé Bi opens day 3, Gia Huy comes second.
         public Day2SeatRequestFlow XuanFlow => Flows[0];
         public Day2SeatRequestFlow HuyFlow => Flows[1];
 
@@ -269,7 +269,7 @@ namespace CongQuaExpress.Tests.EditMode
 
         // ---------- Common paths ----------
 
-        /// <summary>Station 1: Chị Xuân walks in with Bé Bi; their request runs to its menu (DL-620: they open day 3).</summary>
+        /// <summary>Station 1: Chị Xuân walks in with Bé Bi; their request runs to its menu (DL-623: they open day 3).</summary>
         public void XuanArrives()
         {
             ArriveAtFirstStation();

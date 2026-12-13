@@ -214,6 +214,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: cd862d13d23051946be4b089c143372a, type: 2}
   - {fileID: 11400000, guid: 4fb30c11c1a4d2549836810571539ece, type: 2}
   - {fileID: 11400000, guid: ab5c5d8ca6a2b524cbb37ef7fff7e437, type: 2}
+  - {fileID: 11400000, guid: c66d682697bc4b1469a9d641a6879cb1, type: 2}
+  - {fileID: 11400000, guid: cd3281754fc2add41861524941c4b0e1, type: 2}
+  - {fileID: 11400000, guid: 13a42a2fe7a6d2246b459b9906028505, type: 2}
+  - {fileID: 11400000, guid: 519b79f5d5c04774289257a8b74b77dc, type: 2}
   _availableColor: {r: 0.35, g: 0.9, b: 1, a: 0.08}
   _blockedColor: {r: 0.55, g: 0.55, b: 0.55, a: 0.05}
   _investigatedColor: {r: 0.4, g: 0.85, b: 0.5, a: 0.08}
@@ -226,6 +230,9 @@ MonoBehaviour:
   _mouseIcon: {fileID: 21300000, guid: adf0a5e30624e984384989303cbd62fc, type: 3}
   _keySprite: {fileID: 21300000, guid: e8c4df1eecbccb14aa8938f7a90a1fd1, type: 3}
   _dotSprite: {fileID: 21300000, guid: abfb13e789ba2304f902adf32eb267c3, type: 3}
+  _nguyenSummaryPaper: {fileID: 21300000, guid: c24cdae72bdfce945a9c855b597c1ea6, type: 3}
+  _nguyenHandoverPaper: {fileID: 21300000, guid: 62004529bdd30144f859626717ab340f, type: 3}
+  _nguyenPenCircle: {fileID: 21300000, guid: 4a421ce7adc43814191f7a9e8357a7eb, type: 3}
   _sideBackgroundAlpha: 0.7
   _clueBackgroundAlpha: 0.5
   _backdropFadeSeconds: 0.25

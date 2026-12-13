@@ -66,4 +66,5 @@ hổ phách cao 312 px trên đáy** để không bị bong bóng suy nghĩ đè
 rộng 0.022 u, thở nhẹ; ghế giữ viền vẽ sẵn); màn "Ngày N" nền `#1B1F48`; `UI/UiFadeIn` (0.1–0.2 s, lựa chọn lần lượt 0.05 s) + `UI/UiBob` mũi tên.
 **Kiểm tra chồng lấn:** bong bóng suy nghĩ ở đáy (cao tới ~300 px) → không đặt chữ nào khác ở dải đáy khi suy nghĩ có thể hiện.
 
-**Chưa làm:** mini game, font mặc định TMP (Dev Panel, mini game vẫn Liberation Sans).
+**Mini game (DL-622):** 4 màn (Chụp ảnh, Đồng hồ, Hứng đồ cô Hạnh, Game điện thoại nhóc) dùng khung chung `UI/MinigameFrame` + `UI/MinigameArt` (sprite `Frontend/UI/Minigame/UI_Minigame_*`; art từng game trong `Frontend/UI/<Tên>Minigame/`). Quy trình: template `INPUT_0x` → user duyệt → prompt ảnh (mỗi ảnh một chat ChatGPT) → kiểm → cắt (numpy + Pillow) → code. Chữ tối thiểu; đúng = hổ phách, sai = san hô, thường = kem. Ghi chú + script: `fe-experiment/work/minigame_ui/`.
+**Chưa làm:** giấy so sánh của Nguyên (làm sau), font mặc định TMP (Dev Panel vẫn Liberation Sans).

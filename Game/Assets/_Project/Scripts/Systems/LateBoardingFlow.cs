@@ -9,7 +9,7 @@ namespace CongQuaExpress.Systems
     /// <summary>
     /// DL-569 (user 2026-12-11): once the day's last seat request is over, new passengers board at the next station and take every
     /// seat that is still Free, in every car, so the player stays standing for the rest of the day. The last seat request of a day is
-    /// <see cref="LastSeatRequestEvent"/> (day 1 the worker, day 2 Cô Lan, day 3 Gia Huy since DL-620; no boarding on day 4). Nothing happens at the
+    /// <see cref="LastSeatRequestEvent"/> (day 1 the worker, day 2 Cô Lan, day 3 Gia Huy since DL-623; no boarding on day 4). Nothing happens at the
     /// final station (the day ends there). Plain C#; the story host owns it and draws the passengers (<see cref="Boarded"/>).
     /// </summary>
     public sealed class LateBoardingFlow : IDisposable
@@ -47,7 +47,7 @@ namespace CongQuaExpress.Systems
             {
                 case 1: return EventIds.WorkerSeatRequest;
                 case 2: return EventIds.LanSeatRequest;
-                case 3: return EventIds.GiaHuySeatRequest; // DL-620: Chị Xuân first, Gia Huy last
+                case 3: return EventIds.GiaHuySeatRequest; // DL-623: Chị Xuân first, Gia Huy last
                 default: return null;
             }
         }

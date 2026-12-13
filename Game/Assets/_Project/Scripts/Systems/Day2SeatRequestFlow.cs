@@ -96,7 +96,7 @@ namespace CongQuaExpress.Systems
 
         /// <summary>
         /// Seconds of seated waiting after which the day 3 second requester comes without a station passing (user 2026-12-07: 10 s, for
-        /// Chị Xuân; Gia Huy since DL-620 made him the second requester).
+        /// Chị Xuân; Gia Huy since DL-623 made him the second requester).
         /// </summary>
         public const float Day3XuanSeatedFallbackSeconds = 10f;
 
@@ -137,7 +137,7 @@ namespace CongQuaExpress.Systems
         };
 
         /// <summary>
-        /// Day 3 (DL-528, user 2026-12-05: "như Ngày 2"). Order changed by the user 2026-12-13 (DL-620): Chị Xuân with Bé Bi opens the day
+        /// Day 3 (DL-528, user 2026-12-05: "như Ngày 2"). Order changed by the user 2026-12-13 (DL-623): Chị Xuân with Bé Bi opens the day
         /// at station index 1, so the family story can always be found; Gia Huy follows at a later station (and comes after
         /// <see cref="Day3XuanSeatedFallbackSeconds"/> of seated waiting, the fallback Chị Xuân had as the second requester). Xuân and Bi continue with a shared
         /// conversation once they are seated. Merit for Xuân's seat comes with the transfer; Huy's seat gives none (PROPOSED).
