@@ -1,0 +1,207 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4310e5bf6593327438c7a5ea001829c3, type: 3}
+  m_Name: UI_FocusView_NPC_PHOTO_GIRL
+  m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.UI.InvestigateVisual
+  _npcId: NPC_PHOTO_GIRL
+  _overview: {fileID: 32900000, guid: c9f908d80e7a5f04e97499314c9e84f5, type: 3}
+  _aspect: 0.6666667
+  _outside: {fileID: 2800000, guid: 352179d91cfe65d44aaa3e41efcd09b9, type: 3}
+  _outsideRect:
+    serializedVersion: 2
+    x: 0.18555
+    y: 0.52315
+    width: 0.62435
+    height: 0.28241
+  _outsideSpeed: 0.35
+  _overviewUv:
+    serializedVersion: 2
+    x: 0
+    y: 0.244094
+    width: 1
+    height: 0.755906
+  _glowCellMargin: 16
+  _spots:
+  - _spotId: QA_CAMERA
+    _rect:
+      serializedVersion: 2
+      x: 0.277344
+      y: 0.607422
+      width: 0.15332
+      height: 0.139974
+    _detail: {fileID: 32900000, guid: 5fb0bb89e3a6c6f42b5175b9ae9e069b, type: 3}
+    _glowRect:
+      serializedVersion: 2
+      x: 0.261719
+      y: 0.597005
+      width: 0.18457
+      height: 0.160807
+    _glowUv:
+      serializedVersion: 2
+      x: 0.400391
+      y: 0.118602
+      width: 0.18457
+      height: 0.121555
+  - _spotId: QA_CAT
+    _rect:
+      serializedVersion: 2
+      x: 0.48438
+      y: 0.71484
+      width: 0.07227
+      height: 0.04557
+    _detail: {fileID: 32900000, guid: bcbf94130e30f884693c7163244e2c2b, type: 3}
+    _glowRect:
+      serializedVersion: 2
+      x: 0.486328
+      y: 0.716797
+      width: 0.068359
+      height: 0.042318
+    _glowUv:
+      serializedVersion: 2
+      x: 0.592773
+      y: 0.208169
+      width: 0.068359
+      height: 0.031988
+  - _spotId: QA_HAIR
+    _rect:
+      serializedVersion: 2
+      x: 0.3418
+      y: 0.86654
+      width: 0.3418
+      height: 0.11654
+    _detail: {fileID: 32900000, guid: 35e60880c5661e847862130fd5f4088c, type: 3}
+    _glowRect:
+      serializedVersion: 2
+      x: 0.321289
+      y: 0.688802
+      width: 0.384766
+      height: 0.304688
+    _glowUv:
+      serializedVersion: 2
+      x: 0.007812
+      y: 0.009843
+      width: 0.384766
+      height: 0.230315
+  _background: {fileID: 2800000, guid: c3ef2fa6733d7ac4c84aabc832e1f195, type: 3}
+  _viewRect:
+    serializedVersion: 2
+    x: 0.34667
+    y: 0.23735
+    width: 0.30665
+    height: 0.60573
+  _characterRect:
+    serializedVersion: 2
+    x: 0.35794
+    y: 0.05917
+    width: 0.29417
+    height: 0.78446
+  _rail: {fileID: 2800000, guid: faa528d4230ec1748916a4f6526811e7, type: 3}
+  _handle: {fileID: 2800000, guid: 4aaa3bd646dcf0d41afd55d99dc3f2b6, type: 3}
+  _handles:
+  - _rect:
+      serializedVersion: 2
+      x: -0.08415
+      y: 0.75747
+      width: 0.0472
+      height: 0.13512
+    _held: 0
+  - _rect:
+      serializedVersion: 2
+      x: -0.01149
+      y: 0.75747
+      width: 0.0472
+      height: 0.13512
+    _held: 0
+  - _rect:
+      serializedVersion: 2
+      x: 0.06117
+      y: 0.75747
+      width: 0.0472
+      height: 0.13512
+    _held: 0
+  - _rect:
+      serializedVersion: 2
+      x: 0.13384
+      y: 0.75747
+      width: 0.0472
+      height: 0.13512
+    _held: 0
+  - _rect:
+      serializedVersion: 2
+      x: 0.2065
+      y: 0.75747
+      width: 0.0472
+      height: 0.13512
+    _held: 0
+  - _rect:
+      serializedVersion: 2
+      x: 0.27916
+      y: 0.75747
+      width: 0.0472
+      height: 0.13512
+    _held: 0
+  - _rect:
+      serializedVersion: 2
+      x: 0.35182
+      y: 0.75747
+      width: 0.0472
+      height: 0.13512
+    _held: 0
+  - _rect:
+      serializedVersion: 2
+      x: 0.56981
+      y: 0.75747
+      width: 0.0472
+      height: 0.13512
+    _held: 0
+  - _rect:
+      serializedVersion: 2
+      x: 0.64247
+      y: 0.75747
+      width: 0.0472
+      height: 0.13512
+    _held: 0
+  - _rect:
+      serializedVersion: 2
+      x: 0.71513
+      y: 0.75747
+      width: 0.0472
+      height: 0.13512
+    _held: 0
+  - _rect:
+      serializedVersion: 2
+      x: 0.78779
+      y: 0.75747
+      width: 0.0472
+      height: 0.13512
+    _held: 0
+  - _rect:
+      serializedVersion: 2
+      x: 0.86046
+      y: 0.75747
+      width: 0.0472
+      height: 0.13512
+    _held: 0
+  - _rect:
+      serializedVersion: 2
+      x: 0.93312
+      y: 0.75747
+      width: 0.0472
+      height: 0.13512
+    _held: 0
+  - _rect:
+      serializedVersion: 2
+      x: 1.00578
+      y: 0.75747
+      width: 0.0472
+      height: 0.13512
+    _held: 0
