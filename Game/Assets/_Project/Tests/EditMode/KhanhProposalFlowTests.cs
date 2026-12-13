@@ -91,6 +91,7 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(_gameState.CurrentMode, Is.EqualTo(GameMode.Cutscene), "input is locked from the black screen on");
             Assert.That(_stage.PendingBlack, Is.Not.Null, "the screen fades to black first");
             Assert.That(_flow.IsRunning, Is.True);
+            Assert.That(_flow.InProposalDialogue, Is.False, "Khánh is not with her yet");
 
             Run(ref _stage.PendingBlack);
             float khanhStart = GirlX - KhanhProposalFlow.KhanhStartFromGirlX;
@@ -115,6 +116,7 @@ namespace CongQuaExpress.Tests.EditMode
             }
 
             Assert.That(_runner.CurrentDialogueId, Is.EqualTo(KhanhProposalFlow.ProposalDialogue), "the proposal starts when he reaches her");
+            Assert.That(_flow.InProposalDialogue, Is.True);
             Assert.That(_mover.TryGetPosition(KhanhProposalFlow.Khanh, out khanh) ? khanh.x : float.NaN,
                 Is.EqualTo(GirlX + KhanhProposalFlow.KneelGapX).Within(0.001f));
 
@@ -151,6 +153,7 @@ namespace CongQuaExpress.Tests.EditMode
             }), "he kneels after offering his future, through her answer");
 
             Assert.That(_flow.Done, Is.True);
+            Assert.That(_flow.InProposalDialogue, Is.False);
             Assert.That(_flow.IsKneeling, Is.False, "he stands up again");
             Assert.That(_stage.Kneeling, Is.False);
             Assert.That(_camera.HasOverride, Is.False, "the camera follows the player again");
@@ -167,6 +170,15 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(_view.Lines.Last().Text, Is.EqualTo("(Hai người họ trông hạnh phúc ghê.)"));
             _view.RaiseAdvance();
             Assert.That(_runner.IsRunning, Is.False);
+        }
+
+        [Test]
+        public void Onlooker_IdleBeforeTheScene_StillWhileKhanhWalksOver_CheersFromTheProposalOn()
+        {
+            Assert.That(ProposalOnlooker.ModeFor(false, false, false), Is.EqualTo(ProposalOnlookerMode.Idle));
+            Assert.That(ProposalOnlooker.ModeFor(true, false, false), Is.EqualTo(ProposalOnlookerMode.Still), "user: Base while Khánh comes over");
+            Assert.That(ProposalOnlooker.ModeFor(true, true, false), Is.EqualTo(ProposalOnlookerMode.Cheer), "user: surprised / clapping on the proposal");
+            Assert.That(ProposalOnlooker.ModeFor(false, false, true), Is.EqualTo(ProposalOnlookerMode.Cheer), "and it keeps repeating afterwards");
         }
 
         [Test]
