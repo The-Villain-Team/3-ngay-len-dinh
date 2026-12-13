@@ -5,7 +5,8 @@
       "id": "request_xuan_1",
       "speaker": "Chị Xuân",
       "text": "Bi, không có chạy lung tung trên tàu.",
-      "next": "request_xuan_2"
+      "next": "request_xuan_2",
+      "expression": "Worried"
     },
     {
       "id": "request_xuan_2",
@@ -46,7 +47,8 @@
           ],
           "next": "give_nvc"
         }
-      ]
+      ],
+      "expression": "Worried"
     },
     {
       "id": "ignore_nvc",
@@ -69,12 +71,14 @@
       "id": "give_xuan",
       "speaker": "Chị Xuân",
       "text": "Cảm ơn cậu nhé. Bi, cảm ơn anh đi con",
-      "next": "give_bi"
+      "next": "give_bi",
+      "expression": "Happy"
     },
     {
       "id": "give_bi",
       "speaker": "Bé Bi",
-      "text": "Em cảm ơn anh"
+      "text": "Em cảm ơn anh",
+      "expression": "Happy"
     },
     {
       "id": "again",
@@ -158,19 +162,22 @@
       "id": "trip_bi",
       "speaker": "Bé Bi",
       "text": "ĐI SUỐI TIÊN!!",
-      "next": "trip_xuan_1"
+      "next": "trip_xuan_1",
+      "expression": "Happy"
     },
     {
       "id": "trip_xuan_1",
       "speaker": "Chị Xuân",
       "text": "Nói với anh đàng hoàng con.",
-      "next": "trip_xuan_2"
+      "next": "trip_xuan_2",
+      "expression": "Worried"
     },
     {
       "id": "trip_xuan_2",
       "speaker": "Chị Xuân",
       "text": "Nó thích đi Suối Tiên lắm. Một hai tuần là đòi dẫn đi à.",
-      "next": "trip_nvc_2"
+      "next": "trip_nvc_2",
+      "expression": "Happy"
     },
     {
       "id": "trip_nvc_2",
@@ -215,7 +222,8 @@
     {
       "id": "greet_xuan",
       "speaker": "Chị Xuân",
-      "text": "Đỡ nhiều rồi em. Cảm ơn em nhe."
+      "text": "Đỡ nhiều rồi em. Cảm ơn em nhe.",
+      "expression": "Happy"
     },
     {
       "id": "family_happy_talk_1",
@@ -227,12 +235,14 @@
       "id": "family_happy_talk_2",
       "speaker": "Chị Xuân",
       "text": "Ừ, Bi đang kể từ đầu tới cuối chuyện vẽ bức tranh đó em.",
-      "next": "family_happy_talk_3"
+      "next": "family_happy_talk_3",
+      "expression": "Happy"
     },
     {
       "id": "family_happy_talk_3",
       "speaker": "Bé Bi",
-      "text": "Con còn chưa kể tới ông mặt trời thứ hai mà!"
+      "text": "Con còn chưa kể tới ông mặt trời thứ hai mà!",
+      "expression": "Happy"
     }
   ],
   "openings": [

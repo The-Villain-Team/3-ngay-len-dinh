@@ -203,8 +203,15 @@ namespace CongQuaExpress.NPC
             bodyTransform.localScale = scale;
         }
 
-        private bool IsDrawnFacingRight(Sprite sprite) =>
-            sprite != null && (sprite == _restSpriteRight || (_walkFramesRight != null && System.Array.IndexOf(_walkFramesRight, sprite) >= 0));
+        private bool IsDrawnFacingRight(Sprite sprite)
+        {
+            if (sprite == null || sprite == _restSprite) return false;
+            if (_walkFramesRight != null && System.Array.IndexOf(_walkFramesRight, sprite) >= 0) return true;
+
+            // DialogueActing uses <base sprite>_<expression>. Keep the bandage on the same arm during a line.
+            return _restSpriteRight != null && (sprite == _restSpriteRight ||
+                sprite.name.StartsWith(_restSpriteRight.name + "_", System.StringComparison.Ordinal));
+        }
 
         private bool IsWalkFrame(Sprite sprite) =>
             sprite != null && ((_walkFrames != null && System.Array.IndexOf(_walkFrames, sprite) >= 0)

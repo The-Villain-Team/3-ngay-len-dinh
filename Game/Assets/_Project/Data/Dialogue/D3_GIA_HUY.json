@@ -14,7 +14,7 @@
     {
       "id": "request",
       "speaker": "Gia Huy",
-      "text": "Bạn ơi, tôi đang bị thương, có thể nhường ghế không.",
+      "text": "Bạn ơi, tay phải mình đau quá, không vịn được. Bạn nhường mình ngồi một ga được không?",
       "choices": [
         {
           "text": "Hỏi thăm",
@@ -38,24 +38,25 @@
             }
           ]
         }
-      ]
+      ],
+      "expression": "Nervous"
     },
     {
       "id": "hurt_nvc",
       "speaker": "NVC",
-      "text": "Bạn bị sao vậy",
+      "text": "Tay bạn bị sao vậy?",
       "next": "hurt_huy_1"
     },
     {
       "id": "hurt_huy_1",
       "speaker": "Gia Huy",
-      "text": "Mình bị tai nạn, đang chạy xe bên trái tông 1 cái",
+      "text": "Hôm qua mình đang chạy xe thì có người tạt ngang. Mình thắng gấp, té xuống đường.",
       "next": "hurt_huy_2"
     },
     {
       "id": "hurt_huy_2",
       "speaker": "Gia Huy",
-      "text": "Ngã ra đường, nên tay phải bị trầy nặng.",
+      "text": "Mình chống tay phải xuống, trầy cả cánh tay. Giờ nắm tay vịn còn đau.",
       "choices": [
         {
           "text": "Nhường ghế",
@@ -85,10 +86,6 @@
               "type": "SetFlag",
               "flag": "D3_HUY_EXPOSED",
               "value": "true"
-            },
-            {
-              "type": "AwardMerit",
-              "awardId": "D3_MERIT_HUY_EXPOSED"
             }
           ],
           "next": "bandage_nvc"
@@ -118,12 +115,13 @@
             }
           ]
         }
-      ]
+      ],
+      "expression": "Nervous"
     },
     {
       "id": "request_again",
       "speaker": "Gia Huy",
-      "text": "Bạn ơi, tôi đang bị thương, có thể nhường ghế không.",
+      "text": "Cho mình ngồi nhờ tới ga sau được không bạn?",
       "choices": [
         {
           "text": "Nhường ghế",
@@ -153,10 +151,6 @@
               "type": "SetFlag",
               "flag": "D3_HUY_EXPOSED",
               "value": "true"
-            },
-            {
-              "type": "AwardMerit",
-              "awardId": "D3_MERIT_HUY_EXPOSED"
             }
           ],
           "next": "bandage_nvc"
@@ -191,13 +185,14 @@
     {
       "id": "bandage_nvc",
       "speaker": "NVC",
-      "text": "Bạn vừa nói bị thương ở tay phải mà, sao giờ lại băng tay trái",
-      "next": "bandage_huy"
+      "text": "Bạn nói bị thương ở tay phải mà. Sao lại băng tay trái vậy?",
+      "next": "bandage_huy",
+      "expression": "Surprised"
     },
     {
       "id": "bandage_huy",
       "speaker": "Gia Huy",
-      "text": "Ừm, tôi đau quá nên nhớ nhầm",
+      "text": "À... tay trái. Mình nói lộn.",
       "choices": [
         {
           "text": "Nhường ghế",
@@ -229,18 +224,19 @@
             }
           ]
         }
-      ]
+      ],
+      "expression": "Nervous"
     },
     {
       "id": "tattoo_nvc",
       "speaker": "NVC",
-      "text": "Ủa, bạn có xăm hình hả.",
+      "text": "Hình trên cổ bạn là hình xăm hả?",
       "next": "tattoo_huy_1"
     },
     {
       "id": "tattoo_huy_1",
       "speaker": "Gia Huy",
-      "text": "Ùm đúng rồi",
+      "text": "Ừ, sao vậy?",
       "next": "tattoo_nvc_2"
     },
     {
@@ -252,30 +248,33 @@
     {
       "id": "tattoo_nvc_3",
       "speaker": "NVC",
-      "text": "Định làm chuyện xấu chứ gì.",
-      "next": "tattoo_huy_2"
+      "text": "Nhìn hình xăm là biết bạn định giở trò rồi.",
+      "next": "tattoo_huy_2",
+      "expression": "Firm"
     },
     {
       "id": "tattoo_huy_2",
       "speaker": "Gia Huy",
-      "text": "Nói cái gì vậy. Chỉ là có hình xăm sao bạn định kiến như vậy.",
-      "next": "tattoo_huy_3"
+      "text": "Khoan, mình xăm hình thì liên quan gì tới chuyện xin ghế?",
+      "next": "tattoo_huy_3",
+      "expression": "Annoyed"
     },
     {
       "id": "tattoo_huy_3",
       "speaker": "Gia Huy",
-      "text": "Thời nào rồi còn tư tưởng như thế thì chịu.",
-      "next": "tattoo_crowd"
+      "text": "Bạn không muốn giúp thì thôi. Đừng có nói người ta như vậy.",
+      "next": "tattoo_crowd",
+      "expression": "Annoyed"
     },
     {
       "id": "tattoo_crowd",
       "speaker": "Mọi người xung quanh",
-      "text": "Ban đầu nhìn thấy cũng sáng sủa, đẹp trai ai dè..."
+      "text": "Có mỗi hình xăm mà cũng bị nói vậy tội người ta..."
     },
     {
       "id": "give_nvc",
       "speaker": "NVC",
-      "text": "Ồ, bạn ngồi đi. Nhớ cẩn thận nhé",
+      "text": "Ừ, bạn ngồi đi. Cẩn thận cái tay nha.",
       "next": "give_huy"
     },
     {
@@ -287,7 +286,7 @@
     {
       "id": "give_think",
       "speaker": "NVC (nghĩ)",
-      "text": "Không cảm ơn gì luôn à"
+      "text": "Ủa, không cảm ơn một tiếng luôn hả?"
     },
     {
       "id": "refuse_nvc",
@@ -299,12 +298,14 @@
       "id": "refuse_glare",
       "speaker": "Gia Huy",
       "text": "...",
-      "image": "GIA_HUY_GLARE"
+      "image": "GIA_HUY_GLARE",
+      "expression": "Annoyed"
     },
     {
       "id": "seated",
       "speaker": "Gia Huy",
-      "text": "..."
+      "text": "...",
+      "expression": "Annoyed"
     }
   ]
 }

@@ -11,7 +11,7 @@
       },
       "clue": "true",
       "info": "Hình xăm",
-      "thought": "Hình xăm này trông quen quen",
+      "thought": "Hình xăm này trông quen quen...",
       "effects": [
         {
           "type": "SetFlag",
@@ -30,7 +30,7 @@
       },
       "clue": "true",
       "info": "Ví",
-      "thought": "Cái ví này, không lẽ..",
+      "thought": "Ví đen, có hình con mèo ở góc...",
       "image": "BAO_WALLET",
       "effects": [
         {

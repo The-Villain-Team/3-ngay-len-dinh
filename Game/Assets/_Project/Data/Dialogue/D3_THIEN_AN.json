@@ -6,6 +6,14 @@
       "node": "after"
     },
     {
+      "condition": "D3_WALLET_RECOVERED",
+      "node": "found"
+    },
+    {
+      "condition": "D3_WALLET_THEFT_REPORTED",
+      "node": "waiting"
+    },
+    {
       "condition": "D3_WALLET_IS_AN && !D3_WALLET_RECOVERED",
       "node": "known"
     }
@@ -14,7 +22,7 @@
     {
       "id": "start",
       "speaker": "NVC (nghĩ)",
-      "text": "Một anh chàng hiền lành đang buồn",
+      "text": "Bạn này đi tới đi lui, cứ cúi xuống nhìn dưới ghế...",
       "choices": [
         {
           "text": "Hỏi chuyện",
@@ -27,42 +35,30 @@
             }
           ],
           "next": "talk_nvc"
-        },
-        {
-          "text": "Trả ví",
-          "condition": "D3_WALLET_RECOVERED && !D3_AN_HELPED",
-          "effects": [
-            {
-              "type": "SetFlag",
-              "flag": "D3_AN_HELPED",
-              "value": "true"
-            },
-            {
-              "type": "AwardMerit",
-              "awardId": "D3_MERIT_AN_HELPED"
-            }
-          ],
-          "next": "return_nvc"
         }
       ],
-      "clickOutsideToLeave": true
+      "clickOutsideToLeave": true,
+      "expression": "Concerned"
     },
     {
       "id": "talk_nvc",
       "speaker": "NVC",
-      "text": "Này anh ổn chứ? Có cần tôi giúp gì không",
-      "next": "talk_an_1"
+      "text": "Bạn tìm gì hả? Mình tìm phụ cho.",
+      "next": "talk_an_1",
+      "expression": "Concerned"
     },
     {
       "id": "talk_an_1",
       "speaker": "Thiên Ân",
-      "text": "Mình làm mất cái ví, bạn có nhìn thấy thì cho mình biết với nhé",
-      "next": "talk_an_2"
+      "text": "Mình mất ví rồi. Nãy giờ mình tìm hết dãy ghế này mà chẳng thấy đâu.",
+      "next": "memory",
+      "expression": "Worried"
     },
     {
       "id": "talk_an_2",
       "speaker": "Thiên Ân",
-      "text": "Nó là một cái ví màu đen có hình con mèo",
+      "expression": "Worried",
+      "text": "Ví mình màu đen, có hình con mèo ở góc. Bạn có thấy không?",
       "choices": [
         {
           "text": "Chúc may mắn",
@@ -85,69 +81,130 @@
     {
       "id": "luck_nvc",
       "speaker": "NVC",
-      "text": "Ồ, vậy chúc bạn tìm lại được nhé",
+      "text": "Mong là vẫn còn trên tàu. Chúc bạn sớm tìm lại được nha.",
       "next": "luck_an"
     },
     {
       "id": "luck_an",
       "speaker": "Thiên Ân",
-      "text": "Mình cảm ơn."
+      "text": "Ừ, cảm ơn bạn. Để mình tìm lại dưới ghế thử.",
+      "expression": "Worried",
+      "next": "find_chuong"
     },
     {
       "id": "when_nvc",
       "speaker": "NVC",
-      "text": "Trời, bạn làm mất lúc nào đấy",
+      "text": "Lần cuối bạn thấy cái ví là lúc nào?",
       "next": "when_an"
     },
     {
       "id": "when_an",
       "speaker": "Thiên Ân",
-      "text": "Mình nhớ rõ lúc nãy lên tàu mình còn lấy nó ra một lần. Nên mình nghĩ là làm rớt đâu đó trên tàu."
+      "text": "Lúc mới lên tàu. Mình cất ví vào túi quần rồi mới né qua cho anh băng tay đi.",
+      "next": "suspect_an",
+      "expression": "Worried"
+    },
+    {
+      "id": "suspect_an",
+      "speaker": "Thiên Ân",
+      "text": "Qua tới đây mình mới biết túi trống trơn. Chắc mình quay lại tìm lần nữa quá.",
+      "next": "find_chuong",
+      "expression": "Worried"
+    },
+    {
+      "id": "find_chuong",
+      "speaker": "NVC (nghĩ)",
+      "text": "Mình nên tìm nhân viên tàu để báo vụ mất ví. Hình như chú Chương ở toa ngay phía sau.",
+      "expression": "Concerned"
     },
     {
       "id": "known",
-      "speaker": "NVC (nghĩ)",
-      "text": "Một anh chàng hiền lành đang buồn"
+      "speaker": "Thiên Ân",
+      "text": "Mình vẫn chưa tìm ra. Bạn thấy cái ví đen có hình mèo thì gọi mình với nha.",
+      "expression": "Worried"
     },
     {
       "id": "return_nvc",
       "speaker": "NVC",
-      "text": "Nè, ví của bạn đây đúng không",
+      "text": "Bạn xem thử có phải ví của bạn không?",
       "next": "return_an_1"
     },
     {
       "id": "return_an_1",
       "speaker": "Thiên Ân",
-      "text": "Đúng rồi, mình cảm ơn bạn nhiều",
-      "next": "return_an_2"
+      "text": "Đúng rồi! Con mèo ở góc này nè!",
+      "next": "return_an_2",
+      "expression": "Relieved"
     },
     {
       "id": "return_an_2",
       "speaker": "Thiên Ân",
-      "text": "Trong đây toàn giấy tờ quan trọng. Không biết cảm ơn bạn sao cho hết",
-      "next": "return_nvc_2"
+      "text": "Để mình coi... Thẻ sinh viên, căn cước... May quá, vẫn còn đủ!",
+      "next": "return_nvc_2",
+      "expression": "Relieved"
     },
     {
       "id": "return_nvc_2",
       "speaker": "NVC",
-      "text": "Thôi không có gì đâu. Sau này nhớ cẩn thận nha",
-      "next": "return_an_3"
+      "text": "Vậy là mình yên tâm rồi.",
+      "next": "return_an_3",
+      "expression": "Happy"
     },
     {
       "id": "return_an_3",
       "speaker": "Thiên Ân",
-      "text": "Vậy đâu được. Hay mình kết bạn trước đi",
-      "next": "return_nvc_3"
+      "text": "Cảm ơn bạn nha. Mình kết bạn được không? Bữa nào mình mời bạn ly nước!",
+      "next": "return_nvc_3",
+      "expression": "Relieved"
     },
     {
       "id": "return_nvc_3",
       "speaker": "NVC",
-      "text": "Hmmm ok"
+      "text": "Được chứ. Để mình mở mã QR cho bạn quét.",
+      "expression": "Happy"
     },
     {
       "id": "after",
       "speaker": "Thiên Ân",
-      "text": "Mình cảm ơn."
+      "text": "Mình cất ví vào ngăn có khóa rồi. Cảm ơn bạn nha!",
+      "expression": "Relieved"
+    },
+    {
+      "id": "memory",
+      "speaker": "Thiên Ân",
+      "text": "Ở cửa nối toa có anh băng tay lách qua sát mình. Còn anh áo khoác đen đứng ngay bên kia cửa. Không biết hai ảnh có thấy ví rơi không...",
+      "next": "talk_an_2"
+    },
+    {
+      "id": "found",
+      "speaker": "NVC (nghĩ)",
+      "text": "Để mình đưa ví cho bạn ấy kiểm tra.",
+      "expression": "Concerned",
+      "choices": [
+        {
+          "text": "Trả ví",
+          "condition": "D3_WALLET_RECOVERED && !D3_AN_HELPED",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D3_AN_HELPED",
+              "value": "true"
+            },
+            {
+              "type": "AwardMerit",
+              "awardId": "D3_MERIT_AN_HELPED"
+            }
+          ],
+          "next": "return_nvc"
+        }
+      ],
+      "clickOutsideToLeave": true
+    },
+    {
+      "id": "waiting",
+      "speaker": "Thiên Ân",
+      "text": "Mình tìm quanh đây thêm chút nữa. Có tin gì bạn báo mình với nha.",
+      "expression": "Worried"
     }
   ]
 }

@@ -95,6 +95,12 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(CheckDayExpressions("D2_*.json"), Is.EqualTo(74), "Day 2 lines with an expression (user 2026-12-14)");
         }
 
+        [Test]
+        public void EveryDayThreeExpression_HasASpriteForItsSpeaker()
+        {
+            Assert.That(CheckDayExpressions("D3_*.json"), Is.GreaterThan(0));
+        }
+
         /// <summary>Asserts every tagged line of the matching files has a sprite for its speaker; returns how many lines were checked.</summary>
         private static int CheckDayExpressions(string pattern)
         {

@@ -25,14 +25,19 @@ namespace CongQuaExpress.Systems
         /// <summary>The view to show; only meaningful when <see cref="HasOverride"/>.</summary>
         public CameraView Current => _entries.Count > 0 ? _entries[_entries.Count - 1].View : default;
 
-        public IDisposable Push(CameraView view, object owner)
+        public IDisposable Push(CameraView view, object owner) => Push(view, null, owner);
+
+        public IDisposable Track(Func<CameraView> view, object owner) =>
+            Push(default, view ?? throw new ArgumentNullException(nameof(view)), owner);
+
+        private IDisposable Push(CameraView view, Func<CameraView> trackedView, object owner)
         {
             if (owner == null || OwnerUtility.IsDestroyed(owner))
             {
                 throw new ArgumentNullException(nameof(owner), "A camera override needs an owner that disposes it.");
             }
 
-            var entry = new Entry(this, _nextId++, view, owner);
+            var entry = new Entry(this, _nextId++, view, trackedView, owner);
             _entries.Add(entry);
             Changed?.Invoke();
             return entry;
@@ -81,18 +86,21 @@ namespace CongQuaExpress.Systems
         private sealed class Entry : IDisposable
         {
             private CameraOverrideStack _stack;
+            private readonly CameraView _view;
+            private readonly Func<CameraView> _trackedView;
 
-            public Entry(CameraOverrideStack stack, int id, CameraView view, object owner)
+            public Entry(CameraOverrideStack stack, int id, CameraView view, Func<CameraView> trackedView, object owner)
             {
                 _stack = stack;
                 Id = id;
-                View = view;
+                _view = view;
+                _trackedView = trackedView;
                 Owner = owner;
             }
 
             public int Id { get; }
 
-            public CameraView View { get; }
+            public CameraView View => _trackedView?.Invoke() ?? _view;
 
             public object Owner { get; }
 

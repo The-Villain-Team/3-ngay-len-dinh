@@ -44,7 +44,7 @@ namespace CongQuaExpress.Systems
 
         // Day 3 (DL-528). IDs and values PROPOSED (user: apply the proposed values; edit them in MeritConfig.asset).
         /// <summary>Gia Huy: the bandage question exposes his lie. Baseline +1.</summary>
-        public static readonly MeritAwardId HuyExposed = new MeritAwardId("D3_MERIT_HUY_EXPOSED");
+        public static readonly MeritAwardId WalletTheftReported = new MeritAwardId("D3_MERIT_WALLET_THEFT_REPORTED");
 
         /// <summary>Gia Huy: judging him by his tattoo (draw.io note "Trừ công đức"). Baseline −1.</summary>
         public static readonly MeritAwardId HuyTattooPrejudice = new MeritAwardId("D3_MERIT_HUY_TATTOO_PREJUDICE");

@@ -21,12 +21,13 @@ namespace CongQuaExpress.Tests.EditMode
         }
 
         [Test]
-        public void Roster_Day3Requesters_AreManaged_ButNotOnTheTrainAtTheStart()
+        public void Roster_Day3_HuyAndChuongAlreadyOnTrain()
         {
             foreach (string requester in DayRoster.Day3Requesters)
             {
                 Assert.That(DayRoster.Managed(requester), Is.True, requester);
-                Assert.That(Enumerable.Range(1, 4).Any(day => DayRoster.IsVisibleAtStart(day, requester)), Is.False, requester);
+                Assert.That(Enumerable.Range(1, 4).Where(day => DayRoster.IsVisibleAtStart(day, requester)),
+                    Is.EqualTo(requester == NpcIds.GiaHuy ? new[] { 3 } : new int[0]), requester);
             }
 
             foreach (string npc in new[] { NpcIds.ThienBao, NpcIds.D3Tan, NpcIds.ThienAn, NpcIds.AnhDung })
@@ -34,10 +35,9 @@ namespace CongQuaExpress.Tests.EditMode
                 Assert.That(DayRoster.IsVisibleAtStart(3, npc), Is.True, npc);
             }
 
-            // User 2026-12-05: Tân sits beside Thiên Bảo on day 3; Chú Chương comes only for the arrest.
             Assert.That(new[] { 1, 2, 4 }.Any(day => DayRoster.IsVisibleAtStart(day, NpcIds.D3Tan)), Is.False);
-            Assert.That(DayRoster.Managed(NpcIds.D3Chuong), Is.True);
-            Assert.That(Enumerable.Range(1, 4).Any(day => DayRoster.IsVisibleAtStart(day, NpcIds.D3Chuong)), Is.False);
+            Assert.That(DayRoster.Managed(NpcIds.Chuong), Is.True);
+            Assert.That(Enumerable.Range(1, 4).Where(day => DayRoster.IsVisibleAtStart(day, NpcIds.Chuong)), Is.EqualTo(new[] { 1, 3 }));
         }
 
         [Test]

@@ -58,7 +58,8 @@ namespace CongQuaExpress.Systems
             }
 
             bool happy = _happy();
-            _dung.flipX = !happy;
+            // The walk animator already mirrors Body when Dũng arrives from the left.
+            _dung.flipX = (_dung.transform.localScale.x < 0f) == happy;
             _bi.flipX = happy;
             if (happy)
             {

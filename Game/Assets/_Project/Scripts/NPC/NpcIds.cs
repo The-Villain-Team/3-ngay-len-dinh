@@ -51,8 +51,8 @@ namespace CongQuaExpress.NPC
         /// 2026-12-05. Separate from the day 1 NPCs so Tân's day 1 phone call and click dialogues do not show on day 3. IDs PROPOSED.
         /// </summary>
         public const string D3Tan = "NPC_D3_TAN";
+        public const string D3HuyGuest = "NPC_D3_HUY_GUEST";
 
-        public const string D3Chuong = "NPC_D3_CHUONG";
 
         /// <summary>The six Day 3 NPCs, in the user's list order.</summary>
         public static readonly string[] Day3 = { GiaHuy, ThienBao, ThienAn, ChiXuan, BeBi, AnhDung };

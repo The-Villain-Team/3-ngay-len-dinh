@@ -1,0 +1,79 @@
+{
+  "dialogueId": "D3_CHUONG_REPORT",
+  "openings": [
+    {
+      "condition": "D3_HUY_AT_CATCH && D3_AN_HELPED",
+      "node": "done"
+    },
+    {
+      "condition": "D3_HUY_AT_CATCH && D3_WALLET_RECOVERED",
+      "node": "custody"
+    },
+    {
+      "condition": "D3_WALLET_THEFT_REPORTED",
+      "node": "reported"
+    },
+    {
+      "condition": "D3_WALLET_IS_AN && !D3_THIEVES_ACCUSED",
+      "node": "report_menu"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "greeting",
+      "speaker": "Chú Chương",
+      "text": "Cháu cần chú giúp gì không?"
+    },
+    {
+      "id": "report_menu",
+      "speaker": "Chú Chương",
+      "text": "Có chuyện gì vậy cháu?",
+      "choices": [
+        {
+          "text": "Báo chú Chương về cái ví",
+          "next": "report",
+          "effects": [
+            {
+              "type": "Command",
+              "command": "D3_REPORT_WALLET_THEFT"
+            }
+          ]
+        },
+        {
+          "text": "Dạ, cháu đi trước."
+        }
+      ],
+      "clickOutsideToLeave": true,
+      "expression": "Listening"
+    },
+    {
+      "id": "report",
+      "speaker": "NVC",
+      "text": "Chú ơi, có bạn mất ví đen hình mèo gần cửa nối toa. Lúc đó có một anh băng tay đi ngang, còn một anh áo khoác đen đứng gần cửa ạ.",
+      "next": "reply",
+      "expression": "Concerned"
+    },
+    {
+      "id": "reply",
+      "speaker": "Chú Chương",
+      "text": "Để chú hỏi cậu băng tay. Cháu qua toa trước hỏi xem cậu áo khoác đen có nhặt được ví không. Chú sang ngay.",
+      "expression": "Listening"
+    },
+    {
+      "id": "reported",
+      "speaker": "Chú Chương",
+      "text": "Cháu cứ đến cửa nối toa trước đi. Chú qua ngay."
+    },
+    {
+      "id": "custody",
+      "speaker": "Chú Chương",
+      "text": "Chú giữ hai người ở đây chờ đến ga. Cháu đem ví trả cho bạn đi nhé.",
+      "expression": "Firm"
+    },
+    {
+      "id": "done",
+      "speaker": "Chú Chương",
+      "text": "Bạn nhận lại ví rồi hả? Tốt quá. Đến ga chú sẽ bàn giao hai người này."
+    }
+  ]
+}

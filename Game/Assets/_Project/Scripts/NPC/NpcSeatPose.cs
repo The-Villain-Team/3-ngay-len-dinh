@@ -33,6 +33,12 @@ namespace CongQuaExpress.NPC
         private Transform[] _headTexts = new Transform[0];
         private Vector3[] _headTextPositions = new Vector3[0];
         private bool _applied;
+        public bool IsOnLap { get; private set; }
+
+        // Lap companions have a seated pose without occupying a second seat.
+        public void SitOnLap() => IsOnLap = true;
+
+        private void OnDisable() => IsOnLap = false;
 
         public bool IsSitting { get; private set; }
 
@@ -109,7 +115,8 @@ namespace CongQuaExpress.NPC
 
         private void LateUpdate()
         {
-            bool sit = _body != null && _sitSprite != null && _seats != null && ShouldSit(_seats.Registry, _actor.Npc, transform.position.x);
+            bool sit = _body != null && _sitSprite != null
+                && (IsOnLap || (_seats != null && ShouldSit(_seats.Registry, _actor.Npc, transform.position.x)));
             if (sit && _body.transform.localScale.x < 0f)
             {
                 // Seated art is a front view: never mirrored (a talk may have turned the NPC while it stood, user 2026-12-13).

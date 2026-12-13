@@ -128,9 +128,19 @@ namespace CongQuaExpress.NPC
             }
 
             Cancel(record);
+            record.MoveScale = record.SpeedScale;
             record.TargetX = Mathf.Clamp(targetX, _minX, _maxX);
             record.Moving = true;
             return true;
+        }
+
+        /// <summary>Use the leader's pace for this move only, keeping horizontal spacing during an escort.</summary>
+        public void MoveAlongside(NpcId npc, float targetX, NpcId leader)
+        {
+            if (MoveTo(npc, targetX) && _npcs.TryGetValue(leader, out NpcRecord first) && first.Moving)
+            {
+                _npcs[npc].MoveScale = first.MoveScale;
+            }
         }
 
         public void Stop(NpcId npc)
@@ -180,7 +190,7 @@ namespace CongQuaExpress.NPC
                     continue;
                 }
 
-                float x = Mathf.MoveTowards(record.Position.x, record.TargetX, step * record.SpeedScale);
+                float x = Mathf.MoveTowards(record.Position.x, record.TargetX, step * record.MoveScale);
                 bool moved = !Mathf.Approximately(x, record.Position.x);
                 record.Position = new Vector2(x, record.Position.y);
                 if (Mathf.Abs(record.TargetX - x) <= ArrivalEpsilon)
@@ -269,6 +279,7 @@ namespace CongQuaExpress.NPC
             public float TargetX;
             public int Version;
             public float SpeedScale = 1f;
+            public float MoveScale;
         }
     }
 }

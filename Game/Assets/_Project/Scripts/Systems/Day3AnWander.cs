@@ -15,9 +15,9 @@ namespace CongQuaExpress.Systems
         public static readonly NpcId An = new NpcId(NpcIds.ThienAn);
 
         /// <summary>Default walking range: the right half of car 3, clear of Ánh Dương (x ≈ 89) (DL-623, PROPOSED).</summary>
-        public const float DefaultMinX = 96f;
+        public const float DefaultMinX = 108f;
 
-        public const float DefaultMaxX = 114f;
+        public const float DefaultMaxX = 111f;
 
         public const float DefaultPauseSeconds = 2f;
 

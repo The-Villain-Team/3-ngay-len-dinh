@@ -11,7 +11,7 @@
       },
       "clue": "true",
       "info": "Băng gạc",
-      "thought": "Sao anh ta lại quấn băng tay trái",
+      "thought": "Ủa, băng ở tay trái mà?",
       "effects": [
         {
           "type": "SetFlag",
@@ -30,7 +30,7 @@
       },
       "clue": "true",
       "info": "Hình xăm",
-      "thought": "Một hình xăm kì lạ",
+      "thought": "Có hình xăm nhỏ ngay cổ.",
       "image": "GIA_HUY_TATTOO",
       "effects": [
         {

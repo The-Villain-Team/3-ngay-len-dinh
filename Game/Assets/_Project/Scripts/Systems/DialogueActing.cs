@@ -31,6 +31,7 @@ namespace CongQuaExpress.Systems
         {
             { "Báo", NpcIds.Bao },
             { "Chương", NpcIds.Chuong },
+            { "Chú Chương", NpcIds.Chuong },
             { "Nhi", NpcIds.PinkHairGirl },
             { "Quân", NpcIds.Quan },
             { "Khánh", NpcIds.Khanh },
@@ -45,6 +46,13 @@ namespace CongQuaExpress.Systems
             { "Cô Lan", NpcIds.CoLan },
             { "Chú Trần", NpcIds.ChuTran },
             { "Anh Hưng", NpcIds.AnhHung },
+            { "Chị Xuân", NpcIds.ChiXuan },
+            { "Bé Bi", NpcIds.BeBi },
+            { "Anh Dũng", NpcIds.AnhDung },
+            { "Thiên Ân", NpcIds.ThienAn },
+            { "Gia Huy", NpcIds.GiaHuy },
+            { "Chị khách", NpcIds.D3HuyGuest },
+            { "Thiên Bảo", NpcIds.ThienBao },
         };
 
         /// <summary>
@@ -81,6 +89,16 @@ namespace CongQuaExpress.Systems
         /// </summary>
         public static readonly IReadOnlyDictionary<string, KeyValuePair<string, string>> Reactions = new Dictionary<string, KeyValuePair<string, string>>(StringComparer.Ordinal)
         {
+            { "D3_THIEN_BAO/confront_tan_1", new KeyValuePair<string, string>("Thiên Bảo", "Startled") },
+            { "D3_THIEN_BAO/confront_tan_2", new KeyValuePair<string, string>("Thiên Bảo", "Startled") },
+            { "D3_THIEN_AN/when_nvc", new KeyValuePair<string, string>("Thiên Ân", "Worried") },
+            { "D3_THIEN_AN/return_nvc_2", new KeyValuePair<string, string>("Thiên Ân", "Relieved") },
+            { "D3_CHI_XUAN/request_xuan_1", new KeyValuePair<string, string>("Bé Bi", "Worried") },
+            { "D3_BE_BI/dad_xuan_1", new KeyValuePair<string, string>("Bé Bi", "Worried") },
+            { "D3_ANH_DUNG/miss_nvc_3", new KeyValuePair<string, string>("Anh Dũng", "Worried") },
+            { "D3_ANH_DUNG/after_happy_talk_2", new KeyValuePair<string, string>("Bé Bi", "Happy") },
+            { "D3_HUY_WALLET/press", new KeyValuePair<string, string>("Gia Huy", "Annoyed") },
+            { "D3_CHUONG_REPORT/report", new KeyValuePair<string, string>("Chú Chương", "Listening") },
             { "D1_BAO_REQUEST/praise_1", new KeyValuePair<string, string>("Báo", "Arrogant") },
             // The player offers to take her photo: shining eyes, camera held at her chest (user 2026-12-13).
             { "D1_PHOTO_GIRL/ready_nvc", new KeyValuePair<string, string>("Quỳnh Anh", "Hopeful") },
@@ -118,6 +136,8 @@ namespace CongQuaExpress.Systems
         private SpriteRenderer _target;
         private Sprite _applied;
         private Sprite _replaced;
+        private SpriteRenderer _tanGesture;
+        private bool _tanFlipBeforeGesture;
 
         // Held scene (HeldScenes): speaker name → expression, and what is on screen per body.
         private HeldExpressionScene _heldScene;
@@ -182,6 +202,7 @@ namespace CongQuaExpress.Systems
             {
                 Restore();
                 RestoreHeld();
+                RestoreTanGesture();
                 if (!ReferenceEquals(dialogue, _dialogue))
                 {
                     _held.Clear();
@@ -226,6 +247,7 @@ namespace CongQuaExpress.Systems
         {
             Restore();
             RestoreHeld();
+            RestoreTanGesture();
         }
 
         private bool HasArtFor(string speaker, string key)
@@ -373,6 +395,31 @@ namespace CongQuaExpress.Systems
             string listenerName = ListenerOf(node.Speaker, _previousSpeaker, next);
             Transform listener = listenerName != null ? Resolve(listenerName)
                 : IsPlayerSpeaker(node.Speaker) ? ContextNpc() : (_player != null ? _player.transform : null);
+            if (_dialogue.Id == Day2SeatRequestFlow.HuyWalkingDialogue && node.Id == "menu")
+            {
+                listener = _player != null ? _player.transform : null;
+            }
+
+            if (_dialogue.Id == Day3ThiefFlow.CatchDialogue && node.Speaker == "Chú Chương" && node.Id != "guard")
+            {
+                listener = ContextNpc();
+            }
+
+            if (_dialogue.Id == Day3ThiefFlow.ConfrontationDialogue && node.Id == "confront_tan_2" && speaker != null)
+            {
+                NpcActor huy = FindActor(NpcIds.GiaHuy);
+                if (huy != null && huy.isActiveAndEnabled)
+                {
+                    // Tân's seated sprite has one free hand raised. Aim it toward the man he identifies.
+                    _tanGesture = BodyOf(speaker);
+                    if (_tanGesture != null)
+                    {
+                        _tanFlipBeforeGesture = _tanGesture.flipX;
+                        _tanGesture.flipX = huy.transform.position.x > speaker.position.x;
+                    }
+                }
+            }
+
             if (speaker != null && listener != null && listener != speaker)
             {
                 Face(speaker, listener.position.x);
@@ -380,6 +427,15 @@ namespace CongQuaExpress.Systems
 
             _previousSpeaker = node.Speaker;
             _target = node.Expression != null && speaker != null ? BodyOf(speaker) : null;
+        }
+
+        private void RestoreTanGesture()
+        {
+            if (_tanGesture != null)
+            {
+                _tanGesture.flipX = _tanFlipBeforeGesture;
+                _tanGesture = null;
+            }
         }
 
         /// <summary>Shows the expression on the speaker's body; re-applied when a pose system changes the base sprite.</summary>
@@ -427,6 +483,11 @@ namespace CongQuaExpress.Systems
             if (IsPlayerSpeaker(speaker))
             {
                 return _player != null ? _player.transform : null;
+            }
+
+            if (_runner?.CurrentDialogueId == Day3ThiefFlow.ConfrontationDialogue && speaker == "Tân")
+            {
+                return FindActor(NpcIds.D3Tan)?.transform;
             }
 
             if (speaker != null && SpeakerNpcs.TryGetValue(speaker, out string id))

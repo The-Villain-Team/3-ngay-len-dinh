@@ -43,7 +43,7 @@ namespace CongQuaExpress.Tests.EditMode
                     MeritAwards.ThievesAccused, MeritAwards.AnHelped, // DL-513
                     MeritAwards.HanhSeatGiven, MeritAwards.HanhRefused, MeritAwards.NguyenSeatGiven, // DL-517
                     MeritAwards.LanSeatGiven, MeritAwards.LanRefused, MeritAwards.KhangExposed,
-                    MeritAwards.HuyExposed, MeritAwards.HuyTattooPrejudice, MeritAwards.XuanSeatGiven, MeritAwards.XuanIgnored, // DL-528
+                    MeritAwards.WalletTheftReported, MeritAwards.HuyTattooPrejudice, MeritAwards.XuanSeatGiven, MeritAwards.XuanIgnored, // DL-528
                     MeritAwards.PhotoSharp, // user 2026-12-12
                     MeritAwards.NguyenExposed, MeritAwards.KhangBackedOff, // DAY2_PLAN (user 2026-12-13)
                     MeritAwards.HanhCleaned, // DAY2_PLAN §3.2

@@ -34,6 +34,7 @@ namespace CongQuaExpress.NPC
         private NpcSeatPose _seatPose;
         private PlayerController _player;
         private float _lastX;
+        private int _lapOffset;
 
         public enum LaneState
         {
@@ -135,8 +136,11 @@ namespace CongQuaExpress.NPC
                 next = WantsFront(IsWalking, State == LaneState.Front, x, Others(), _overlapDistance) ? LaneState.Front : LaneState.Standing;
             }
 
-            if (next != State)
+            // Keep the child's outline and body above the seated parent across sprite changes.
+            int lapOffset = seated && _seatPose != null && _seatPose.IsOnLap ? 2 : 0;
+            if (next != State || lapOffset != _lapOffset)
             {
+                _lapOffset = lapOffset;
                 State = next;
                 ApplyOrders();
             }
@@ -160,7 +164,7 @@ namespace CongQuaExpress.NPC
             {
                 if (_renderers[i] != null)
                 {
-                    _renderers[i].sortingOrder = OrderFor(State, isPlayer, _baseOrders[i], _bodyBase);
+                    _renderers[i].sortingOrder = OrderFor(State, isPlayer, _baseOrders[i], _bodyBase) + _lapOffset;
                 }
             }
         }
