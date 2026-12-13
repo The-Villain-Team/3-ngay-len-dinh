@@ -38,6 +38,9 @@ namespace CongQuaExpress.NPC
 
         public Sprite SitSprite => _sitSprite;
 
+        /// <summary>The standing sprite (the Body sprite at Awake).</summary>
+        public Sprite StandSprite => _standSprite;
+
         /// <summary>Pure rule (tests): seated when <paramref name="npc"/> occupies a seat whose anchor x is within the tolerance.</summary>
         public static bool ShouldSit(SeatRegistry registry, NpcId npc, float x)
         {
@@ -107,6 +110,14 @@ namespace CongQuaExpress.NPC
         private void LateUpdate()
         {
             bool sit = _body != null && _sitSprite != null && _seats != null && ShouldSit(_seats.Registry, _actor.Npc, transform.position.x);
+            if (sit && _body.transform.localScale.x < 0f)
+            {
+                // Seated art is a front view: never mirrored (a talk may have turned the NPC while it stood, user 2026-12-13).
+                Vector3 scale = _body.transform.localScale;
+                scale.x = -scale.x;
+                _body.transform.localScale = scale;
+            }
+
             if (_applied && sit == IsSitting)
             {
                 return;

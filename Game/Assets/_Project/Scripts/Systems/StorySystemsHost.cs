@@ -462,7 +462,7 @@ namespace CongQuaExpress.Systems
                 TMP_FontAsset font = any != null ? any.font : null;
                 // User 2026-12-13: the phone in the player's hand; the old window only while its art is missing.
                 IDaySummaryView view = _dayEndPhoneArt != null && _dayEndPhoneArt.IsComplete
-                    ? DayEndPhoneView.Create(transform, font, _dayEndPhoneArt, _systemWindowSkin)
+                    ? DayEndPhoneView.Create(transform, font, _dayEndPhoneArt, _systemWindowSkin, _systemMascotArt)
                     : DaySummaryView.Create(transform, font);
                 DaySummaryWindow = new DaySummaryFlow(_gameStateHost.GameState, view);
             }
@@ -470,21 +470,41 @@ namespace CongQuaExpress.Systems
             return DaySummaryWindow.Show(summary);
         }
 
-        /// <summary>Scene side of <see cref="KhanhProposalFlow"/>: black screen, player placement, Khánh's greybox kneel.</summary>
+        /// <summary>
+        /// Scene side of <see cref="KhanhProposalFlow"/>: black screen, player placement, Khánh's kneel art and the girlfriend's moved
+        /// reaction (team feedback 2026-12-13; both sprites from the talk expression set).
+        /// </summary>
         private sealed class ProposalStage : IKhanhProposalStage
         {
-            /// <summary>Greybox kneel: Khánh's body is squashed to this height from the feet until kneel art exists (PROPOSED).</summary>
-            private const float KneelHeightRatio = 0.7f;
+            /// <summary>Expression keys in the talk expression set: <c>NPC_KHANH_Stand_Kneel</c>, <c>NPC_KHANH_GIRLFRIEND_Stand_Moved</c>.</summary>
+            public const string KneelKey = "Kneel";
+            public const string MovedKey = "Moved";
+
+            /// <summary>Key of the seated couple picture: <c>NPC_KHANH_Sit_Couple</c> (user 2026-12-13).</summary>
+            public const string CoupleKey = "Couple";
 
             private readonly StorySystemsHost _host;
-            private readonly Transform _body;
-            private readonly Vector3 _bodyScale;
+            private CoupleSeatPose _couple;
+            private readonly SpriteRenderer _khanh;
+            private readonly NpcSeatPose _khanhPose;
+            private readonly SpriteRenderer _girl;
+            private readonly NpcSeatPose _girlPose;
+            private Sprite _kneelShown;
+            private Sprite _movedShown;
 
-            public ProposalStage(StorySystemsHost host, NpcActor khanh)
+            public ProposalStage(StorySystemsHost host, NpcActor khanh, NpcActor girl)
             {
                 _host = host;
-                _body = khanh.transform.Find("Body");
-                _bodyScale = _body != null ? _body.localScale : Vector3.one;
+                _khanh = BodyOf(khanh);
+                _khanhPose = khanh.GetComponent<NpcSeatPose>();
+                _girl = girl != null ? BodyOf(girl) : null;
+                _girlPose = girl != null ? girl.GetComponent<NpcSeatPose>() : null;
+            }
+
+            private static SpriteRenderer BodyOf(NpcActor actor)
+            {
+                Transform body = actor.transform.Find("Body");
+                return body != null ? body.GetComponent<SpriteRenderer>() : null;
             }
 
             public void FadeToBlack(System.Action done) => _host.DayView().FadeIn(string.Empty, string.Empty, done);
@@ -509,12 +529,56 @@ namespace CongQuaExpress.Systems
 
             public void SetKhanhKneeling(bool kneeling)
             {
-                if (_body != null)
+                _kneelShown = Swap(_khanh, _khanhPose, KneelKey, kneeling, _kneelShown);
+                _movedShown = Swap(_girl, _girlPose, MovedKey, kneeling, _movedShown);
+            }
+
+            public void SeatCouple()
+            {
+                if (_couple != null)
                 {
-                    _body.localScale = kneeling
-                        ? new Vector3(_bodyScale.x, _bodyScale.y * KneelHeightRatio, _bodyScale.z)
-                        : _bodyScale;
+                    return;
                 }
+
+                Sprite sit = _khanhPose != null ? _khanhPose.SitSprite : null;
+                Sprite art = sit != null && _host._talkExpressions != null ? _host._talkExpressions.Find(sit, CoupleKey) : null;
+                if (art == null || _khanh == null || _girl == null || _girlPose == null)
+                {
+                    Debug.LogWarning("[KhanhProposal] No seated couple picture (NPC_KHANH_Sit_Couple) or a body is missing; both sit apart.");
+                    return;
+                }
+
+                _couple = CoupleSeatPose.Create(_host.gameObject, _khanh, _khanhPose, art, _girl.gameObject, _girlPose);
+            }
+
+            /// <summary>On: shows the standing sprite's <paramref name="key"/> variant. Off: the standing sprite again, if ours still shows.</summary>
+            private Sprite Swap(SpriteRenderer body, NpcSeatPose pose, string key, bool on, Sprite shown)
+            {
+                Sprite stand = pose != null ? pose.StandSprite : null;
+                if (body == null || stand == null)
+                {
+                    return null;
+                }
+
+                if (on)
+                {
+                    Sprite art = _host._talkExpressions != null ? _host._talkExpressions.Find(stand, key) : null;
+                    if (art == null)
+                    {
+                        Debug.LogWarning($"[KhanhProposal] No sprite {TalkExpressionSet.SpriteName(stand.name, key)} in the talk expression set.");
+                        return null;
+                    }
+
+                    body.sprite = art;
+                    return art;
+                }
+
+                if (shown != null && body.sprite == shown)
+                {
+                    body.sprite = stand;
+                }
+
+                return null;
             }
         }
 
@@ -711,6 +775,7 @@ namespace CongQuaExpress.Systems
 
             BuildPictures(sets);
             DialogueActing.Create(gameObject, Runner, _talkExpressions, _player); // DL-598: talk expressions + facing
+            IdleGestures.Create(gameObject, Runner, _talkExpressions); // team feedback 2026-12-13: idle gestures (PROPOSED)
 
             if (_router != null)
             {
@@ -1352,9 +1417,10 @@ namespace CongQuaExpress.Systems
             if (khanh != null)
             {
                 KhanhProposal = new KhanhProposalFlow(Director, Runner, _npcs.Mover, _seatSystem.Registry, _gameStateHost.GameState,
-                    new ProposalStage(this, khanh), _camera != null ? _camera.Overrides : null,
+                    new ProposalStage(this, khanh, FindActor(KhanhProposalFlow.Girlfriend)), _camera != null ? _camera.Overrides : null,
                     () => Runner.CurrentDialogueId == KhanhProposalFlow.ProposalDialogue ? Runner.CurrentNode?.Id : null,
                     khanh.transform.position.y, _tuning.Camera != null ? _tuning.Camera.ViewCenterY.Value : 0f);
+                KhanhProposal.IsBackgroundPassenger = _seatSystem.IsBackgroundPassenger; // the neighbour gives Khánh the seat (user 2026-12-13)
             }
 
             if (FindActor(Day3ThiefFlow.Bao) != null)

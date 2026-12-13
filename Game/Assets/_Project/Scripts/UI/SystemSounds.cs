@@ -27,6 +27,25 @@ namespace CongQuaExpress.UI
 
         /// <summary>The window collapses.</summary>
         Close,
+
+        /// <summary>Merit gained (popup above the head, user 2026-12-13): a bright rising four-note sparkle.</summary>
+        MeritGain,
+
+        /// <summary>Merit lost: two soft falling notes, a gentle "uh-oh", not harsh.</summary>
+        MeritLoss,
+
+        /// <summary>A comic panel slams onto the screen (day-end reaction, DL-614): a soft low thud.</summary>
+        Slam,
+    }
+
+    /// <summary>Longer gag stings of the day-end reaction strip (DL-614; not system-window sounds, so not in <see cref="SystemSound"/>).</summary>
+    public enum GagSound
+    {
+        /// <summary>Failure (crush taken): a "wah wah wah wahhh" falling brass line.</summary>
+        SadTrombone,
+
+        /// <summary>Good outcomes: a short bright rising jingle.</summary>
+        HappyJingle,
     }
 
     /// <summary>Procedurally synthesised clips for the system window. <see cref="Samples"/> is pure; <see cref="Clip"/> caches.</summary>
@@ -85,8 +104,83 @@ namespace CongQuaExpress.UI
                 case SystemSound.Next: return Synth(0.06f, t => 0.3f * Tone(t, 1250f) * Decay(t, 0.015f));
                 case SystemSound.Close:
                     return Synth(0.25f, t => 0.3f * Tone(t, 1400f - 1000f * t / 0.25f) * Envelope(t, 0.25f));
+                case SystemSound.MeritGain:
+                    // C6 E6 G6 C7, quick arpeggio; the last note rings longer.
+                    return Synth(0.8f, t => 0.24f * (Bell(t, 1046.5f, 0.08f) + Bell(t - 0.06f, 1318.5f, 0.08f)
+                        + Bell(t - 0.12f, 1568f, 0.1f) + Bell(t - 0.19f, 2093f, 0.28f)) * Envelope(t, 0.8f));
+                case SystemSound.MeritLoss:
+                    // G4 → D#4, soft and short.
+                    return Synth(0.6f, t => 0.3f * (Pad(t, 0f, 392f, 0.22f) + Pad(t, 0.13f, 311.1f, 0.4f)) * Envelope(t, 0.6f));
+                case SystemSound.Slam:
+                    // Pitch-dropping low sine plus a short noise puff.
+                    return Synth(0.28f, t =>
+                    {
+                        float body = Mathf.Sin(2f * Mathf.PI * (95f * t - 60f * t * t)) * Decay(t, 0.07f);
+                        float puff = Noise() * Decay(t, 0.018f);
+                        return (0.55f * body + 0.18f * puff) * Envelope(t, 0.28f);
+                    });
                 default: throw new ArgumentOutOfRangeException(nameof(sound), sound, null);
             }
+        }
+
+        private static readonly Dictionary<GagSound, AudioClip> GagClips = new Dictionary<GagSound, AudioClip>();
+
+        public static AudioClip Clip(GagSound sound)
+        {
+            if (GagClips.TryGetValue(sound, out AudioClip clip) && clip != null)
+            {
+                return clip;
+            }
+
+            float[] samples = Samples(sound);
+            clip = AudioClip.Create("Gag_" + sound, samples.Length, 1, SampleRate, false);
+            clip.SetData(samples, 0);
+            GagClips[sound] = clip;
+            return clip;
+        }
+
+        /// <summary>Mono samples in −1 … 1.</summary>
+        public static float[] Samples(GagSound sound)
+        {
+            switch (sound)
+            {
+                case GagSound.SadTrombone:
+                    // Bb3 A3 Ab3, then a long G3 with a wobbling vibrato.
+                    return Synth(2.2f, t =>
+                    {
+                        float v = Brass(t, 0f, 233.08f, 0.36f, 0f) + Brass(t, 0.38f, 220f, 0.36f, 0f)
+                            + Brass(t, 0.76f, 207.65f, 0.36f, 0f) + Brass(t, 1.14f, 196f, 1.0f, 0.035f);
+                        return 0.26f * v * Envelope(t, 2.2f);
+                    });
+                case GagSound.HappyJingle:
+                    // C5 E5 G5, then C6 + E6 ringing.
+                    return Synth(1.1f, t => 0.22f * (Bell(t, 523.25f, 0.1f) + Bell(t - 0.11f, 659.25f, 0.1f)
+                        + Bell(t - 0.22f, 783.99f, 0.12f) + Bell(t - 0.34f, 1046.5f, 0.35f) + 0.7f * Bell(t - 0.34f, 1318.5f, 0.3f))
+                        * Envelope(t, 1.1f));
+                default: throw new ArgumentOutOfRangeException(nameof(sound), sound, null);
+            }
+        }
+
+        /// <summary>A soft brass-like note (odd-heavy harmonics); <paramref name="vibrato"/> = relative depth of a 5.5 Hz wobble.</summary>
+        private static float Brass(float t, float start, float frequency, float length, float vibrato)
+        {
+            float local = t - start;
+            if (local < 0f || local > length)
+            {
+                return 0f;
+            }
+
+            const float rate = 5.5f;
+            float phase = 2f * Mathf.PI * frequency * local + frequency * vibrato / rate * Mathf.Sin(2f * Mathf.PI * rate * local);
+            float body = 0f;
+            for (int k = 1; k <= 6; k++)
+            {
+                body += Mathf.Sin(k * phase) / k;
+            }
+
+            float attack = Mathf.Clamp01(local / 0.035f);
+            float release = Mathf.Clamp01((length - local) / 0.08f);
+            return 0.6f * body * attack * release;
         }
 
         private static float[] Synth(float seconds, Func<float, float> wave)

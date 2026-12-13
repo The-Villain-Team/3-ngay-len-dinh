@@ -44,3 +44,43 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 306d4b39759f4fb468ea82d57445a799, type: 3}
   - {fileID: 21300000, guid: 687ce5afe6f57be4bab7829b5637f1a7, type: 3}
   - {fileID: 21300000, guid: 7b480adca61fd734d8278a67677b405c, type: 3}
+  - {fileID: 21300000, guid: 6441da246d5a13f4ab5b8d5b48a8bd75, type: 3}
+  - {fileID: 21300000, guid: 6f5fbca16e528e84abc4ced81c9e638b, type: 3}
+  - {fileID: 21300000, guid: e69d48609ff569142a0a1512cff9f25f, type: 3}
+  - {fileID: 21300000, guid: 6e3e6379b028d3a45bb271f551744f0e, type: 3}
+  - {fileID: 21300000, guid: 4d1dce089e44d9c489abefd0cd14ea72, type: 3}
+  - {fileID: 21300000, guid: 66ddab1ee2b708a488886c3dc66485eb, type: 3}
+  - {fileID: 21300000, guid: d10498ab6340b5d479785bac37692c9d, type: 3}
+  - {fileID: 21300000, guid: ea0626031b9468444a8d989c760be48c, type: 3}
+  - {fileID: 21300000, guid: 17f93d3c5531cf844a3447db91c10025, type: 3}
+  - {fileID: 21300000, guid: 389f71f6b3768c64c900938f6f67f81f, type: 3}
+  - {fileID: 21300000, guid: 1562ab8e70f07334eb59f1eb6e66593a, type: 3}
+  _idleGestures:
+  - _base: {fileID: 21300000, guid: 29ed4d972a8a87549bd641e8aa6a8280, type: 3}
+    _steps:
+    - _sprite: {fileID: 21300000, guid: 1a4dc9303732d9747bb1da08926b81ed, type: 3}
+      _seconds: 0.2
+    - _sprite: {fileID: 21300000, guid: 56557ef3085fb6e4c986e19ed7f10538, type: 3}
+      _seconds: 0.7
+    - _sprite: {fileID: 21300000, guid: b625596bcb665c740b4148f3f0a6bc15, type: 3}
+      _seconds: 0.3
+    - _sprite: {fileID: 21300000, guid: 1a4dc9303732d9747bb1da08926b81ed, type: 3}
+      _seconds: 0.2
+  - _base: {fileID: 21300000, guid: 8af2e90a0521f524d96f5d6dbf1c3fe1, type: 3}
+    _steps:
+    - _sprite: {fileID: 21300000, guid: 670f7f6a72e8bc240985737423215b46, type: 3}
+      _seconds: 0.3
+    - _sprite: {fileID: 21300000, guid: 322d26dd315de7c4b88e4d574c53f5c4, type: 3}
+      _seconds: 1.8
+    - _sprite: {fileID: 21300000, guid: 670f7f6a72e8bc240985737423215b46, type: 3}
+      _seconds: 0.3
+  - _base: {fileID: 21300000, guid: 9e006538e9224f94ab2f81cbb2371704, type: 3}
+    _steps:
+    - _sprite: {fileID: 21300000, guid: 1de58dd8ee40667468ab7ff2d5b6cbbc, type: 3}
+      _seconds: 1.5
+  - _base: {fileID: 21300000, guid: 9e006538e9224f94ab2f81cbb2371704, type: 3}
+    _steps:
+    - _sprite: {fileID: 21300000, guid: a5dc1055ee5a7e94fa7b5c5f1958d020, type: 3}
+      _seconds: 1.5
+  _idleMinPause: 4
+  _idleMaxPause: 7

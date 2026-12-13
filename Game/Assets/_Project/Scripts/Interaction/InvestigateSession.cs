@@ -123,6 +123,9 @@ namespace CongQuaExpress.Interaction
         /// <summary>True when the NPC has an investigate set (callers can check before offering Investigate).</summary>
         public bool HasSet(NpcId npc) => _sets.ContainsKey(npc);
 
+        /// <summary>Every NPC with an investigate set (dev panel: open any Investigate screen directly).</summary>
+        public IReadOnlyCollection<NpcId> NpcsWithSets => _sets.Keys;
+
         public SpotState GetSpotState(string spotId) =>
             _active != null && spotId != null && _active.States.TryGetValue(spotId, out SpotState state) ? state : SpotState.Unseen;
 

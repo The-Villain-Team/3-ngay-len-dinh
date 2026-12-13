@@ -77,8 +77,17 @@ player is within an `EventConfig` x range; the host keeps the NPC non-interactiv
   (assigned on `StorySystemsHost._talkExpressions`) on the speaker, then restores. New expression = PNG named `<Base>_<Key>` in
   `WorldArt/Characters` (made with `fe-experiment/tools/pack_expr.py`: PPU from a head match + pivot at the feet) + add it to the asset's
   list + tag the node. New speaker name = add it to `DialogueActing.SpeakerNpcs`. `DialogueActingTests` checks every Day-1 key has a sprite
-  (update its count of 64 when tagging more lines). Same component turns talkers to face each other (`NpcWalkAnimator.Face` /
+  (update its count of 73 when tagging more lines). Same component turns talkers to face each other (`NpcWalkAnimator.Face` /
   `PlayerWalkAnimator.Face`; standing only). During the opening the protagonist shows `PLAYER_Sit_Look*`, which has no expression variants.
+- Idle gestures (DL-615): `Systems/IdleGestures` (host-built, order 190) plays `TalkExpressions.asset` → `_idleGestures` (base sprite +
+  frames `<Base>_Idle_NN` with seconds) on any NPC whose Body shows the base, every `_idleMinPause`–`_idleMaxPause` s; stops when a
+  dialogue runs or another system changes the sprite. Idle frames are sized by a LEG match (`fe-experiment/tools/idle_leg_check.py`), not
+  the head, so they never jump. Proposal kneel / moved = `<Stand>_Kneel` / `_Moved` in the same set, swapped by the host's `ProposalStage`.
+- Staged scenes (`DialogueActing.HeldScenes`, by dialogue id): listed characters keep their last expression while listening (start
+  expressions + node switches, e.g. Khánh `Listen` from `p3_gf`, Minh Anh `Listen` from `p5_khanh`, applied only if the sprite exists). Pure rule `AdvanceHeld` is tested.
+- Seated couple (`Systems/CoupleSeatPose`, order 180: after `NpcSeatPose`, before idle gestures / acting): after the proposal reseat
+  (`IKhanhProposalStage.SeatCouple`) Khánh's body shows `NPC_KHANH_Sit_Couple` (both in one picture, pivot = his feet) while he and Minh Anh
+  both sit, and her `Body` GameObject is inactive; either standing up restores both. A talk finds no expression for the couple sprite, so it stays.
 - Rules (DL-501): every interactive NPC menu offers "Investigate"; topics return to the menu. Leaving (DL-506): no "Mà thôi."
   choice; a node with `"clickOutsideToLeave": true` ends the dialogue (Completed) on a click on the overlay outside the choices
   (`DialogueBoxView.ClickOverlay` → `IDialogueLeaveSource.LeaveRequested` → `DialogueRunner.RequestLeave()`; tests call `RequestLeave()`).
@@ -197,6 +206,10 @@ Intro acting (DL-562): `SystemWindowView.StepStarted` → `StorySystemsHost.Open
 ## HUD (temporary, DL-504)
 `UI/HudView` on `Prefabs/UI/UiRoot.prefab` (child `Hud`) builds its own children at `Awake` (no scene set-up); finds
 `StorySystemsHost`, `GameStateHost` if not assigned. Stamina was removed (DL-505). Merit = `IMeritLedger.DailyMeritChanged` → `UI/MeritPopupQueue` (plain C#, tested). Layout fields are on the component.
+Merit feedback (user 2026-12-13, PROPOSED): the corner Merit chip is hidden (`_showMeritChip` off); changes play `UI/MeritHeadPopupView`
+above the protagonist's head ("+N [icon]", no frame; glow, ring, sparkles / shake + drops; synthesised `SystemSound.MeritGain/Loss`),
+built by `HudView` as child `MeritHeadPopups`, paused while the HUD is hidden. Curves = `UI/MeritBurstMotion` (tested); same-sign
+changes within 0.4 s merge. Dev panel: "Popup Công đức +3 / -2 / Spam" (`PlayPreview`, ledger untouched).
 Don't set TMP outline/underlay from code: it edits the shared font material asset.
 
 ## Adding content
@@ -273,6 +286,8 @@ Don't set TMP outline/underlay from code: it edits the shared font material asse
     clue lines and the detail card.
 - In-game dev panel (DL-509): `DevTools/DevPanel` in `BaoEvent_Test`, F1 / F4 (F4 added 2026-12-11, user request) or the DEV button. Builds its own canvas in code; Editor and
   development builds only. Add a tool = one `Row(("label", Action))` call in `Build()`; use public system APIs only.
+  Section "Mở thẳng màn Investigate": one button per NPC in `InvestigateSession.NpcsWithSets` calls `Investigate.Start` (no dialogue,
+  no unlock check, any day; spots still use the daily budget).
 - Unity control = the `unity` CLI (`unity status` from `Game/`), not the `unity-mcp` MCP server (that one finds no Editor).
 - Python is `py` (no `python` on this machine); Node is available. Set `PYTHONIOENCODING=utf-8` before printing Vietnamese
   (the console default is cp1252 and crashes on Vietnamese text). Read and write files with `encoding="utf-8"`, `newline=""`.

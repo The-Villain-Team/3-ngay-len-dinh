@@ -639,7 +639,7 @@ namespace CongQuaExpress.Player
                 _bodySprite.sprite = art;
                 _body.localScale = Vector3.one;
                 _body.localPosition = Vector3.zero;
-                _bodySprite.color = Pose == PlayerPose.StandingUp ? new Color(1f, 0.85f, 0.6f) : Color.white;
+                _bodySprite.color = Color.white; // no stand-up tint on real art (user 2026-12-13: read as a yellow flash)
                 return;
             }
 

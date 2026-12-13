@@ -124,6 +124,9 @@ Màu da/quần/giày trong các script đo là của Player: đổi hằng số 
 - **Làm tốt:** in-between giữa 2 khung cho sẵn; edit tay; vẽ đúng giải phẫu X ở góc ¾ nếu không bị cấm (vòng 12 Player cấm X nhưng nó vẫn vẽ X).
 - Hình nhỏ → viền dày, đầu to. Mỗi ảnh mới trôi một chút về cỡ (±2%), tỉ lệ đầu/chân, độ dày nét, màu tóc ⇒ đo + hậu kỳ, đừng xin vẽ lại vì lệch 2%.
 - Hay vẽ 2 khung chạm gót liền nhau, nhét 2 bước vào 1 hàng; khung "sắp đáp" dang chân rộng như chạm gót.
+- **Nhấc sai đùi ở K4 / K10** (Player hay bị, user 2026-12-13): nhấc chân vừa ở PHÍA TRƯỚC thay vì chân vừa ở phía sau. Prompt phải nói rõ
+  "K4 lifts the FAR leg (behind in K1), drawn behind the planted near leg; K10 lifts the NEAR leg, drawn in front", câu "the lifted leg is
+  ALWAYS the leg that was behind", đính `REF_BAO_LEGS.png` làm mẫu nhịp chân; mẫu: `fe-experiment/work/walk_day1/khanh/PROMPT_A.md`.
 - Vết loang trên mặt mỗi khung một chỗ (đứng yên không thấy, đi thì "sôi"); pixel alpha rác quanh hình, viền đỏ mờ ở mép (lọc khi cắt).
 - Ảnh in-between thường nhỏ hơn mẫu ~2%: luôn chuẩn cỡ theo rộng đầu, không chỉ chiều cao.
 

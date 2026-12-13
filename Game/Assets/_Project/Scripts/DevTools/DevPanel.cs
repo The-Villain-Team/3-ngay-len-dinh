@@ -23,7 +23,10 @@ namespace CongQuaExpress.DevTools
     /// <item><b>Tàu:</b> move to the next station (<see cref="TrainJourney.AdvanceTo"/>, not counted as time spent; station events
     /// trigger as usual).</item>
     /// <item><b>Di chuyển:</b> stand up, jump to a car, or jump next to an NPC and click him/her (the normal click path).</item>
-    /// <item><b>Hội thoại / mini game:</b> abort a stuck dialogue, start the photo mini game, reset its result to replay it (DL-515).</item>
+    /// <item><b>Investigate:</b> one button per NPC with a spot set opens its Investigate screen directly (user 2026-12-13).</item>
+    /// <item><b>Hội thoại / mini game:</b> abort a stuck dialogue, start the photo mini game, reset its result to replay it (DL-515),
+    /// play Khánh's proposal scene at once (user 2026-12-13).</item>
+    /// <item><b>Popup Công đức</b> +3 / -2 / spam: preview of the head popup, display only (user 2026-12-13).</item>
     /// <item><b>Tốc độ game</b> ×1 / ×2 / ×4, <b>chơi lại</b> the scene, and a toggle for every stored story flag.</item>
     /// </list>
     /// It only calls public APIs of the production systems; it adds no gameplay rule.
@@ -127,6 +130,27 @@ namespace CongQuaExpress.DevTools
             Say("Đã hồi lượt Investigate.");
         }
 
+        /// <summary>Opens an NPC's Investigate screen directly (user 2026-12-13, for testing the screens): no dialogue, no unlock check,
+        /// works on any day even when the NPC is not in the car (the camera then has no NPC to frame). Completed spots use the daily
+        /// budget as usual ("Hồi lượt Investigate" refills it).</summary>
+        private void OpenInvestigate(NpcId npc)
+        {
+            if (_story.Runner.IsRunning)
+            {
+                Say("Đang có hội thoại: đóng hội thoại trước.");
+                return;
+            }
+
+            if (_story.Investigate.IsActive)
+            {
+                Say("Màn Investigate đang mở: thoát (Esc) trước.");
+                return;
+            }
+
+            _panel.gameObject.SetActive(false); // the panel would cover the screen
+            Say(_story.Investigate.Start(npc) ? $"Investigate {npc}: mở." : $"Investigate {npc}: không mở được (xem Console).");
+        }
+
         private void StartClockGame()
         {
             if (_story.ClockMinigame == null)
@@ -159,6 +183,38 @@ namespace CongQuaExpress.DevTools
             }
 
             Say(_story.GamerKid.StartForDebug() ? "Game điện thoại: bắt đầu." : "Game điện thoại đang mở.");
+        }
+
+        /// <summary>Plays Khánh's proposal scene at once (user 2026-12-13): no advice dialogue, no flags, no Merit. Once per scene load.</summary>
+        private void StartKhanhProposal()
+        {
+            if (_story.KhanhProposal == null)
+            {
+                Say("Scene không có cảnh cầu hôn (chỉ có ở ngày 1).");
+                return;
+            }
+
+            if (_story.Runner.IsRunning)
+            {
+                Say("Đang có hội thoại: đóng hội thoại trước.");
+                return;
+            }
+
+            if (_story.KhanhProposal.Done || _story.KhanhProposal.IsRunning)
+            {
+                Say("Cảnh cầu hôn đã chạy rồi: bấm \"Chơi lại scene từ đầu\" để xem lại.");
+                return;
+            }
+
+            if (_story.KhanhProposal.StartForDebug())
+            {
+                _panel.gameObject.SetActive(false); // the panel would cover the scene
+                Say("Cảnh cầu hôn: bắt đầu.");
+            }
+            else
+            {
+                Say("Cảnh cầu hôn: không bắt đầu được.");
+            }
         }
 
         private void SpillHanh()
@@ -201,6 +257,44 @@ namespace CongQuaExpress.DevTools
             Say(_story.StartOpeningSystem() ? "Mở đầu Hệ thống: bắt đầu." : "Mở đầu Hệ thống đang chạy.");
         }
 
+        /// <summary>Plays the Merit popup above the protagonist's head (user 2026-12-13); display only, the ledger is untouched.</summary>
+        private void PreviewMerit(int delta)
+        {
+            HudView hud = FindAnyObjectByType<HudView>();
+            if (hud == null || hud.HeadPopups == null)
+            {
+                Say("Không tìm thấy HUD.");
+                return;
+            }
+
+            hud.HeadPopups.PlayPreview(delta);
+            Say($"Popup Công đức {MeritPopupQueue.FormatNumber(delta)} (chỉ hiển thị, không đổi điểm).");
+        }
+
+        private void SpamMeritPopups()
+        {
+            StopCoroutine(nameof(SpamMeritPopupsRoutine));
+            StartCoroutine(nameof(SpamMeritPopupsRoutine));
+            Say("Spam popup Công đức: 10 popup trong ~6 s (đóng panel để xem rõ).");
+        }
+
+        // Mixed gains and losses, spaced past the merge window so each shows on its own; two quick ones at the end test merging.
+        private System.Collections.IEnumerator SpamMeritPopupsRoutine()
+        {
+            int[] deltas = { 1, 3, -2, 5, -1, 2, -3, 1, 2, 2 };
+            float[] waits = { 0.7f, 0.7f, 0.7f, 0.7f, 0.7f, 0.7f, 0.7f, 0.7f, 0.15f, 0f };
+            for (int i = 0; i < deltas.Length; i++)
+            {
+                HudView hud = FindAnyObjectByType<HudView>();
+                if (hud != null && hud.HeadPopups != null)
+                {
+                    hud.HeadPopups.PlayPreview(deltas[i]);
+                }
+
+                yield return new WaitForSecondsRealtime(waits[i]);
+            }
+        }
+
         private void ShowDaySummary(int sampleMerit, int samplePhotos = 0)
         {
             if (_story.Runner.IsRunning)
@@ -216,7 +310,7 @@ namespace CongQuaExpress.DevTools
         }
 
         /// <summary>A fake summary that only the dev panel shows (never touches the ledger): Merit rows adding up to <paramref name="merit"/>.</summary>
-        private DaySummary SampleDaySummary(int merit, int photos)
+        private DaySummary SampleDaySummary(int merit, int photos, int day = -1)
         {
             var rows = new List<DaySummaryRow>();
             if (merit >= _story.RewardThreshold)
@@ -232,7 +326,38 @@ namespace CongQuaExpress.DevTools
                 rows.Add(new DaySummaryRow("An ủi anh Khánh", 1));
             }
 
-            return new DaySummary(_story.CurrentDay, rows, _story.RewardThreshold, photos, _story.FinalStationName);
+            return new DaySummary(day > 0 ? day : _story.CurrentDay, rows, _story.RewardThreshold, photos, _story.FinalStationName);
+        }
+
+        private int _dayEndDemoStep;
+
+        /// <summary>User 2026-12-13: one button plays the whole day-end screen (dark intro, phone, result chat, comic reaction, mascot) on a
+        /// day-1 sample summary; each press shows the next ending (crush taken → crush yes → Quỳnh Anh). Display only, no ledger change.</summary>
+        private void PlayDayEndDemo()
+        {
+            if (_story.Runner.IsRunning)
+            {
+                Say("Đang có hội thoại: đóng hội thoại trước.");
+                return;
+            }
+
+            (string label, int merit, int photos)[] endings =
+            {
+                ("Crush có bồ", 0, 0),
+                ("Crush đồng ý", 7, 0),
+                ("Cua được Quỳnh Anh", 7, 3),
+            };
+            (string label, int merit, int photos) ending = endings[_dayEndDemoStep % endings.Length];
+            if (_story.ShowDaySummary(SampleDaySummary(ending.merit, ending.photos, 1)))
+            {
+                _dayEndDemoStep++;
+                _panel.gameObject.SetActive(false); // the panel would cover the screen
+                Say($"Màn cuối ngày: {ending.label}. Bấm lần nữa để xem kết cục kế tiếp.");
+            }
+            else
+            {
+                Say("Màn cuối ngày đang mở.");
+            }
         }
 
         private void NextStation()
@@ -582,11 +707,34 @@ namespace CongQuaExpress.DevTools
                 Row(pair.ToArray());
             }
 
+            Header("Mở thẳng màn Investigate (mọi NPC có spot)");
+            var investigateNpcs = new List<NpcId>(_story.Investigate.NpcsWithSets);
+            investigateNpcs.Sort((a, b) => string.CompareOrdinal(a.ToString(), b.ToString()));
+            var investigateRow = new List<(string, Action)>();
+            foreach (NpcId npc in investigateNpcs)
+            {
+                NpcId target = npc;
+                investigateRow.Add((npc.ToString().Replace("NPC_", string.Empty), () => OpenInvestigate(target)));
+                if (investigateRow.Count == 3)
+                {
+                    Row(investigateRow.ToArray());
+                    investigateRow.Clear();
+                }
+            }
+
+            if (investigateRow.Count > 0)
+            {
+                Row(investigateRow.ToArray());
+            }
+
             Header("Hội thoại / mini game");
             Row(("Đóng hội thoại", AbortDialogue), ("Chơi chụp ảnh", StartPhotoGame));
             Row(("Reset chụp ảnh", ResetPhotoGame), ("Chơi đồng hồ (anh Hưng)", StartClockGame));
             Row(("Game điện thoại (nhóc)", StartPhoneGame), ("Mở đầu Hệ thống", StartOpeningSystem));
+            Row(("Cảnh cầu hôn (Khánh)", StartKhanhProposal));
             Row(("Game hứng đồ (cô Hạnh)", StartHanhCatch), ("Cô Hạnh đổ đồ", SpillHanh));
+            Row(("Popup Công đức +3", () => PreviewMerit(3)), ("Popup Công đức -2", () => PreviewMerit(-2)), ("Spam popup Công đức", SpamMeritPopups));
+            Row(("Màn cuối ngày: cả flow (bấm lần lượt 3 kết cục)", PlayDayEndDemo));
             Row(("Tổng kết ngày (thật)", () => ShowDaySummary(-1)), ("Tổng kết mẫu: đủ", () => ShowDaySummary(7)), ("Tổng kết mẫu: thiếu", () => ShowDaySummary(0)), ("Tổng kết mẫu: đủ + 3 ảnh", () => ShowDaySummary(7, 3)));
 
             Header("Tốc độ game");

@@ -77,5 +77,89 @@ namespace CongQuaExpress.Tests.EditMode
                 Object.DestroyImmediate(parent);
             }
         }
+
+        [Test]
+        public void ReactionThought_EveryDay1OutcomeHasOne()
+        {
+            Assert.That(DayEndChatScript.ReactionThought(DayEndOutcome.CrushTaken), Is.Not.Empty);
+            Assert.That(DayEndChatScript.ReactionThought(DayEndOutcome.CrushYes), Is.Not.Empty);
+            Assert.That(DayEndChatScript.ReactionThought(DayEndOutcome.QuynhAnh), Is.Not.Empty);
+            Assert.That(DayEndChatScript.ReactionThought(DayEndOutcome.None), Is.Null);
+            Assert.That(DayEndChatScript.MascotLine(DayEndOutcome.CrushTaken), Is.Not.Empty);
+            Assert.That(DayEndChatScript.MascotLine(DayEndOutcome.CrushYes), Is.Not.Empty);
+            Assert.That(DayEndChatScript.MascotLine(DayEndOutcome.QuynhAnh), Is.Not.Empty);
+        }
+
+        [Test]
+        public void View_AfterTheOutcomeChat_ShowsTheReactionPicture_WhenItsArtExists()
+        {
+            var parent = new GameObject("DayEndPhoneTest");
+            var texture = new Texture2D(6, 4);
+            try
+            {
+                Sprite panel = Sprite.Create(texture, new Rect(0f, 0f, 6f, 4f), Vector2.one * 0.5f);
+                var art = new DayEndPhoneArt { CrushTakenPanels = new[] { panel, null, panel, panel, panel } };
+                DayEndPhoneView view = DayEndPhoneView.Create(parent.transform, null, art, null);
+                view.Show(Summary(3), () => { });
+
+                view.Advance(); // black screen → phone
+                view.Advance(); // phone up, system chat shown
+                view.Advance(); // → outcome chat
+                view.Advance(); // finish the switch
+                Assert.That(view.Step, Is.EqualTo(2));
+                Assert.That(view.VisibleTexts, Has.Member("À... không có gì đâu"));
+
+                view.Advance(); // phone drops
+                view.Advance(); // skip the fade
+                Assert.That(view.ShowingReaction, Is.True);
+                Assert.That(view.ReactionPanelCount, Is.EqualTo(3), "empty slots skipped, at most 3 panels");
+                Assert.That(view.ReactionText, Is.EqualTo(DayEndChatScript.ReactionThought(DayEndOutcome.CrushTaken)));
+                Assert.That(view.MascotText, Is.Empty, "the mascot speaks only after the strip");
+
+                view.Advance(); // show the whole strip at once
+                Assert.That(view.ShowingReaction, Is.True);
+                Assert.That(view.MascotText, Is.EqualTo(DayEndChatScript.MascotLine(DayEndOutcome.CrushTaken)));
+
+                view.Advance(); // fade to black, then closed
+            }
+            finally
+            {
+                Object.DestroyImmediate(parent);
+                Object.DestroyImmediate(texture);
+            }
+        }
+
+        [Test]
+        public void GagSounds_AreAudibleInRangeAndUnderThreeSeconds()
+        {
+            foreach (GagSound sound in System.Enum.GetValues(typeof(GagSound)))
+            {
+                float[] samples = SystemSounds.Samples(sound);
+                Assert.That(samples.Length, Is.GreaterThan(0).And.LessThan(3 * SystemSounds.SampleRate), sound.ToString());
+                Assert.That(samples.All(v => v >= -1f && v <= 1f && !float.IsNaN(v)), Is.True, sound.ToString());
+                Assert.That(samples.Max(System.Math.Abs), Is.GreaterThan(0.05f), sound.ToString());
+            }
+        }
+
+        [Test]
+        public void View_WithoutReactionArt_SkipsThePicture()
+        {
+            var parent = new GameObject("DayEndPhoneTest");
+            try
+            {
+                DayEndPhoneView view = DayEndPhoneView.Create(parent.transform, null, null, null);
+                view.Show(Summary(7), () => { });
+                for (int i = 0; i < 6; i++)
+                {
+                    view.Advance();
+                }
+
+                Assert.That(view.ShowingReaction, Is.False);
+            }
+            finally
+            {
+                Object.DestroyImmediate(parent);
+            }
+        }
     }
 }
