@@ -51,7 +51,8 @@
     {
       "id": "greet_dung",
       "speaker": "Anh Dũng",
-      "text": "Anh đang không muốn nói chuyện em ơi"
+      "text": "Anh đang không muốn nói chuyện em ơi",
+      "expression": "Worried"
     },
     {
       "id": "know_nvc",
@@ -63,7 +64,8 @@
       "id": "know_dung",
       "speaker": "Anh Dũng",
       "text": "Sao cậu lại biết tên vợ tôi",
-      "next": "know_nvc_2"
+      "next": "know_nvc_2",
+      "expression": "Surprised"
     },
     {
       "id": "know_nvc_2",
@@ -111,7 +113,8 @@
           "text": "Họ có vẻ buồn...",
           "next": "sad_nvc"
         }
-      ]
+      ],
+      "expression": "Surprised"
     },
     {
       "id": "go_nvc",
@@ -134,7 +137,8 @@
       "id": "sad_dung",
       "speaker": "Anh Dũng",
       "text": "Ừ... Anh cũng hay phải đi thật, tính chất công việc mà",
-      "next": "sad_dung_2"
+      "next": "sad_dung_2",
+      "expression": "Worried"
     },
     {
       "id": "sad_dung_2",
@@ -156,7 +160,8 @@
           "text": "Cũng vất vả cho anh...",
           "next": "hard_nvc"
         }
-      ]
+      ],
+      "expression": "Worried"
     },
     {
       "id": "blunt_nvc",
@@ -167,7 +172,8 @@
     {
       "id": "blunt_dung",
       "speaker": "Anh Dũng",
-      "text": "Em nói thì dễ lắm. Cuộc đời chứ có phải phim đâu mà chỉ cần có nhau là đủ"
+      "text": "Em nói thì dễ lắm. Cuộc đời chứ có phải phim đâu mà chỉ cần có nhau là đủ",
+      "expression": "Surprised"
     },
     {
       "id": "hard_nvc",
@@ -201,7 +207,8 @@
           "text": "Họ cũng nhớ anh lắm...",
           "next": "miss_nvc"
         }
-      ]
+      ],
+      "expression": "Worried"
     },
     {
       "id": "choose_nvc",
@@ -213,7 +220,8 @@
       "id": "choose_dung",
       "speaker": "Anh Dũng",
       "text": "Không đơn giản như vậy đâu em. Anh không thể cứ bỏ hết trách nhiệm của mình được",
-      "next": "choose_dung_2"
+      "next": "choose_dung_2",
+      "expression": "Surprised"
     },
     {
       "id": "choose_dung_2",
@@ -230,7 +238,8 @@
       "id": "miss_dung",
       "speaker": "Anh Dũng",
       "text": "Nhưng công việc anh bận quá, anh cũng muốn lắm...",
-      "next": "miss_nvc_2"
+      "next": "miss_nvc_2",
+      "expression": "Worried"
     },
     {
       "id": "miss_nvc_2",
@@ -254,7 +263,8 @@
       "id": "miss_dung_2",
       "speaker": "Anh Dũng",
       "text": "Anh cũng không biết có nên đi gặp họ không...",
-      "next": "miss_dung_3"
+      "next": "miss_dung_3",
+      "expression": "Worried"
     },
     {
       "id": "miss_dung_3",
@@ -303,7 +313,8 @@
           ],
           "next": "wait_nvc"
         }
-      ]
+      ],
+      "expression": "Worried"
     },
     {
       "id": "reconcile_nvc",
@@ -320,7 +331,8 @@
     {
       "id": "reconcile_dung_2",
       "speaker": "Anh Dũng",
-      "text": "Lần này anh nên nghe con bé muốn gì"
+      "text": "Lần này anh nên nghe con bé muốn gì",
+      "expression": "Happy"
     },
     {
       "id": "sorry_nvc",
@@ -332,7 +344,8 @@
       "id": "sorry_dung",
       "speaker": "Anh Dũng",
       "text": "Anh biết. Nhưng anh không muốn lại chỉ nói xin lỗi đâu lại đấy",
-      "next": "sorry_dung_2"
+      "next": "sorry_dung_2",
+      "expression": "Worried"
     },
     {
       "id": "sorry_dung_2",
@@ -348,7 +361,8 @@
     {
       "id": "wait_dung",
       "speaker": "Anh Dũng",
-      "text": "Cảm ơn em. Có lẽ anh cần bình tĩnh một chút trước khi gặp hai mẹ con"
+      "text": "Cảm ơn em. Có lẽ anh cần bình tĩnh một chút trước khi gặp hai mẹ con",
+      "expression": "Worried"
     },
     {
       "id": "after_happy",
@@ -382,12 +396,14 @@
       "id": "after_happy_talk_2",
       "speaker": "Anh Dũng",
       "text": "Ừ, giờ anh mới biết con vẽ cái huy hiệu kỹ đến vậy.",
-      "next": "after_happy_talk_3"
+      "next": "after_happy_talk_3",
+      "expression": "Happy"
     },
     {
       "id": "after_happy_talk_3",
       "speaker": "Anh Dũng",
-      "text": "Cảm ơn em. Anh ở đây nghe con kể thêm một chút."
+      "text": "Cảm ơn em. Anh ở đây nghe con kể thêm một chút.",
+      "expression": "Happy"
     }
   ]
 }

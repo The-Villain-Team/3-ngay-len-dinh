@@ -28,6 +28,13 @@ MonoBehaviour:
     _status: 2
     _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
   - _seat:
+      _value: T1-04
+    _kind: 0
+    _npc:
+      _value: BG_T1_04
+    _status: 2
+    _source: 'Day 3: keep the starting carriage full for the seated request'
+  - _seat:
       _value: T1-05
     _kind: 0
     _npc:
@@ -85,11 +92,11 @@ MonoBehaviour:
     _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
   - _seat:
       _value: T2-02
-    _kind: 0
+    _kind: 1
     _npc:
-      _value: BG_T2_02
+      _value: NPC_D3_HUY_GUEST
     _status: 2
-    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+    _source: 'Day 3: Gia Huy asks this passenger for her seat'
   - _seat:
       _value: T2-03
     _kind: 0
@@ -134,11 +141,11 @@ MonoBehaviour:
     _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
   - _seat:
       _value: T2-12
-    _kind: 0
+    _kind: 1
     _npc:
-      _value: BG_T2_12
+      _value: NPC_D3_TAN
     _status: 2
-    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+    _source: 'Day 3: Tan witnesses the wallet handoff by the connector'
   - _seat:
       _value: T3-01
     _kind: 0

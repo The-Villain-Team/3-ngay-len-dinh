@@ -73,6 +73,24 @@ namespace CongQuaExpress.Tests.EditMode
         }
 
         [Test]
+        public void Overrides_TrackTheActorAndResumeAfterAHigherOverride()
+        {
+            var stack = new CameraOverrideStack();
+            float actorX = 4f;
+            using (stack.Track(() => new CameraView(new Vector2(actorX, 2f)), this))
+            {
+                Assert.That(stack.Current.Center.x, Is.EqualTo(4f));
+                using (stack.Push(new CameraView(Vector2.one), this))
+                {
+                    actorX = 8f;
+                    Assert.That(stack.Current.Center, Is.EqualTo(Vector2.one));
+                }
+                Assert.That(stack.Current.Center.x, Is.EqualTo(actorX));
+            }
+            Assert.That(stack.HasOverride, Is.False);
+        }
+
+        [Test]
         public void Overrides_NeedAnOwner_AndOwnerCleanupPopsThem()
         {
             var stack = new CameraOverrideStack();

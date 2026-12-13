@@ -194,7 +194,7 @@ namespace CongQuaExpress.Systems
             { MeritAwards.DungConvinced.ToString(), "Thuyết phục anh Dũng" },
             { MeritAwards.ThievesAccused.ToString(), "Đối chất Thiên Bảo về cái ví" },
             { MeritAwards.AnHelped.ToString(), "Trả ví cho Thiên Ân" },
-            { MeritAwards.HuyExposed.ToString(), "Vạch trần lời nói dối của Gia Huy" },
+            { MeritAwards.WalletTheftReported.ToString(), "Báo chú Chương về vụ mất ví" },
             { MeritAwards.HuyTattooPrejudice.ToString(), "Đánh giá Gia Huy qua hình xăm" },
             { MeritAwards.XuanSeatGiven.ToString(), "Nhường ghế cho chị Xuân" },
             { MeritAwards.XuanIgnored.ToString(), "Không để tâm chị Xuân" },

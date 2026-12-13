@@ -51,8 +51,8 @@ namespace CongQuaExpress.NPC
         /// 2026-12-05. Separate from the day 1 NPCs so Tân's day 1 phone call and click dialogues do not show on day 3. IDs PROPOSED.
         /// </summary>
         public const string D3Tan = "NPC_D3_TAN";
+        public const string D3HuyGuest = "NPC_D3_HUY_GUEST";
 
-        public const string D3Chuong = "NPC_D3_CHUONG";
 
         /// <summary>Day 3: the old woman in car 3 whose cat Mướp ran off to car 4, and the cat (user 2026-12-14; greybox, IDs PROPOSED).</summary>
         public const string CatGranny = "NPC_D3_CAT_GRANNY";

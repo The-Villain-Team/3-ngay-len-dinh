@@ -24,7 +24,7 @@ namespace CongQuaExpress.NPC
 
         private static readonly string[] Day3Visible =
         {
-            NpcIds.ThienBao, NpcIds.D3Tan, NpcIds.ThienAn, NpcIds.AnhDung, NpcIds.GamerKid, NpcIds.AnhDuong,
+            NpcIds.Chuong, NpcIds.GiaHuy, NpcIds.ThienBao, NpcIds.D3Tan, NpcIds.D3HuyGuest, NpcIds.ThienAn, NpcIds.AnhDung, NpcIds.GamerKid, NpcIds.AnhDuong,
             NpcIds.CatGranny, NpcIds.Cat, // user 2026-12-14: the cat chase
         };
 
@@ -36,7 +36,7 @@ namespace CongQuaExpress.NPC
         /// <summary>Day 2 seat requesters, in the order they come: Cô Hạnh, Nguyên, Cô Lan (Chú Bảy removed, DL-603).</summary>
         public static readonly string[] Day2Requesters = { NpcIds.CoHanh, NpcIds.Nguyen, NpcIds.CoLan };
 
-        private static readonly string[] EventOnly = { NpcIds.Bao, NpcIds.Quan, NpcIds.Worker, NpcIds.D3Chuong };
+        private static readonly string[] EventOnly = { NpcIds.Bao, NpcIds.Quan, NpcIds.Worker };
 
         private static readonly HashSet<string> ManagedSet = BuildManaged();
 

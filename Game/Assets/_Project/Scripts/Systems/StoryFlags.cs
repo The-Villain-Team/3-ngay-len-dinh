@@ -97,12 +97,15 @@ namespace CongQuaExpress.Systems
         public static readonly StoryFlagId HuyTattoo = new StoryFlagId("D3_HUY_TATTOO");
         public static readonly StoryFlagId BaoTattoo = new StoryFlagId("D3_BAO_TATTOO");
         public static readonly StoryFlagId BaoWallet = new StoryFlagId("D3_BAO_WALLET");
+        public static readonly StoryFlagId HuyWalkingIntroSeen = new StoryFlagId("D3_HUY_WALKING_INTRO_SEEN");
+        public static readonly StoryFlagId HuyAtCatch = new StoryFlagId("D3_HUY_AT_CATCH");
         public static readonly StoryFlagId WalletIsAn = new StoryFlagId("D3_WALLET_IS_AN");
         public static readonly StoryFlagId HuyHurtAsked = new StoryFlagId("D3_HUY_HURT_ASKED");
         public static readonly StoryFlagId HuyExposed = new StoryFlagId("D3_HUY_EXPOSED");
         public static readonly StoryFlagId HuySeatGiven = new StoryFlagId("D3_HUY_SEAT_GIVEN");
         public static readonly StoryFlagId BaoWalletAsked = new StoryFlagId("D3_BAO_WALLET_ASKED");
         public static readonly StoryFlagId ThievesAccused = new StoryFlagId("D3_THIEVES_ACCUSED");
+        public static readonly StoryFlagId WalletTheftReported = new StoryFlagId("D3_WALLET_THEFT_REPORTED");
         public static readonly StoryFlagId WalletRecovered = new StoryFlagId("D3_WALLET_RECOVERED");
         public static readonly StoryFlagId AnHelped = new StoryFlagId("D3_AN_HELPED");
 
@@ -241,11 +244,14 @@ namespace CongQuaExpress.Systems
             StoryFlagDefinition.Stored(BaoTattoo, StoryFlagCategory.Discovery),
             StoryFlagDefinition.Stored(BaoWallet, StoryFlagCategory.Discovery),
             StoryFlagDefinition.Stored(WalletIsAn, StoryFlagCategory.Discovery),
+            StoryFlagDefinition.Stored(HuyWalkingIntroSeen, StoryFlagCategory.Discovery),
+            StoryFlagDefinition.Stored(HuyAtCatch, StoryFlagCategory.Discovery),
             StoryFlagDefinition.Stored(HuyHurtAsked, StoryFlagCategory.EventOutcome),
             StoryFlagDefinition.Stored(HuyExposed, StoryFlagCategory.EventOutcome),
             StoryFlagDefinition.Stored(HuySeatGiven, StoryFlagCategory.EventOutcome),
             StoryFlagDefinition.Stored(BaoWalletAsked, StoryFlagCategory.EventOutcome),
             StoryFlagDefinition.Stored(ThievesAccused, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(WalletTheftReported, StoryFlagCategory.EventOutcome),
             StoryFlagDefinition.Stored(WalletRecovered, StoryFlagCategory.EventOutcome),
             StoryFlagDefinition.Stored(AnHelped, StoryFlagCategory.EventOutcome),
             StoryFlagDefinition.Stored(AnLuckWished, StoryFlagCategory.EventOutcome),

@@ -120,8 +120,8 @@ namespace CongQuaExpress.Systems
         /// <summary>Chị Xuân: the player steps this far to the right of the seat (PROPOSED).</summary>
         public const float Day3XuanStepAsideOffsetX = 1.4f;
 
-        /// <summary>Bé Bi on Chị Xuân's lap, from the seat anchor (greybox placeholder, PROPOSED).</summary>
-        public static readonly Vector2 Day3BiLapOffset = new Vector2(0.2f, 1.0f);
+        /// <summary>Bé Bi on Chị Xuân's lap, from the seat anchor (the seated sprite already includes the foot clearance).</summary>
+        public static readonly Vector2 Day3BiLapOffset = new Vector2(0.16f, 0.3f);
 
         /// <summary>The Day 2 requesters in order: Cô Hạnh opens the day, then Nguyên, then Cô Lan (Chú Bảy removed, user 2026-12-13, DL-603).</summary>
         public static SeatRequestSpec[] Day2() => new[]
@@ -199,6 +199,9 @@ namespace CongQuaExpress.Systems
         private float _standX;
         private bool _companionApproaching;
         private float _entryX;
+        private bool _walkingHuy;
+        internal static readonly DialogueId HuyWalkingDialogue = new DialogueId("D3_GIA_HUY_WALKING");
+        private DialogueId RequestDialogue => _walkingHuy ? HuyWalkingDialogue : _spec.RequestDialogue;
 
         public Day2SeatRequestFlow(SeatRequestSpec spec, EventDirector director, IDialogueRunner runner, IStoryState story, IMeritLedger merit,
             SeatRegistry seats, IPlayer player, INpcMover mover, IInvestigateSession investigate, IGameState gameState, EventConfig config,
@@ -290,6 +293,14 @@ namespace CongQuaExpress.Systems
         /// <summary>Extra start condition set by the host (day 2 only). Null = always allowed.</summary>
         public Func<bool> StartAllowed { get; set; }
 
+        // Supplies the seated passenger only when the standing player can see the encounter.
+        public Func<SeatId?> HuyWalkingSeat { get; set; }
+        public Func<float, IDisposable> HuyFocus { get; set; }
+        public Func<float, float> HuyEntranceX { get; set; }
+        public float? HuyWaitingX { get; set; }
+        private IDisposable _huyCamera;
+        public Func<float, float> HuyGuestStandX { get; set; }
+
         public void Tick(float deltaTime)
         {
             if (!_boardFromStation.HasValue && _spec.TriggerStation < 0 && Done(_spec.PreviousEventId))
@@ -307,7 +318,7 @@ namespace CongQuaExpress.Systems
             }
 
             // A queued re-open is stale once the request moved on (seat transfer, leaving, done): never ask again.
-            if (_nextDialogue.HasValue && Step != WorkerEventStep.Intro && Step != WorkerEventStep.Request)
+            if (_nextDialogue.HasValue && Step != WorkerEventStep.Intro && Step != WorkerEventStep.Request && Outcome != "seat given")
             {
                 _nextDialogue = null;
             }
@@ -324,7 +335,7 @@ namespace CongQuaExpress.Systems
                 && _director.PendingRequestCount == 0 && _director.ReadyRequestCount == 0)
             {
                 Step = WorkerEventStep.Request;
-                _nextDialogue = _spec.RequestDialogue;
+                _nextDialogue = RequestDialogue;
             }
 
             _transfer.Tick(deltaTime);
@@ -373,7 +384,9 @@ namespace CongQuaExpress.Systems
                 return false;
             }
 
-            return Step == WorkerEventStep.Approaching || Step == WorkerEventStep.AfterChoice || Step == WorkerEventStep.Transfer
+            return (_spec.Npc == Day3ThiefFlow.Huy && Step != WorkerEventStep.Request && Outcome != "seat given")
+                   || (_walkingHuy && State == EventRunState.Running)
+                   || Step == WorkerEventStep.Approaching || Step == WorkerEventStep.AfterChoice || Step == WorkerEventStep.Transfer
                    || Step == WorkerEventStep.Leaving
                    || (Step == WorkerEventStep.Done && _spec.Companion == npc && _mover.IsMoving(npc) && Outcome != "seat given");
         }
@@ -394,8 +407,33 @@ namespace CongQuaExpress.Systems
         /// </summary>
         public Func<bool> DoorsReady { get; set; }
 
-        private bool CanStart() => (StartAllowed == null || StartAllowed()) && (DoorsReady == null || DoorsReady()) && BoardingAllowed() && PlayerSeatedForRequest()
-            && _gap.Passed && FreePlay();
+        private bool CanStart()
+        {
+            if (StartAllowed?.Invoke() == false)
+            {
+                return false;
+            }
+
+            if (_spec.Npc == Day3ThiefFlow.Huy)
+            {
+                if (_story.Get(StoryFlags.WalletRecovered) || _story.Get(StoryFlags.WalletTheftReported))
+                {
+                    return true; // retire the pending request, including its late-boarding notification
+                }
+
+                if (_story.Get(StoryFlags.ThievesAccused) || _director.ReadyRequestCount > 0)
+                {
+                    return false;
+                }
+
+                if (!_player.CurrentSeat.HasValue && FreePlay() && HuyWalkingSeat?.Invoke() != null)
+                {
+                    return true;
+                }
+            }
+
+            return (DoorsReady?.Invoke() ?? true) && BoardingAllowed() && PlayerSeatedForRequest() && _gap.Passed && FreePlay();
+        }
 
         private bool FreePlay() =>
             _gameState.CurrentMode == GameMode.Gameplay && !_gameState.InputLock.IsLocked && !_runner.IsRunning && !_investigate.IsActive;
@@ -449,6 +487,25 @@ namespace CongQuaExpress.Systems
 
         private void Begin()
         {
+            if (_spec.Npc == Day3ThiefFlow.Huy)
+            {
+                if (_story.Get(StoryFlags.WalletRecovered) || _story.Get(StoryFlags.WalletTheftReported))
+                {
+                    Finish("wallet recovered");
+                    return;
+                }
+
+                SeatId? walkingSeat = !_player.CurrentSeat.HasValue ? HuyWalkingSeat?.Invoke() : null;
+                if (walkingSeat.HasValue && _seats.TryGetAnchorPosition(walkingSeat.Value, out _anchor))
+                {
+                    _seat = walkingSeat.Value;
+                    _walkingHuy = true;
+                    _entryX = _nearestDoorX(_seat) ?? _anchor.x - 4f;
+                    StartApproach(false);
+                    return;
+                }
+            }
+
             if (!_seats.TryGetPlayerSeat(out _seat) || !_player.CurrentSeat.HasValue || !_seats.TryGetAnchorPosition(_seat, out _anchor))
             {
                 Recover("the player is not seated");
@@ -465,7 +522,27 @@ namespace CongQuaExpress.Systems
             _companionApproaching = companionFirst;
             NpcId approaching = companionFirst ? _spec.Companion.Value : _spec.Npc;
             float stopX = companionFirst ? StopX() + CompanionOffsetX : StopX();
-            if (!_mover.Place(approaching, new Vector2(_entryX, _floorY)) || !_mover.MoveTo(approaching, stopX))
+            bool huy = approaching == Day3ThiefFlow.Huy;
+            if (huy)
+            {
+                _huyCamera = HuyFocus?.Invoke(_anchor.x);
+            }
+
+            Vector2 position = default;
+            bool present = huy && _mover.TryGetPosition(approaching, out position);
+            if (huy && HuyEntranceX != null)
+            {
+                float entrance = HuyEntranceX(Mathf.Max(_anchor.x, stopX - 1f));
+                if (!present || position.x < entrance)
+                {
+                    present = _mover.Place(approaching, new Vector2(entrance, _floorY));
+                }
+            }
+            else if (!present)
+            {
+                present = _mover.Place(approaching, new Vector2(_entryX, _floorY));
+            }
+            if (!present || !_mover.MoveTo(approaching, stopX))
             {
                 Recover("the NPC could not be placed");
                 return;
@@ -479,7 +556,7 @@ namespace CongQuaExpress.Systems
             }
 
             Step = WorkerEventStep.Approaching;
-            _timer = ArrivalTimeout();
+            _timer = huy ? HuyWalkTimeout(stopX) : ArrivalTimeout();
         }
 
         private void ArrivedAtStop()
@@ -488,7 +565,7 @@ namespace CongQuaExpress.Systems
             ReleaseCutscene();
             bool intro = _spec.IntroDialogue.HasValue && (!_spec.CompanionLeads || _companionApproaching);
             Step = intro ? WorkerEventStep.Intro : WorkerEventStep.Request;
-            _nextDialogue = intro ? _spec.IntroDialogue.Value : _spec.RequestDialogue;
+            _nextDialogue = intro ? _spec.IntroDialogue.Value : RequestDialogue;
         }
 
         // ---------- Dialogue ----------
@@ -502,6 +579,10 @@ namespace CongQuaExpress.Systems
                 case DialogueStartResult.Started:
                     _ourDialogue = dialogue;
                     Step = _spec.IntroDialogue.HasValue && dialogue == _spec.IntroDialogue.Value ? WorkerEventStep.Intro : WorkerEventStep.Request;
+                    if (_walkingHuy)
+                    {
+                        _story.Set(StoryFlags.HuyWalkingIntroSeen, true);
+                    }
                     break;
                 case DialogueStartResult.RejectedAlreadyRunning:
                     _nextDialogue = dialogue;
@@ -534,7 +615,7 @@ namespace CongQuaExpress.Systems
                 }
                 else
                 {
-                    _nextDialogue = _spec.RequestDialogue;
+                    _nextDialogue = RequestDialogue;
                 }
             }
             else
@@ -556,7 +637,7 @@ namespace CongQuaExpress.Systems
             if (npc == _spec.Npc && Step == WorkerEventStep.Investigating)
             {
                 Step = WorkerEventStep.Request;
-                _nextDialogue = _spec.RequestDialogue;
+                _nextDialogue = RequestDialogue;
             }
         }
 
@@ -565,10 +646,50 @@ namespace CongQuaExpress.Systems
         private void GiveSeat()
         {
             Step = WorkerEventStep.Transfer;
+            if (_walkingHuy)
+            {
+                GivePassengerSeat();
+                return;
+            }
+
             _cutscene = _gameState.EnterMode(GameMode.Cutscene, this);
             if (!_transfer.Begin(_seat, out string failure))
             {
                 Recover(failure);
+            }
+        }
+
+        private void GivePassengerSeat()
+        {
+            var guest = new NpcId(NpcIds.D3HuyGuest);
+            SeatOccupant passenger = SeatOccupant.ForNpc(guest);
+            SeatOccupant huy = SeatOccupant.ForNpc(_spec.Npc);
+            if (_seats.GetOccupant(_seat) != passenger || !_mover.TryGetPosition(guest, out Vector2 position))
+            {
+                Recover("the passenger's seat is unavailable");
+                return;
+            }
+
+            _seats.Release(_seat, passenger);
+            if (_seats.PlaceInitial(_seat, huy, false) != SeatRequestResult.Accepted
+                || !_mover.Place(_spec.Npc, new Vector2(_anchor.x, _floorY)))
+            {
+                _seats.Release(_seat, huy);
+                _seats.PlaceInitial(_seat, passenger, false);
+                Recover("Gia Huy could not take the passenger's seat");
+                return;
+            }
+
+            float standX = _anchor.x + 1.8f;
+            _mover.Place(guest, new Vector2(HuyGuestStandX?.Invoke(standX) ?? standX, position.y));
+            OnTransferFinished(true, null);
+        }
+
+        public void EndRequestForArrest()
+        {
+            if (_spec.Npc == Day3ThiefFlow.Huy && State == EventRunState.Running)
+            {
+                Finish("wallet confrontation");
             }
         }
 
@@ -628,6 +749,20 @@ namespace CongQuaExpress.Systems
             Outcome = outcome;
             Step = WorkerEventStep.Leaving;
             float? connector = _nearestConnectorX(_seat);
+            if (_spec.Npc == Day3ThiefFlow.Huy)
+            {
+                _standX = HuyWaitingX ?? connector ?? _anchor.x + 3f;
+                _staysStanding = true;
+                if (_mover.MoveTo(_spec.Npc, _standX))
+                {
+                    _timer = HuyWalkTimeout(_standX);
+                    return;
+                }
+
+                Finish(outcome);
+                return;
+            }
+
             float? spot = outcome == "refused" && _spec.StandAfterRefusalInsideX.HasValue ? RefusalStandX?.Invoke(_seat) : null;
             if (outcome == "refused" && _spec.StandAfterRefusalInsideX.HasValue && (spot.HasValue || connector.HasValue) && !_spec.Companion.HasValue)
             {
@@ -710,6 +845,12 @@ namespace CongQuaExpress.Systems
         {
             if (Step == WorkerEventStep.Approaching)
             {
+                if (_spec.Npc == Day3ThiefFlow.Huy)
+                {
+                    Recover("Gia Huy could not reach the request");
+                    return;
+                }
+
                 Debug.LogWarning($"[Day2SeatRequest] {_spec.Label}: approach timed out; placed at the stop point.");
                 NpcId approaching = _companionApproaching ? _spec.Companion.Value : _spec.Npc;
                 _mover.Place(approaching, new Vector2(_companionApproaching ? StopX() + CompanionOffsetX : StopX(), _floorY));
@@ -720,7 +861,7 @@ namespace CongQuaExpress.Systems
                 if (_staysStanding)
                 {
                     _mover.Stop(_spec.Npc);
-                    _mover.Place(_spec.Npc, new Vector2(_standX, _floorY));
+                    if (_spec.Npc != Day3ThiefFlow.Huy) _mover.Place(_spec.Npc, new Vector2(_standX, _floorY));
                 }
                 else
                 {
@@ -777,16 +918,18 @@ namespace CongQuaExpress.Systems
             }
 
             _mover.Stop(_spec.Npc);
-            _mover.Remove(_spec.Npc);
+            if (_spec.Npc != Day3ThiefFlow.Huy) _mover.Remove(_spec.Npc);
             RemoveCompanion();
             Finish("aborted: " + reason);
         }
 
         /// <summary>Stops beside the player's seat like Báo does (same configured offset, EventConfig).</summary>
-        private float StopX() => _anchor.x + (_config != null ? _config.BaoStopOffsetX.Value : 2.85f);
+        private float StopX() => _anchor.x + (_walkingHuy ? 1.2f : (_config != null ? _config.BaoStopOffsetX.Value : 2.85f));
 
         private void ReleaseCutscene()
         {
+            _huyCamera?.Dispose();
+            _huyCamera = null;
             _cutscene?.Dispose();
             _cutscene = null;
         }
@@ -797,6 +940,9 @@ namespace CongQuaExpress.Systems
             _gameState.ExitAllOwnedBy(this);
             _gameState.InputLock.ReleaseAllOwnedBy(this);
         }
+
+        private float HuyWalkTimeout(float x) => _mover.TryGetPosition(_spec.Npc, out Vector2 at)
+            ? ArrivalTimeout() + Mathf.Abs(x - at.x) : ArrivalTimeout();
 
         private float ArrivalTimeout() => Mathf.Max(0.1f, _config != null ? _config.ArrivalTimeoutSeconds.Value : 10f);
     }

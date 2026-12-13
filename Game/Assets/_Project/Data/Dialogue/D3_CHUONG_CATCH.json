@@ -2,44 +2,75 @@
   "dialogueId": "D3_CHUONG_CATCH",
   "openings": [
     {
-      "condition": "D1_CHUONG_LC_KNOWLEDGE || D1_CHUONG_BADGE_FOUND",
-      "node": "lc_chuong_1"
+      "condition": "D3_HUY_AT_CATCH && (D1_CHUONG_LC_KNOWLEDGE || D1_CHUONG_BADGE_FOUND)",
+      "node": "caught_huy_lc"
+    },
+    {
+      "condition": "D3_HUY_AT_CATCH",
+      "node": "caught_huy"
     }
   ],
   "nodes": [
     {
-      "id": "chuong_1",
-      "speaker": "Chú Chương",
-      "text": "Đứng yên, đã ăn cắp còn đòi chạy trốn hả.",
-      "next": "chuong_2"
+      "id": "grab",
+      "speaker": "NVC (nghĩ)",
+      "text": "Anh ta vừa lách qua mình thì cái ví rơi ra. Mình cúi nhặt, anh ta quay lại giật ngay!",
+      "expression": "Surprised",
+      "next": "struggle"
     },
     {
-      "id": "chuong_2",
+      "id": "struggle",
+      "speaker": "Thiên Bảo",
+      "text": "Buông ra!",
+      "expression": "Startled",
+      "next": "recover"
+    },
+    {
+      "id": "recover",
+      "speaker": "NVC (nghĩ)",
+      "text": "May mà mình giữ chặt cái ví. Phải mang trả cho bạn ấy ngay.",
+      "expression": "Concerned"
+    },
+    {
+      "id": "caught_huy",
       "speaker": "Chú Chương",
-      "text": "Trả lại đồ đã lấy và đi theo tôi",
-      "next": "thanks"
+      "text": "Cậu áo khoác đen, dừng lại! Cậu băng tay cũng ở đây rồi. Hai cậu qua đây nói chuyện với chú.",
+      "next": "handover",
+      "expression": "Firm"
+    },
+    {
+      "id": "caught_huy_lc",
+      "speaker": "Chú Chương",
+      "text": "Cậu áo khoác đen, dừng lại! Cậu băng tay cũng ở đây rồi. Hai cậu qua đây nói chuyện với chú.",
+      "next": "lc",
+      "expression": "Firm"
     },
     {
       "id": "thanks",
       "speaker": "NVC",
-      "text": "Cảm ơn chú"
-    },
-    {
-      "id": "lc_chuong_1",
-      "speaker": "Chú Chương",
-      "text": "Đứng yên, đã ăn cắp còn đòi chạy trốn hả.",
-      "next": "lc_chuong_2"
-    },
-    {
-      "id": "lc_chuong_2",
-      "speaker": "Chú Chương",
-      "text": "Trả lại đồ đã lấy và đi theo tôi",
-      "next": "lc"
+      "text": "Dạ, cảm ơn chú!",
+      "expression": "Happy"
     },
     {
       "id": "lc",
       "speaker": "NVC",
-      "text": "Chú LC-07!!"
+      "text": "Chú LC-07! Chú tới kịp rồi!",
+      "expression": "Surprised",
+      "next": "handover"
+    },
+    {
+      "id": "handover",
+      "speaker": "Thiên Bảo",
+      "text": "... Ví đây. Tôi trả là được chứ gì?",
+      "expression": "Annoyed",
+      "next": "guard"
+    },
+    {
+      "id": "guard",
+      "speaker": "Chú Chương",
+      "text": "Cháu mang ví về cho bạn kiểm tra nhé. Còn hai cậu đi cùng tôi đến ga sau.",
+      "expression": "Firm",
+      "next": "thanks"
     }
   ]
 }

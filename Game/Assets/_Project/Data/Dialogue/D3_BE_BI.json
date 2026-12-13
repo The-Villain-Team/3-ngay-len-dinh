@@ -129,7 +129,8 @@
       "id": "greet_bi",
       "speaker": "Bé Bi",
       "text": "Dạ! Em muốn đi coi cá sấu trước.",
-      "next": "greet_nvc_2"
+      "next": "greet_nvc_2",
+      "expression": "Happy"
     },
     {
       "id": "greet_nvc_2",
@@ -140,7 +141,8 @@
     {
       "id": "greet_bi_2",
       "speaker": "Bé Bi",
-      "text": "Dạ, em cảm ơn anh!"
+      "text": "Dạ, em cảm ơn anh!",
+      "expression": "Happy"
     },
     {
       "id": "drawing_nvc",
@@ -164,7 +166,8 @@
       "id": "drawing_bi_2",
       "speaker": "Bé Bi",
       "text": "Em vẽ em, ba và mẹ. Anh thấy đẹp hong?",
-      "next": "drawing_nvc_3"
+      "next": "drawing_nvc_3",
+      "expression": "Happy"
     },
     {
       "id": "drawing_nvc_3",
@@ -260,7 +263,8 @@
           ]
         }
       ],
-      "clickOutsideToLeave": true
+      "clickOutsideToLeave": true,
+      "expression": "Happy"
     },
     {
       "id": "dad_nvc",
@@ -272,13 +276,15 @@
       "id": "dad_bi",
       "speaker": "Bé Bi",
       "text": "Dạ...",
-      "next": "dad_xuan_1"
+      "next": "dad_xuan_1",
+      "expression": "Worried"
     },
     {
       "id": "dad_xuan_1",
       "speaker": "Chị Xuân",
       "text": "Ba bé hay bận chuyện công việc nên ít có dịp đi chung.",
-      "next": "dad_nvc_2"
+      "next": "dad_nvc_2",
+      "expression": "Worried"
     },
     {
       "id": "dad_nvc_2",
@@ -334,7 +340,8 @@
     {
       "id": "family_happy_talk_2",
       "speaker": "Bé Bi",
-      "text": "Ba nhận ra cái huy hiệu liền luôn! Giờ em kể ba nghe em tô màu sao nè."
+      "text": "Ba nhận ra cái huy hiệu liền luôn! Giờ em kể ba nghe em tô màu sao nè.",
+      "expression": "Happy"
     }
   ],
   "openings": [

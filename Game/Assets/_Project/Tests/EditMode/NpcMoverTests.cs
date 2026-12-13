@@ -33,6 +33,22 @@ namespace CongQuaExpress.Tests.EditMode
         }
 
         [Test]
+        public void MoveAlongside_KeepsSpacingOnlyForTheGroupWalk()
+        {
+            var fast = new NpcId("NPC_FAST");
+            _mover.Register(fast, new Vector2(12f, 0f), true, 1.5f);
+            _mover.MoveTo(Bao, 2f);
+            _mover.MoveAlongside(fast, 4f, Bao);
+            _mover.Tick(1f);
+            _mover.TryGetPosition(fast, out Vector2 position);
+            Assert.That(position.x, Is.EqualTo(10f));
+            _mover.MoveTo(fast, 20f);
+            _mover.Tick(1f);
+            _mover.TryGetPosition(fast, out position);
+            Assert.That(position.x, Is.EqualTo(13f));
+        }
+
+        [Test]
         public void Register_RejectsInvalidAndDuplicateIds()
         {
             Assert.That(_mover.Register(default, Vector2.zero, true), Is.False);

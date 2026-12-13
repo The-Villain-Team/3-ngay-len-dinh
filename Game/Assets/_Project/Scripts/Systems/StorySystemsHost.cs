@@ -244,6 +244,12 @@ namespace CongQuaExpress.Systems
 
         private readonly List<Day2SeatRequestFlow> _day2Requests = new List<Day2SeatRequestFlow>();
         private readonly List<Day2SeatRequestFlow> _day3Requests = new List<Day2SeatRequestFlow>();
+        // Opens the aisle encounter even if the player got up before Xuân arrived.
+        // Walking straight past the seats during this opening interval leaves Huy's encounter optional.
+        public const float HuyAisleOpeningSeconds = 20f;
+        [SerializeField] private float _day3ChuongPostX = 121.5f;
+        [SerializeField] private float _day3DepartureX = 31.5f;
+        private float _day3OpeningPlaySeconds;
         private DayTransitionView _dayView;
         private InputLockHandle _transitionLock;
 
@@ -765,6 +771,7 @@ namespace CongQuaExpress.Systems
                 if (DayRoster.IsVisibleAtStart(CurrentDay, id))
                 {
                     Vector2 position = actor.transform.position;
+                    if (IsDayThree() && actor.Npc == Day3ThiefFlow.Chuong) position.x = _day3ChuongPostX;
                     SeatRegistry seats = _seatSystem.Registry;
                     if (seats.TryGetSeatOf(SeatOccupant.ForNpc(actor.Npc), out SeatId seat)
                         && seats.GetState(seat) == SeatState.OccupiedByNpc && seats.TryGetAnchorPosition(seat, out Vector2 anchor))
@@ -1665,23 +1672,10 @@ namespace CongQuaExpress.Systems
             }
         }
 
-        /// <summary>A companion on a seated NPC's lap (Bé Bi, user 2026-12-07) is drawn in front of that NPC (same sorting layer).</summary>
-        private void DrawInFrontOfSeatedNpc(NpcId npc)
+        private void SeatCompanionOnLap(NpcId npc)
         {
-            NpcActor actor = FindActor(npc);
-            if (actor == null)
-            {
-                return;
-            }
-
-            foreach (SpriteRenderer sprite in actor.GetComponentsInChildren<SpriteRenderer>(true))
-            {
-                sprite.sortingOrder += LapSortingBoost;
-            }
+            FindActor(npc)?.GetComponent<NpcSeatPose>()?.SitOnLap();
         }
-
-        /// <summary>Sorting steps the lap companion is raised by: above the NPCs' body / outline (5 / 4), below the player (10).</summary>
-        private const int LapSortingBoost = 2;
 
         /// <summary>
         /// Day 3: the seat requests of Gia Huy and Chị Xuân with Bé Bi and Chú Chương's arrest (DL-528), the kid with the phone game
@@ -1702,12 +1696,16 @@ namespace CongQuaExpress.Systems
                     spec.CompanionLeads ? FarthestDoorX : NearestDoorX, NearestConnectorX, actor.transform.position.y);
                 flow.StartAllowed = IsDayThree;
                 flow.DoorsReady = DoorsReadyForBoarding;
-                flow.CompanionSeated += DrawInFrontOfSeatedNpc;
+                flow.CompanionSeated += SeatCompanionOnLap;
                 flow.StepPlayerAside = x => _player.WalkToX(x);
                 _day3Requests.Add(flow);
-                if (spec.EventId == EventIds.XuanSeatRequest)
+                if (spec.Npc == Day3ThiefFlow.Huy && FindActor(new NpcId(NpcIds.D3HuyGuest)) != null)
                 {
-                    _player.StandInputBlocked = () => IsDayThree() && flow.State != EventRunState.Done;
+                    flow.HuyWalkingSeat = HuyGuestSeatInReach;
+                    flow.HuyGuestStandX = NearestHandStrapX;
+                    flow.HuyFocus = x => FocusDay3Scene(x, flow);
+                    flow.HuyEntranceX = HuyEntranceFromRight;
+                    flow.HuyWaitingX = actor.transform.position.x;
                 }
             }
 
@@ -1724,9 +1722,21 @@ namespace CongQuaExpress.Systems
 
             if (FindActor(Day3ThiefFlow.Bao) != null)
             {
-                NpcActor chuong = FindActor(Day3ThiefFlow.Chuong);
-                Day3Thief = new Day3ThiefFlow(Director, Runner, StoryState, _npcs.Mover, _seatSystem.Registry, _gameStateHost.GameState,
-                    chuong != null, x => NearestAnchorToX(x, CarriageAnchorKind.Connector), FindActor(Day3ThiefFlow.Bao).transform.position.y);
+                Day2SeatRequestFlow huyRequest = _day3Requests.Find(flow => flow.Spec.Npc == Day3ThiefFlow.Huy);
+                Day3Thief = new Day3ThiefFlow(Director, Runner, StoryState, _npcs.Implementation, _seatSystem.Registry, _gameStateHost.GameState,
+                    NearestConnectorToX, Merit, () => huyRequest?.EndRequestForArrest(),
+                    () => _day3DepartureX, x => FocusDay3Scene(x, this))
+                {
+                    StageStruggle = StageWalletStruggle,
+                    CanQuestionHuy = () => huyRequest == null || huyRequest.State != EventRunState.Running,
+                };
+                Day3Thief.CustodyStaged += FaceDay3CustodyGroup;
+                if (_npcHandler != null)
+                {
+                    System.Func<NpcId, bool> previous = _npcHandler.Intercept;
+                    _npcHandler.Intercept = npc => (IsDayThree() && Day3Thief.TryHandleClick(npc))
+                        || (previous != null && previous(npc));
+                }
             }
 
             NpcActor dung = FindActor(Day3DungFindsFamily.Dung);
@@ -1764,7 +1774,8 @@ namespace CongQuaExpress.Systems
 
             if (FindActor(Day3AnWander.An) != null)
             {
-                Day3AnWander = new Day3AnWander(_npcs.Mover, _gameStateHost.GameState, () => IsDayThree() && !IsChangingDay);
+                Day3AnWander = new Day3AnWander(_npcs.Mover, _gameStateHost.GameState,
+                    () => IsDayThree() && !IsChangingDay && !StoryState.Get(StoryFlags.AnHelped));
             }
 
             BuildCatChase();
@@ -1892,6 +1903,12 @@ namespace CongQuaExpress.Systems
             if (!_built)
             {
                 return;
+            }
+
+            if (IsDayThree() && _day3OpeningPlaySeconds < HuyAisleOpeningSeconds
+                && _gameStateHost.GameState.CurrentMode == GameMode.Gameplay && !_gameStateHost.GameState.InputLock.IsLocked)
+            {
+                _day3OpeningPlaySeconds += Time.deltaTime;
             }
 
             Director.Tick();
@@ -2212,6 +2229,72 @@ namespace CongQuaExpress.Systems
             }
 
             _pairFacing = talking;
+        }
+
+        private float HuyEntranceFromRight(float frameX)
+        {
+            Camera view = Camera.main;
+            float halfWidth = view != null ? view.orthographicSize * view.aspect : 7f;
+            float rightEdge = view != null ? Mathf.Max(frameX, view.transform.position.x) + halfWidth : frameX + halfWidth;
+            return rightEdge + 1.25f;
+        }
+
+        private float StageWalletStruggle(float baoX)
+        {
+            float playerX = _player.transform.position.x;
+            float side = playerX < baoX ? -1f : 1f;
+            if (_player.Pose == PlayerPose.Standing)
+            {
+                _player.WalkToX(playerX + side * 0.45f);
+            }
+
+            return baoX + side * Mathf.Clamp(Mathf.Abs(playerX - baoX) - 0.5f, 0f, 0.65f);
+        }
+
+        private void FaceDay3CustodyGroup()
+        {
+            NpcActor chuong = FindActor(Day3ThiefFlow.Chuong);
+            NpcActor bao = FindActor(Day3ThiefFlow.Bao);
+            NpcActor huy = FindActor(Day3ThiefFlow.Huy);
+            NpcWalkAnimator guard = chuong != null ? chuong.GetComponent<NpcWalkAnimator>() : null;
+            NpcWalkAnimator suspectBao = bao != null ? bao.GetComponent<NpcWalkAnimator>() : null;
+            NpcWalkAnimator suspectHuy = huy != null ? huy.GetComponent<NpcWalkAnimator>() : null;
+            if (guard != null && bao != null) guard.FaceTowardX = bao.transform.position.x;
+            if (suspectBao != null && chuong != null) suspectBao.FaceTowardX = chuong.transform.position.x;
+            if (suspectHuy != null && chuong != null) suspectHuy.FaceTowardX = chuong.transform.position.x;
+        }
+
+        private System.IDisposable FocusDay3Scene(float x, object owner) => _camera != null
+            ? _camera.Overrides.Push(Day3SceneView(x), owner) : null;
+
+        private CameraView Day3SceneView(float x)
+        {
+            float y = _tuning.Camera != null ? _tuning.Camera.ViewCenterY.Value : 0f;
+            return new CameraView(new Vector2(x, y));
+        }
+
+        private SeatId? HuyGuestSeatInReach()
+        {
+            float x = _player.transform.position.x;
+            var guest = new NpcId(NpcIds.D3HuyGuest);
+            bool huyHasTurn = Director.GetState(EventIds.XuanSeatRequest) == EventRunState.Done
+                || _day3OpeningPlaySeconds >= HuyAisleOpeningSeconds;
+            if (!huyHasTurn || IsChangingDay || Journey.IsAtFinalStation || _train == null
+                || !_seatSystem.Registry.TryGetSeatOf(SeatOccupant.ForNpc(guest), out SeatId seat)
+                || !_npcs.Mover.TryGetPosition(guest, out Vector2 position) || Mathf.Abs(x - position.x) > 4.5f)
+            {
+                return null;
+            }
+
+            foreach (Carriage car in _train.Carriages)
+            {
+                if (car != null && car.CarIndex == 2 && x >= car.InnerLeft && x <= car.InnerRight)
+                {
+                    return seat;
+                }
+            }
+
+            return null;
         }
 
         private float? NearestConnectorX(SeatId seat) => NearestAnchorX(seat, CarriageAnchorKind.Connector);

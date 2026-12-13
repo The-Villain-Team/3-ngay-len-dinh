@@ -1,0 +1,45 @@
+{
+  "dialogueId": "D3_HUY_WALLET",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "Gia Huy",
+      "text": "Bạn gọi mình hả?",
+      "choices": [
+        {
+          "text": "Hỏi Huy về cái ví của Thiên Ân",
+          "next": "ask"
+        },
+        {
+          "text": "Thôi, không có gì."
+        }
+      ],
+      "clickOutsideToLeave": true
+    },
+    {
+      "id": "ask",
+      "speaker": "NVC",
+      "text": "Nãy bạn có đi ngang chỗ cửa nối toa không? Có người mất cái ví đen hình mèo ở gần đó.",
+      "next": "deny",
+      "expression": "Concerned"
+    },
+    {
+      "id": "deny",
+      "speaker": "Gia Huy",
+      "text": "Ừ, mà mình đâu có để ý. Đông vậy, mình lo che cái tay còn không kịp.",
+      "next": "press"
+    },
+    {
+      "id": "press",
+      "speaker": "NVC",
+      "text": "Vậy bạn có thấy ai nhặt được ví không?",
+      "next": "deflect"
+    },
+    {
+      "id": "deflect",
+      "speaker": "Gia Huy",
+      "text": "Không thấy. Bạn để mình yên được không?",
+      "expression": "Annoyed"
+    }
+  ]
+}

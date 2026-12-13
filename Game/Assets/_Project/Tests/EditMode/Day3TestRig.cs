@@ -23,10 +23,12 @@ namespace CongQuaExpress.Tests.EditMode
     {
         public static readonly SeatId PlayerSeat = new SeatId("T1-03");
         public static readonly SeatId NeighbourSeat = new SeatId("T1-05");
+        public static readonly SeatId GuestSeat = new SeatId("T2-02");
+        public static readonly SeatOccupant Guest = SeatOccupant.ForNpc(new NpcId(NpcIds.D3HuyGuest));
 
         public static readonly string[] Dialogues =
         {
-            "D3_GIA_HUY", "D3_THIEN_BAO", "D3_THIEN_AN", "D3_CHI_XUAN", "D3_BE_BI", "D3_BE_BI_INTRO", "D3_ANH_DUNG", "D3_CHUONG_CATCH",
+            "D3_GIA_HUY", "D3_GIA_HUY_WALKING", "D3_HUY_WALLET", "D3_THIEN_BAO", "D3_THIEN_AN", "D3_CHI_XUAN", "D3_BE_BI", "D3_BE_BI_INTRO", "D3_ANH_DUNG", "D3_CHUONG_CATCH", "D3_CHUONG_REPORT",
         };
 
         public static readonly NpcId Huy = new NpcId(NpcIds.GiaHuy);
@@ -34,7 +36,7 @@ namespace CongQuaExpress.Tests.EditMode
         public static readonly NpcId Xuan = new NpcId(NpcIds.ChiXuan);
         public static readonly NpcId Bi = new NpcId(NpcIds.BeBi);
         public static readonly NpcId Tan = new NpcId(NpcIds.D3Tan);
-        public static readonly NpcId Chuong = new NpcId(NpcIds.D3Chuong);
+        public static readonly NpcId Chuong = new NpcId(NpcIds.Chuong);
 
         /// <summary>Thiên Bảo stands here, Tân beside him; the car connector nearest to them is at <see cref="ConnectorX"/>.</summary>
         public const float BaoX = 20f;
@@ -76,7 +78,9 @@ namespace CongQuaExpress.Tests.EditMode
             {
                 new KeyValuePair<SeatId, Vector2>(PlayerSeat, new Vector2(10.75f, 0f)),
                 new KeyValuePair<SeatId, Vector2>(NeighbourSeat, new Vector2(11.75f, 0f)),
+                new KeyValuePair<SeatId, Vector2>(GuestSeat, new Vector2(14f, 0f)),
             });
+            Seats.PlaceInitial(GuestSeat, Guest, false);
             Seats.PlaceInitial(NeighbourSeat, SeatOccupant.ForNpc(new NpcId("BG_T1_05")), false);
             Seats.PlaceInitial(PlayerSeat, SeatOccupant.Player, false);
             Player = new FakePlayer(Seats) { CurrentSeat = PlayerSeat };
@@ -89,8 +93,9 @@ namespace CongQuaExpress.Tests.EditMode
 
             Mover.Register(Bao, new Vector2(BaoX, 0f), true);
             Mover.Register(Tan, new Vector2(BaoX - 0.9f, 0f), true); // on the side away from the connector, as in the scene
-            Mover.Register(Chuong, Vector2.zero, false);
-            TextAsset[] spots = new[] { "GIA_HUY", "CHI_XUAN", "BE_BI" }.Select(f => AssetDatabase.LoadAssetAtPath<TextAsset>($"Assets/_Project/Data/Investigate/{f}.json")).ToArray();
+            Mover.Register(Chuong, new Vector2(ConnectorX + 2f, 0f), true);
+            Mover.Register(Guest.Npc, new Vector2(14f, 0f), true);
+            TextAsset[] spots = new[] { "GIA_HUY", "CHI_XUAN", "BE_BI", "THIEN_BAO" }.Select(f => AssetDatabase.LoadAssetAtPath<TextAsset>($"Assets/_Project/Data/Investigate/{f}.json")).ToArray();
             Assert.That(spots, Has.None.Null);
             IReadOnlyList<InvestigateSet> sets = SpotSetLoader.CreateDefault().LoadAll(spots, out IReadOnlyList<DialogueIssue> spotIssues);
             Assert.That(spotIssues, Is.Empty, string.Join("\n", spotIssues));
@@ -109,7 +114,7 @@ namespace CongQuaExpress.Tests.EditMode
                 Intercept = npc => Flows.Any(f => f.BlocksClickOn(npc)),
                 SkipReopenAfterInvestigate = npc => Flows.Any(f => f.ReopensAfterInvestigate(npc)),
             };
-            Thief = new Day3ThiefFlow(Director, Runner, Story, Mover, Seats, GameState, true, _ => ConnectorX, 0f);
+            Thief = new Day3ThiefFlow(Director, Runner, Story, Mover, Seats, GameState, _ => ConnectorX, Merit, HuyFlow.EndRequestForArrest);
         }
 
         public TuningConfig Tuning { get; }
@@ -174,10 +179,10 @@ namespace CongQuaExpress.Tests.EditMode
             Thief.Tick(deltaTime);
         }
 
-        /// <summary>After Thiên Bảo's "...": Bảo runs, Chú Chương blocks him, then his catch dialogue runs to its last line.</summary>
-        public void ChuongArrives()
+        /// <summary>Finish the approach and play the wallet recovery, with or without Chương.</summary>
+        public void ResolveConfrontation()
         {
-            Tick(); // D3_THIEF_CAUGHT runs: Chú Chương walks in
+            Tick();
             Walk();
             AdvanceToChoices();
         }
@@ -187,9 +192,11 @@ namespace CongQuaExpress.Tests.EditMode
             for (int i = 0; i < 600 && Mover.Npcs.Any(npc => Mover.IsMoving(npc)); i++)
             {
                 Mover.Tick(0.1f);
+                Thief.Tick(0.1f);
             }
 
             Mover.Tick(0.1f);
+            Thief.Tick(0.1f);
         }
 
         public void ArriveAtFirstStation()

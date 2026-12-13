@@ -72,6 +72,7 @@ namespace CongQuaExpress.Systems
         public const string XuanLeave = "XUAN_LEAVE";
 
         /// <summary>Day 3 (DL-528): after the wallet confrontation Chú Chương takes Thiên Bảo away (and Gia Huy if he was exposed).</summary>
+        public const string ReportWalletTheft = "D3_REPORT_WALLET_THEFT";
         public const string ThiefCaught = "D3_THIEF_CAUGHT";
 
         /// <summary>Day 3: the player picks up Ánh Dương's sketchbook (DL-623). Argument: none.</summary>
