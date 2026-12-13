@@ -64,7 +64,7 @@
     },
     { "id": "ask_nvc", "speaker": "NVC", "text": "Bạn đang chụp hình à", "next": "ask_girl" },
     {
-      "id": "ask_girl",
+      "id": "ask_girl", "expression": "Happy",
       "speaker": "Quỳnh Anh",
       "text": "Đúng rùi, mình thích cảnh trên tàu lắm, mà mình tự chụp cứ bị nhòe quài à.",
       "choices": [
@@ -91,6 +91,6 @@
     { "id": "later_nvc_2", "expression": "Sheepish", "speaker": "NVC", "text": "...", "next": "later_girl_2" },
     { "id": "later_girl_2", "expression": "ForcedSmile", "speaker": "Quỳnh Anh", "text": "...Ờm, mình cảm ơn nhé" },
     { "id": "after_nvc", "speaker": "NVC", "text": "Mấy tấm ảnh lúc nãy ổn không bạn?", "next": "after_girl" },
-    { "id": "after_girl", "speaker": "Quỳnh Anh", "text": "Ổn mà! Cảm ơn bạn lần nữa nha." }
+    { "id": "after_girl", "expression": "Happy", "speaker": "Quỳnh Anh", "text": "Ổn mà! Cảm ơn bạn lần nữa nha." }
   ]
 }
