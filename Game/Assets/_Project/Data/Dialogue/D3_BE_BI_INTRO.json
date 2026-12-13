@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D3_BE_BI_INTRO",
+  "nodes": [
+    {
+      "id": "request",
+      "speaker": "Bé Bi",
+      "text": "Anh ơi, em với mẹ đứng nãy giờ mỏi chân quá. Anh nhường ghế cho mẹ em ngồi với ạ."
+    }
+  ]
+}

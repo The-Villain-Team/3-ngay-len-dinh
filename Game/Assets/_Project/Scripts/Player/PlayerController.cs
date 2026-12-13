@@ -13,7 +13,7 @@ namespace CongQuaExpress.Player
     /// <item>Keyboard movement (DL-566, user 2026-12-10, replaces DL-529 / DL-565 mouse walking): A/D (or arrows) held = walk, W pressed =
     /// stand up, S pressed = sit on the nearest Free seat within <c>SitReach</c> (through <see cref="RequestSit"/>, so the seat-change cost
     /// prompt still asks). Input Actions <c>Move</c> / <c>Stand</c> / <c>Sit</c>; without them the keys are read directly.</item>
-    /// <item>The mouse is for interaction: <c>PointerPicker</c> calls <see cref="RequestStandUp"/> (click on the seated player) and
+    /// <item>The mouse is for interaction: <c>PointerPicker</c> calls <see cref="TryStandFromInput"/> (click on the seated player) and
     /// <see cref="RequestSitFromPointer"/> (click on a seat = prompt, then <see cref="ApproachAndSit"/>, DL-565).</item>
     /// <item>Moves horizontally only, while standing (DL-202, DL-203). No depth movement, so no diagonal.
     /// Speed = config speed (stamina removed, DL-505). A kinematic body casts against layer <c>World</c> (end walls), so the
@@ -105,6 +105,9 @@ namespace CongQuaExpress.Player
         /// to ask for confirmation first (seat change, DL-492). Direct <see cref="TrySit"/> calls are not affected.
         /// </summary>
         public Func<SeatId, bool> SitConfirmation { get; set; }
+
+        /// <summary>Blocks voluntary stand-up while a story event needs the player to stay seated.</summary>
+        public Func<bool> StandInputBlocked { get; set; }
 
         private PlayerConfig PlayerTuning => _tuning != null ? _tuning.Player : null;
 
@@ -212,6 +215,17 @@ namespace CongQuaExpress.Player
 
             transform.position = new Vector3(position.x, position.y, transform.position.z);
             ApplyPoseVisual();
+        }
+
+        public bool TryStandFromInput()
+        {
+            if (Pose != PlayerPose.Sitting || IsLockedByOthers() || StandInputBlocked?.Invoke() == true)
+            {
+                return false;
+            }
+
+            RequestStandUp();
+            return Pose == PlayerPose.StandingUp;
         }
 
         public void RequestStandUp()
@@ -346,9 +360,9 @@ namespace CongQuaExpress.Player
             }
 
             float axis = Mathf.Abs(keyAxis) > 0.1f ? keyAxis : PointerWalkAxis(lockedByOthers);
-            if (standPressed && !lockedByOthers && Pose == PlayerPose.Sitting)
+            if (standPressed)
             {
-                RequestStandUp(); // W: one press stands up (DL-566)
+                TryStandFromInput(); // W: one press stands up (DL-566)
             }
 
             PlayerPoseStep step = _machine.Tick(Time.deltaTime, axis, false, sitPressed, lockedByOthers,

@@ -342,7 +342,13 @@ namespace CongQuaExpress.Dialogue
                             _merit.Award(effect.Award);
                             break;
                         case DialogueEffectKind.Command:
-                            CommandResult result = _commands.Execute(effect.Command, effect.CommandArgument);
+                            string argument = effect.CommandArgument;
+                            if (effect.Command.Value == CommandIds.OpenInvestigate && argument.Length == 0)
+                            {
+                                argument = _context.Npc.Value;
+                            }
+
+                            CommandResult result = _commands.Execute(effect.Command, argument);
                             if (result != CommandResult.Executed)
                             {
                                 Debug.LogWarning($"[DialogueRunner] Command '{effect.Command}' returned {result}.");

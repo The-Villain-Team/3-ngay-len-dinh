@@ -1,0 +1,346 @@
+{
+  "dialogueId": "D3_BE_BI",
+  "nodes": [
+    {
+      "id": "again",
+      "speaker": "NVC (nghĩ)",
+      "text": "Bé Bi cứ ôm khư khư bức tranh trong tay.",
+      "choices": [
+        {
+          "text": "Bức tranh",
+          "condition": "D3_SUN_ON_DRAWING && !D3_BI_DRAWING_ASKED",
+          "next": "drawing_nvc",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D3_BI_DRAWING_ASKED",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "text": "Nay ba có đi không?",
+          "condition": "D3_BI_DRAWING_ASKED && !D3_BI_DAD_ASKED && !D3_DUNG_WITH_FAMILY",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D3_BI_DAD_ASKED",
+              "value": "true"
+            }
+          ],
+          "next": "dad_nvc"
+        },
+        {
+          "text": "Mặt trời?",
+          "condition": "D3_BI_DRAWING_ASKED && !D3_BI_BADGE_GIFT",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D3_BI_BADGE_GIFT",
+              "value": "true"
+            }
+          ],
+          "next": "sun_nvc"
+        },
+        {
+          "text": "Chào hỏi",
+          "next": "greet_nvc"
+        },
+        {
+          "text": "Investigate",
+          "effects": [
+            {
+              "type": "Command",
+              "command": "OPEN_INVESTIGATE"
+            }
+          ]
+        }
+      ],
+      "clickOutsideToLeave": true
+    },
+    {
+      "id": "family_happy",
+      "speaker": "NVC (nghĩ)",
+      "text": "Bé Bi đang háo hức khoe tranh với ba.",
+      "choices": [
+        {
+          "text": "Hỏi Bi về bức tranh",
+          "next": "family_happy_talk_1"
+        },
+        {
+          "text": "Bức tranh",
+          "condition": "D3_SUN_ON_DRAWING && !D3_BI_DRAWING_ASKED",
+          "next": "drawing_nvc",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D3_BI_DRAWING_ASKED",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "text": "Nay ba có đi không?",
+          "condition": "D3_BI_DRAWING_ASKED && !D3_BI_DAD_ASKED && !D3_DUNG_WITH_FAMILY",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D3_BI_DAD_ASKED",
+              "value": "true"
+            }
+          ],
+          "next": "dad_nvc"
+        },
+        {
+          "text": "Mặt trời?",
+          "condition": "D3_BI_DRAWING_ASKED && !D3_BI_BADGE_GIFT",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D3_BI_BADGE_GIFT",
+              "value": "true"
+            }
+          ],
+          "next": "sun_nvc"
+        },
+        {
+          "text": "Chào hỏi",
+          "next": "greet_nvc"
+        },
+        {
+          "text": "Investigate",
+          "effects": [
+            {
+              "type": "Command",
+              "command": "OPEN_INVESTIGATE"
+            }
+          ]
+        }
+      ],
+      "clickOutsideToLeave": true
+    },
+    {
+      "id": "greet_nvc",
+      "speaker": "NVC",
+      "text": "Chào Bi. Em mong tới Suối Tiên lắm hả?",
+      "next": "greet_bi"
+    },
+    {
+      "id": "greet_bi",
+      "speaker": "Bé Bi",
+      "text": "Dạ! Em muốn đi coi cá sấu trước.",
+      "next": "greet_nvc_2"
+    },
+    {
+      "id": "greet_nvc_2",
+      "speaker": "NVC",
+      "text": "Vậy anh chúc Bi đi chơi vui nha.",
+      "next": "greet_bi_2"
+    },
+    {
+      "id": "greet_bi_2",
+      "speaker": "Bé Bi",
+      "text": "Dạ, em cảm ơn anh!"
+    },
+    {
+      "id": "drawing_nvc",
+      "speaker": "NVC",
+      "text": "Em đang cầm gì vậy?",
+      "next": "drawing_bi_1"
+    },
+    {
+      "id": "drawing_bi_1",
+      "speaker": "Bé Bi",
+      "text": "Dạ tranh em vẽ.",
+      "next": "drawing_nvc_2"
+    },
+    {
+      "id": "drawing_nvc_2",
+      "speaker": "NVC",
+      "text": "Giỏi vậy ta. Em vẽ gì thế?",
+      "next": "drawing_bi_2"
+    },
+    {
+      "id": "drawing_bi_2",
+      "speaker": "Bé Bi",
+      "text": "Em vẽ em, ba và mẹ. Anh thấy đẹp hong?",
+      "next": "drawing_nvc_3"
+    },
+    {
+      "id": "drawing_nvc_3",
+      "speaker": "NVC",
+      "text": "Đẹp. Ban đầu anh tưởng tranh của họa sĩ đại tài nào không.",
+      "choices": [
+        {
+          "text": "Nay ba có đi không?",
+          "condition": "D3_BI_DRAWING_ASKED && !D3_BI_DAD_ASKED && !D3_DUNG_WITH_FAMILY",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D3_BI_DAD_ASKED",
+              "value": "true"
+            }
+          ],
+          "next": "dad_nvc"
+        },
+        {
+          "text": "Mặt trời?",
+          "condition": "D3_BI_DRAWING_ASKED && !D3_BI_BADGE_GIFT",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D3_BI_BADGE_GIFT",
+              "value": "true"
+            }
+          ],
+          "next": "sun_nvc"
+        },
+        {
+          "text": "Chào hỏi",
+          "next": "greet_nvc"
+        },
+        {
+          "text": "Investigate",
+          "effects": [
+            {
+              "type": "Command",
+              "command": "OPEN_INVESTIGATE"
+            }
+          ]
+        }
+      ],
+      "clickOutsideToLeave": true
+    },
+    {
+      "id": "sun_nvc",
+      "speaker": "NVC",
+      "text": "Sao trong tranh của Bi có tới hai ông mặt trời vậy?",
+      "next": "sun_bi"
+    },
+    {
+      "id": "sun_bi",
+      "speaker": "Bé Bi",
+      "text": "Ông trên trời là mặt trời thiệt. Còn ông trên áo ba là huy hiệu mặt trời em tặng ba đó anh!",
+      "choices": [
+        {
+          "text": "Nay ba có đi không?",
+          "condition": "D3_BI_DRAWING_ASKED && !D3_BI_DAD_ASKED && !D3_DUNG_WITH_FAMILY",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D3_BI_DAD_ASKED",
+              "value": "true"
+            }
+          ],
+          "next": "dad_nvc"
+        },
+        {
+          "text": "Mặt trời?",
+          "condition": "D3_BI_DRAWING_ASKED && !D3_BI_BADGE_GIFT",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D3_BI_BADGE_GIFT",
+              "value": "true"
+            }
+          ],
+          "next": "sun_nvc"
+        },
+        {
+          "text": "Chào hỏi",
+          "next": "greet_nvc"
+        },
+        {
+          "text": "Investigate",
+          "effects": [
+            {
+              "type": "Command",
+              "command": "OPEN_INVESTIGATE"
+            }
+          ]
+        }
+      ],
+      "clickOutsideToLeave": true
+    },
+    {
+      "id": "dad_nvc",
+      "speaker": "NVC",
+      "text": "Vậy nay ba không đi với em hả?",
+      "next": "dad_bi"
+    },
+    {
+      "id": "dad_bi",
+      "speaker": "Bé Bi",
+      "text": "Dạ...",
+      "next": "dad_xuan_1"
+    },
+    {
+      "id": "dad_xuan_1",
+      "speaker": "Chị Xuân",
+      "text": "Ba bé hay bận chuyện công việc nên ít có dịp đi chung.",
+      "next": "dad_nvc_2"
+    },
+    {
+      "id": "dad_nvc_2",
+      "speaker": "NVC",
+      "text": "À dạ, em hiểu rồi.",
+      "choices": [
+        {
+          "text": "Nay ba có đi không?",
+          "condition": "D3_BI_DRAWING_ASKED && !D3_BI_DAD_ASKED && !D3_DUNG_WITH_FAMILY",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D3_BI_DAD_ASKED",
+              "value": "true"
+            }
+          ],
+          "next": "dad_nvc"
+        },
+        {
+          "text": "Mặt trời?",
+          "condition": "D3_BI_DRAWING_ASKED && !D3_BI_BADGE_GIFT",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D3_BI_BADGE_GIFT",
+              "value": "true"
+            }
+          ],
+          "next": "sun_nvc"
+        },
+        {
+          "text": "Chào hỏi",
+          "next": "greet_nvc"
+        },
+        {
+          "text": "Investigate",
+          "effects": [
+            {
+              "type": "Command",
+              "command": "OPEN_INVESTIGATE"
+            }
+          ]
+        }
+      ],
+      "clickOutsideToLeave": true
+    },
+    {
+      "id": "family_happy_talk_1",
+      "speaker": "NVC",
+      "text": "Ba thấy tranh của Bi thế nào?",
+      "next": "family_happy_talk_2"
+    },
+    {
+      "id": "family_happy_talk_2",
+      "speaker": "Bé Bi",
+      "text": "Ba nhận ra cái huy hiệu liền luôn! Giờ em kể ba nghe em tô màu sao nè."
+    }
+  ],
+  "openings": [
+    {
+      "condition": "D3_DUNG_WITH_FAMILY && D3_DUNG_CONVINCED",
+      "node": "family_happy"
+    }
+  ]
+}

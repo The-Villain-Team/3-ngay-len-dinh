@@ -18,6 +18,15 @@ namespace CongQuaExpress.Systems
         /// <summary>The secret day.</summary>
         public const int SecretDay = 4;
 
+        /// <summary>
+        /// False while day 4 has no content (user 2026-12-13, DL-623, option A): day 3 then always ends the journey; when the day 4
+        /// conditions are met, the end screen only hints at it (<see cref="SecretDayHint"/>). Set true once day 4 is built.
+        /// </summary>
+        public static bool SecretDayPlayable = false;
+
+        /// <summary>Line under "Kết thúc hành trình" when the day 4 conditions are met but day 4 is not playable (PROPOSED).</summary>
+        public const string SecretDayHint = "Hệ thống phát hiện một ngày không có trong lịch trình...";
+
         public static bool SecretDayUnlocked(IStoryState story) =>
             story != null && story.Get(StoryFlags.ChuTranTalked) && story.Get(StoryFlags.AnhDuongNotebookPicked);
 
@@ -29,7 +38,7 @@ namespace CongQuaExpress.Systems
                 return current < FirstDay ? FirstDay : current + 1;
             }
 
-            return current == LastRegularDay && SecretDayUnlocked(story) ? SecretDay : current;
+            return current == LastRegularDay && SecretDayPlayable && SecretDayUnlocked(story) ? SecretDay : current;
         }
 
         /// <summary>Big text of the day transition screen (PROPOSED wording).</summary>

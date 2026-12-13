@@ -7,7 +7,7 @@ namespace CongQuaExpress.Systems
     /// Day 3 clue rules (DL-512, PROPOSED; decision D2 of PLAN_DAY3). Plain C#, built by <see cref="StorySystemsHost"/>.
     /// <list type="bullet">
     /// <item><c>D3_DUNG_IS_BI_FATHER</c> = <c>D3_BI_BADGE_GIFT</c> (Bé Bi explained the sun badge) AND <c>D3_DUNG_BADGE_SEEN</c> (Anh Dũng's badge
-    /// investigated). User 2026-12-05 (DL-528): both are needed for the "Chị Xuân bé Bi..." choice after "Chào hỏi..." (DL-533; was "Ảo thuật..."), in any order.</item>
+    /// investigated). Both are needed for the "Chị Xuân và bé Bi..." choice on Anh Dũng's opening menu, in any order.</item>
     /// </list>
     /// DL-528 removed the DL-513 rules (thieves linked by both tattoos, Thiên Ân referral): the draw.io design has neither.
     /// </summary>

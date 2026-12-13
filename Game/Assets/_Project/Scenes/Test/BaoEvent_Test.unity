@@ -1140,6 +1140,7 @@ GameObject:
   - component: {fileID: 39504298}
   - component: {fileID: 39504297}
   - component: {fileID: 39504300}
+  - component: {fileID: 39504301}
   m_Layer: 7
   m_Name: NPC_ANH_DUNG
   m_TagString: Untagged
@@ -1253,6 +1254,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.CharacterDepthLane
   _overlapDistance: 1.3
+--- !u!114 &39504301
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 39504295}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c5b6a8e42211f784a81730d2885921d8, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.NpcSeatPose
+  _body: {fileID: 1125548968}
+  _sitSprite: {fileID: 21300000, guid: d15477027df746d5bea5ca48e30767d7, type: 3}
 --- !u!114 &46247335
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1645,6 +1660,8 @@ MonoBehaviour:
   - {fileID: 4900000, guid: d8b4d81b6a13b0d4abc4fed38d510ba1, type: 3}
   - {fileID: 4900000, guid: 74d46d76307c46541962b7df17b1e928, type: 3}
   - {fileID: 4900000, guid: a8ccf2634455f7748a16affd06cfcd4c, type: 3}
+  - {fileID: 4900000, guid: 8cffef97c84c479680364237aeee31a4, type: 3}
+  - {fileID: 4900000, guid: fd9318170eb54875956d60c18136f132, type: 3}
   - {fileID: 4900000, guid: 35c27ab62706f76439f0f01ad073e285, type: 3}
   - {fileID: 4900000, guid: 7b12ad5b283146449b1151a60840a930, type: 3}
   - {fileID: 4900000, guid: cf9d55ee140b5f6478236e72c3c10332, type: 3}
@@ -1713,6 +1730,7 @@ MonoBehaviour:
   - {fileID: 4900000, guid: ecf89f34b80cff044b110e14c0328c30, type: 3}
   - {fileID: 4900000, guid: c9cb8d449a1c7ef48b24f03a4d41e272, type: 3}
   - {fileID: 4900000, guid: 3b90c7f131630b84fb8e6f339b7bdc17, type: 3}
+  - {fileID: 4900000, guid: a3d3c63c86454816bd675394d2372625, type: 3}
   - {fileID: 4900000, guid: 41f4efeebb633c34db69b94a7d967dba, type: 3}
   - {fileID: 4900000, guid: 612bdf54c48cf30439a13cb2ef947853, type: 3}
   - {fileID: 4900000, guid: 89a48ce81015f244c927632522315059, type: 3}
@@ -1751,9 +1769,9 @@ MonoBehaviour:
   - _npcId: NPC_THIEN_AN
     _dialogueId: D3_THIEN_AN
   - _npcId: NPC_CHI_XUAN
-    _dialogueId: D3_CHI_XUAN
+    _dialogueId: D3_BE_BI
   - _npcId: NPC_BE_BI
-    _dialogueId: D3_CHI_XUAN
+    _dialogueId: D3_BE_BI
   - _npcId: NPC_ANH_DUNG
     _dialogueId: D3_ANH_DUNG
   - _npcId: NPC_PHOTO_GIRL
@@ -26148,7 +26166,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.NpcActor
   _npcId: NPC_CHI_XUAN
   _interactable: 1
-  _walkSpeedScale: 1
+  _walkSpeedScale: 1.6
 --- !u!61 &944002333
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -43992,7 +44010,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.NpcActor
   _npcId: NPC_BE_BI
   _interactable: 1
-  _walkSpeedScale: 1
+  _walkSpeedScale: 1.6
 --- !u!61 &1634641242
 BoxCollider2D:
   m_ObjectHideFlags: 0
