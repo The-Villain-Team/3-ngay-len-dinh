@@ -9,7 +9,7 @@ using UnityEngine.UI;
 namespace CongQuaExpress.UI
 {
     /// <summary>
-    /// Screen of Cô Hạnh's catch game (DL-609; greybox look PROPOSED). Built in code on the UI canvas like <see cref="PhoneGameView"/>:
+    /// Screen of Cô Hạnh's catch game (DL-610; greybox look PROPOSED). Built in code on the UI canvas like <see cref="PhoneGameView"/>:
     /// a panel with <see cref="HanhCatchGame"/> drawn in it, the bag following the mouse x (New Input System). Her things are coloured
     /// shapes with a short label; litter is grey / brown with a red X mark so it reads as "do not catch". A short countdown first, a
     /// banner on each jolt and at the end; "Bỏ cuộc" ends it as a loss.

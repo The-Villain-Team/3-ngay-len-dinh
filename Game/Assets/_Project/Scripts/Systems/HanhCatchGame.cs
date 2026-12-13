@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace CongQuaExpress.Systems
 {
-    /// <summary>What falls in Cô Hạnh's catch game (DL-609). The first three are hers (catch them); the rest must not be caught.</summary>
+    /// <summary>What falls in Cô Hạnh's catch game (DL-610). The first three are hers (catch them); the rest must not be caught.</summary>
     public enum HanhCatchKind
     {
         RiceBox,
@@ -49,7 +49,7 @@ namespace CongQuaExpress.Systems
     }
 
     /// <summary>
-    /// Cô Hạnh's catch game (DL-609, user 2026-12-13: a short, symbolic "hứng đồ rớt" with things that must NOT be caught). Plain C#;
+    /// Cô Hạnh's catch game (DL-610, user 2026-12-13: a short, symbolic "hứng đồ rớt" with things that must NOT be caught). Plain C#;
     /// <c>UI/HanhCatchView</c> draws it and feeds the mouse x. Field <see cref="FieldWidth"/> × <see cref="FieldHeight"/>, origin
     /// bottom-left; the bag slides along the bottom under the mouse.
     /// <list type="bullet">

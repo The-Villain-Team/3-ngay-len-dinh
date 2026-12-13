@@ -11,7 +11,7 @@ using UnityEngine;
 namespace CongQuaExpress.Tests.EditMode
 {
     /// <summary>
-    /// Day 2, Cô Hạnh's spilled things (DAY2_PLAN §3.2, DL-609, user 2026-12-13): a moment after she stands out of view the things
+    /// Day 2, Cô Hạnh's spilled things (DAY2_PLAN §3.2, DL-610, user 2026-12-13): a moment after she stands out of view the things
     /// spill (sound + two thoughts); the catch game (her things vs. litter that must not be caught, hearts, jolts), every try costs a
     /// station, +1 once on a win, retry / leave it to her.
     /// </summary>

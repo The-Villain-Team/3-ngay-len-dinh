@@ -1031,7 +1031,7 @@ namespace CongQuaExpress.Systems
         }
 
         /// <summary>
-        /// DAY2_PLAN §3.2 / DL-609: after a refusal Cô Hạnh walks to a free spot out of view; a moment later her things spill there (sound
+        /// DAY2_PLAN §3.2 / DL-610: after a refusal Cô Hạnh walks to a free spot out of view; a moment later her things spill there (sound
         /// + two thoughts) and the catch game is offered when the player goes over and clicks her.
         /// </summary>
         private void BuildHanhSpill()
@@ -1060,7 +1060,7 @@ namespace CongQuaExpress.Systems
         private const float HanhStandClearance = 1.2f;
 
         /// <summary>
-        /// DL-609 (user 2026-12-13): where Cô Hạnh stands after a refusal: a door area (open floor) of the player's car that is out of view
+        /// DL-610 (user 2026-12-13): where Cô Hạnh stands after a refusal: a door area (open floor) of the player's car that is out of view
         /// from the player's seat and has no other NPC nearby; the farthest such door first, then one that is out of view only. Null = the
         /// flow's connector fallback.
         /// </summary>

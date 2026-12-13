@@ -128,7 +128,7 @@ namespace CongQuaExpress.Systems
         public static readonly StoryFlagId ChuTranTalked = new StoryFlagId("D2_CHU_TRAN_TALKED");
         public static readonly StoryFlagId HungClockFixed = new StoryFlagId("D2_HUNG_CLOCK_FIXED");
 
-        // Cô Hạnh's spilled things after a refusal (DAY2_PLAN §3.2, DL-609, PROPOSED IDs): spilled, the player helped (catch game won),
+        // Cô Hạnh's spilled things after a refusal (DAY2_PLAN §3.2, DL-610, PROPOSED IDs): spilled, the player helped (catch game won),
         // a lost try, the player left it to her.
         public static readonly StoryFlagId HanhSpilled = new StoryFlagId("D2_HANH_SPILLED");
         public static readonly StoryFlagId HanhCleaned = new StoryFlagId("D2_HANH_CLEANED");

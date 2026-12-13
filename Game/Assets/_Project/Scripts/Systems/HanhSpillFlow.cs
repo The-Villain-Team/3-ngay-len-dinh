@@ -44,7 +44,7 @@ namespace CongQuaExpress.Systems
     }
 
     /// <summary>
-    /// Day 2, Cô Hạnh after a refusal (DAY2_PLAN §3.2; DL-609, user 2026-12-13). Plain C#.
+    /// Day 2, Cô Hạnh after a refusal (DAY2_PLAN §3.2; DL-610, user 2026-12-13). Plain C#.
     /// <list type="number">
     /// <item>Refused: she walks to a free spot out of view and stands there (<see cref="Day2SeatRequestFlow.RefusalStandX"/>).
     /// <see cref="SpillDelaySeconds"/> of free play later her things spill (<c>D2_HANH_SPILLED</c>, mess at her feet). How the player

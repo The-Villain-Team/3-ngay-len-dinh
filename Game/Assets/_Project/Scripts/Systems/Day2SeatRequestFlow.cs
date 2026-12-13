@@ -56,7 +56,7 @@ namespace CongQuaExpress.Systems
         public string ExposedLeaveCommand { get; }
 
         /// <summary>
-        /// Null = a refused requester leaves the car. Otherwise she stays standing in the car (Cô Hạnh, DAY2_PLAN §3.2 / DL-608: "cô ra
+        /// Null = a refused requester leaves the car. Otherwise she stays standing in the car (Cô Hạnh, DAY2_PLAN §3.2 / DL-609: "cô ra
         /// đứng", out of view, then her bag spills): at <see cref="Day2SeatRequestFlow.RefusalStandX"/> when the host gives a spot, else
         /// this far inside the car from the nearest connector.
         /// </summary>
