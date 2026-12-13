@@ -26,6 +26,8 @@ namespace CongQuaExpress.UI
         public const string BiDrawing = "BI_DRAWING";
         public const string DungSunBadge = "DUNG_SUN_BADGE";
         public const string GiaHuyGlare = "GIA_HUY_GLARE";
+        public const string ThuShipperSelected = "THU_SHIPPER_SELECTED";
+        public const string ThuShipperConfirmed = "THU_SHIPPER_CONFIRMED";
 
         private readonly Dictionary<string, RectTransform> _pictures = new Dictionary<string, RectTransform>(StringComparer.Ordinal);
         private readonly HashSet<string> _warned = new HashSet<string>(StringComparer.Ordinal);
@@ -102,6 +104,12 @@ namespace CongQuaExpress.UI
                 case BiDrawing: picture = BuildDrawing(); break;
                 case DungSunBadge: picture = BuildSunBadge(); break;
                 case GiaHuyGlare: picture = BuildGlare(); break;
+                case ThuShipperSelected:
+                case ThuShipperConfirmed:
+                    TMP_Text fontSource = GetComponentInParent<Canvas>()?.rootCanvas.GetComponentInChildren<TMP_Text>(true);
+                    picture = ShipperMapView.BuildDialogueMap(transform, fontSource != null ? fontSource.font : null,
+                        key == ThuShipperConfirmed);
+                    break;
                 default: picture = null; break;
             }
 

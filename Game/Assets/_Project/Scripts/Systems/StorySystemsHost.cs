@@ -68,6 +68,7 @@ namespace CongQuaExpress.Systems
 
         [Tooltip("User 2026-12-13: art of the end-of-day phone (Frontend/UI/DayEnd). Incomplete: the old system-window summary shows.")]
         [SerializeField] private DayEndPhoneArt _dayEndPhoneArt = new DayEndPhoneArt();
+        [SerializeField] private Sprite _thuPhoneDown;
 
         private bool _built;
         private NpcDialogueHandler _npcHandler;
@@ -189,6 +190,7 @@ namespace CongQuaExpress.Systems
 
         /// <summary>Null when the scene has no Anh Hưng (DL-517).</summary>
         public ClockMinigameFlow ClockMinigame { get; private set; }
+        private ThuShipperFlow _thuShipper;
 
         /// <summary>Null when the scene has no gamer kid (DL-527).</summary>
         public GamerKidFlow GamerKid { get; private set; }
@@ -412,7 +414,10 @@ namespace CongQuaExpress.Systems
         /// <summary>DL-534: today's summary for <see cref="DayEnd"/>; <paramref name="closed"/> runs once when the player closes it.</summary>
         private bool ShowDayEndSummary(System.Action closed)
         {
-            if (!ShowDaySummary())
+            bool thuBonus = CurrentDay == 2 && StoryState.Get(StoryFlags.ThuShipperCompleted)
+                && !StoryState.Get(StoryFlags.ThuPracticeSetReceived);
+            DaySummary summary = DaySummary.FromLedger(CurrentDay, Merit, RewardThreshold, SharpPhotoCount(), FinalStationName, thuBonus);
+            if (!ShowDaySummary(summary))
             {
                 return false;
             }
@@ -461,9 +466,17 @@ namespace CongQuaExpress.Systems
 
                 TMP_FontAsset font = any != null ? any.font : null;
                 // User 2026-12-13: the phone in the player's hand; the old window only while its art is missing.
-                IDaySummaryView view = _dayEndPhoneArt != null && _dayEndPhoneArt.IsComplete
-                    ? DayEndPhoneView.Create(transform, font, _dayEndPhoneArt, _systemWindowSkin, _systemMascotArt)
-                    : DaySummaryView.Create(transform, font);
+                IDaySummaryView view;
+                if (_dayEndPhoneArt != null && _dayEndPhoneArt.IsComplete)
+                {
+                    DayEndPhoneView phone = DayEndPhoneView.Create(transform, font, _dayEndPhoneArt, _systemWindowSkin, _systemMascotArt);
+                    phone.PracticeSetReceived = () => StoryState.Set(StoryFlags.ThuPracticeSetReceived, true);
+                    view = phone;
+                }
+                else
+                {
+                    view = DaySummaryView.Create(transform, font);
+                }
                 DaySummaryWindow = new DaySummaryFlow(_gameStateHost.GameState, view);
             }
 
@@ -773,6 +786,7 @@ namespace CongQuaExpress.Systems
                 new DialogueId("D2_HANH_REQUEST"), new DialogueId("D2_NGUYEN_REQUEST"),
                 new DialogueId("D2_LAN_REQUEST"), // Day 2 seat requests (DL-517)
                 new DialogueId("D2_ANH_HUNG"), // like Quỳnh Anh: talking is free, each clock game costs 1 station (user 2026-12-13, DL-602)
+                ThuShipperFlow.Intro,
                 new DialogueId("D3_GIA_HUY"), new DialogueId("D3_CHI_XUAN"), // Day 3 seat requests incl. their talk (DL-528, PROPOSED)
             });
 
@@ -1101,6 +1115,7 @@ namespace CongQuaExpress.Systems
             }
 
             BuildHanhSpill();
+            BuildThuShipper();
 
             if (FindActor(ClockMinigameFlow.Hung) != null && _dialogueView != null)
             {
@@ -1108,6 +1123,25 @@ namespace CongQuaExpress.Systems
                 ClockMinigameView view = ClockMinigameView.Create(canvas != null ? canvas.rootCanvas.transform : _dialogueView.transform.parent);
                 ClockMinigame = new ClockMinigameFlow(Director, Runner, StoryState, _gameStateHost.GameState, view);
             }
+        }
+
+        private void BuildThuShipper()
+        {
+            NpcActor thu = FindActor(ThuShipperFlow.Thu);
+            if (thu == null || _dialogueView == null || _npcHandler == null)
+            {
+                return;
+            }
+
+            TMP_Text text = _dialogueView.GetComponentInChildren<TMP_Text>(true);
+            TMP_FontAsset font = text != null ? text.font : null;
+            ThuJournalView.Create(transform, font, StoryState, _gameStateHost.GameState);
+            ThuPhonePose pose = thu.gameObject.AddComponent<ThuPhonePose>();
+            pose.Bind(Runner, StoryState, _thuPhoneDown);
+            var view = ShipperMapView.Create(transform, font, _dayEndPhoneArt?.Heart);
+            _thuShipper = new ThuShipperFlow(Director, Runner, StoryState, Merit, _gameStateHost.GameState, view);
+            System.Func<NpcId, bool> previous = _npcHandler.Intercept;
+            _npcHandler.Intercept = npc => (previous != null && previous(npc)) || (IsDayTwo() && _thuShipper.TryHandleClick(npc));
         }
 
         /// <summary>
@@ -1684,6 +1718,7 @@ namespace CongQuaExpress.Systems
             SeatChange?.Dispose();
             ReleaseTransitionLock();
             ClockMinigame?.Dispose();
+            _thuShipper?.Dispose();
             HanhSpill?.Dispose();
             GamerKid?.Dispose();
             OpeningSystem?.Dispose();

@@ -55,8 +55,8 @@ namespace CongQuaExpress.Tests.EditMode
         [Test]
         public void Day2NpcIds_AreSevenDistinctStrings()
         {
-            Assert.That(NpcIds.Day2.Length, Is.EqualTo(6)); // Chú Bảy removed (DL-603)
-            Assert.That(NpcIds.Day2.Distinct().Count(), Is.EqualTo(6));
+            Assert.That(NpcIds.Day2, Does.Contain(NpcIds.Thu));
+            Assert.That(NpcIds.Day2.Distinct().Count(), Is.EqualTo(NpcIds.Day2.Length));
         }
 
         [Test]

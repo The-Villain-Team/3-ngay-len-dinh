@@ -31,6 +31,7 @@ namespace CongQuaExpress.Tests.EditMode
             "D2_HANH_INTRO", "D2_HANH_REQUEST", "D2_CO_HANH", "D2_NGUYEN_INTRO", "D2_NGUYEN_REQUEST", "D2_NGUYEN",
             "D2_LAN_INTRO", "D2_LAN_REQUEST", "D2_CO_LAN",
             "D2_KHANG", "D2_MILK_TEA_GIRL", "D2_CHU_TRAN", "D2_ANH_HUNG", "D2_ANH_HUNG_WIN", "D2_ANH_HUNG_GIVEUP",
+            "D2_THU", "D2_THU_WIN", "D2_THU_PAUSE", "D2_THU_RESUME", "D2_THU_OUT_OF_LIVES",
         };
 
         private readonly List<Object> _created = new List<Object>();
@@ -769,6 +770,105 @@ namespace CongQuaExpress.Tests.EditMode
             {
                 flow.Dispose();
             }
+        }
+
+        [Test]
+        public void ThuShipper_ResumesLives_Retries_AndAwardsOnceAfterWinningDialogue()
+        {
+            var map = new RecordingShipperMap();
+            using (var flow = new ThuShipperFlow(_director, _runner, _story, _merit, _gameState, map))
+            {
+                Assert.That(flow.TryHandleClick(ThuShipperFlow.Thu), Is.True);
+                Assert.That(_runner.CurrentNode.Id, Is.EqualTo("intro_1"));
+                Advance();
+                Advance();
+                Choose("Đi tiếp.");
+                flow.TryHandleClick(ThuShipperFlow.Thu);
+                Assert.That(_runner.CurrentNode.Id, Is.EqualTo("ask_1"));
+                Advance();
+                Assert.That(_runner.CurrentNode.Id, Is.EqualTo("ask_2"));
+                Assert.That(_runner.CurrentNode.Speaker, Is.EqualTo("Thư"));
+                Assert.That(_runner.CurrentNode.Text, Does.Contain("anh shipper"));
+                for (int i = 0; i < 4; i++) Advance();
+                Choose("Thôi, mình đi trước nha.");
+                Advance();
+                flow.TryHandleClick(ThuShipperFlow.Thu);
+                Assert.That(_runner.CurrentNode.Id, Is.EqualTo("ask_4"));
+                Choose("Được");
+                Tick();
+
+                ShipperMapSession first = map.Session;
+                Assert.That(first.Lives, Is.EqualTo(3));
+                first.Select("C4");
+                first.Select("C2");
+                Assert.That(first.Lives, Is.EqualTo(3));
+                first.Confirm();
+                Assert.That(first.Feedback, Does.Contain("Trúc lẫn Cau"));
+                map.Finish();
+                Advance();
+                flow.TryHandleClick(ThuShipperFlow.Thu);
+                Assert.That(_runner.CurrentNode.Id, Is.EqualTo("resume_map"));
+                Advance();
+                Assert.That(map.Session, Is.SameAs(first));
+                Assert.That(first.Lives, Is.EqualTo(2));
+
+                first.Select("C5");
+                first.Confirm();
+                Assert.That(first.Lives, Is.EqualTo(1));
+                first.Select("C6");
+                first.Confirm();
+                Assert.That(first.Lives, Is.Zero);
+                map.Finish();
+                Choose("Thôi, để sau nha.");
+                flow.TryHandleClick(ThuShipperFlow.Thu);
+                Assert.That(_runner.CurrentNode.Id, Is.EqualTo("out_of_lives"));
+                Choose("Thử lại");
+                Tick();
+
+                Assert.That(map.Session, Is.Not.SameAs(first));
+                Assert.That(map.Session.Lives, Is.EqualTo(3));
+                map.Session.Select("C4");
+                map.Session.Confirm();
+                map.Finish();
+                Assert.That(_runner.CurrentDialogueId, Is.EqualTo(ThuShipperFlow.Win));
+                Assert.That(_merit.DailyMerit, Is.Zero);
+                for (int i = 0; i < 7; i++) Advance();
+                Assert.That(_runner.CurrentNode.Id, Is.EqualTo("win_8"));
+                Advance();
+                Assert.That(_runner.CurrentNode.Id, Is.EqualTo("win_thanks"));
+                Advance();
+                Assert.That(_runner.CurrentNode.Id, Is.EqualTo("win_intro"));
+                Advance();
+                Assert.That(_runner.CurrentNode.Id, Is.EqualTo("win_9"));
+                Assert.That(_merit.DailyMerit, Is.Zero);
+                Advance();
+                Assert.That(_runner.CurrentNode.Id, Is.EqualTo("win_tease_reply"));
+                Assert.That(_merit.DailyMerit, Is.Zero);
+                Advance();
+                Assert.That(_merit.DailyMerit, Is.EqualTo(1));
+                Assert.That(_story.Get(StoryFlags.ThuShipperCompleted), Is.True);
+                flow.TryHandleClick(ThuShipperFlow.Thu);
+                Assert.That(_runner.CurrentNode.Id, Is.EqualTo("after"));
+                Choose("Vậy lát xuống ga nhớ về thẳng nha.");
+                Advance();
+                Assert.That(_merit.DailyMerit, Is.EqualTo(1));
+            }
+        }
+
+        private sealed class RecordingShipperMap : IShipperMapView
+        {
+            public ShipperMapSession Session { get; private set; }
+            private Action _finish;
+
+            public void Show(ShipperMapSession session, Action finish)
+            {
+                Session = session;
+                _finish = finish;
+            }
+
+            public void Hide() => _finish = null;
+
+            public void Finish() => _finish();
         }
 
         [Test]

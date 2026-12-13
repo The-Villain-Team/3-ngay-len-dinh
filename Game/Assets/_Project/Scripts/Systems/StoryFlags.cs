@@ -127,6 +127,9 @@ namespace CongQuaExpress.Systems
         public static readonly StoryFlagId KhangExposed = new StoryFlagId("D2_KHANG_EXPOSED");
         public static readonly StoryFlagId ChuTranTalked = new StoryFlagId("D2_CHU_TRAN_TALKED");
         public static readonly StoryFlagId HungClockFixed = new StoryFlagId("D2_HUNG_CLOCK_FIXED");
+        public static readonly StoryFlagId ThuDeclined = new StoryFlagId("D2_THU_DECLINED");
+        public static readonly StoryFlagId ThuShipperCompleted = new StoryFlagId("D2_THU_SHIPPER_COMPLETED");
+        public static readonly StoryFlagId ThuPracticeSetReceived = new StoryFlagId("D2_THU_PRACTICE_SET_RECEIVED");
 
         // Cô Hạnh's spilled things after a refusal (DAY2_PLAN §3.2, DL-610, PROPOSED IDs): spilled, the player helped (catch game won),
         // a lost try, the player left it to her.
@@ -249,6 +252,9 @@ namespace CongQuaExpress.Systems
             StoryFlagDefinition.Stored(LanRefused, StoryFlagCategory.EventOutcome),
             StoryFlagDefinition.Stored(KhangExposed, StoryFlagCategory.EventOutcome),
             StoryFlagDefinition.Stored(ChuTranTalked, StoryFlagCategory.Discovery),
+            StoryFlagDefinition.Stored(ThuDeclined, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(ThuShipperCompleted, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(ThuPracticeSetReceived, StoryFlagCategory.EndingResult),
             StoryFlagDefinition.Stored(HungClockFixed, StoryFlagCategory.EventOutcome),
             StoryFlagDefinition.Stored(HanhSpilled, StoryFlagCategory.EventOutcome),
             StoryFlagDefinition.Stored(HanhCleaned, StoryFlagCategory.EventOutcome),

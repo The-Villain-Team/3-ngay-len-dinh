@@ -56,7 +56,8 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(new DaySummary(1, enough, 7, 2).Outcome, Is.EqualTo(DayEndOutcome.CrushYes), "two sharp photos are not enough");
             Assert.That(new DaySummary(1, enough, 7).Outcome, Is.EqualTo(DayEndOutcome.CrushYes));
             Assert.That(new DaySummary(1, short_, 7, 3).Outcome, Is.EqualTo(DayEndOutcome.CrushTaken), "photos never make up for Merit");
-            Assert.That(new DaySummary(2, enough, 7, 3).Outcome, Is.EqualTo(DayEndOutcome.None), "only day 1 has concrete content");
+            Assert.That(new DaySummary(2, enough, 7, 3).Outcome, Is.EqualTo(DayEndOutcome.HighTestScore));
+            Assert.That(new DaySummary(2, short_, 7, 3).Outcome, Is.EqualTo(DayEndOutcome.None));
         }
 
         [Test]

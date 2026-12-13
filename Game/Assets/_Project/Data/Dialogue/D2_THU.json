@@ -1,0 +1,120 @@
+{
+  "dialogueId": "D2_THU",
+  "firstNode": "intro_1",
+  "openings": [
+    {
+      "condition": "D2_THU_SHIPPER_COMPLETED",
+      "node": "after"
+    },
+    {
+      "condition": "D2_THU_DECLINED",
+      "node": "ask_4"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "ask_1",
+      "speaker": "NVC",
+      "text": "Có chuyện gì vậy bạn?",
+      "next": "ask_2"
+    },
+    {
+      "id": "ask_2",
+      "speaker": "Thư",
+      "text": "Mình đang chỉ đường cho mẹ gặp anh shipper.",
+      "next": "ask_help"
+    },
+    {
+      "id": "ask_help",
+      "speaker": "Thư",
+      "text": "Bạn xem giúp mình được không?",
+      "next": "navigator"
+    },
+    {
+      "id": "navigator",
+      "speaker": "NVC",
+      "text": "Được thôi, mình chính là một hoa tiêu đại tài đấy.",
+      "next": "ask_3"
+    },
+    {
+      "id": "ask_3",
+      "speaker": "Mẹ",
+      "text": "Mẹ còn đứng ở cổng trường nha. Công nhận đứng yên dễ hơn làm theo con.",
+      "next": "ask_4"
+    },
+    {
+      "id": "ask_4",
+      "speaker": "Thư",
+      "text": "Nè bạn coi thử đi",
+      "choices": [
+        {
+          "text": "Được",
+          "effects": [
+            {
+              "type": "Command",
+              "command": "OPEN_SHIPPER_MAP"
+            }
+          ]
+        },
+        {
+          "text": "Thôi, mình đi trước nha.",
+          "next": "decline",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D2_THU_DECLINED",
+              "value": "true"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "decline",
+      "speaker": "Thư",
+      "text": "Ừ, để mình hỏi lại anh shipper. Mẹ ơi, mẹ đứng chỗ có bóng mát chờ con chút nghen."
+    },
+    {
+      "id": "intro_1",
+      "speaker": "Thư",
+      "text": "Mẹ đi tới cái hẻm kế bên rồi quẹo trái giùm con… Dạ, cái hẻm kế bên đó mẹ.",
+      "next": "intro_2"
+    },
+    {
+      "id": "intro_2",
+      "speaker": "Mẹ",
+      "text": "Mẹ đang đứng ngay cổng trường nè. Kế bên cái gì con?",
+      "next": "intro_3"
+    },
+    {
+      "id": "intro_3",
+      "speaker": "Thư",
+      "text": "Khoan, mẹ đứng đó nghen. Để con coi lại tin nhắn.",
+      "choices": [
+        {
+          "text": "Có chuyện gì vậy bạn?",
+          "next": "ask_1"
+        },
+        {
+          "text": "Đi tiếp."
+        }
+      ]
+    },
+    {
+      "id": "after",
+      "speaker": "Thư",
+      "text": "Mẹ mình nhắn đôi dép vừa khít. Ổ bánh mì thì mẹ dặn về sớm, để lâu mất giòn.",
+      "choices": [
+        {
+          "text": "Vậy lát xuống ga nhớ về thẳng nha.",
+          "next": "after_bye"
+        }
+      ]
+    },
+    {
+      "id": "after_bye",
+      "speaker": "Thư",
+      "text": "Ừ. Tới lượt mình tự tìm đường về rồi."
+    }
+  ]
+}

@@ -369,7 +369,7 @@ namespace CongQuaExpress.Tests.PlayMode
             return label != null ? label.text : string.Empty;
         }
 
-        private static Vector2 ScreenCenter(Button button)
+        protected static Vector2 ScreenCenter(Button button)
         {
             var rect = (RectTransform)button.transform;
             Canvas canvas = button.GetComponentInParent<Canvas>();

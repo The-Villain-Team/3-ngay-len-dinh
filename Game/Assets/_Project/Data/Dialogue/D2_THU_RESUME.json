@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D2_THU_RESUME",
+  "nodes": [
+    {
+      "id": "resume_map",
+      "speaker": "Thư",
+      "text": "Đây nè, mình vẫn để sẵn mấy tin nhắn."
+    }
+  ]
+}

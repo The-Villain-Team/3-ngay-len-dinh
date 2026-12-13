@@ -190,6 +190,7 @@ namespace CongQuaExpress.UI
             public float At;
             public bool Shown;
             public SystemSound Sound;
+            public bool JournalReward;
         }
 
         private readonly List<Pop> _pops = new List<Pop>();
@@ -290,6 +291,7 @@ namespace CongQuaExpress.UI
         }
 
         private int _step;
+        public Action PracticeSetReceived { get; set; }
 
         public static DayEndPhoneView Create(Transform parent, TMP_FontAsset font, DayEndPhoneArt art, SystemWindowSkin skin, SystemMascotArt mascotArt = null)
         {
@@ -343,7 +345,7 @@ namespace CongQuaExpress.UI
                 _backdrop.texture = _art.Background.texture;
                 _backdrop.uvRect = new Rect(0f, 0f, 1f, 1f);
                 _backdrop.enabled = true;
-                _phase = Phase.Intro;
+                if (summary.Outcome == DayEndOutcome.HighTestScore) StartOpening();
             }
             else if (Application.isPlaying)
             {
@@ -361,6 +363,11 @@ namespace CongQuaExpress.UI
         /// <summary>From the black screen: the phone starts rising while the black lifts.</summary>
         private void StartOpening()
         {
+            if (_pendingChat != null)
+            {
+                SwitchChat();
+            }
+
             _phase = Phase.Opening;
             _time = 0f;
             _introText.alpha = 0f;
@@ -562,7 +569,7 @@ namespace CongQuaExpress.UI
                     _time = OpenSeconds;
                     SetOpenPose(1f);
                     _curtain.alpha = 0f;
-                    _phase = Phase.Step1;
+                    _phase = _step == 1 ? Phase.Step1 : Phase.Step2;
                     _stepTime = 0f;
                     ShowAll();
                     break;
@@ -570,9 +577,7 @@ namespace CongQuaExpress.UI
                     // A click mid-switch lands on the outcome chat with every message shown.
                     if (_pendingChat != null)
                     {
-                        BuildChat(_pendingChat);
-                        _pendingChat = null;
-                        _step = 2;
+                        SwitchChat();
                     }
 
                     _contentGroup.alpha = 1f;
@@ -609,10 +614,12 @@ namespace CongQuaExpress.UI
                     }
 
                     Play(SystemSound.Next);
-                    DayEndChat outcome = _phase == Phase.Step1 ? DayEndChatScript.OutcomeChat(_summary) : null;
+                    DayEndChat outcome = _phase == Phase.Step1
+                        ? DayEndChatScript.OutcomeChat(_summary)
+                        : DayEndChatScript.ThuBonusChat(_summary, _step + 1);
                     if (outcome != null)
                     {
-                        _phase = Phase.Switching;
+                        _phase = _step == 1 && _summary.Day == 2 ? Phase.Intro : Phase.Switching;
                         _time = 0f;
                         _pendingChat = outcome;
                     }
@@ -627,6 +634,13 @@ namespace CongQuaExpress.UI
         }
 
         private DayEndChat _pendingChat;
+
+        private void SwitchChat()
+        {
+            BuildChat(_pendingChat);
+            _pendingChat = null;
+            _step++;
+        }
 
         public void OnPointerClick(PointerEventData eventData)
         {
@@ -698,7 +712,7 @@ namespace CongQuaExpress.UI
                     _curtain.alpha = 1f - EaseOut(Mathf.Clamp01(_time / RevealSeconds));
                     if (_time >= OpenSeconds)
                     {
-                        _phase = Phase.Step1;
+                        _phase = _step == 1 ? Phase.Step1 : Phase.Step2;
                         _stepTime = 0f;
                     }
 
@@ -713,9 +727,7 @@ namespace CongQuaExpress.UI
                     float half = SwitchSeconds * 0.5f;
                     if (_pendingChat != null && _time >= half)
                     {
-                        BuildChat(_pendingChat);
-                        _pendingChat = null;
-                        _step = 2;
+                        SwitchChat();
                     }
 
                     // First half: the old messages leave one by one (newest first), then the whole screen dims. Second half: the new frame fades in.
@@ -777,7 +789,7 @@ namespace CongQuaExpress.UI
 
                 if (!pop.Shown)
                 {
-                    pop.Shown = true;
+                    Reveal(pop);
                     Play(pop.Sound);
                 }
 
@@ -796,11 +808,25 @@ namespace CongQuaExpress.UI
         {
             foreach (Pop pop in _pops)
             {
-                pop.Shown = true;
+                Reveal(pop);
                 pop.Group.alpha = 1f;
                 pop.Rect.localScale = Vector3.one;
                 pop.Rect.anchoredPosition = pop.Home;
                 pop.At = Mathf.Min(pop.At, _stepTime - PopSeconds);
+            }
+        }
+
+        private void Reveal(Pop pop)
+        {
+            if (pop.Shown)
+            {
+                return;
+            }
+
+            pop.Shown = true;
+            if (pop.JournalReward)
+            {
+                PracticeSetReceived?.Invoke();
             }
         }
 
@@ -915,6 +941,7 @@ namespace CongQuaExpress.UI
             _backdrop.enabled = true;
             _time = 0f;
             _phase = Phase.Intro;
+            if (_summary.Outcome == DayEndOutcome.HighTestScore) StartOpening();
         }
 
         private void ReleaseBackdrop()
@@ -1406,12 +1433,13 @@ namespace CongQuaExpress.UI
                 }
 
                 bool result = message.name == "Result";
-                AddPop(message, at, result ? SystemSound.Ting : SystemSound.Type);
+                bool journal = message.name == "JournalReward";
+                AddPop(message, at, result || journal ? SystemSound.Ting : SystemSound.Type, journal);
                 at += MessageInterval;
             }
         }
 
-        private void AddPop(RectTransform rect, float at, SystemSound sound)
+        private void AddPop(RectTransform rect, float at, SystemSound sound, bool journalReward = false)
         {
             if (!rect.TryGetComponent(out CanvasGroup group))
             {
@@ -1419,7 +1447,7 @@ namespace CongQuaExpress.UI
             }
 
             group.alpha = 0f;
-            _pops.Add(new Pop { Rect = rect, Group = group, At = at, Sound = sound, Home = rect.anchoredPosition });
+            _pops.Add(new Pop { Rect = rect, Group = group, At = at, Sound = sound, Home = rect.anchoredPosition, JournalReward = journalReward });
         }
 
         private RectTransform BuildMessage(DayEndMessage message, out float height, out bool outgoing)
@@ -1439,6 +1467,10 @@ namespace CongQuaExpress.UI
                     return DayChip(message.Text, out height);
                 case DayEndMessageKind.Typing:
                     return TypingBubble(out height);
+                case DayEndMessageKind.JournalReward:
+                    return TextBubble("JournalReward", message.Text, Amber, true, 0f, 0, out height);
+                case DayEndMessageKind.Thought:
+                    return TextBubble("Thought", "<i>" + message.Text + "</i>", ScreenPaper, false, 0f, 0, out height);
                 default:
                 {
                     RectTransform bubble = TextBubble(outgoing ? "Out" : "In", message.Text, outgoing ? BubbleOut : BubbleIn, outgoing, 0f,
@@ -1660,6 +1692,10 @@ namespace CongQuaExpress.UI
                     Img("AvatarFill", _content, _art.Circle, AmberDeep, ax + 5f, ay + 5f, 48f, 48f);
                     Image lotus = Img("Lotus", _content, _skin.Lotus, Color.white, ax + 12f, ay + 12f, 34f, 34f);
                     lotus.enabled = _skin.Lotus != null;
+                    break;
+                case DayEndContact.School:
+                    Img("SchoolAvatar", _content, _art.Circle, Hex(0x426F78), ax + 5f, ay + 5f, 48f, 48f);
+                    Label("SchoolInitial", _content, 26f, Cream, true, ax + 5f, ay + 5f, 48f, 48f, TextAlignmentOptions.Center).text = "S";
                     break;
                 default:
                     Sprite face = chat.Contact == DayEndContact.QuynhAnh ? _art.AvatarQuynhAnh : _art.AvatarCrush;

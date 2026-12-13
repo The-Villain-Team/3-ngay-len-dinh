@@ -47,6 +47,7 @@ namespace CongQuaExpress.Tests.EditMode
                     MeritAwards.PhotoSharp, // user 2026-12-12
                     MeritAwards.NguyenExposed, MeritAwards.KhangBackedOff, // DAY2_PLAN (user 2026-12-13)
                     MeritAwards.HanhCleaned, // DAY2_PLAN §3.2
+                    MeritAwards.ThuShipperHelped,
                 }));
 
             // DL-213: the values are BASELINE FOR TESTING, not final balance. GDD §11.2: giving Quân the seat loses 2, warning the girl earns 3.
@@ -70,6 +71,7 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(merit.Awards.Single(a => a.Award == MeritAwards.WorkerSeatGiven).Value, Is.EqualTo(2));
             Assert.That(merit.Awards.Single(a => a.Award == MeritAwards.WorkerRefused).Value, Is.EqualTo(-1));
             Assert.That(merit.Awards.Single(a => a.Award == MeritAwards.QuanSeatGiven).Value, Is.EqualTo(-2));
+            Assert.That(merit.Awards.Single(a => a.Award == MeritAwards.ThuShipperHelped).Value, Is.EqualTo(1));
         }
 
         [Test]
