@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D2_FOOTBALL_KID",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Hôm qua còn áo số 10, nay cậu nhóc đã đổi sang áo đỏ số 7, vẫn ôm khư khư quả bóng, chân đá đá trong không khí)"
+    }
+  ]
+}

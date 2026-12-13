@@ -50,6 +50,25 @@ namespace CongQuaExpress.Tests.EditMode
             }
         }
 
+        [Test]
+        public void IsShownOn_FollowsTheListedDays()
+        {
+            var prop = new GameObject("Prop").AddComponent<DayProp>();
+            try
+            {
+                var so = new UnityEditor.SerializedObject(prop);
+                so.FindProperty("_days").arraySize = 1;
+                so.FindProperty("_days").GetArrayElementAtIndex(0).intValue = 3;
+                so.ApplyModifiedPropertiesWithoutUndo();
+                Assert.That(prop.IsShownOn(3), Is.True);
+                Assert.That(prop.IsShownOn(1), Is.False);
+            }
+            finally
+            {
+                Object.DestroyImmediate(prop.gameObject);
+            }
+        }
+
         private static UnityEditor.SerializedProperty SerializedPassengers(UnityEditor.SerializedObject so) =>
             so.FindProperty("_seatPassengers");
     }

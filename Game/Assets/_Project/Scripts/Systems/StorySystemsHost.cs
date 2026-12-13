@@ -690,9 +690,23 @@ namespace CongQuaExpress.Systems
         /// </summary>
         private void ApplyDayRoster()
         {
-            foreach (DayProp prop in FindObjectsByType<DayProp>(FindObjectsInactive.Include))
+            // Hidden props first, then shown ones: two props can share a seat (the football kid on days 1, 2 and 3), and a hidden
+            // prop applied last would show that seat's background passenger again over the shown one.
+            DayProp[] props = FindObjectsByType<DayProp>(FindObjectsInactive.Include);
+            foreach (DayProp prop in props)
             {
-                prop.Apply(CurrentDay);
+                if (!prop.IsShownOn(CurrentDay))
+                {
+                    prop.Apply(CurrentDay);
+                }
+            }
+
+            foreach (DayProp prop in props)
+            {
+                if (prop.IsShownOn(CurrentDay))
+                {
+                    prop.Apply(CurrentDay);
+                }
             }
 
             if (_npcs == null)

@@ -37,6 +37,9 @@ namespace CongQuaExpress.NPC
             return false;
         }
 
+        /// <summary>Whether this character is on the train on <paramref name="day"/>.</summary>
+        public bool IsShownOn(int day) => ShownOn(day, _days);
+
         /// <summary>Shows or hides this character and the seat silhouettes it covers for <paramref name="day"/>.</summary>
         public void Apply(int day)
         {

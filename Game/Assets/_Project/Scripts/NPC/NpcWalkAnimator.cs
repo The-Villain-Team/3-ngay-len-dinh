@@ -8,6 +8,8 @@ namespace CongQuaExpress.NPC
     /// <c>flipX</c>: ShadowCaster2D ignores flipX) to face the way it walks; the art is drawn facing the viewer's LEFT. When it stops,
     /// the Stand sprite (the Body sprite at Awake) comes back and the NPC keeps facing its last direction (unmirrored while seated;
     /// no walk while <see cref="NpcSeatPose"/> says seated).
+    /// <para>Optional right-facing art (Gia Huy's bandage, user 2026-12-13): when <c>_walkFramesRight</c> / <c>_restSpriteRight</c>
+    /// are set, facing right shows them unmirrored instead of mirroring the left art, so a one-sided detail stays on the same arm.</para>
     /// <para>Movement is read from the transform, so it works with <see cref="NpcMoverHost"/> and with flows that move the NPC
     /// themselves; a jump larger than <c>_teleportDistance</c> in one frame (a <c>Place</c>) is not a step. Runs before
     /// <see cref="NpcSeatPose"/>, so a sit swap on the arrival frame wins over the last walk frame. Visual only.</para>
@@ -29,6 +31,11 @@ namespace CongQuaExpress.NPC
         [SerializeField] private float _moveThreshold = 0.0005f;
         [Tooltip("On: when the NPC stops walking it turns to face the protagonist (Báo, user 2026-12-10).")]
         [SerializeField] private bool _facePlayerWhenStopped = true;
+        [Tooltip("Optional: walk frames drawn facing the viewer's RIGHT (same count and order as Walk Frames). Set only for NPCs " +
+                 "with a one-sided detail; empty = mirror the left frames.")]
+        [SerializeField] private Sprite[] _walkFramesRight = new Sprite[0];
+        [Tooltip("Optional: the Stand sprite drawn facing the viewer's RIGHT. Empty = mirror the Stand sprite.")]
+        [SerializeField] private Sprite _restSpriteRight;
 
         private NpcSeatPose _seatPose;
         private Transform _player;
@@ -47,12 +54,28 @@ namespace CongQuaExpress.NPC
         public void Face(bool right)
         {
             _facingRight = right;
-            if (_body != null && !(_seatPose != null && _seatPose.IsSitting))
+            if (_body != null)
             {
-                Vector3 scale = _body.transform.localScale;
-                scale.x = Mathf.Abs(scale.x) * (right ? -1f : 1f);
-                _body.transform.localScale = scale;
+                ApplyFacing(_seatPose != null && _seatPose.IsSitting);
             }
+        }
+
+        /// <summary>
+        /// True when Body must be mirrored: facing right, not seated, and the shown sprite is drawn facing left (right-facing art is
+        /// shown as drawn).
+        /// </summary>
+        public static bool MirrorFor(bool facingRight, bool sitting, bool spriteDrawnFacingRight) =>
+            facingRight && !sitting && !spriteDrawnFacingRight;
+
+        /// <summary>The walk frame to show: the right-facing frame when facing right and one exists at that index, else the left one.</summary>
+        public static Sprite PickFrame(Sprite[] left, Sprite[] right, int index, bool facingRight)
+        {
+            if (facingRight && right != null && index >= 0 && index < right.Length && right[index] != null)
+            {
+                return right[index];
+            }
+
+            return left != null && index >= 0 && index < left.Length ? left[index] : null;
         }
 
         /// <summary>
@@ -149,18 +172,43 @@ namespace CongQuaExpress.NPC
             if (_walking)
             {
                 _clock += Time.deltaTime;
-                Sprite frame = _walkFrames[FrameAt(_clock, _framesPerSecond, _walkFrames.Length)];
+                Sprite frame = PickFrame(_walkFrames, _walkFramesRight, FrameAt(_clock, _framesPerSecond, _walkFrames.Length), _facingRight);
                 if (frame != null)
                 {
                     _body.sprite = frame;
                 }
             }
 
+            ApplyFacing(sitting);
+        }
+
+        /// <summary>Swaps the Stand sprite for its right-facing version (and back) when it is showing, then sets the mirror.</summary>
+        private void ApplyFacing(bool sitting)
+        {
+            if (_restSpriteRight != null && !_walking && !sitting)
+            {
+                if (_facingRight && _body.sprite == _restSprite)
+                {
+                    _body.sprite = _restSpriteRight;
+                }
+                else if (!_facingRight && _body.sprite == _restSpriteRight)
+                {
+                    _body.sprite = _restSprite;
+                }
+            }
+
             Transform bodyTransform = _body.transform;
             Vector3 scale = bodyTransform.localScale;
-            scale.x = Mathf.Abs(scale.x) * (_facingRight && !sitting ? -1f : 1f);
+            scale.x = Mathf.Abs(scale.x) * (MirrorFor(_facingRight, sitting, IsDrawnFacingRight(_body.sprite)) ? -1f : 1f);
             bodyTransform.localScale = scale;
         }
+
+        private bool IsDrawnFacingRight(Sprite sprite) =>
+            sprite != null && (sprite == _restSpriteRight || (_walkFramesRight != null && System.Array.IndexOf(_walkFramesRight, sprite) >= 0));
+
+        private bool IsWalkFrame(Sprite sprite) =>
+            sprite != null && ((_walkFrames != null && System.Array.IndexOf(_walkFrames, sprite) >= 0)
+                               || (_walkFramesRight != null && System.Array.IndexOf(_walkFramesRight, sprite) >= 0));
 
         private void StopWalking()
         {
@@ -185,9 +233,9 @@ namespace CongQuaExpress.NPC
             }
 
             // Put the resting sprite back only if a walk frame is still showing: NpcSeatPose may already have swapped in the sit sprite.
-            if (_body != null && _restSprite != null && _walkFrames != null && System.Array.IndexOf(_walkFrames, _body.sprite) >= 0)
+            if (_body != null && _restSprite != null && IsWalkFrame(_body.sprite))
             {
-                _body.sprite = _restSprite;
+                _body.sprite = _facingRight && _restSpriteRight != null ? _restSpriteRight : _restSprite;
             }
         }
     }
