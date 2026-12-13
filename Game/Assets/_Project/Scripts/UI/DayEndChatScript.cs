@@ -131,6 +131,41 @@ namespace CongQuaExpress.UI
             }
         }
 
+        /// <summary>Line on the black screen before the phone (user 2026-12-13: a slower day end; wording PROPOSED).</summary>
+        public const string IntroLine = "Tối hôm đó, về đến nhà...";
+
+        /// <summary>The player's thought under his reaction picture after the outcome chat (user 2026-12-13; wording PROPOSED). Null: no reaction.</summary>
+        public static string ReactionThought(DayEndOutcome outcome)
+        {
+            switch (outcome)
+            {
+                case DayEndOutcome.CrushTaken:
+                    return "...Thôi. Độc thân vui vẻ vậy.";
+                case DayEndOutcome.CrushYes:
+                    return "Yesss!! Cuối tuần đi cà phê với crush!";
+                case DayEndOutcome.QuynhAnh:
+                    return "Thợ chụp đại tài... là mình đó hả? Hehe.";
+                default:
+                    return null;
+            }
+        }
+
+        /// <summary>The system mascot's teasing line after the reaction strip (user 2026-12-13, DL-607; wording PROPOSED). Null: no mascot.</summary>
+        public static string MascotLine(DayEndOutcome outcome)
+        {
+            switch (outcome)
+            {
+                case DayEndOutcome.CrushTaken:
+                    return "Ký chủ à... mai tích đức nhiều vào nhé~";
+                case DayEndOutcome.CrushYes:
+                    return "Thấy chưa! Đủ công đức là tình duyên tới liền!";
+                case DayEndOutcome.QuynhAnh:
+                    return "Chụp ảnh giúp người cũng là tích đức đó, Ký chủ!";
+                default:
+                    return null;
+            }
+        }
+
         /// <summary>"PHẦN THƯỞNG" or "HÌNH PHẠT".</summary>
         public static string ResultWord(DaySummary summary) => summary.Eligible ? "PHẦN THƯỞNG" : "HÌNH PHẠT";
 

@@ -48,6 +48,36 @@ namespace CongQuaExpress.Tests.EditMode
         }
 
         [Test]
+        public void ProposalScene_NobodyFallsBackToTheDefaultPose_AndSheListensFromNoOn()
+        {
+            // DL-608 (user 2026-12-13): the listener keeps its last expression; Khánh listens while she says she is leaving, and from
+            // "Không!" on Minh Anh listens (if that art exists).
+            var loader = DialogueLoader.CreateDefault(AssetDatabase.LoadAssetAtPath<TuningConfig>("Assets/_Project/Data/TuningConfig.asset").Merit);
+            DialogueLoadResult result = loader.Load(File.ReadAllText("Assets/_Project/Data/Dialogue/D1_KHANH_PROPOSAL.json"), "proposal");
+            Assert.That(result.Succeeded, Is.True, result.Describe());
+            HeldExpressionScene scene = DialogueActing.HeldScenes["D1_KHANH_PROPOSAL"];
+
+            foreach (bool listenArt in new[] { true, false })
+            {
+                var held = new Dictionary<string, string>(scene.Start);
+                var shown = new List<string>();
+                foreach (DialogueNode node in result.Definition.Nodes.Where(n => n.Id.StartsWith("p")))
+                {
+                    DialogueActing.AdvanceHeld(held, node, scene, (speaker, key) => listenArt);
+                    shown.Add($"{node.Id}: {held["Khánh"]}/{held["Minh Anh"]}");
+                }
+
+                string listening = listenArt ? "Listen" : "Sad";
+                string heListens = listenArt ? "Listen" : "Earnest";
+                Assert.That(shown, Is.EqualTo(new[]
+                {
+                    "p1_gf: Earnest/Surprised", "p2_khanh: Earnest/Surprised", $"p3_gf: {heListens}/Sad", $"p4_gf: {heListens}/Sad",
+                    $"p5_khanh: Firm/{listening}", $"p6_khanh: Earnest/{listening}", $"p7_khanh: Earnest/{listening}", $"p8_khanh: Earnest/{listening}",
+                }));
+            }
+        }
+
+        [Test]
         public void SpriteName_IsBaseUnderscoreExpression()
         {
             Assert.That(TalkExpressionSet.SpriteName("PLAYER_Stand", "Smug"), Is.EqualTo("PLAYER_Stand_Smug"));
@@ -75,7 +105,7 @@ namespace CongQuaExpress.Tests.EditMode
                 }
             }
 
-            Assert.That(checkedNodes, Is.EqualTo(64), "Day 1 lines with an expression (DL-598)");
+            Assert.That(checkedNodes, Is.EqualTo(73), "Day 1 lines with an expression (DL-598; +9 in round 2, team feedback 2026-12-13)");
         }
 
         [Test]

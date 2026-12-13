@@ -23,6 +23,8 @@ namespace CongQuaExpress.Tests.EditMode
         private static readonly DialogueId Girlfriend = new DialogueId("D1_KHANH_GIRLFRIEND");
         private static readonly SeatId KhanhSeat = new SeatId("T3-05");
         private static readonly SeatId GirlSeat = new SeatId("T4-12");
+        private static readonly SeatId NeighbourSeat = new SeatId("T4-11");
+        private static readonly SeatOccupant Neighbour = SeatOccupant.ForNpc(new NpcId("BG_T4_11"));
         private const float KhanhX = 94f;
         private const float GirlX = 155.9f;
         private const float ViewY = 1.2f;
@@ -60,9 +62,11 @@ namespace CongQuaExpress.Tests.EditMode
             {
                 new KeyValuePair<SeatId, Vector2>(KhanhSeat, new Vector2(KhanhX, 0f)),
                 new KeyValuePair<SeatId, Vector2>(GirlSeat, new Vector2(GirlX, 0f)),
+                new KeyValuePair<SeatId, Vector2>(NeighbourSeat, new Vector2(GirlX - 1f, 0f)),
             });
             _seats.PlaceInitial(KhanhSeat, SeatOccupant.ForNpc(KhanhProposalFlow.Khanh), false);
             _seats.PlaceInitial(GirlSeat, SeatOccupant.ForNpc(KhanhProposalFlow.Girlfriend), false);
+            _seats.PlaceInitial(NeighbourSeat, Neighbour, false);
             _mover = new NpcMover(() => 2f);
             _mover.Register(KhanhProposalFlow.Khanh, new Vector2(KhanhX, 0f), true);
             _mover.Register(KhanhProposalFlow.Girlfriend, new Vector2(GirlX, 0f), true);
@@ -70,6 +74,7 @@ namespace CongQuaExpress.Tests.EditMode
             _stage = new FakeStage();
             _flow = new KhanhProposalFlow(_director, _runner, _mover, _seats, _gameState, _stage, _camera,
                 () => _runner.CurrentDialogueId == KhanhProposalFlow.ProposalDialogue ? _runner.CurrentNode?.Id : null, 0f, ViewY);
+            _flow.IsBackgroundPassenger = npc => npc.Value.StartsWith("BG_", StringComparison.Ordinal);
         }
 
         [TearDown]
@@ -117,6 +122,7 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(_runner.CurrentDialogueId, Is.EqualTo(KhanhProposalFlow.ProposalDialogue), "the proposal starts when he reaches her");
             Assert.That(_mover.TryGetPosition(KhanhProposalFlow.Khanh, out khanh) ? khanh.x : float.NaN,
                 Is.EqualTo(GirlX + KhanhProposalFlow.KneelGapX).Within(0.001f));
+            Assert.That(_seats.GetState(GirlSeat), Is.EqualTo(SeatState.Free), "she stands up when he reaches her (user 2026-12-13)");
 
             int first = _view.Lines.Count - 1;
             var kneelingLines = new List<string>();
@@ -150,9 +156,21 @@ namespace CongQuaExpress.Tests.EditMode
                 "(Chuyến tàu hôm nay đúng là không bình thường chút nào...)",
             }), "he kneels after offering his future, through her answer");
 
-            Assert.That(_flow.Done, Is.True);
+            // Afterwards, behind a black screen: the neighbour gives Khánh the seat, she sits down again (user 2026-12-13).
+            Assert.That(_flow.Done, Is.False);
+            Assert.That(_gameState.CurrentMode, Is.EqualTo(GameMode.Cutscene));
+            Run(ref _stage.PendingBlack);
             Assert.That(_flow.IsKneeling, Is.False, "he stands up again");
             Assert.That(_stage.Kneeling, Is.False);
+            Assert.That(_seats.GetOccupant(NeighbourSeat), Is.EqualTo(SeatOccupant.ForNpc(KhanhProposalFlow.Khanh)), "the neighbour gave him the seat");
+            Assert.That(_seats.TryGetSeatOf(Neighbour, out _), Is.False);
+            Assert.That(_mover.TryGetPosition(KhanhProposalFlow.Khanh, out khanh) ? khanh.x : float.NaN, Is.EqualTo(GirlX - 1f).Within(0.001f),
+                "Khánh stands on the seat anchor, so he is drawn seated");
+            Assert.That(_seats.GetOccupant(GirlSeat), Is.EqualTo(SeatOccupant.ForNpc(KhanhProposalFlow.Girlfriend)), "she sits on her own seat again");
+            Assert.That(_stage.CoupleSeated, Is.True, "the two lean their heads together (user 2026-12-13)");
+            Run(ref _stage.PendingFadeIn);
+
+            Assert.That(_flow.Done, Is.True);
             Assert.That(_camera.HasOverride, Is.False, "the camera follows the player again");
             Assert.That(_gameState.CurrentMode, Is.EqualTo(GameMode.Gameplay));
             Assert.That(_merit.Breakdown.Select(e => e.Award), Is.EqualTo(new[] { MeritAwards.KhanhEnding1 }), "the scene adds no Merit of its own");
@@ -196,6 +214,45 @@ namespace CongQuaExpress.Tests.EditMode
 
             Assert.That(_flow.Done, Is.True);
             Assert.That(_gameState.CurrentMode, Is.EqualTo(GameMode.Gameplay));
+        }
+
+        [Test]
+        public void NeighbourSeat_IsTheNearestBackgroundPassengerSeat_WithinReach()
+        {
+            Func<NpcId, bool> background = npc => npc.Value.StartsWith("BG_", StringComparison.Ordinal);
+            Assert.That(KhanhProposalFlow.TryFindNeighbourSeat(_seats, GirlSeat, background, out SeatId seat), Is.True);
+            Assert.That(seat, Is.EqualTo(NeighbourSeat));
+            Assert.That(KhanhProposalFlow.TryFindNeighbourSeat(_seats, GirlSeat, npc => false, out _), Is.False, "story NPCs never give the seat");
+            _seats.Release(NeighbourSeat, Neighbour);
+            Assert.That(KhanhProposalFlow.TryFindNeighbourSeat(_seats, GirlSeat, background, out _), Is.False, "a free seat is not a neighbour");
+        }
+
+        [Test]
+        public void WithoutANeighbour_KhanhStaysStanding_AndSheSitsAgain()
+        {
+            _flow.IsBackgroundPassenger = null;
+            AdviseKhanhToPropose();
+            _director.Tick();
+            Run(ref _stage.PendingBlack);
+            Run(ref _stage.PendingFadeIn);
+            for (int i = 0; i < 200 && !_runner.IsRunning; i++)
+            {
+                _mover.Tick(0.1f);
+                _flow.Tick(0.1f);
+            }
+
+            while (_runner.IsRunning)
+            {
+                _view.RaiseAdvance();
+            }
+
+            Run(ref _stage.PendingBlack);
+            Run(ref _stage.PendingFadeIn);
+            Assert.That(_flow.Done, Is.True);
+            Assert.That(_seats.GetOccupant(NeighbourSeat), Is.EqualTo(Neighbour));
+            Assert.That(_seats.TryGetSeatOf(SeatOccupant.ForNpc(KhanhProposalFlow.Khanh), out _), Is.False, "Khánh stays standing beside her");
+            Assert.That(_stage.CoupleSeated, Is.False, "no seated couple picture while he stands");
+            Assert.That(_seats.GetOccupant(GirlSeat), Is.EqualTo(SeatOccupant.ForNpc(KhanhProposalFlow.Girlfriend)));
         }
 
         [Test]
@@ -278,6 +335,10 @@ namespace CongQuaExpress.Tests.EditMode
             public void WalkPlayerTo(float x) => PlayerWalkTo = x;
 
             public void SetKhanhKneeling(bool kneeling) => Kneeling = kneeling;
+
+            public bool CoupleSeated { get; private set; }
+
+            public void SeatCouple() => CoupleSeated = true;
         }
 
         private sealed class View : IDialogueView

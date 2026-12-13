@@ -75,7 +75,7 @@
       "next": "praise_2"
     },
     {
-      "id": "praise_2", "expression": "Boast",
+      "id": "praise_2", "expression": "Arrogant",
       "speaker": "Báo",
       "text": "Haha, cũng ít thôi em. Có 30 km thôi mà.",
       "choices": [
@@ -143,7 +143,7 @@
       "text": "Được thôi, anh cứ ngồi đi ạ."
     },
     {
-      "id": "refuse",
+      "id": "refuse", "expression": "Angry",
       "speaker": "Báo",
       "text": "À, không sao đâu. Anh hỏi thử thôi."
     },

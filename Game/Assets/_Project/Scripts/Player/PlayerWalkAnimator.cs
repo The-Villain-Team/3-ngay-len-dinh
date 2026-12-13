@@ -3,7 +3,8 @@ using UnityEngine;
 namespace CongQuaExpress.Player
 {
     /// <summary>
-    /// Plays the frame-by-frame walk cycle on the Player's <c>Body</c> sprite while the pose is <see cref="PlayerPose.Moving"/>,
+    /// Plays the frame-by-frame walk cycle on the Player's <c>Body</c> sprite while the pose is <see cref="PlayerPose.Moving"/> or a
+    /// scripted walk (<see cref="PlayerController.WalkToX"/>) is moving the Player,
     /// mirrors the Body (negative X scale) to face the way the Player last moved, and (when <c>_frameAdvance</c> is filled)
     /// supplies ROOT MOTION: how far the body moves as the cycle goes from one frame to the next, measured from the planted
     /// foot in the art, so the foot on the floor stays put instead of gliding (user, 2026-12-08).
@@ -109,7 +110,9 @@ namespace CongQuaExpress.Player
             if (dx > _turnThreshold) _facingRight = true;
             else if (dx < -_turnThreshold) _facingRight = false;
 
-            bool walking = _player.Pose == PlayerPose.Moving && _walkFrames != null && _walkFrames.Length > 0;
+            // A scripted walk (WalkToX: cutscenes such as Khánh's proposal) keeps the pose Standing, so it counts too (user 2026-12-13).
+            bool scripted = _player.IsScriptedWalking && _player.Pose == PlayerPose.Standing && Mathf.Abs(dx) > _turnThreshold;
+            bool walking = (_player.Pose == PlayerPose.Moving || scripted) && _walkFrames != null && _walkFrames.Length > 0;
             if (walking)
             {
                 if (!_drivenThisFrame)

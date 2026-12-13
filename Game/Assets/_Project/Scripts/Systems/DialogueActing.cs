@@ -14,7 +14,8 @@ namespace CongQuaExpress.Systems
     /// <item><b>Expressions:</b> while a node with <c>"expression"</c> is on screen, the speaker's <c>Body</c> shows the sprite
     /// <c>&lt;current body sprite&gt;_&lt;expression&gt;</c> from <see cref="TalkExpressionSet"/> (standing / seated / strap pose picks its
     /// own variant; a walk frame or a pose without that variant keeps the normal sprite). When the node changes or the dialogue ends,
-    /// the sprite it replaced comes back, unless another system changed the body sprite meanwhile.</item>
+    /// the sprite it replaced comes back, unless another system changed the body sprite meanwhile. In a staged scene
+    /// (<see cref="HeldScenes"/>) every listed character keeps its last expression while listening instead (DL-608).</item>
     /// <item><b>Facing:</b> when a dialogue that has protagonist lines starts, the protagonist and the NPC of the dialogue context turn
     /// to face each other; on every line the speaker turns to its listener (the previous other speaker, else the next one, else the
     /// partner). Only standing, not walking characters turn (seated art is front view). The facing stays after the talk.</item>
@@ -38,6 +39,44 @@ namespace CongQuaExpress.Systems
             { "Anh công nhân", NpcIds.Worker },
         };
 
+        /// <summary>
+        /// Staged scenes where nobody falls back to the default pose between lines (team feedback 2026-12-13, DL-608): every listed
+        /// character keeps its last expression while listening, from a start expression on, with optional switches at given nodes.
+        /// </summary>
+        public static readonly IReadOnlyDictionary<string, HeldExpressionScene> HeldScenes = new Dictionary<string, HeldExpressionScene>(StringComparer.Ordinal)
+        {
+            {
+                "D1_KHANH_PROPOSAL",
+                new HeldExpressionScene(
+                    new Dictionary<string, string>(StringComparer.Ordinal) { { "Khánh", "Earnest" }, { "Minh Anh", "Surprised" } },
+                    // While she tells him she is leaving he listens, worried; from "Không!" on she listens to him, looking at him (the phone
+                    // put away). Without that art each keeps the previous expression.
+                    new Dictionary<string, KeyValuePair<string, string>>(StringComparer.Ordinal)
+                    {
+                        { "p3_gf", new KeyValuePair<string, string>("Khánh", "Listen") },
+                        { "p5_khanh", new KeyValuePair<string, string>("Minh Anh", "Listen") },
+                    })
+            },
+        };
+
+        /// <summary>
+        /// Next held expressions after <paramref name="node"/> (pure rule, tests): the speaker's own expression, then the node's switches
+        /// that <paramref name="hasArt"/> (speaker name, key) can show.
+        /// </summary>
+        public static void AdvanceHeld(IDictionary<string, string> held, DialogueNode node, HeldExpressionScene scene, Func<string, string, bool> hasArt)
+        {
+            if (node.Expression != null && node.Speaker != null)
+            {
+                held[node.Speaker] = node.Expression;
+            }
+
+            if (node.Id != null && scene.SwitchAt.TryGetValue(node.Id, out KeyValuePair<string, string> change)
+                && (hasArt == null || hasArt(change.Key, change.Value)))
+            {
+                held[change.Key] = change.Value;
+            }
+        }
+
         private const float MinFacingDistance = 0.01f;
 
         private readonly Dictionary<string, NpcActor> _actors = new Dictionary<string, NpcActor>(StringComparer.Ordinal);
@@ -52,6 +91,19 @@ namespace CongQuaExpress.Systems
         private SpriteRenderer _target;
         private Sprite _applied;
         private Sprite _replaced;
+
+        // Held scene (HeldScenes): speaker name → expression, and what is on screen per body.
+        private HeldExpressionScene _heldScene;
+        private readonly Dictionary<string, string> _held = new Dictionary<string, string>(StringComparer.Ordinal);
+        private readonly List<HeldShown> _heldShown = new List<HeldShown>();
+
+        private sealed class HeldShown
+        {
+            public SpriteRenderer Body;
+            public string Key;
+            public Sprite Applied;
+            public Sprite Replaced;
+        }
 
         public static DialogueActing Create(GameObject host, DialogueRunner runner, TalkExpressionSet set, PlayerController player)
         {
@@ -102,10 +154,23 @@ namespace CongQuaExpress.Systems
             if (!ReferenceEquals(node, _node) || !ReferenceEquals(dialogue, _dialogue))
             {
                 Restore();
-                if (dialogue != null && !ReferenceEquals(dialogue, _dialogue))
+                RestoreHeld();
+                if (!ReferenceEquals(dialogue, _dialogue))
                 {
-                    _previousSpeaker = null;
-                    OnDialogueStarted(dialogue);
+                    _held.Clear();
+                    _heldScene = null;
+                    if (dialogue != null)
+                    {
+                        _previousSpeaker = null;
+                        OnDialogueStarted(dialogue);
+                        if (HeldScenes.TryGetValue(dialogue.Id.Value, out _heldScene))
+                        {
+                            foreach (KeyValuePair<string, string> start in _heldScene.Start)
+                            {
+                                _held[start.Key] = start.Value;
+                            }
+                        }
+                    }
                 }
 
                 _dialogue = dialogue;
@@ -113,16 +178,96 @@ namespace CongQuaExpress.Systems
                 if (node != null)
                 {
                     OnNodeShown(node);
+                    if (_heldScene != null)
+                    {
+                        _target = null; // the held path shows the speaker too
+                        AdvanceHeld(_held, node, _heldScene, HasArtFor);
+                        ShowHeld();
+                    }
                 }
             }
 
             if (_node != null)
             {
                 KeepExpression();
+                KeepHeld();
             }
         }
 
-        private void OnDisable() => Restore();
+        private void OnDisable()
+        {
+            Restore();
+            RestoreHeld();
+        }
+
+        private bool HasArtFor(string speaker, string key)
+        {
+            Transform character = Resolve(speaker);
+            SpriteRenderer body = character != null ? BodyOf(character) : null;
+            if (body == null || _set == null)
+            {
+                return false;
+            }
+
+            NpcSeatPose seat = character.GetComponent<NpcSeatPose>();
+            Sprite stand = seat != null && !seat.IsSitting && seat.StandSprite != null ? seat.StandSprite : body.sprite;
+            return _set.Find(stand, key) != null || _set.Find(body.sprite, key) != null;
+        }
+
+        private void ShowHeld()
+        {
+            foreach (KeyValuePair<string, string> pair in _held)
+            {
+                Transform character = SpeakerNpcs.ContainsKey(pair.Key) ? Resolve(pair.Key) : null;
+                SpriteRenderer body = character != null ? BodyOf(character) : null;
+                if (body != null)
+                {
+                    _heldShown.Add(new HeldShown { Body = body, Key = pair.Value });
+                }
+            }
+        }
+
+        /// <summary>Like <see cref="KeepExpression"/>, per held body; a pose without that variant (Khánh kneeling) is left alone.</summary>
+        private void KeepHeld()
+        {
+            if (_set == null)
+            {
+                return;
+            }
+
+            foreach (HeldShown shown in _heldShown)
+            {
+                Sprite current = shown.Body.sprite;
+                if (current == shown.Applied && current != null)
+                {
+                    continue;
+                }
+
+                Sprite art = _set.Find(current, shown.Key);
+                if (art == null)
+                {
+                    shown.Applied = null;
+                    continue;
+                }
+
+                shown.Replaced = current;
+                shown.Applied = art;
+                shown.Body.sprite = art;
+            }
+        }
+
+        private void RestoreHeld()
+        {
+            foreach (HeldShown shown in _heldShown)
+            {
+                if (shown.Body != null && shown.Applied != null && shown.Body.sprite == shown.Applied && shown.Replaced != null)
+                {
+                    shown.Body.sprite = shown.Replaced;
+                }
+            }
+
+            _heldShown.Clear();
+        }
 
         private void OnDialogueStarted(DialogueDefinition dialogue)
         {
@@ -300,5 +445,21 @@ namespace CongQuaExpress.Systems
                 body.transform.localScale = scale;
             }
         }
+    }
+
+    /// <summary>One staged scene of <see cref="DialogueActing.HeldScenes"/>: start expressions and node switches, by speaker name.</summary>
+    public sealed class HeldExpressionScene
+    {
+        public HeldExpressionScene(IReadOnlyDictionary<string, string> start, IReadOnlyDictionary<string, KeyValuePair<string, string>> switchAt)
+        {
+            Start = start;
+            SwitchAt = switchAt;
+        }
+
+        /// <summary>Speaker name → expression shown from the first line on.</summary>
+        public IReadOnlyDictionary<string, string> Start { get; }
+
+        /// <summary>Node id → (speaker name, expression) that character takes from that node on.</summary>
+        public IReadOnlyDictionary<string, KeyValuePair<string, string>> SwitchAt { get; }
     }
 }

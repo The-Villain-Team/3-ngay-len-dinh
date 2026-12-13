@@ -38,6 +38,47 @@ namespace CongQuaExpress.UI
         public Sprite Station;
         [Tooltip("UI_DayEnd_BgHome: the player's room in the evening (already blurred, 16:9). Empty: a blurred snapshot of the game.")]
         public Sprite Background;
+        [Tooltip("UI_DayEnd_React_CrushTaken_1..3: comic strip after 'crush có bồ' (reads → shock → face-plant), Investigate ink style. Empty: no reaction.")]
+        public Sprite[] CrushTakenPanels = new Sprite[0];
+        [Tooltip("UI_DayEnd_React_CrushYes_1..3: comic strip after the crush says yes. Empty: no reaction.")]
+        public Sprite[] CrushYesPanels = new Sprite[0];
+        [Tooltip("UI_DayEnd_React_QuynhAnh_1..3: comic strip after Quỳnh Anh's thanks. Empty: no reaction.")]
+        public Sprite[] QuynhAnhPanels = new Sprite[0];
+
+        /// <summary>The outcome's comic panels in order, at most 3, empty slots skipped.</summary>
+        public List<Sprite> Reaction(DayEndOutcome outcome)
+        {
+            Sprite[] panels;
+            switch (outcome)
+            {
+                case DayEndOutcome.CrushTaken:
+                    panels = CrushTakenPanels;
+                    break;
+                case DayEndOutcome.CrushYes:
+                    panels = CrushYesPanels;
+                    break;
+                case DayEndOutcome.QuynhAnh:
+                    panels = QuynhAnhPanels;
+                    break;
+                default:
+                    panels = null;
+                    break;
+            }
+
+            var list = new List<Sprite>();
+            if (panels != null)
+            {
+                foreach (Sprite panel in panels)
+                {
+                    if (panel != null && list.Count < 3)
+                    {
+                        list.Add(panel);
+                    }
+                }
+            }
+
+            return list;
+        }
 
         public bool IsComplete => Hand != null && ScreenMask != null && Round != null && Circle != null;
     }
@@ -47,6 +88,9 @@ namespace CongQuaExpress.UI
     /// pictures <c>fe-experiment/work/end_screen/FINAL_B*.png</c>). Step 1: the "Hệ thống Tích Đức" chat with the Merit summary;
     /// a click: step 2, the day's outcome chat (<see cref="DayEndChatScript"/>; only when the day has one); a click closes it.
     /// Messages pop in one by one (a click shows the rest at once). Motion PROPOSED (user deferred the animation talk).
+    /// User 2026-12-13 (slower day end): first the game fades to black with <see cref="DayEndChatScript.IntroLine"/>, then the phone
+    /// rises; after the outcome chat the phone drops, the screen goes black and a framed picture of the player's reaction
+    /// (<see cref="DayEndPhoneArt.Reaction"/>, Investigate ink style) shows with his thought; a click fades to black and closes.
     /// Behind it: the player's room (<see cref="DayEndPhoneArt.Background"/>; without it a blurred snapshot of the game), navy dim,
     /// halftone and paper grain. Built in code; numbers in canvas units of the
     /// 1920 × 1080 mockup. Mouse only, unscaled time, own overlay canvas (order 940, like the old window).
@@ -71,13 +115,41 @@ namespace CongQuaExpress.UI
         private const int MaxCardRows = 7;
 
         // --- motion (PROPOSED) ---
-        private const float OpenSeconds = 0.6f;
-        private const float CloseSeconds = 0.4f;
-        private const float SwitchSeconds = 0.3f;
-        private const float FirstMessageDelay = 0.35f;
-        private const float MessageInterval = 0.55f;
-        private const float PopSeconds = 0.24f;
+        // User 2026-12-13: slower than the first version (open 0.6, first 0.35, interval 0.55, close 0.4).
+        private const float OpenSeconds = 1.0f;
+        private const float CloseSeconds = 0.9f;    // phone drops while the screen goes black (never the game behind)
+        private const float SwitchSeconds = 0.8f;   // old messages leave one by one, then the new chat's frame fades in
+        private const float HoldoverSeconds = 1.4f; // stays black after closing so the "Ngày N" screen fades in over black, not over the game
+        private const float FirstMessageDelay = 0.6f;
+        private const float MessageInterval = 0.9f;
+        private const float PopSeconds = 0.36f;
+        private const float PopRise = 26f;          // a message slides up this far while it appears
+        private const float SwitchOutRise = 18f;    // ...and drifts up this far while it leaves
         private const float RigDrop = 900f;
+
+        // Black screen before the phone and around the reaction (PROPOSED).
+        private const float DarkenSeconds = 1.2f;   // game → black
+        private const float IntroTextIn = 0.6f;
+        private const float IntroTextHold = 1.6f;
+        private const float IntroTextOut = 0.5f;
+        private const float RevealSeconds = 0.8f;   // black → phone / reaction
+        private const float EndSeconds = 1.0f;      // reaction → black, then closed
+
+        // Reaction comic strip (DL-607, PROPOSED): panels slam in one by one, then the gag FX, the typed thought, the mascot.
+        private const float FirstPanelAt = 0.5f;
+        private const float PanelInterval = 1.4f;
+        private const float PanelPopSeconds = 0.45f;
+        private const float PanelDrop = 40f;        // a panel falls in from this far above its place
+        private const float ShakeSeconds = 0.3f;
+        private const float ShakeSize = 10f;
+        private const float StripMargin = 48f;      // the strip (frames, shadow, thought bubble) always stays this far inside the screen
+        private const float PanelsOutSeconds = 0.45f;
+        private const float ThoughtAfterPanels = 0.8f;
+        private const float TypeSecondsPerChar = 0.04f;
+        private const float MascotAfterThought = 0.5f;
+        private const float MascotSayDelay = 0.6f;
+        private const float HintAfterMascot = 0.8f;
+        private static readonly Vector2 MascotSpot = new Vector2(-640f, -330f);
 
         private static readonly Color Ink = Hex(0x1E1A3E);
         private static readonly Color InkText = Hex(0x231E48);
@@ -98,16 +170,22 @@ namespace CongQuaExpress.UI
         {
             Hidden,
             Capturing,
+            Intro,
             Opening,
             Step1,
             Switching,
             Step2,
             Closing,
+            Leaving,
+            Reaction,
+            Ending,
+            Holdover, // closed already, still black until the next screen covers it
         }
 
         private sealed class Pop
         {
             public RectTransform Rect;
+            public Vector2 Home;
             public CanvasGroup Group;
             public float At;
             public bool Shown;
@@ -122,6 +200,40 @@ namespace CongQuaExpress.UI
         private TMP_FontAsset _font;
         private AudioSource _audio;
         private CanvasGroup _root;
+        private RectTransform _stageRect;
+        private CanvasGroup _stage;
+        private CanvasGroup _curtain;
+        private CanvasGroup _introText;
+        private CanvasGroup _reaction;
+        private RectTransform _strip;             // the panels' parent (shakes)
+        private readonly List<RectTransform> _panels = new List<RectTransform>();
+        private readonly List<Image> _panelArt = new List<Image>();
+        private readonly List<Vector2> _panelHome = new List<Vector2>();
+        private Vector2 _thoughtHome;
+        private Vector2 _mascotSayHome;
+        private readonly List<FxBit> _fx = new List<FxBit>();
+        private DayEndOutcome _reactionOutcome;
+        private int _soundedPanels;
+        private bool _gagSounded;
+        private int _typedChars;
+        private bool _mascotCalled;
+        private CanvasGroup _thought;
+        private TMP_Text _thoughtText;
+        private string _thoughtFull = string.Empty;
+        private SystemMascotArt _mascotArt;
+        private SystemMascotView _mascot;
+        private CanvasGroup _mascotSay;
+        private TMP_Text _mascotText;
+
+        /// <summary>One gag effect bit on the last panel (gloom line, sparkle, heart), animated from the reaction time.</summary>
+        private sealed class FxBit
+        {
+            public RectTransform Rect;
+            public Image Image;
+            public Vector2 Home;
+            public float Phase;
+            public float Size;
+        }
         private RawImage _backdrop;
         private RenderTexture _backdropTexture;
         private RectTransform _side;
@@ -139,13 +251,25 @@ namespace CongQuaExpress.UI
         private float _time;
         private float _stepTime;
 
-        public bool IsOpen => _phase != Phase.Hidden;
+        public bool IsOpen => _phase != Phase.Hidden && _phase != Phase.Holdover;
 
         /// <summary>1 = the Merit summary, 2 = the outcome chat; 0 when hidden.</summary>
         public int Step => _phase == Phase.Hidden ? 0 : _step;
 
         /// <summary>True once every message of the current step has popped in (the hint shows).</summary>
         public bool AllShown => _pops.TrueForAll(p => p.Shown);
+
+        /// <summary>True while the player's reaction picture is on screen (after the outcome chat).</summary>
+        public bool ShowingReaction => _phase == Phase.Reaction;
+
+        /// <summary>The full thought under the reaction strip (tests).</summary>
+        public string ReactionText => _thoughtFull;
+
+        /// <summary>Comic panels in the current reaction strip.</summary>
+        public int ReactionPanelCount => _panels.Count;
+
+        /// <summary>The mascot's line on screen (empty until it speaks).</summary>
+        public string MascotText => _mascotText != null && _mascotSay.alpha > 0f ? _mascotText.text : string.Empty;
 
         /// <summary>Texts on the phone right now (tests, debugging).</summary>
         public IReadOnlyList<string> VisibleTexts
@@ -167,7 +291,7 @@ namespace CongQuaExpress.UI
 
         private int _step;
 
-        public static DayEndPhoneView Create(Transform parent, TMP_FontAsset font, DayEndPhoneArt art, SystemWindowSkin skin)
+        public static DayEndPhoneView Create(Transform parent, TMP_FontAsset font, DayEndPhoneArt art, SystemWindowSkin skin, SystemMascotArt mascotArt = null)
         {
             var go = new GameObject("DayEndPhoneCanvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             go.transform.SetParent(parent, false);
@@ -182,6 +306,7 @@ namespace CongQuaExpress.UI
             view._art = art ?? new DayEndPhoneArt();
             view._skin = skin ?? new SystemWindowSkin();
             view._font = font;
+            view._mascotArt = mascotArt;
             view.Build();
             go.SetActive(false);
             return view;
@@ -193,11 +318,17 @@ namespace CongQuaExpress.UI
             _closed = closed;
             _step = 1;
             _pendingChat = null;
-            _phase = Phase.Opening;
+            _phase = Phase.Intro;
             gameObject.SetActive(true); // active first: TMP measures text only once it is awake
             _time = 0f;
             SetOpenPose(0f);
-            _root.alpha = 0f;
+            _root.alpha = 1f;
+            _curtain.alpha = 0f;
+            _introText.alpha = 0f;
+            _reaction.alpha = 0f;
+            _thought.alpha = 0f;
+            _mascotSay.alpha = 0f;
+            _mascot.Hide();
             _hint.alpha = 0f;
             _contentGroup.alpha = 1f;
             _dayChip.text = "NGÀY " + summary.Day;
@@ -212,7 +343,7 @@ namespace CongQuaExpress.UI
                 _backdrop.texture = _art.Background.texture;
                 _backdrop.uvRect = new Rect(0f, 0f, 1f, 1f);
                 _backdrop.enabled = true;
-                _phase = Phase.Opening;
+                _phase = Phase.Intro;
             }
             else if (Application.isPlaying)
             {
@@ -221,13 +352,198 @@ namespace CongQuaExpress.UI
             }
             else
             {
-                _phase = Phase.Opening;
+                _phase = Phase.Intro;
             }
+        }
+
+        private float IntroSeconds => DarkenSeconds + IntroTextIn + IntroTextHold + IntroTextOut;
+
+        /// <summary>From the black screen: the phone starts rising while the black lifts.</summary>
+        private void StartOpening()
+        {
+            _phase = Phase.Opening;
+            _time = 0f;
+            _introText.alpha = 0f;
+            _curtain.alpha = 1f;
+            SetOpenPose(0f); // the room (stage) is fully there behind the black: the curtain alone lifts, the game never shows
+        }
+
+        /// <summary>After the last chat: the reaction picture when this outcome has one, else the phone just drops.</summary>
+        private void LeavePhone()
+        {
+            _hint.alpha = 0f;
+            _time = 0f;
+            DayEndOutcome outcome = _summary.Outcome;
+            List<Sprite> panels = _art.Reaction(outcome);
+            string thought = DayEndChatScript.ReactionThought(outcome);
+            if (panels.Count == 0 || thought == null)
+            {
+                _phase = Phase.Closing;
+                return;
+            }
+
+            _reactionOutcome = outcome;
+            BuildStrip(panels);
+            _thoughtFull = thought;
+            _thoughtText.text = thought;
+            FitThought();
+            _thoughtText.maxVisibleCharacters = 0;
+            string line = DayEndChatScript.MascotLine(outcome) ?? string.Empty;
+            _mascotText.text = line;
+            FitMascotSay();
+            KeepThoughtClearOfMascot();
+            _phase = Phase.Leaving;
+        }
+
+        /// <summary>The thought bubble sits under the last panel; when it would run into the mascot's line (bottom left), slide it right.</summary>
+        private void KeepThoughtClearOfMascot()
+        {
+            var thought = (RectTransform)_thought.transform;
+            var say = (RectTransform)_mascotSay.transform;
+            Rect canvasRect = ((RectTransform)transform).rect;
+            float canvasW = canvasRect.width > 100f ? canvasRect.width : 1920f;
+            float tw = thought.sizeDelta.x;
+            float sayRight = _mascotSayHome.x + say.sizeDelta.x;
+            bool sameRow = Mathf.Abs(_thoughtHome.y - _mascotSayHome.y) < (thought.sizeDelta.y + say.sizeDelta.y) * 0.5f + 8f;
+            if (!sameRow || _mascotText.text.Length == 0 || _thoughtHome.x - tw * 0.5f >= sayRight + 24f)
+            {
+                return;
+            }
+
+            float x = sayRight + 24f + tw * 0.5f;
+            x = Mathf.Min(x, canvasW * 0.5f - StripMargin * 0.5f - tw * 0.5f);
+            _thoughtHome = new Vector2(Mathf.Max(x, _thoughtHome.x), _thoughtHome.y);
+            thought.anchoredPosition = _thoughtHome;
+        }
+
+        private void StartReaction()
+        {
+            _phase = Phase.Reaction;
+            _time = 0f;
+            _stage.alpha = 0f;
+            _reaction.alpha = 1f;
+            _curtain.alpha = 1f;
+            _thought.alpha = 0f;
+            _mascotSay.alpha = 0f;
+            _soundedPanels = 0;
+            _gagSounded = false;
+            _typedChars = 0;
+            _mascotCalled = false;
+            TickReaction(0f);
+        }
+
+        // ----- reaction timeline (all from _time, so a click can jump to the end) -----
+
+        private float LastPanelAt => FirstPanelAt + PanelInterval * (_panels.Count - 1);
+        private float ThoughtAt => LastPanelAt + ThoughtAfterPanels;
+        private float ThoughtDoneAt => ThoughtAt + TypeSecondsPerChar * _thoughtFull.Length;
+        private float MascotAt => ThoughtDoneAt + MascotAfterThought;
+        private float MascotSayAt => MascotAt + MascotSayDelay;
+        private float ReactionDoneAt => MascotSayAt + HintAfterMascot;
+
+        private void TickReaction(float dt)
+        {
+            _curtain.alpha = 1f - Mathf.Clamp01(_time / RevealSeconds);
+
+            // Panels slam in (scale down from big with a little overshoot), later ones shake the strip.
+            Vector2 shake = Vector2.zero;
+            for (int i = 0; i < _panels.Count; i++)
+            {
+                float t = _time - (FirstPanelAt + PanelInterval * i);
+                var group = _panels[i].GetComponent<CanvasGroup>();
+                if (t < 0f)
+                {
+                    group.alpha = 0f;
+                    continue;
+                }
+
+                if (i >= _soundedPanels)
+                {
+                    _soundedPanels = i + 1;
+                    Play(SystemSound.Slam);
+                }
+
+                float k = Mathf.Clamp01(t / PanelPopSeconds);
+                group.alpha = Mathf.Clamp01(k * 3f);
+                float s = Mathf.LerpUnclamped(1.14f, 1f, BackOut(k));
+                _panels[i].localScale = new Vector3(s, s, 1f);
+                _panels[i].anchoredPosition = _panelHome[i] + new Vector2(0f, PanelDrop * (1f - EaseOut(k)));
+                if (i > 0 && t < ShakeSeconds)
+                {
+                    float amp = ShakeSize * (1f - t / ShakeSeconds);
+                    shake += new Vector2(Mathf.Sin(t * 97f), Mathf.Cos(t * 83f)) * amp;
+                }
+            }
+
+            _strip.anchoredPosition = shake;
+
+            // Gag effects on the last panel, with the outcome's sound.
+            float fxTime = _time - LastPanelAt - PanelPopSeconds;
+            if (fxTime >= 0f && !_gagSounded)
+            {
+                _gagSounded = true;
+                if (_audio != null && Application.isPlaying)
+                {
+                    _audio.PlayOneShot(SystemSounds.Clip(_reactionOutcome == DayEndOutcome.CrushTaken ? GagSound.SadTrombone : GagSound.HappyJingle));
+                }
+            }
+
+            AnimateFx(fxTime);
+
+            // Last panel breathes a little once it is in.
+            if (_panelArt.Count > 0)
+            {
+                float breath = fxTime > 0f ? 1f + 0.008f * Mathf.Sin(fxTime * 1.8f) : 1f;
+                _panelArt[_panelArt.Count - 1].rectTransform.localScale = new Vector3(breath, breath, 1f);
+            }
+
+            // The thought pops in and types out.
+            float tt = _time - ThoughtAt;
+            float tk = Mathf.Clamp01(tt / 0.35f);
+            _thought.alpha = tt < 0f ? 0f : Mathf.Clamp01(tk * 2.5f);
+            float ts = tt < 0f ? 0.85f : Mathf.LerpUnclamped(0.85f, 1f, BackOut(tk));
+            _thought.transform.localScale = new Vector3(ts, ts, 1f);
+            ((RectTransform)_thought.transform).anchoredPosition = _thoughtHome + new Vector2(0f, -18f * (1f - EaseOut(tk)));
+            int chars = tt < 0f ? 0 : Mathf.Min(_thoughtFull.Length, Mathf.FloorToInt(tt / TypeSecondsPerChar));
+            if (chars > _typedChars)
+            {
+                if (chars / 2 != _typedChars / 2 && chars < _thoughtFull.Length)
+                {
+                    Play(SystemSound.Type);
+                }
+
+                _typedChars = chars;
+            }
+
+            _thoughtText.maxVisibleCharacters = chars;
+
+            // The mascot flies in and teases.
+            if (_time >= MascotAt && !_mascotCalled && _mascotText.text.Length > 0)
+            {
+                _mascotCalled = true;
+                _mascot.Appear(MascotSpot, SystemMascotView.RestSwing);
+                Play(SystemSound.Ting);
+            }
+
+            float st = _time - MascotSayAt;
+            // The line pops out of the mascot's mouth: grows from its left tip, sliding a little to the right.
+            float sk = Mathf.Clamp01(st / 0.4f);
+            _mascotSay.alpha = _mascotText.text.Length == 0 || st < 0f ? 0f : Mathf.Clamp01(sk * 3f);
+            float ss = st < 0f ? 0.6f : Mathf.LerpUnclamped(0.6f, 1f, BackOut(sk));
+            _mascotSay.transform.localScale = new Vector3(ss, ss, 1f);
+            ((RectTransform)_mascotSay.transform).anchoredPosition = _mascotSayHome + new Vector2(-28f * (1f - EaseOut(sk)), 0f);
+
+            _hint.alpha = _time >= ReactionDoneAt ? Mathf.Clamp01(_hint.alpha + dt * 3f) : 0f;
         }
 
         public void Hide()
         {
             StopAllCoroutines();
+            if (_mascot != null)
+            {
+                _mascot.Hide();
+            }
+
             _phase = Phase.Hidden;
             _closed = null;
             ReleaseBackdrop();
@@ -239,12 +555,50 @@ namespace CongQuaExpress.UI
         {
             switch (_phase)
             {
+                case Phase.Intro:
+                    StartOpening(); // a click cuts the black screen short
+                    break;
                 case Phase.Opening:
                     _time = OpenSeconds;
                     SetOpenPose(1f);
+                    _curtain.alpha = 0f;
                     _phase = Phase.Step1;
                     _stepTime = 0f;
                     ShowAll();
+                    break;
+                case Phase.Switching:
+                    // A click mid-switch lands on the outcome chat with every message shown.
+                    if (_pendingChat != null)
+                    {
+                        BuildChat(_pendingChat);
+                        _pendingChat = null;
+                        _step = 2;
+                    }
+
+                    _contentGroup.alpha = 1f;
+                    _phase = Phase.Step2;
+                    _stepTime = 0f;
+                    ShowAll();
+                    break;
+                case Phase.Leaving:
+                    StartReaction(); // skip the drop; the strip fades in from black as usual
+                    break;
+                case Phase.Reaction:
+                    if (_time < ReactionDoneAt)
+                    {
+                        // Show the whole strip at once, without replaying every sound.
+                        _soundedPanels = _panels.Count;
+                        _typedChars = _thoughtFull.Length;
+                        _time = ReactionDoneAt;
+                        TickReaction(0f);
+                        return;
+                    }
+
+                    Play(SystemSound.Next);
+                    _hint.alpha = 0f;
+                    _mascot.Disappear();
+                    _phase = Phase.Ending;
+                    _time = 0f;
                     break;
                 case Phase.Step1:
                 case Phase.Step2:
@@ -264,8 +618,7 @@ namespace CongQuaExpress.UI
                     }
                     else
                     {
-                        _phase = Phase.Closing;
-                        _time = 0f;
+                        LeavePhone();
                     }
 
                     _hint.alpha = 0f;
@@ -288,9 +641,61 @@ namespace CongQuaExpress.UI
             float dt = Time.unscaledDeltaTime;
             switch (_phase)
             {
+                case Phase.Intro:
+                {
+                    _time += dt;
+                    _curtain.alpha = Mathf.Clamp01(_time / DarkenSeconds);
+                    float t = _time - DarkenSeconds;
+                    _introText.alpha = t < 0f ? 0f
+                        : t < IntroTextIn ? t / IntroTextIn
+                        : t < IntroTextIn + IntroTextHold ? 1f
+                        : 1f - Mathf.Clamp01((t - IntroTextIn - IntroTextHold) / IntroTextOut);
+                    if (_time >= IntroSeconds)
+                    {
+                        StartOpening();
+                    }
+
+                    break;
+                }
+
+                case Phase.Leaving:
+                    // The phone drops while the screen goes black, then the reaction picture.
+                    _time += dt;
+                    SetOpenPose(1f - Mathf.Clamp01(_time / CloseSeconds));
+                    _curtain.alpha = Mathf.Clamp01(_time / RevealSeconds);
+                    if (_time >= Mathf.Max(CloseSeconds, RevealSeconds) + 0.3f)
+                    {
+                        StartReaction();
+                    }
+
+                    break;
+                case Phase.Reaction:
+                    _time += dt;
+                    TickReaction(dt);
+                    break;
+                case Phase.Ending:
+                    _time += dt;
+                    AnimateFx(ReactionDoneAt - LastPanelAt - PanelPopSeconds + _time);
+                    TickEnding(_time);
+                    if (_time >= EndSeconds + 0.2f)
+                    {
+                        FinishToBlack();
+                    }
+
+                    break;
+                case Phase.Holdover:
+                    _time += dt;
+                    _curtain.alpha = 1f;
+                    if (_time >= HoldoverSeconds)
+                    {
+                        Hide();
+                    }
+
+                    break;
                 case Phase.Opening:
                     _time += dt;
                     SetOpenPose(Mathf.Clamp01(_time / OpenSeconds));
+                    _curtain.alpha = 1f - EaseOut(Mathf.Clamp01(_time / RevealSeconds));
                     if (_time >= OpenSeconds)
                     {
                         _phase = Phase.Step1;
@@ -313,7 +718,15 @@ namespace CongQuaExpress.UI
                         _step = 2;
                     }
 
-                    _contentGroup.alpha = _time < half ? 1f - _time / half : Mathf.Clamp01((_time - half) / half);
+                    // First half: the old messages leave one by one (newest first), then the whole screen dims. Second half: the new frame fades in.
+                    if (_pendingChat != null)
+                    {
+                        SwitchOut(Mathf.Clamp01(_time / half));
+                    }
+
+                    _contentGroup.alpha = _time < half
+                        ? 1f - EaseOut(Mathf.Clamp01((_time / half - 0.55f) / 0.45f))
+                        : Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((_time - half) / half));
                     if (_time >= SwitchSeconds)
                     {
                         _contentGroup.alpha = 1f;
@@ -325,11 +738,10 @@ namespace CongQuaExpress.UI
                 case Phase.Closing:
                     _time += dt;
                     SetOpenPose(1f - Mathf.Clamp01(_time / CloseSeconds));
+                    _curtain.alpha = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((_time - 0.2f) / (CloseSeconds - 0.2f)));
                     if (_time >= CloseSeconds)
                     {
-                        Action closed = _closed;
-                        Hide();
-                        closed?.Invoke();
+                        FinishToBlack();
                     }
 
                     break;
@@ -342,9 +754,11 @@ namespace CongQuaExpress.UI
 
         private void SetOpenPose(float k)
         {
-            bool closing = _phase == Phase.Closing;
+            bool closing = _phase == Phase.Closing || _phase == Phase.Leaving;
             float eased = closing ? k * k : 1f - Mathf.Pow(1f - k, 3f);
-            _root.alpha = Mathf.Clamp01(k * 1.6f);
+            // Only the intro shows the game (it darkens). From the first black frame on, the room is fully opaque: every fade is the black
+            // curtain's, so the game never shows through behind the phone.
+            _stage.alpha = _phase == Phase.Intro ? 0f : 1f;
             _rig.anchoredPosition = new Vector2(0f, -RigDrop * (1f - eased));
             _rig.localEulerAngles = new Vector3(0f, 0f, -7f * (1f - eased));
             _sideGroup.alpha = Mathf.Clamp01((k - 0.25f) / 0.75f);
@@ -367,10 +781,12 @@ namespace CongQuaExpress.UI
                     Play(pop.Sound);
                 }
 
+                // Slides up into place while fading in, with a small settle (bubbles grow from their bottom corner).
                 float k = Mathf.Clamp01(t / PopSeconds);
-                pop.Group.alpha = Mathf.Clamp01(k * 2f);
-                float s = BackOut(k);
-                pop.Rect.localScale = new Vector3(Mathf.LerpUnclamped(0.82f, 1f, s), Mathf.LerpUnclamped(0.82f, 1f, s), 1f);
+                pop.Group.alpha = Mathf.Clamp01(k * 2.2f);
+                float s = Mathf.LerpUnclamped(0.9f, 1f, BackOut(k));
+                pop.Rect.localScale = new Vector3(s, s, 1f);
+                pop.Rect.anchoredPosition = pop.Home + new Vector2(0f, -PopRise * (1f - EaseOut(k)));
             }
 
             _hint.alpha = AllShown ? Mathf.Clamp01(_hint.alpha + Time.unscaledDeltaTime * 3f) : 0f;
@@ -383,8 +799,73 @@ namespace CongQuaExpress.UI
                 pop.Shown = true;
                 pop.Group.alpha = 1f;
                 pop.Rect.localScale = Vector3.one;
+                pop.Rect.anchoredPosition = pop.Home;
                 pop.At = Mathf.Min(pop.At, _stepTime - PopSeconds);
             }
+        }
+
+        /// <summary>The old chat leaving: each message fades and drifts up, newest first (<paramref name="k"/> 0 → 1).</summary>
+        private void SwitchOut(float k)
+        {
+            const float span = 0.5f; // share of the time over which the starts are spread
+            int n = _pops.Count;
+            for (int i = 0; i < n; i++)
+            {
+                Pop pop = _pops[i];
+                if (!pop.Shown)
+                {
+                    continue;
+                }
+
+                float delay = n > 1 ? span * (n - 1 - i) / (n - 1) : 0f;
+                float lk = Mathf.Clamp01((k - delay) / (1f - span));
+                pop.Group.alpha = 1f - EaseOut(lk);
+                float s = Mathf.Lerp(1f, 0.96f, lk);
+                pop.Rect.localScale = new Vector3(s, s, 1f);
+                pop.Rect.anchoredPosition = pop.Home + new Vector2(0f, SwitchOutRise * lk * lk);
+            }
+        }
+
+        /// <summary>Closing the reaction: panels, thought and mascot line leave in turn (last panel first), then the screen goes black.</summary>
+        private void TickEnding(float t)
+        {
+            // Everything leaves at the same time (user 2026-12-13): panels, thought and mascot line share one timing.
+            for (int i = 0; i < _panels.Count; i++)
+            {
+                float k = Mathf.Clamp01(t / PanelsOutSeconds);
+                _panels[i].GetComponent<CanvasGroup>().alpha = 1f - k * k;
+                float s = Mathf.Lerp(1f, 0.94f, k);
+                _panels[i].localScale = new Vector3(s, s, 1f);
+                _panels[i].anchoredPosition = _panelHome[i] + new Vector2(0f, -22f * k * k);
+            }
+
+            _strip.anchoredPosition = Vector2.zero;
+            float sayK = Mathf.Clamp01(t / PanelsOutSeconds);
+            _mascotSay.alpha = Mathf.Min(_mascotSay.alpha, 1f - sayK);
+            float sayS = Mathf.Lerp(1f, 0.7f, sayK);
+            _mascotSay.transform.localScale = new Vector3(sayS, sayS, 1f);
+            ((RectTransform)_mascotSay.transform).anchoredPosition = _mascotSayHome + new Vector2(-24f * sayK, 0f);
+            float thoughtK = Mathf.Clamp01(t / PanelsOutSeconds);
+            _thought.alpha = Mathf.Min(_thought.alpha, 1f - thoughtK);
+            ((RectTransform)_thought.transform).anchoredPosition = _thoughtHome + new Vector2(0f, -16f * thoughtK * thoughtK);
+            _curtain.alpha = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((t - 0.3f) / (EndSeconds - 0.3f)));
+        }
+
+        /// <summary>Done: tells the caller, but stays black for a moment so the next screen fades in over black, not over the game.</summary>
+        private void FinishToBlack()
+        {
+            Action done = _closed;
+            _closed = null;
+            _phase = Phase.Holdover;
+            _time = 0f;
+            _curtain.alpha = 1f;
+            done?.Invoke();
+        }
+
+        private static float EaseOut(float k)
+        {
+            float x = 1f - Mathf.Clamp01(k);
+            return 1f - x * x * x;
         }
 
         private void AnimateTyping()
@@ -433,7 +914,7 @@ namespace CongQuaExpress.UI
             _backdrop.uvRect = SystemInfo.graphicsUVStartsAtTop ? new Rect(0f, 1f, 1f, -1f) : new Rect(0f, 0f, 1f, 1f);
             _backdrop.enabled = true;
             _time = 0f;
-            _phase = Phase.Opening;
+            _phase = Phase.Intro;
         }
 
         private void ReleaseBackdrop()
@@ -465,11 +946,15 @@ namespace CongQuaExpress.UI
             _root = gameObject.AddComponent<CanvasGroup>();
 
             // Back to front, like the mockup: snapshot, navy dim, halftone, side text, phone (screen under the hand), hint, paper.
-            RectTransform back = Stretch("Backdrop", transform);
+            // The phone scene sits on its own stage; the reaction picture, hint, paper grain and black curtain lie over it.
+            _stageRect = Stretch("Stage", transform);
+            _stage = _stageRect.gameObject.AddComponent<CanvasGroup>();
+            Transform stage = _stageRect;
+            RectTransform back = Stretch("Backdrop", stage);
             Image under = back.gameObject.AddComponent<Image>();
             under.color = Hex(0x262A55);
             under.raycastTarget = true; // swallows every click behind the window and forwards it here
-            RectTransform snap = Stretch("Snapshot", transform);
+            RectTransform snap = Stretch("Snapshot", stage);
             _backdrop = snap.gameObject.AddComponent<RawImage>();
             _backdrop.raycastTarget = false;
             _backdrop.enabled = false;
@@ -481,14 +966,14 @@ namespace CongQuaExpress.UI
                 fitter.aspectRatio = _art.Background.rect.width / _art.Background.rect.height;
             }
 
-            Image dim = Stretch("Dim", transform).gameObject.AddComponent<Image>();
+            Image dim = Stretch("Dim", stage).gameObject.AddComponent<Image>();
             dim.color = new Color(0.11f, 0.12f, 0.29f, 0.58f);
             dim.raycastTarget = false;
-            Tiled("Halftone", transform, _art.Halftone, 1f, new Color(1f, 1f, 1f, 0.75f));
+            Tiled("Halftone", stage, _art.Halftone, 1f, new Color(1f, 1f, 1f, 0.75f));
 
             BuildSide();
 
-            _rig = Box("Rig", transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1920f, 1080f));
+            _rig = Box("Rig", stage, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1920f, 1080f));
             RectTransform maskRect = Box("ScreenMask", _rig, new Vector2(0.5f, 0.5f), HandCenter, new Vector2(HandSize, HandSize));
             Image mask = maskRect.gameObject.AddComponent<Image>();
             mask.sprite = _art.ScreenMask;
@@ -506,13 +991,301 @@ namespace CongQuaExpress.UI
             Image hand = Img("Hand", _rig, _art.Hand, Color.white, 0f, 0f, HandSize, HandSize);
             Center(hand.rectTransform, HandCenter, HandSize);
 
+            BuildReaction();
             BuildHint();
             Tiled("PaperGrain", transform, _art.Paper, 1f, new Color(1f, 1f, 1f, 0.55f));
+            BuildCurtain();
+        }
+
+        /// <summary>
+        /// The player's reaction (DL-607): a comic strip of 1–3 ink-framed panels on a dark ground, gag effects on the last one,
+        /// his typed thought in a bubble under it and the system mascot teasing him (bottom left). Panels are built per show.
+        /// </summary>
+        private void BuildReaction()
+        {
+            RectTransform layer = Stretch("Reaction", transform);
+            _reaction = layer.gameObject.AddComponent<CanvasGroup>();
+            _reaction.alpha = 0f;
+            _reaction.blocksRaycasts = false;
+            Image ground = Stretch("Ground", layer).gameObject.AddComponent<Image>();
+            ground.color = Hex(0x15132E);
+            ground.raycastTarget = false;
+            Tiled("Halftone", layer, _art.Halftone, 1f, new Color(1f, 1f, 1f, 0.35f));
+
+            _strip = Stretch("Strip", layer);
+
+            RectTransform thought = Box("Thought", layer, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(800f, 76f));
+            _thought = thought.gameObject.AddComponent<CanvasGroup>();
+            _thought.alpha = 0f;
+            _thought.blocksRaycasts = false;
+            _thoughtText = Label("Text", thought, 30f, InkText, true, 0f, 0f, 800f, 76f, TextAlignmentOptions.Center);
+            _thoughtText.fontStyle |= FontStyles.Italic;
+
+            // The mascot lives in a centred full-screen rect (its spots are centre-origin canvas units).
+            RectTransform mascotLayer = Stretch("MascotLayer", layer);
+            _mascot = SystemMascotView.Create(mascotLayer, _mascotArt);
+            _mascot.Hide();
+            RectTransform say = Box("MascotSay", layer, new Vector2(0.5f, 0.5f), MascotSpot + new Vector2(125f, 10f), new Vector2(500f, 70f));
+            say.pivot = new Vector2(0f, 0.5f);
+            _mascotSay = say.gameObject.AddComponent<CanvasGroup>();
+            _mascotSay.alpha = 0f;
+            _mascotSay.blocksRaycasts = false;
+            _mascotText = Label("Text", say, 25f, InkText, false, 0f, 0f, 500f, 70f, TextAlignmentOptions.Center);
+        }
+
+        /// <summary>Panel centres, heights and tilts for 1, 2 or 3 panels (canvas units, centre origin; PROPOSED).</summary>
+        private static (Vector2 center, float height, float angle)[] StripLayout(int count)
+        {
+            switch (count)
+            {
+                case 1:
+                    return new[] { (new Vector2(0f, 60f), 720f, -1.2f) };
+                case 2:
+                    return new[] { (new Vector2(-380f, 90f), 560f, -2f), (new Vector2(330f, 50f), 640f, 1.2f) };
+                default:
+                    return new[]
+                    {
+                        (new Vector2(-610f, 110f), 480f, -2.5f),
+                        (new Vector2(-90f, 150f), 420f, 2f),
+                        (new Vector2(480f, 50f), 620f, -1.2f),
+                    };
+            }
+        }
+
+        private void BuildStrip(List<Sprite> pictures)
+        {
+            for (int i = _strip.childCount - 1; i >= 0; i--)
+            {
+                DestroyNow(_strip.GetChild(i).gameObject);
+            }
+
+            _panels.Clear();
+            _panelArt.Clear();
+            _panelHome.Clear();
+            _fx.Clear();
+            (Vector2 center, float height, float angle)[] layout = StripLayout(pictures.Count);
+
+            // Fit: shrink the whole strip (frames + shadow + thought bubble under the last one) until it lies inside the real canvas
+            // with a margin, whatever the window's aspect ratio (the canvas is 1920 x 1080 only at 16:9).
+            Rect canvasRect = ((RectTransform)transform).rect;
+            float canvasW = canvasRect.width > 100f ? canvasRect.width : 1920f;
+            float canvasH = canvasRect.height > 100f ? canvasRect.height : 1080f;
+            const float pad = 16f;                 // shadow + tilt
+            const float thoughtBelow = 60f + 38f;  // gap + half the thought bubble
+            const float thoughtHalfW = 400f;
+            float extX = 0f;
+            float extTop = 0f;
+            float extBottom = 0f;
+            for (int i = 0; i < pictures.Count; i++)
+            {
+                float ph = layout[i].height;
+                float pw = pictures[i].rect.height > 0f ? ph * pictures[i].rect.width / pictures[i].rect.height : ph;
+                extX = Mathf.Max(extX, Mathf.Abs(layout[i].center.x) + pw * 0.5f + pad);
+                extTop = Mathf.Max(extTop, layout[i].center.y + ph * 0.5f + pad);
+                extBottom = Mathf.Max(extBottom, -(layout[i].center.y - ph * 0.5f - pad));
+                if (i == pictures.Count - 1)
+                {
+                    extX = Mathf.Max(extX, Mathf.Abs(layout[i].center.x) + thoughtHalfW);
+                    extBottom = Mathf.Max(extBottom, -(layout[i].center.y - ph * 0.5f - thoughtBelow));
+                }
+            }
+
+            float fit = Mathf.Min(1f,
+                (canvasW * 0.5f - StripMargin) / Mathf.Max(1f, extX),
+                (canvasH * 0.5f - StripMargin) / Mathf.Max(1f, extTop),
+                (canvasH * 0.5f - StripMargin) / Mathf.Max(1f, extBottom));
+
+            for (int i = 0; i < pictures.Count; i++)
+            {
+                Sprite sprite = pictures[i];
+                float h = layout[i].height * fit;
+                float w = sprite.rect.height > 0f ? h * sprite.rect.width / sprite.rect.height : h;
+                RectTransform panel = Box("Panel" + (i + 1), _strip, new Vector2(0.5f, 0.5f), layout[i].center * fit, new Vector2(w, h));
+                _panelHome.Add(panel.anchoredPosition);
+                panel.localEulerAngles = new Vector3(0f, 0f, layout[i].angle);
+                panel.gameObject.AddComponent<CanvasGroup>().alpha = 0f;
+                Img("Shadow", panel, null, Ink, 12f, 12f, w, h);
+                Img("Border", panel, null, Cream, 0f, 0f, w, h);
+                Img("Ink", panel, null, Ink, 6f, 6f, w - 12f, h - 12f);
+                RectTransform window = TopLeft("Window", panel, 10f, 10f, w - 20f, h - 20f);
+                // A stencil Mask, not RectMask2D: the panel is tilted, and RectMask2D clips to an upright box, so the picture's corners
+                // used to poke out of the white frame.
+                Image windowShape = window.gameObject.AddComponent<Image>();
+                windowShape.color = Color.white;
+                windowShape.raycastTarget = false;
+                window.gameObject.AddComponent<Mask>().showMaskGraphic = false;
+                Image art = Img("Picture", window, sprite, Color.white, 0f, 0f, w - 20f, h - 20f);
+                art.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+                art.rectTransform.anchoredPosition = new Vector2((w - 20f) * 0.5f, -(h - 20f) * 0.5f);
+                _panels.Add(panel);
+                _panelArt.Add(art);
+            }
+
+            RectTransform last = _panels[_panels.Count - 1];
+            BuildFx((RectTransform)last.Find("Window"), last.sizeDelta - new Vector2(20f, 20f));
+
+            // Thought bubble under the last panel.
+            var thought = (RectTransform)_thought.transform;
+            _thoughtHome = last.anchoredPosition + new Vector2(0f, -last.sizeDelta.y * 0.5f - 60f);
+            thought.anchoredPosition = _thoughtHome;
+            _mascotSayHome = ((RectTransform)_mascotSay.transform).anchoredPosition;
+        }
+
+        /// <summary>Gag effects inside the last panel: gloom lines (crush taken) or sparkles / hearts (happy outcomes).</summary>
+        private void BuildFx(RectTransform window, Vector2 size)
+        {
+            var random = new System.Random(7);
+            float R(float a, float b) => a + (float)random.NextDouble() * (b - a);
+            if (_reactionOutcome == DayEndOutcome.CrushTaken)
+            {
+                // Manga "gloom" lines hanging over the top of the panel.
+                for (int i = 0; i < 11; i++)
+                {
+                    float x = size.x * (0.08f + 0.84f * i / 10f) + R(-10f, 10f);
+                    float len = R(90f, 190f);
+                    Image bar = Img("Gloom" + i, window, null, new Color(Ink.r, Ink.g, Ink.b, 0f), x, 0f, R(4f, 7f), len);
+                    _fx.Add(new FxBit { Rect = bar.rectTransform, Image = bar, Home = new Vector2(x, 0f), Phase = R(0f, 1f), Size = len });
+                }
+
+                return;
+            }
+
+            bool hearts = _reactionOutcome == DayEndOutcome.QuynhAnh;
+            for (int i = 0; i < 8; i++)
+            {
+                bool heart = hearts && i % 2 == 0;
+                Sprite sprite = heart ? _art.Heart : (_art.Burst != null ? _art.Burst : _art.Circle);
+                float s = heart ? R(34f, 52f) : R(30f, 58f);
+                var home = new Vector2(R(0.06f, 0.94f) * size.x, -R(0.06f, 0.5f) * size.y);
+                Image bit = Img(heart ? "Heart" + i : "Sparkle" + i, window, sprite, heart ? Hex(0xE592A6) : Amber, home.x, -home.y, s, s);
+                bit.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+                bit.preserveAspect = true;
+                _fx.Add(new FxBit { Rect = bit.rectTransform, Image = bit, Home = home, Phase = R(0f, 1f), Size = s });
+            }
+        }
+
+        /// <summary>Moves the gag effects; <paramref name="t"/> = seconds since they started (negative: hidden).</summary>
+        private void AnimateFx(float t)
+        {
+            float fadeIn = Mathf.Clamp01(t / 0.6f);
+            foreach (FxBit bit in _fx)
+            {
+                if (bit.Rect == null)
+                {
+                    continue;
+                }
+
+                Color c = bit.Image.color;
+                if (bit.Rect.name.StartsWith("Gloom", StringComparison.Ordinal))
+                {
+                    // Slow downward drift, each line breathing in and out.
+                    float cycle = Mathf.Repeat(t * 0.35f + bit.Phase, 1f);
+                    bit.Rect.anchoredPosition = new Vector2(bit.Home.x, -cycle * 40f);
+                    c.a = 0.7f * fadeIn * Mathf.Sin(cycle * Mathf.PI);
+                }
+                else if (bit.Rect.name.StartsWith("Heart", StringComparison.Ordinal))
+                {
+                    // Hearts float up and fade, again and again.
+                    float cycle = Mathf.Repeat(t * 0.4f + bit.Phase, 1f);
+                    bit.Rect.anchoredPosition = new Vector2(bit.Home.x + 10f * Mathf.Sin(cycle * 6f), bit.Home.y + 60f * cycle);
+                    c.a = fadeIn * Mathf.Sin(cycle * Mathf.PI);
+                }
+                else
+                {
+                    // Sparkles twinkle in place.
+                    float tw = 0.5f + 0.5f * Mathf.Sin((t + bit.Phase * 3f) * 5f);
+                    bit.Rect.anchoredPosition = bit.Home;
+                    bit.Rect.localScale = Vector3.one * Mathf.Lerp(0.5f, 1.1f, tw);
+                    bit.Rect.localEulerAngles = new Vector3(0f, 0f, t * 40f + bit.Phase * 90f);
+                    c.a = fadeIn * Mathf.Lerp(0.3f, 1f, tw);
+                }
+
+                if (t < 0f)
+                {
+                    c.a = 0f;
+                }
+
+                bit.Image.color = c;
+            }
+        }
+
+        /// <summary>Sizes the mascot's speech bubble (amber like the system's chips) to its line.</summary>
+        private void FitMascotSay()
+        {
+            var bubble = (RectTransform)_mascotSay.transform;
+            for (int i = bubble.childCount - 1; i >= 0; i--)
+            {
+                Transform child = bubble.GetChild(i);
+                if (child != _mascotText.transform)
+                {
+                    DestroyNow(child.gameObject);
+                }
+            }
+
+            float w = Mathf.Min(560f, Mathf.Ceil(_mascotText.GetPreferredValues(_mascotText.text).x) + 2f * 26f);
+            float textH = Mathf.Ceil(_mascotText.GetPreferredValues(_mascotText.text, w - 52f, 0f).y);
+            float h = Mathf.Max(64f, textH + 28f);
+            bubble.sizeDelta = new Vector2(w, h);
+            Bubble(bubble, 0f, 0f, w, h, Amber, 20f, 3.5f, 6f, 1);
+            Place(_mascotText.rectTransform, 26f, 0f, w - 52f, h);
+            _mascotText.transform.SetAsLastSibling();
+        }
+
+        /// <summary>Sizes the thought bubble to its text (the bubble layers are rebuilt each time).</summary>
+        private void FitThought()
+        {
+            var bubble = (RectTransform)_thought.transform;
+            for (int i = bubble.childCount - 1; i >= 0; i--)
+            {
+                Transform child = bubble.GetChild(i);
+                if (child != _thoughtText.transform)
+                {
+                    DestroyNow(child.gameObject);
+                }
+            }
+
+            float w = Mathf.Ceil(_thoughtText.GetPreferredValues(_thoughtText.text).x) + 2f * 34f;
+            const float h = 76f;
+            bubble.sizeDelta = new Vector2(w, h);
+            Bubble(bubble, 0f, 0f, w, h, Cream, 22f, 4f, 7f, 0);
+            Place(_thoughtText.rectTransform, 0f, 0f, w, h);
+            _thoughtText.transform.SetAsLastSibling();
+        }
+
+        private static void DestroyNow(GameObject go)
+        {
+            if (Application.isPlaying)
+            {
+                go.transform.SetParent(null, false);
+                Destroy(go);
+            }
+            else
+            {
+                DestroyImmediate(go);
+            }
+        }
+
+        /// <summary>Full-screen black over everything (the slower day end), with the evening line in the middle.</summary>
+        private void BuildCurtain()
+        {
+            RectTransform layer = Stretch("Curtain", transform);
+            _curtain = layer.gameObject.AddComponent<CanvasGroup>();
+            _curtain.alpha = 0f;
+            _curtain.blocksRaycasts = false;
+            Image black = layer.gameObject.AddComponent<Image>();
+            black.color = Color.black;
+            black.raycastTarget = false;
+            RectTransform line = Box("IntroLine", layer, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1400f, 80f));
+            _introText = line.gameObject.AddComponent<CanvasGroup>();
+            _introText.alpha = 0f;
+            TMP_Text text = Label("Text", line, 34f, Cream, false, 0f, 0f, 1400f, 80f, TextAlignmentOptions.Center);
+            text.fontStyle = FontStyles.Italic;
+            text.text = DayEndChatScript.IntroLine;
         }
 
         private void BuildSide()
         {
-            _side = Box("Side", transform, new Vector2(0f, 1f), new Vector2(210f, -380f), new Vector2(600f, 300f));
+            _side = Box("Side", _stageRect, new Vector2(0f, 1f), new Vector2(210f, -380f), new Vector2(600f, 300f));
             _side.pivot = new Vector2(0f, 1f);
             _sideGroup = _side.gameObject.AddComponent<CanvasGroup>();
 
@@ -646,7 +1419,7 @@ namespace CongQuaExpress.UI
             }
 
             group.alpha = 0f;
-            _pops.Add(new Pop { Rect = rect, Group = group, At = at, Sound = sound });
+            _pops.Add(new Pop { Rect = rect, Group = group, At = at, Sound = sound, Home = rect.anchoredPosition });
         }
 
         private RectTransform BuildMessage(DayEndMessage message, out float height, out bool outgoing)

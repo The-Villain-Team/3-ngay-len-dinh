@@ -1533,6 +1533,17 @@ MonoBehaviour:
     Paper: {fileID: 21300000, guid: 79108f06c41efb3468052330f4c225d0, type: 3}
     Station: {fileID: 21300000, guid: 7549d1f52cf3bb94a9fd1e5efae9ddeb, type: 3}
     Background: {fileID: 21300000, guid: 898284951457bb64289652295eb42e2c, type: 3}
+    CrushTakenPanels:
+    - {fileID: 21300000, guid: ca38154336a8bd64a96f6e834629cda7, type: 3}
+    - {fileID: 21300000, guid: 3a4e71ee440fae2468dd215bf065eaf3, type: 3}
+    - {fileID: 21300000, guid: 03450ca3679ac15448fa1778520dbc86, type: 3}
+    CrushYesPanels:
+    - {fileID: 21300000, guid: 99159bc17dffb3d438ea4b37b247e76e, type: 3}
+    - {fileID: 21300000, guid: 47c3eab45fe5cd54cb5522b21f87fb30, type: 3}
+    - {fileID: 21300000, guid: 3ba20dcbd71fbb442b492870234380ab, type: 3}
+    QuynhAnhPanels:
+    - {fileID: 21300000, guid: e4b39ce12cd2cae4a8b74efc945ab073, type: 3}
+    - {fileID: 21300000, guid: f9424723ad9d954448bc3bdd4e3999ac, type: 3}
 --- !u!4 &68207782
 Transform:
   m_ObjectHideFlags: 0
@@ -12638,7 +12649,6 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1062382095}
-  - {fileID: 534175961}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &419287481
@@ -14353,68 +14363,6 @@ MonoBehaviour:
   _sprite: {fileID: 2110452722}
   _label: {fileID: 713253433}
   _showInPlayMode: 0
---- !u!1001 &534175960
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 410178119}
-    m_Modifications:
-    - target: {fileID: 6038750455049875386, guid: 2bcc6a08decc2b8429275de0bb2ccd72, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 5.2
-      objectReference: {fileID: 0}
-    - target: {fileID: 6038750455049875386, guid: 2bcc6a08decc2b8429275de0bb2ccd72, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: -2.55
-      objectReference: {fileID: 0}
-    - target: {fileID: 6038750455049875386, guid: 2bcc6a08decc2b8429275de0bb2ccd72, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 10
-      objectReference: {fileID: 0}
-    - target: {fileID: 6038750455049875386, guid: 2bcc6a08decc2b8429275de0bb2ccd72, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 6038750455049875386, guid: 2bcc6a08decc2b8429275de0bb2ccd72, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6038750455049875386, guid: 2bcc6a08decc2b8429275de0bb2ccd72, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6038750455049875386, guid: 2bcc6a08decc2b8429275de0bb2ccd72, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6038750455049875386, guid: 2bcc6a08decc2b8429275de0bb2ccd72, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6038750455049875386, guid: 2bcc6a08decc2b8429275de0bb2ccd72, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6038750455049875386, guid: 2bcc6a08decc2b8429275de0bb2ccd72, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8858949010682667141, guid: 2bcc6a08decc2b8429275de0bb2ccd72, type: 3}
-      propertyPath: m_Name
-      value: FG_ScreenLeaves
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 2bcc6a08decc2b8429275de0bb2ccd72, type: 3}
---- !u!4 &534175961 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 6038750455049875386, guid: 2bcc6a08decc2b8429275de0bb2ccd72, type: 3}
-  m_PrefabInstance: {fileID: 534175960}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &535817045
 GameObject:
   m_ObjectHideFlags: 0
@@ -49044,6 +48992,7 @@ GameObject:
   - component: {fileID: 1799964525}
   - component: {fileID: 1799964528}
   - component: {fileID: 1799964529}
+  - component: {fileID: 1799964530}
   m_Layer: 7
   m_Name: NPC_KHANH
   m_TagString: Untagged
@@ -49171,6 +49120,29 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.CharacterDepthLane
   _overlapDistance: 1.3
+--- !u!114 &1799964530
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1799964523}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0fbb1c0aea273e248ae61813042b70d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.NpcWalkAnimator
+  _body: {fileID: 1979887534}
+  _walkFrames:
+  - {fileID: 21300000, guid: 7a7969c6d7fc14e43ae166dde07f7ff3, type: 3}
+  - {fileID: 21300000, guid: 44591c630f8d89845ab86b4bc47e629c, type: 3}
+  - {fileID: 21300000, guid: d8d51097e044b8d409324ceaa2278a8f, type: 3}
+  - {fileID: 21300000, guid: a684867b102d3054eae12ff614fc211c, type: 3}
+  _framesPerSecond: 5
+  _stopDelay: 0.08
+  _teleportDistance: 0.5
+  _moveThreshold: 0.0005
+  _facePlayerWhenStopped: 1
 --- !u!212 &1801161966 stripped
 SpriteRenderer:
   m_CorrespondingSourceObject: {fileID: 8057771841335466636, guid: 038aa994ab60b844a837d56133445ea2, type: 3}
