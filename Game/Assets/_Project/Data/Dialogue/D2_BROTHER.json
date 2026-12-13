@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D2_BROTHER",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Ánh mắt của người đã chịu trận suốt cả chuyến tàu.)"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D2_URGENT",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Anh ấy đang đếm từng giây đến ga kế tiếp thì phải.)"
+    }
+  ]
+}

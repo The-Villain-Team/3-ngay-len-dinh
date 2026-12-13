@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D2_SULKY_GIRL",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Hai người này định giận nhau đến ga nào nhỉ?)"
+    }
+  ]
+}

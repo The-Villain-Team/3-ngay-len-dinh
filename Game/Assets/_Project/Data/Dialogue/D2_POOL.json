@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D2_POOL",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Anh cầm cơ tưởng cây cọ bên kia cũng là gậy bida à?)"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D2_PHOTO_B",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Chụp xong một tấm lại đổi vai ngay.)"
+    }
+  ]
+}

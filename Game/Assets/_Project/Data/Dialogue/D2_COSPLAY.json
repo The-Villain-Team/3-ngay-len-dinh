@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D2_COSPLAY",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Trên tóc bạn ấy có cả một vầng trăng nhỏ.)"
+    }
+  ]
+}
