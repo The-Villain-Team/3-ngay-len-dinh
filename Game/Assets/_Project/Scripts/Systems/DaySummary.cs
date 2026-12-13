@@ -29,13 +29,15 @@ namespace CongQuaExpress.Systems
         /// <summary>Sharp photos needed for Quỳnh Anh's day-1 reward (all three, user 2026-12-13, PROPOSED).</summary>
         public const int QuynhAnhPhotos = 3;
 
-        public DaySummary(int day, IReadOnlyList<DaySummaryRow> rows, int threshold, int sharpPhotos = 0, string place = null)
+        public DaySummary(int day, IReadOnlyList<DaySummaryRow> rows, int threshold, int sharpPhotos = 0, string place = null,
+            bool thuShipperBonus = false)
         {
             Day = day;
             Rows = rows ?? Array.Empty<DaySummaryRow>();
             Threshold = Math.Max(0, threshold);
             SharpPhotos = Math.Max(0, sharpPhotos);
             Place = place ?? string.Empty;
+            ThuShipperBonus = thuShipperBonus;
             foreach (DaySummaryRow row in Rows)
             {
                 if (row.Value > 0)
@@ -71,14 +73,20 @@ namespace CongQuaExpress.Systems
         /// <summary>Where the day ended (the final station's name); may be empty.</summary>
         public string Place { get; }
 
+        public bool ThuShipperBonus { get; }
+
         /// <summary>
-        /// The day's concrete reward or punishment (day 1 only, user 2026-12-12): enough Merit and all three photos sharp = Quỳnh Anh,
-        /// enough Merit = the crush says yes, not enough = the crush has a partner. Other days: <see cref="DayEndOutcome.None"/>.
+        /// Day 1 resolves the photo or crush story. Day 2 reaches the school notification when the daily threshold is met.
         /// </summary>
         public DayEndOutcome Outcome
         {
             get
             {
+                if (Day == 2 && Eligible)
+                {
+                    return DayEndOutcome.HighTestScore;
+                }
+
                 if (Day != 1)
                 {
                     return DayEndOutcome.None;
@@ -94,7 +102,8 @@ namespace CongQuaExpress.Systems
         }
 
         /// <summary>Builds the summary from the ledger's recorded awards (zero-value awards are skipped).</summary>
-        public static DaySummary FromLedger(int day, IMeritLedger ledger, int threshold, int sharpPhotos = 0, string place = null)
+        public static DaySummary FromLedger(int day, IMeritLedger ledger, int threshold, int sharpPhotos = 0, string place = null,
+            bool thuShipperBonus = false)
         {
             var rows = new List<DaySummaryRow>();
             if (ledger != null)
@@ -108,11 +117,11 @@ namespace CongQuaExpress.Systems
                 }
             }
 
-            return new DaySummary(day, rows, threshold, sharpPhotos, place);
+            return new DaySummary(day, rows, threshold, sharpPhotos, place, thuShipperBonus);
         }
     }
 
-    /// <summary>The concrete end-of-day result shown after the Merit summary (day 1, user 2026-12-12).</summary>
+    /// <summary>The concrete end-of-day result shown after the Merit summary.</summary>
     public enum DayEndOutcome
     {
         /// <summary>No concrete content for this day yet: only the Merit summary.</summary>
@@ -126,6 +135,8 @@ namespace CongQuaExpress.Systems
 
         /// <summary>Not enough Merit: the crush already has a partner ("crush có bồ").</summary>
         CrushTaken,
+
+        HighTestScore,
     }
 
     /// <summary>Player-facing names of the Merit awards (wording PROPOSED); unknown IDs show their ID.</summary>
@@ -144,6 +155,7 @@ namespace CongQuaExpress.Systems
             { MeritAwards.HanhSeatGiven.ToString(), "Nhường ghế cho cô Hạnh" },
             { MeritAwards.HanhRefused.ToString(), "Từ chối nhường ghế cô Hạnh" },
             { MeritAwards.HanhCleaned.ToString(), "Giúp cô Hạnh nhặt đồ bị rơi" },
+            { MeritAwards.ThuShipperHelped.ToString(), "Giúp Thư tìm chỗ shipper đợi" },
             { MeritAwards.NguyenSeatGiven.ToString(), "Nhường ghế cho Nguyên" },
             { MeritAwards.LanSeatGiven.ToString(), "Nhường ghế cho cô Lan" },
             { MeritAwards.LanRefused.ToString(), "Từ chối nhường ghế cô Lan" },

@@ -26,6 +26,9 @@ namespace CongQuaExpress.UI
 
         /// <summary>The "…" typing bubble that stays at the end.</summary>
         Typing,
+
+        JournalReward,
+        Thought,
     }
 
     /// <summary>Which picture a <see cref="DayEndMessageKind.Photo"/> bubble shows.</summary>
@@ -42,6 +45,7 @@ namespace CongQuaExpress.UI
         System,
         QuynhAnh,
         Crush,
+        School,
     }
 
     public sealed class DayEndMessage
@@ -126,9 +130,64 @@ namespace CongQuaExpress.UI
                     return chat;
                 }
 
+                case DayEndOutcome.HighTestScore:
+                    return SchoolChat("Thông báo từ trường", "Kết quả bài kiểm tra",
+                        Incoming("Đã có điểm bài kiểm tra. Điểm của bạn là <b>9/10</b>."),
+                        new DayEndMessage
+                        {
+                            Kind = DayEndMessageKind.Thought,
+                            Text = "Chín điểm… Cái câu cuối mình sửa ngay trước khi nộp, vậy mà đúng thiệt."
+                        });
+
                 default:
                     return null;
             }
+        }
+
+        public static DayEndChat ThuBonusChat(DaySummary summary, int step)
+        {
+            if (summary.Outcome != DayEndOutcome.HighTestScore || !summary.ThuShipperBonus)
+            {
+                return null;
+            }
+
+            switch (step)
+            {
+                case 3:
+                    return SchoolChat("Cô giáo", "Kênh lớp · Tin nhắn riêng",
+                        Incoming("Cô chấm xong bài em rồi. Phần giải thích câu cuối rõ lắm. À, chiều nay em có gặp một bạn tên Thư trên metro không?"),
+                        Outgoing("Dạ có ạ. Em có giúp bạn ấy tìm chỗ anh giao hàng đứng. Sao cô biết vậy cô?"),
+                        Incoming("Vì người đứng ở cổng trường nghe nó bảo quẹo trái tới ba lần là cô. Cô là mẹ Thư. Lúc em nhắc tới tiệm bánh mì, cô nghe giọng quen quen nên mới hỏi thử."));
+                case 4:
+                    return SchoolChat("Cô giáo", "Kênh lớp · Tin nhắn riêng",
+                        Outgoing("Dạ?! Vậy người bảo “tiệm bánh mì có cái tủ kính” là cô hả?"),
+                        Incoming("Ừ. Vừa nghe tới tiệm bánh là cô biết phải đi đâu rồi. Em chọn mốc dễ hiểu lắm. Cô cảm ơn em nha."),
+                        Incoming("Thư muốn cảm ơn em đàng hoàng. Cô mở nhóm cho hai đứa nói chuyện nhé?"),
+                        Outgoing("Dạ, được ạ."));
+                case 5:
+                    return SchoolChat("Cô giáo, Thư và bạn", "Nhóm · 3 thành viên",
+                        Incoming("<b>Cô giáo</b>\nThư ơi, đây là bạn trên tàu lúc chiều. Bạn học lớp cô. Hai đứa gặp nhau rồi mà chắc chưa kịp hỏi tên nhau cho đàng hoàng."),
+                        Incoming("<b>Thư</b>\nGiờ tới lượt mình hỏi tên bạn nè. Lúc cúp máy mình nhớ nói tên mình mà quên hỏi tên bạn."),
+                        Outgoing("Mình là Nam. Cô mang vừa dép chưa?"));
+                case 6:
+                    return SchoolChat("Cô giáo, Thư và bạn", "Nhóm · 3 thành viên",
+                        Incoming("<b>Thư</b>\nVừa khít. Còn ổ bánh mì thì mình ăn xong rồi. Mẹ nhớ ít ớt thiệt."),
+                        Incoming("<b>Cô giáo</b>\nCô gửi em bộ đề suy luận cô soạn, có lời giải ở cuối. Hôm nay em làm tốt cả câu trên giấy lẫn câu chỉ đường cho cô. Khi nào rảnh mở ra làm thử nha."),
+                        new DayEndMessage { Kind = DayEndMessageKind.JournalReward, Text = "Đã lưu vào nhật ký\n" + ThuJournalView.ItemName });
+                case 7:
+                    return SchoolChat("Cô giáo, Thư và bạn", "Nhóm · 3 thành viên",
+                        Incoming("<b>Thư</b>\nBữa nào gặp lại trên tàu mình mời bạn ổ bánh mì. Bạn ăn được ớt không để mình còn dặn?"),
+                        Outgoing("Cho mình giống bạn là được."));
+                default:
+                    return null;
+            }
+        }
+
+        private static DayEndChat SchoolChat(string name, string status, params DayEndMessage[] messages)
+        {
+            var chat = new DayEndChat { Contact = DayEndContact.School, Name = name, Status = status };
+            chat.Messages.AddRange(messages);
+            return chat;
         }
 
         /// <summary>Line on the black screen before the phone (user 2026-12-13: a slower day end; wording PROPOSED).</summary>

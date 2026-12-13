@@ -1,0 +1,78 @@
+{
+  "dialogueId": "D2_THU_WIN",
+  "nodes": [
+    {
+      "id": "win_1",
+      "speaker": "NVC",
+      "text": "Ảnh quay đầu về ngã tư Bàng rồi vòng xuống Mộc Lan. Qua ngã tư Trúc mà chưa tới Cau thì là ngay trước tiệm bánh mì nè.",
+      "image": "THU_SHIPPER_SELECTED",
+      "next": "win_2"
+    },
+    {
+      "id": "win_2",
+      "speaker": "Thư",
+      "text": "Mẹ ơi, từ cổng trường mẹ đi thẳng đường Mộc Lan về phía nhà thuốc nha. Qua ngã tư đường Trúc rồi đi thêm một đoạn. Thấy tiệm bánh mì thì mẹ dừng ngay trước tiệm giùm con.",
+      "next": "win_3"
+    },
+    {
+      "id": "win_3",
+      "speaker": "Mẹ",
+      "text": "Tiệm bánh mì có cái tủ kính quay ra đường chứ gì? Mẹ biết chỗ đó. Con chờ mẹ đi qua nghen.",
+      "next": "win_4"
+    },
+    {
+      "id": "win_4",
+      "speaker": "Điện thoại",
+      "text": "Qua điện thoại vọng lại tiếng bước chân rồi tiếng túi giấy sột soạt.",
+      "image": "THU_SHIPPER_CONFIRMED",
+      "next": "win_5"
+    },
+    {
+      "id": "win_5",
+      "speaker": "Mẹ",
+      "text": "Gặp rồi con. Ủa, đôi dép này con mua cho mẹ hả?",
+      "next": "win_6"
+    },
+    {
+      "id": "win_6",
+      "speaker": "Thư",
+      "text": "Dạ. Đôi ở nhà mòn đế rồi, bữa trước mẹ đi trong bếp cứ kêu trơn mà.",
+      "next": "win_7"
+    },
+    {
+      "id": "win_7",
+      "speaker": "Mẹ",
+      "text": "Ừ, chiều về mẹ mang thử. Tiệm đang nướng bánh, mẹ mua cho con một ổ nghen?",
+      "next": "win_8"
+    },
+    {
+      "id": "win_8",
+      "speaker": "Thư",
+      "text": "Dạ, ít ớt thôi mẹ. Con cúp nha.",
+      "next": "win_thanks"
+    },
+    {
+      "id": "win_thanks",
+      "speaker": "Thư",
+      "text": "Cảm ơn bạn nha.",
+      "next": "win_intro"
+    },
+    {
+      "id": "win_intro",
+      "speaker": "Thư",
+      "text": "Mình là Thư. Nãy cuống quá quên cả giới thiệu.",
+      "next": "win_9"
+    },
+    {
+      "id": "win_9",
+      "speaker": "NVC",
+      "text": "Ừ, bạn còn kịp dặn ít ớt là được rồi.",
+      "next": "win_tease_reply"
+    },
+    {
+      "id": "win_tease_reply",
+      "speaker": "Thư",
+      "text": "Haha, bạn đừng có trêu mình nữa mà"
+    }
+  ]
+}

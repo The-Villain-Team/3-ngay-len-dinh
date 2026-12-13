@@ -1,0 +1,24 @@
+{
+  "dialogueId": "D2_THU_OUT_OF_LIVES",
+  "nodes": [
+    {
+      "id": "out_of_lives",
+      "speaker": "Thư",
+      "text": "Hoa tiêu ơi, mẹ mình vẫn đang đợi ở cổng trường. Bạn muốn dò lại từ đầu không?",
+      "choices": [
+        {
+          "text": "Thử lại",
+          "effects": [
+            {
+              "type": "Command",
+              "command": "OPEN_SHIPPER_MAP"
+            }
+          ]
+        },
+        {
+          "text": "Thôi, để sau nha."
+        }
+      ]
+    }
+  ]
+}

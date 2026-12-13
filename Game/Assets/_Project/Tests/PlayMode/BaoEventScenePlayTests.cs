@@ -5,6 +5,7 @@ using CongQuaExpress.DevTools;
 using CongQuaExpress.NPC;
 using CongQuaExpress.Systems;
 using CongQuaExpress.Train;
+using CongQuaExpress.UI;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -22,6 +23,64 @@ namespace CongQuaExpress.Tests.PlayMode
         private const string GiveBaoSeat = "Được thôi...";
         private static readonly NpcId Quan = new NpcId(NpcIds.Quan);
         private static readonly NpcId Girl = new NpcId(NpcIds.PinkHairGirl);
+
+        [UnityTest]
+        public IEnumerator Thu_AppearsOnDayTwo_AndTheShipperMapCanBePlayed()
+        {
+            yield return StartScene();
+            NpcId thu = ThuShipperFlow.Thu;
+            Assert.That(TryGetNpcPosition(thu, out _), Is.False);
+
+            Story.SetDay(2);
+            Assert.That(TryGetNpcPosition(thu, out Vector2 position), Is.True);
+            NpcActor actor = Object.FindObjectsByType<NpcActor>(FindObjectsInactive.Exclude).Single(n => n.Npc == thu);
+            Assert.That(actor.IsInteractable, Is.True);
+            Assert.That(actor.transform.Find("Body").GetComponent<SpriteRenderer>().sprite, Is.Not.Null);
+
+            Player.PlaceStandingAt(position.x - 0.7f);
+            Object.FindAnyObjectByType<CameraRig>().SnapToDesired();
+            yield return Frames(3);
+            yield return ClickNpc(thu);
+            yield return WaitUntil(() => Dialogue.IsShowing, "Thư's first line", 4f);
+            yield return AdvanceUntilChoice("Có chuyện gì vậy bạn?");
+            yield return Choose("Có chuyện gì vậy bạn?");
+            yield return AdvanceUntilChoice("Được");
+            yield return Choose("Được");
+            yield return WaitUntil(() => Object.FindAnyObjectByType<ShipperMapView>() != null, "Shipper map");
+
+            ShipperMapView map = Object.FindAnyObjectByType<ShipperMapView>();
+            Button confirm = map.GetComponentsInChildren<Button>().Single(button => button.name == "Xác nhận vị trí");
+            Assert.That(confirm.interactable, Is.False);
+            yield return ClickShipperButton(map, "A1");
+            Assert.That(confirm.interactable, Is.True);
+            yield return ClickShipperButton(map, "Xác nhận vị trí");
+            Assert.That(confirm.interactable, Is.False);
+            TMPro.TMP_Text feedback = map.GetComponentsInChildren<TMPro.TMP_Text>().Single(text => text.name == "Feedback");
+            Assert.That(feedback.text, Is.EqualTo("Ảnh vừa qua chợ thì mới thấy rào."));
+
+            yield return ClickShipperButton(map, "A2");
+            yield return ClickShipperButton(map, "Xác nhận vị trí");
+            yield return ClickShipperButton(map, "Xin gợi ý");
+            Assert.That(feedback.text, Does.Contain(ShipperMapSession.Hint));
+            yield return ClickShipperButton(map, "Xin gợi ý"); // the same button closes the hint
+
+            yield return ClickShipperButton(map, "C4");
+            yield return ClickShipperButton(map, "Xác nhận vị trí");
+            Assert.That(map.gameObject.activeSelf, Is.False);
+            Assert.That(Story.Runner.CurrentDialogueId, Is.EqualTo(ThuShipperFlow.Win));
+            yield return AdvanceUntilClosed();
+            Assert.That(Story.StoryState.Get(StoryFlags.ThuShipperCompleted), Is.True);
+            Assert.That(Story.DayMerit, Is.EqualTo(1));
+        }
+
+        private IEnumerator ClickShipperButton(ShipperMapView map, string name)
+        {
+            Button button = map.GetComponentsInChildren<Button>().Single(item => item.name == name);
+            Vector2 point = ScreenCenter(button);
+            Assert.That(new Rect(0, 0, Screen.width, Screen.height).Contains(point), Is.True,
+                $"Shipper button '{name}' should be on screen (center {point}).");
+            yield return ClickScreen(point);
+        }
 
         [UnityTest]
         public IEnumerator Nguyen_OneSpotOpensBothPapers_CirclesMoveAndComparisonWorksAtZeroAttempts()

@@ -89,5 +89,7 @@ namespace CongQuaExpress.Systems
 
         /// <summary>Helped Cô Hạnh with her spilled things (catch game won, once). +1 (DAY2_PLAN §3.2, DL-610, PROPOSED).</summary>
         public static readonly MeritAwardId HanhCleaned = new MeritAwardId("D2_MERIT_HANH_CLEANED");
+
+        public static readonly MeritAwardId ThuShipperHelped = new MeritAwardId("D2_MERIT_THU_SHIPPER_HELPED");
     }
 }

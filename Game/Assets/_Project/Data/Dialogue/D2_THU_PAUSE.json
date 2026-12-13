@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D2_THU_PAUSE",
+  "nodes": [
+    {
+      "id": "pause",
+      "speaker": "NVC",
+      "text": "Cho mình ra ngoài chút. Lát mình xem tiếp nha."
+    }
+  ]
+}

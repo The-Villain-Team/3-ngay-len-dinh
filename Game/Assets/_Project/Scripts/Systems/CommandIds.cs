@@ -7,6 +7,8 @@ namespace CongQuaExpress.Systems
     /// </summary>
     public static class CommandIds
     {
+        public const string OpenShipperMap = "OPEN_SHIPPER_MAP";
+
         /// <summary>Branch A: start the seat transfer to Báo. Argument: none.</summary>
         public const string BaoGiveSeat = "BAO_GIVE_SEAT";
 

@@ -41,7 +41,62 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(taken.Messages.Any(m => m.Photo == DayEndPhoto.Couple), Is.True);
             Assert.That(taken.Messages.Last().Text, Is.EqualTo("À... không có gì đâu"));
             Assert.That(new[] { quynh, yes, taken }.All(c => c.Banner), Is.True, "the system banner rides on every outcome chat");
-            Assert.That(DayEndChatScript.OutcomeChat(Summary(7, 3, day: 2)), Is.Null, "no outcome chat on other days yet");
+            Assert.That(DayEndChatScript.OutcomeChat(Summary(7, 3, day: 3)), Is.Null);
+        }
+
+        [TestCase(6, true, false, false)]
+        [TestCase(7, false, true, false)]
+        [TestCase(7, true, true, true)]
+        public void DayTwo_ScoreAndThuBonusFollowTheirOwnConditions(int merit, bool helpedThu, bool score, bool bonus)
+        {
+            var summary = new DaySummary(2, new[] { new DaySummaryRow("Ngày 2", merit) }, 7, thuShipperBonus: helpedThu);
+
+            DayEndChat school = DayEndChatScript.OutcomeChat(summary);
+            Assert.That(school != null, Is.EqualTo(score));
+            if (school != null)
+            {
+                Assert.That(school.Messages[0].Text, Does.Contain("9/10"));
+            }
+
+            DayEndChat reward = DayEndChatScript.ThuBonusChat(summary, 6);
+            Assert.That(reward != null, Is.EqualTo(bonus));
+            if (reward != null)
+            {
+                Assert.That(reward.Messages.Count(m => m.Kind == DayEndMessageKind.JournalReward), Is.EqualTo(1));
+            }
+        }
+
+        [Test]
+        public void DayTwoPhone_RevealsScoreBeforeTheBonusAndAwardsAtTheJournalMessage()
+        {
+            var parent = new GameObject("DayTwoPhoneTest");
+            try
+            {
+                var summary = new DaySummary(2, new[] { new DaySummaryRow("Ngày 2", 7) }, 7, thuShipperBonus: true);
+                DayEndPhoneView view = DayEndPhoneView.Create(parent.transform, null, null, null);
+                int received = 0;
+                view.PracticeSetReceived = () => received++;
+                view.Show(summary, () => { });
+                view.Advance(); // open the summary
+                view.Advance(); // reveal the summary
+                view.Advance(); // end-of-day black screen
+                view.Advance(); // open the school notification
+                view.Advance(); // reveal the score
+                Assert.That(view.Step, Is.EqualTo(2));
+                Assert.That(view.VisibleTexts.Any(line => line.Contains("9/10")), Is.True);
+
+                for (int step = 3; step <= 7; step++)
+                {
+                    view.Advance();
+                    view.Advance();
+                    Assert.That(view.Step, Is.EqualTo(step));
+                    Assert.That(received, Is.EqualTo(step >= 6 ? 1 : 0));
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(parent);
+            }
         }
 
         [Test]

@@ -36,6 +36,8 @@ namespace CongQuaExpress.UI
 
         /// <summary>A comic panel slams onto the screen (day-end reaction, DL-614): a soft low thud.</summary>
         Slam,
+
+        ThuDelivery,
     }
 
     /// <summary>Longer gag stings of the day-end reaction strip (DL-614; not system-window sounds, so not in <see cref="SystemSound"/>).</summary>
@@ -119,6 +121,17 @@ namespace CongQuaExpress.UI
                         float puff = Noise() * Decay(t, 0.018f);
                         return (0.55f * body + 0.18f * puff) * Envelope(t, 0.28f);
                     });
+                case SystemSound.ThuDelivery:
+                {
+                    float Step(float t) => t < 0f ? 0f : (Tone(t, 132f) * 0.2f + Noise() * 0.1f) * Decay(t, 0.055f);
+                    return Synth(0.98f, t =>
+                    {
+                        float steps = Step(t - 0.04f) + Step(t - 0.22f) + Step(t - 0.40f);
+                        float paper = t >= 0.55f ? Noise() * 0.24f * Envelope(t - 0.55f, 0.43f)
+                            * (0.55f + 0.45f * Mathf.Sin(t * 62f)) : 0f;
+                        return steps + paper;
+                    });
+                }
                 default: throw new ArgumentOutOfRangeException(nameof(sound), sound, null);
             }
         }
