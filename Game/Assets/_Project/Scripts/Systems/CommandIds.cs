@@ -57,6 +57,9 @@ namespace CongQuaExpress.Systems
         public const string LanGiveSeat = "LAN_GIVE_SEAT";
         public const string LanLeave = "LAN_LEAVE";
 
+        /// <summary>Cô Hạnh's spilled things: the catch mini game runs after the dialogue ends (DL-609, PROPOSED ID). Argument: none.</summary>
+        public const string StartHanhCatch = "START_HANH_CATCH";
+
         // Day 3 seat requests (DL-528, PROPOSED IDs).
         public const string HuyGiveSeat = "HUY_GIVE_SEAT";
         public const string HuyLeave = "HUY_LEAVE";

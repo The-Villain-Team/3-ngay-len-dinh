@@ -626,6 +626,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.Interaction.DialogueProp
   _dialogueId: D0_GOLF_DUO
+  _flagOnRead: D0_METRO_RULES_READ
   _interactable: 1
 --- !u!61 &20310021
 BoxCollider2D:
@@ -1663,6 +1664,9 @@ MonoBehaviour:
   - {fileID: 4900000, guid: 4dd4d8f0b50c72644b37b6088c168931, type: 3}
   - {fileID: 4900000, guid: e5068c0274262d043a92a14dbda6dd93, type: 3}
   - {fileID: 4900000, guid: 7cc9f1a894ed90241a061f8f9c7ac1ac, type: 3}
+  - {fileID: 4900000, guid: 28a55c1a21f2ce849aab92f6df110ec4, type: 3}
+  - {fileID: 4900000, guid: f0c0a0bd124045c409fdc2eb1356560d, type: 3}
+  - {fileID: 4900000, guid: c8411e9db8cd25f43a2f97af2ddf86e1, type: 3}
   _spotFiles:
   - {fileID: 4900000, guid: de8bcf56e03e45141a6f7668925d1779, type: 3}
   - {fileID: 4900000, guid: 8fc66ccdf3bdafd4391a3ac702ec7277, type: 3}
@@ -2045,6 +2049,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.Interaction.DialogueProp
   _dialogueId: D0_NO_FLOWER
+  _flagOnRead: D0_METRO_RULES_READ
   _interactable: 1
 --- !u!61 &77287109
 BoxCollider2D:
@@ -2154,6 +2159,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.Interaction.DialogueProp
   _dialogueId: D0_DOZING_STUDENT
+  _flagOnRead: D0_METRO_RULES_READ
   _interactable: 1
 --- !u!61 &80246922
 BoxCollider2D:
@@ -2374,6 +2380,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.Interaction.DialogueProp
   _dialogueId: D0_BREEZE_WORKER
+  _flagOnRead: D0_METRO_RULES_READ
   _interactable: 1
 --- !u!61 &87749306
 BoxCollider2D:
@@ -7103,6 +7110,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.Interaction.DialogueProp
   _dialogueId: D0_METRO_RULES
+  _flagOnRead: D0_METRO_RULES_READ
   _interactable: 1
 --- !u!61 &251230084
 BoxCollider2D:
@@ -12279,6 +12287,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.Interaction.DialogueProp
   _dialogueId: D0_METRO_RULES
+  _flagOnRead: D0_METRO_RULES_READ
   _interactable: 1
 --- !u!61 &390760492
 BoxCollider2D:
@@ -12509,6 +12518,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.Interaction.DialogueProp
   _dialogueId: D0_TOURIST
+  _flagOnRead: D0_METRO_RULES_READ
   _interactable: 1
 --- !u!61 &403966815
 BoxCollider2D:
@@ -13050,6 +13060,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.Interaction.DialogueProp
   _dialogueId: D0_METRO_RULES
+  _flagOnRead: D0_METRO_RULES_READ
   _interactable: 1
 --- !u!61 &419806398
 BoxCollider2D:
@@ -13534,6 +13545,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.Interaction.DialogueProp
   _dialogueId: D0_FEVER_GIRL
+  _flagOnRead: D0_METRO_RULES_READ
   _interactable: 1
 --- !u!61 &455350096
 BoxCollider2D:
@@ -17654,6 +17666,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.Interaction.DialogueProp
   _dialogueId: D0_MU_BOY
+  _flagOnRead: D0_METRO_RULES_READ
   _interactable: 1
 --- !u!61 &630277222
 BoxCollider2D:
@@ -18693,6 +18706,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.Interaction.DialogueProp
   _dialogueId: D0_METRO_RULES
+  _flagOnRead: D0_METRO_RULES_READ
   _interactable: 1
 --- !u!61 &696079258
 BoxCollider2D:
@@ -19320,6 +19334,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.Interaction.DialogueProp
   _dialogueId: D0_MOM_KID
+  _flagOnRead: D0_METRO_RULES_READ
   _interactable: 1
 --- !u!61 &725946946
 BoxCollider2D:
@@ -19445,6 +19460,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.Interaction.DialogueProp
   _dialogueId: D0_SHY_GIRL
+  _flagOnRead: D0_METRO_RULES_READ
   _interactable: 1
 --- !u!61 &729888040
 BoxCollider2D:
@@ -23517,6 +23533,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.Interaction.DialogueProp
   _dialogueId: D0_GRANDMA_DUO
+  _flagOnRead: D0_METRO_RULES_READ
   _interactable: 1
 --- !u!61 &870208742
 BoxCollider2D:
@@ -27887,6 +27904,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.Interaction.DialogueProp
   _dialogueId: D0_METRO_RULES
+  _flagOnRead: D0_METRO_RULES_READ
   _interactable: 1
 --- !u!61 &998141109
 BoxCollider2D:
@@ -28012,6 +28030,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.Interaction.DialogueProp
   _dialogueId: D0_FOOTBALL_KID
+  _flagOnRead: D0_METRO_RULES_READ
   _interactable: 1
 --- !u!61 &1006132360
 BoxCollider2D:
@@ -28211,6 +28230,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.Interaction.DialogueProp
   _dialogueId: D0_INDIA_DUO
+  _flagOnRead: D0_METRO_RULES_READ
   _interactable: 1
 --- !u!61 &1032850405
 BoxCollider2D:
@@ -31005,6 +31025,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.Interaction.DialogueProp
   _dialogueId: D0_METRO_RULES
+  _flagOnRead: D0_METRO_RULES_READ
   _interactable: 1
 --- !u!61 &1078893053
 BoxCollider2D:
@@ -38137,6 +38158,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.Interaction.DialogueProp
   _dialogueId: D0_LIPSTICK_LADY
+  _flagOnRead: D0_METRO_RULES_READ
   _interactable: 1
 --- !u!61 &1469623114
 BoxCollider2D:
@@ -41381,6 +41403,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.Interaction.DialogueProp
   _dialogueId: D0_METRO_RULES
+  _flagOnRead: D0_METRO_RULES_READ
   _interactable: 1
 --- !u!61 &1562640938
 BoxCollider2D:
@@ -41506,6 +41529,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.Interaction.DialogueProp
   _dialogueId: D0_MUSIC_GIRL
+  _flagOnRead: D0_METRO_RULES_READ
   _interactable: 1
 --- !u!61 &1565344904
 BoxCollider2D:
@@ -42218,6 +42242,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.Interaction.DialogueProp
   _dialogueId: D0_MARKET_GRANDMA
+  _flagOnRead: D0_METRO_RULES_READ
   _interactable: 1
 --- !u!61 &1591521540
 BoxCollider2D:
@@ -42344,6 +42369,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.Interaction.DialogueProp
   _dialogueId: D0_VIDEO_CALL
+  _flagOnRead: D0_METRO_RULES_READ
   _interactable: 1
 --- !u!61 &1595769334
 BoxCollider2D:
@@ -42733,6 +42759,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.Interaction.DialogueProp
   _dialogueId: D0_SLEEPY_COUPLE
+  _flagOnRead: D0_METRO_RULES_READ
   _interactable: 1
 --- !u!61 &1623419055
 BoxCollider2D:
@@ -43346,6 +43373,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.Interaction.DialogueProp
   _dialogueId: D0_OFFICE_MAN
+  _flagOnRead: D0_METRO_RULES_READ
   _interactable: 1
 --- !u!61 &1640430831
 BoxCollider2D:
@@ -43455,6 +43483,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.Interaction.DialogueProp
   _dialogueId: D0_SLEEPY_DAD
+  _flagOnRead: D0_METRO_RULES_READ
   _interactable: 1
 --- !u!61 &1646800204
 BoxCollider2D:
@@ -44683,6 +44712,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.Interaction.DialogueProp
   _dialogueId: D0_KNIT_GRANDMA
+  _flagOnRead: D0_METRO_RULES_READ
   _interactable: 1
 --- !u!61 &1680724288
 BoxCollider2D:
@@ -44809,6 +44839,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.Interaction.DialogueProp
   _dialogueId: D0_OLD_COUPLE
+  _flagOnRead: D0_METRO_RULES_READ
   _interactable: 1
 --- !u!61 &1681887775
 BoxCollider2D:
@@ -45035,6 +45066,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.Interaction.DialogueProp
   _dialogueId: D0_BOOKWORM
+  _flagOnRead: D0_METRO_RULES_READ
   _interactable: 1
 --- !u!61 &1689419158
 BoxCollider2D:
@@ -52860,6 +52892,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.Interaction.DialogueProp
   _dialogueId: D0_FAN_GRANDPA
+  _flagOnRead: D0_METRO_RULES_READ
   _interactable: 1
 --- !u!61 &1870298138
 BoxCollider2D:
@@ -54091,6 +54124,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.Interaction.DialogueProp
   _dialogueId: D0_DIVA_DUO
+  _flagOnRead: D0_METRO_RULES_READ
   _interactable: 1
 --- !u!61 &1910795035
 BoxCollider2D:
@@ -55139,6 +55173,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.Interaction.DialogueProp
   _dialogueId: D0_GAME_DUO
+  _flagOnRead: D0_METRO_RULES_READ
   _interactable: 1
 --- !u!61 &1936498702
 BoxCollider2D:
@@ -55751,6 +55786,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.Interaction.DialogueProp
   _dialogueId: D0_OFFICE_DUO
+  _flagOnRead: D0_METRO_RULES_READ
   _interactable: 1
 --- !u!61 &1943899498
 BoxCollider2D:
@@ -59906,6 +59942,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.Interaction.DialogueProp
   _dialogueId: D0_BACKPACK_DUO
+  _flagOnRead: D0_METRO_RULES_READ
   _interactable: 1
 --- !u!61 &2033713811
 BoxCollider2D:
@@ -61437,6 +61474,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.Interaction.DialogueProp
   _dialogueId: D0_METRO_RULES
+  _flagOnRead: D0_METRO_RULES_READ
   _interactable: 1
 --- !u!61 &2091753350
 BoxCollider2D:

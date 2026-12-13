@@ -1,0 +1,16 @@
+{
+  "dialogueId": "D2_HANH_SPILL_HEARD",
+  "nodes": [
+    {
+      "id": "heard",
+      "speaker": "NVC (nghĩ)",
+      "text": "Bên kia có tiếng động gì vậy nhỉ?",
+      "next": "later"
+    },
+    {
+      "id": "later",
+      "speaker": "NVC (nghĩ)",
+      "text": "Thôi kệ, khi nào rảnh mình qua xem thử."
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "dialogueId": "D2_HANH_SPILL",
+  "openings": [
+    { "condition": "D2_HANH_CLEANED", "node": "cleaned" },
+    { "condition": "D2_HANH_SPILL_SKIPPED", "node": "skipped_after" },
+    { "condition": "D2_HANH_SPILLED && D2_HANH_CLEAN_LOST", "node": "lost" },
+    { "condition": "D2_HANH_SPILLED", "node": "spilled" }
+  ],
+  "nodes": [
+    {
+      "id": "standing",
+      "speaker": "Cô Hạnh",
+      "text": "Cô đứng được mà, cháu cứ ngồi đi."
+    },
+    {
+      "id": "spilled",
+      "speaker": "Cô Hạnh",
+      "text": "Ối cháu ơi... tàu giật một cái, đồ trong túi cô rơi tứ tung hết rồi.",
+      "choices": [
+        {
+          "text": "Để cháu giúp cô",
+          "effects": [
+            { "type": "Command", "command": "START_HANH_CATCH" },
+            { "type": "Command", "command": "SPEND_STATIONS", "args": "1" }
+          ]
+        },
+        {
+          "text": "Thôi, cô tự dọn nhé",
+          "effects": [ { "type": "SetFlag", "flag": "D2_HANH_SPILL_SKIPPED", "value": "true" } ],
+          "next": "skip_nvc"
+        }
+      ]
+    },
+    {
+      "id": "skip_nvc",
+      "speaker": "NVC",
+      "text": "Cháu đang vội, cô tự dọn nhé.",
+      "next": "skip_hanh"
+    },
+    {
+      "id": "skip_hanh",
+      "speaker": "Cô Hạnh",
+      "text": "Ừ... không sao, để cô tự lo."
+    },
+    {
+      "id": "lost",
+      "speaker": "Cô Hạnh",
+      "text": "Thôi cháu ơi, rơi lung tung hết rồi... hay để cô tự nhặt cũng được.",
+      "choices": [
+        {
+          "text": "Để cháu thử lại",
+          "effects": [
+            { "type": "Command", "command": "START_HANH_CATCH" },
+            { "type": "Command", "command": "SPEND_STATIONS", "args": "1" }
+          ]
+        },
+        {
+          "text": "Vậy cô tự dọn nhé",
+          "effects": [ { "type": "SetFlag", "flag": "D2_HANH_SPILL_SKIPPED", "value": "true" } ],
+          "next": "skip_hanh"
+        }
+      ]
+    },
+    {
+      "id": "cleaned",
+      "speaker": "Cô Hạnh",
+      "text": "Gọn gàng hết rồi! Cảm ơn cháu nhiều nha.",
+      "next": "cleaned_2"
+    },
+    {
+      "id": "cleaned_2",
+      "speaker": "Cô Hạnh",
+      "text": "Cơm nhà cô nấu đem cho chồng con đó. May mà hộp còn kín, vẫn ăn được."
+    },
+    {
+      "id": "skipped_after",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Cô ấy vẫn đang cặm cụi nhặt đồ một mình.)"
+    }
+  ]
+}

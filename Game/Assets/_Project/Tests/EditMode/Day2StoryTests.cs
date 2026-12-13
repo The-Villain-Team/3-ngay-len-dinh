@@ -241,7 +241,10 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(_flows[1].BlocksClickOn(_flows[0].Spec.Npc), Is.False);
             FinishLeaving();
             Assert.That(_flows[0].Outcome, Is.EqualTo("refused"));
-            Assert.That(_flows[0].BlocksClickOn(_flows[0].Spec.Npc), Is.False, "done: she is gone");
+            Assert.That(_flows[0].BlocksClickOn(_flows[0].Spec.Npc), Is.False, "done");
+            Assert.That(_flows[0].StandsAfterRefusal, Is.True, "DAY2_PLAN §3.2: she stays standing in the car");
+            Assert.That(_mover.TryGetPosition(_flows[0].Spec.Npc, out Vector2 standing), Is.True);
+            Assert.That(standing.x, Is.EqualTo(32f - SeatRequestSpec.HanhStandInsideX).Within(0.01f), "inside the car, near the connector");
             Assert.That(_story.Get(StoryFlags.HanhRefused), Is.True);
             Assert.That(_merit.DailyMerit, Is.EqualTo(-1));
             int afterHanh = _journey.CurrentStationIndex;

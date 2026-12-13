@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D2_HANH_SPILL_SEEN",
+  "nodes": [
+    {
+      "id": "seen",
+      "speaker": "NVC (nghĩ)",
+      "text": "Ơ, tàu giật một cái, đồ của cô ấy rơi tung tóe hết rồi kìa."
+    }
+  ]
+}
