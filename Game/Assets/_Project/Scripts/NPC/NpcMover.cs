@@ -9,7 +9,7 @@ namespace CongQuaExpress.NPC
     /// <summary>
     /// NPC mover (P1-29), the plain C# implementation of <see cref="INpcMover"/>; wrapped by <see cref="NpcMoverHost"/>.
     /// <list type="bullet">
-    /// <item>Horizontal only: a move changes x at the configured speed; y stays where the NPC was placed (DL-202, INFERRED for NPCs).
+    /// <item>Horizontal only: a move changes x at the configured speed times the NPC's own speed scale (default 1); y stays where the NPC was placed (DL-202, INFERRED for NPCs).
     /// Targets are clamped to the train's inner extent (<see cref="SetBounds"/>).</item>
     /// <item>Every MoveTo / Stop / Place / Remove gives the NPC a new version. An arrival is raised only if the version is unchanged when
     /// it is delivered, so a cancelled or replaced move never raises a stale <see cref="Arrived"/>, even inside the same
@@ -50,15 +50,18 @@ namespace CongQuaExpress.NPC
         /// <summary>
         /// Registers a scene NPC with its current position and presence (a hidden NPC, e.g. Báo before boarding, starts not present).
         /// </summary>
+        /// <param name="speedScale">Multiplier on the shared walk speed for this NPC (1 = shared speed; e.g. Cô Lan walks slower,
+        /// user 2026-12-13). A NaN, infinite or non-positive value counts as 1.</param>
         /// <returns>False for an invalid or already registered ID.</returns>
-        public bool Register(NpcId npc, Vector2 position, bool present)
+        public bool Register(NpcId npc, Vector2 position, bool present, float speedScale = 1f)
         {
             if (!npc.IsValid || _npcs.ContainsKey(npc))
             {
                 return false;
             }
 
-            _npcs.Add(npc, new NpcRecord { Position = position, Present = present });
+            bool validScale = speedScale > 0f && !float.IsInfinity(speedScale);
+            _npcs.Add(npc, new NpcRecord { Position = position, Present = present, SpeedScale = validScale ? speedScale : 1f });
             _order.Add(npc);
             return true;
         }
@@ -177,7 +180,7 @@ namespace CongQuaExpress.NPC
                     continue;
                 }
 
-                float x = Mathf.MoveTowards(record.Position.x, record.TargetX, step);
+                float x = Mathf.MoveTowards(record.Position.x, record.TargetX, step * record.SpeedScale);
                 bool moved = !Mathf.Approximately(x, record.Position.x);
                 record.Position = new Vector2(x, record.Position.y);
                 if (Mathf.Abs(record.TargetX - x) <= ArrivalEpsilon)
@@ -265,6 +268,7 @@ namespace CongQuaExpress.NPC
             public bool Moving;
             public float TargetX;
             public int Version;
+            public float SpeedScale = 1f;
         }
     }
 }
