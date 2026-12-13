@@ -23,7 +23,6 @@
       "clue": "true",
       "info": "Huy hiệu",
       "thought": "Anh ấy đeo một cái huy hiệu hình mặt trời",
-      "image": "DUNG_SUN_BADGE",
       "variants": [
         {
           "condition": "D3_BI_BADGE_GIFT",
