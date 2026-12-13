@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D3_FOOTBALL_KID",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Cậu nhóc áo số 7 cứ chốc chốc lại bật dậy, quay lưng khoe số áo với cả toa rồi ngồi xuống như chưa có chuyện gì)"
+    }
+  ]
+}
