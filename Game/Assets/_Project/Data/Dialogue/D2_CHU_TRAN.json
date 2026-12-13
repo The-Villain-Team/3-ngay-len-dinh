@@ -49,7 +49,7 @@
       "image": "CHU_TRAN_NOTEBOOK"
     },
     {
-      "id": "note_tran_2",
+      "id": "note_tran_2", "expression": "Sad",
       "speaker": "Chú Trần",
       "text": "Nè, đây là tên con gái chú. Lâu lắm rồi chú không gặp nó.",
       "next": "note_tran_3"
@@ -84,7 +84,7 @@
       "next": "girl_tran"
     },
     {
-      "id": "girl_tran",
+      "id": "girl_tran", "expression": "Sad",
       "speaker": "Chú Trần",
       "text": "À không, thật ra nó cũng học ở Sài Gòn. Mà lúc trước chú với nó cãi nhau nên cũng không còn liên lạc nữa.",
       "choices": [
@@ -100,13 +100,13 @@
       "clickOutsideToLeave": true
     },
     {
-      "id": "wish_nvc",
+      "id": "wish_nvc", "expression": "Happy",
       "speaker": "NVC",
       "text": "Dạ, con chúc chú với bạn mau làm lành.",
       "next": "wish_tran"
     },
     {
-      "id": "wish_tran",
+      "id": "wish_tran", "expression": "Warm",
       "speaker": "Chú Trần",
       "text": "Ùm chú cảm ơn."
     },
@@ -117,7 +117,7 @@
       "next": "name_tran"
     },
     {
-      "id": "name_tran",
+      "id": "name_tran", "expression": "Warm",
       "speaker": "Chú Trần",
       "text": "Ùm, con bé cũng giống như tia nắng của gia đình chú vậy.",
       "next": "name_nvc_2"
@@ -129,7 +129,7 @@
       "next": "name_menu"
     },
     {
-      "id": "name_menu",
+      "id": "name_menu", "expression": "Warm",
       "speaker": "Chú Trần",
       "text": "(Chú mỉm cười, vuốt nhẹ trang sổ.)",
       "choices": [
@@ -154,31 +154,31 @@
       "next": "ask_tran_1"
     },
     {
-      "id": "ask_tran_1",
+      "id": "ask_tran_1", "expression": "Sad",
       "speaker": "Chú Trần",
       "text": "Hồi đó chú ép nó học IT. Chú nghĩ học cái đó sau này dễ kiếm việc. Ánh Dương không có chịu…",
       "next": "ask_tran_2"
     },
     {
-      "id": "ask_tran_2",
+      "id": "ask_tran_2", "expression": "Sad",
       "speaker": "Chú Trần",
       "text": "Mà chú vẫn ép học, nên nó cãi nhau với chú to lắm. Rồi chặn điện thoại chú luôn.",
       "next": "ask_tran_3"
     },
     {
-      "id": "ask_tran_3",
+      "id": "ask_tran_3", "expression": "Sad",
       "speaker": "Chú Trần",
       "text": "Lần này chú lên Sài Gòn hai hôm rồi… mà vẫn chưa gặp được nó.",
       "next": "ask_nvc_2"
     },
     {
-      "id": "ask_nvc_2",
+      "id": "ask_nvc_2", "expression": "Concerned",
       "speaker": "NVC",
       "text": "Dạ con hiểu. Nhưng mà chuyện cũng lâu rồi. Chắc bạn không giận chú đâu.",
       "next": "ask_tran_4"
     },
     {
-      "id": "ask_tran_4",
+      "id": "ask_tran_4", "expression": "Warm",
       "speaker": "Chú Trần",
       "text": "Ùm chú cảm ơn con. Chú sẽ tìm cách gặp lại nó."
     }

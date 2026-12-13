@@ -13,7 +13,7 @@
       "text": "Cô đứng được mà, cháu cứ ngồi đi."
     },
     {
-      "id": "spilled",
+      "id": "spilled", "expression": "Startled",
       "speaker": "Cô Hạnh",
       "text": "Ối cháu ơi... tàu giật một cái, đồ trong túi cô rơi tứ tung hết rồi.",
       "choices": [
@@ -38,12 +38,12 @@
       "next": "skip_hanh"
     },
     {
-      "id": "skip_hanh",
+      "id": "skip_hanh", "expression": "Tired",
       "speaker": "Cô Hạnh",
       "text": "Ừ... không sao, để cô tự lo."
     },
     {
-      "id": "lost",
+      "id": "lost", "expression": "Startled",
       "speaker": "Cô Hạnh",
       "text": "Thôi cháu ơi, rơi lung tung hết rồi... hay để cô tự nhặt cũng được.",
       "choices": [
@@ -62,13 +62,13 @@
       ]
     },
     {
-      "id": "cleaned",
+      "id": "cleaned", "expression": "Grateful",
       "speaker": "Cô Hạnh",
       "text": "Gọn gàng hết rồi! Cảm ơn cháu nhiều nha.",
       "next": "cleaned_2"
     },
     {
-      "id": "cleaned_2",
+      "id": "cleaned_2", "expression": "Grateful",
       "speaker": "Cô Hạnh",
       "text": "Cơm nhà cô nấu đem cho chồng con đó. May mà hộp còn kín, vẫn ăn được."
     },

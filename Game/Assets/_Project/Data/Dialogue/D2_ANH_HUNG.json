@@ -36,7 +36,7 @@
       "next": "what_hung_2"
     },
     {
-      "id": "what_hung_2",
+      "id": "what_hung_2", "expression": "Teach",
       "speaker": "Anh Hưng",
       "text": "Em có muốn sửa thử không, anh chỉ cho.",
       "choices": [
@@ -68,13 +68,13 @@
       "clickOutsideToLeave": true
     },
     {
-      "id": "yes_nvc",
+      "id": "yes_nvc", "expression": "Smug",
       "speaker": "NVC",
       "text": "Dạ có, em từng mơ thấy mình là thợ sửa đồng hồ đại tài đấy.",
       "next": "yes_hung"
     },
     {
-      "id": "yes_hung",
+      "id": "yes_hung", "expression": "Teach",
       "speaker": "Anh Hưng",
       "text": "Hai cây kim nó dính nhau, kéo cây này thì cây kia chạy theo. Từ từ thôi nha."
     },
@@ -101,12 +101,12 @@
       "clickOutsideToLeave": true
     },
     {
-      "id": "after_bye",
+      "id": "after_bye", "expression": "Praise",
       "speaker": "Anh Hưng",
       "text": "Có gì đâu, em giúp anh trước mà."
     },
     {
-      "id": "retry",
+      "id": "retry", "expression": "Teach",
       "speaker": "Anh Hưng",
       "text": "Sao rồi em, muốn thử lại cái đồng hồ không?",
       "choices": [
@@ -133,7 +133,7 @@
       "clickOutsideToLeave": true
     },
     {
-      "id": "retry_hung",
+      "id": "retry_hung", "expression": "Teach",
       "speaker": "Anh Hưng",
       "text": "Ừ, từ từ thôi nha. Kéo cây này thì cây kia chạy theo đó."
     }

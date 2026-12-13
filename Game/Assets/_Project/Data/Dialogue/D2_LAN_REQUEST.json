@@ -48,7 +48,7 @@
       "next": "give_lan"
     },
     {
-      "id": "give_lan",
+      "id": "give_lan", "expression": "Smile",
       "speaker": "Cô Lan",
       "text": "Cháu ngoan quá. Cảm ơn cháu nha."
     },
@@ -59,7 +59,7 @@
       "next": "refuse_lan"
     },
     {
-      "id": "refuse_lan",
+      "id": "refuse_lan", "expression": "Smile",
       "speaker": "Cô Lan",
       "text": "Ừ, không sao đâu cháu."
     },
@@ -70,7 +70,7 @@
       "next": "fruit_lan"
     },
     {
-      "id": "fruit_lan",
+      "id": "fruit_lan", "expression": "Smile",
       "speaker": "Cô Lan",
       "text": "Cô đi thăm đứa cháu ngoại. Nó thích ăn xoài lắm.",
       "next": "request"

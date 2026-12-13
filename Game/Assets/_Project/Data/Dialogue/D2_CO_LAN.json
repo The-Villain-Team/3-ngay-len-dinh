@@ -2,7 +2,7 @@
   "dialogueId": "D2_CO_LAN",
   "nodes": [
     {
-      "id": "start",
+      "id": "start", "expression": "Offer",
       "speaker": "Cô Lan",
       "text": "Cháu ăn miếng xoài không? Ngọt lắm đó.",
       "choices": [
@@ -14,7 +14,7 @@
       "clickOutsideToLeave": true
     },
     {
-      "id": "bye",
+      "id": "bye", "expression": "Offer",
       "speaker": "Cô Lan",
       "text": "Ừ, cháu ngoan quá."
     }
