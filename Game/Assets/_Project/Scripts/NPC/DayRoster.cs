@@ -27,7 +27,7 @@ namespace CongQuaExpress.NPC
             NpcIds.ThienBao, NpcIds.D3Tan, NpcIds.ThienAn, NpcIds.AnhDung, NpcIds.GamerKid, NpcIds.AnhDuong,
         };
 
-        /// <summary>Day 3 seat requesters (DL-528): Gia Huy, then Chị Xuân with Bé Bi; their events bring them in.</summary>
+        /// <summary>Day 3 seat requesters: Bé Bi and Chị Xuân arrive first, then Gia Huy.</summary>
         public static readonly string[] Day3Requesters = { NpcIds.GiaHuy, NpcIds.ChiXuan, NpcIds.BeBi };
 
         private static readonly string[] Day4Visible = { NpcIds.AnhDuong };

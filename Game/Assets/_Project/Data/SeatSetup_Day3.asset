@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: SeatSetup_Day3
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.Train.SeatSetupConfig
   _playerStartSeat:
-    _value: T1-04
+    _value: T1-03
   _playerStartStatus: 4
   _initialSeatCountsAsPlayerFirstSit:
     _value: 0
@@ -64,18 +64,18 @@ MonoBehaviour:
     _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
   - _seat:
       _value: T1-11
-    _kind: 1
+    _kind: 0
     _npc:
-      _value: NPC_CHI_XUAN
-    _status: 4
-    _source: 'User decision 2026-12-09 (DL-551): Chi Xuan + Be Bi sit side by side on day 3'
+      _value: BG_T1_11
+    _status: 2
+    _source: Day 3 family boarding
   - _seat:
       _value: T1-12
-    _kind: 1
+    _kind: 0
     _npc:
-      _value: NPC_BE_BI
-    _status: 4
-    _source: 'User decision 2026-12-09 (DL-551): Chi Xuan + Be Bi sit side by side on day 3'
+      _value: BG_T1_12
+    _status: 2
+    _source: Day 3 family boarding
   - _seat:
       _value: T2-01
     _kind: 0
@@ -217,10 +217,10 @@ MonoBehaviour:
     _status: 2
     _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
   - _seat:
-      _value: T4-04
+      _value: T3-04
     _kind: 0
     _npc:
-      _value: BG_T4_04
+      _value: BG_T3_04
     _status: 2
     _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
   - _seat:
@@ -300,3 +300,10 @@ MonoBehaviour:
       _value: BG_T4_11
     _status: 1
     _source: 'DL-505: one free seat left in this car, so the worker''s request makes sense once the player sits there; which seats: PROPOSED'
+  - _seat:
+      _value: T4-04
+    _kind: 1
+    _npc:
+      _value: NPC_ANH_DUNG
+    _status: 2
+    _source: 'Day 3 family: Anh Dung starts seated in carriage 4'

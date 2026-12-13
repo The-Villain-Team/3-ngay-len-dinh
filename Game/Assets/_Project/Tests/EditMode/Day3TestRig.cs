@@ -17,16 +17,16 @@ namespace CongQuaExpress.Tests.EditMode
 {
     /// <summary>
     /// Day 3 test set-up (DL-528): the real Day 3 dialogue data, director, runner, seats, mover, the two Day 3 seat requests and
-    /// Chú Chương's arrest, with a recording dialogue view. Player on T1-04 in a full car.
+    /// Chú Chương's arrest, with a recording dialogue view. Player on T1-03 in a full car.
     /// </summary>
     internal sealed class Day3TestRig : IDisposable
     {
-        public static readonly SeatId PlayerSeat = new SeatId("T1-04");
+        public static readonly SeatId PlayerSeat = new SeatId("T1-03");
         public static readonly SeatId NeighbourSeat = new SeatId("T1-05");
 
         public static readonly string[] Dialogues =
         {
-            "D3_GIA_HUY", "D3_THIEN_BAO", "D3_THIEN_AN", "D3_CHI_XUAN", "D3_ANH_DUNG", "D3_CHUONG_CATCH",
+            "D3_GIA_HUY", "D3_THIEN_BAO", "D3_THIEN_AN", "D3_CHI_XUAN", "D3_BE_BI", "D3_BE_BI_INTRO", "D3_ANH_DUNG", "D3_CHUONG_CATCH",
         };
 
         public static readonly NpcId Huy = new NpcId(NpcIds.GiaHuy);
@@ -90,7 +90,7 @@ namespace CongQuaExpress.Tests.EditMode
             Mover.Register(Bao, new Vector2(BaoX, 0f), true);
             Mover.Register(Tan, new Vector2(BaoX - 0.9f, 0f), true); // on the side away from the connector, as in the scene
             Mover.Register(Chuong, Vector2.zero, false);
-            TextAsset[] spots = new[] { "GIA_HUY", "CHI_XUAN" }.Select(f => AssetDatabase.LoadAssetAtPath<TextAsset>($"Assets/_Project/Data/Investigate/{f}.json")).ToArray();
+            TextAsset[] spots = new[] { "GIA_HUY", "CHI_XUAN", "BE_BI" }.Select(f => AssetDatabase.LoadAssetAtPath<TextAsset>($"Assets/_Project/Data/Investigate/{f}.json")).ToArray();
             Assert.That(spots, Has.None.Null);
             IReadOnlyList<InvestigateSet> sets = SpotSetLoader.CreateDefault().LoadAll(spots, out IReadOnlyList<DialogueIssue> spotIssues);
             Assert.That(spotIssues, Is.Empty, string.Join("\n", spotIssues));
@@ -99,11 +99,11 @@ namespace CongQuaExpress.Tests.EditMode
             Flows = SeatRequestSpec.Day3().Select(spec => new Day2SeatRequestFlow(spec, Director, Runner, Story, Merit, Seats, Player, Mover,
                 Investigate, GameState, events, Journey, _ => 6.5f, _ => 32f, 0f) { StartAllowed = () => Day == 3 }).ToList();
 
-            // The NPC click handler as the scene maps it (the Day 3 request dialogue is also the click dialogue), wired like the host.
+            // The NPC click handler as the scene maps it, wired like the host.
             Router = new InteractionRouter(GameState.InputLock, Player, _ => 100f);
             Clicks = new NpcDialogueHandler(Router, Runner, new Dictionary<NpcId, DialogueId>
             {
-                { Huy, new DialogueId("D3_GIA_HUY") }, { Xuan, new DialogueId("D3_CHI_XUAN") }, { Bi, new DialogueId("D3_CHI_XUAN") },
+                { Huy, new DialogueId("D3_GIA_HUY") }, { Xuan, XuanFlow.Spec.AfterSeatDialogue.Value }, { Bi, new DialogueId("D3_BE_BI") },
             }, Investigate)
             {
                 Intercept = npc => Flows.Any(f => f.BlocksClickOn(npc)),
@@ -131,8 +131,15 @@ namespace CongQuaExpress.Tests.EditMode
         public Day3ThiefFlow Thief { get; }
         public int Day { get; set; } = 3;
 
-        public Day2SeatRequestFlow HuyFlow => Flows[0];
-        public Day2SeatRequestFlow XuanFlow => Flows[1];
+        // DL-623: Chị Xuân with Bé Bi opens day 3, Gia Huy comes second.
+        public Day2SeatRequestFlow XuanFlow => Flows[0];
+        public Day2SeatRequestFlow HuyFlow => Flows[1];
+
+        /// <summary>Today's Merit when Gia Huy walks in (after Chị Xuân was ignored, −1), so Huy tests can check his own change.</summary>
+        public int MeritBeforeHuy { get; private set; }
+
+        /// <summary>Merit changed since Gia Huy walked in.</summary>
+        public int HuyMerit => Merit.DailyMerit - MeritBeforeHuy;
 
         public void Dispose()
         {
@@ -262,24 +269,32 @@ namespace CongQuaExpress.Tests.EditMode
 
         // ---------- Common paths ----------
 
-        /// <summary>Station 1: Gia Huy asks; "Hỏi thăm" runs to the menu with "Nhường ghế" / "Từ chối".</summary>
-        public void HuyAsksAndExplains()
+        /// <summary>Station 1: Chị Xuân walks in with Bé Bi; their request runs to its menu (DL-623: they open day 3).</summary>
+        public void XuanArrives()
         {
             ArriveAtFirstStation();
             ReachRequest();
-            Choose("Hỏi thăm");
+            ReachRequest();
         }
 
-        /// <summary>Gia Huy is refused and leaves; then the next station brings Chị Xuân with Bé Bi to their request menu.</summary>
-        public void RefuseHuyThenXuanArrives()
+        /// <summary>Chị Xuân is ignored and leaves (−1); then the next station is reached, which brings Gia Huy (not yet walked in).</summary>
+        public void IgnoreXuanThenNextStation()
         {
-            HuyAsksAndExplains();
-            Choose("Từ chối");
+            XuanArrives();
+            Choose("Không để tâm");
             AdvanceToEnd();
             FinishLeaving();
-            Assert.That(HuyFlow.Outcome, Is.EqualTo("refused"));
+            Assert.That(XuanFlow.Outcome, Is.EqualTo("refused"));
+            MeritBeforeHuy = Merit.DailyMerit;
             NextStation();
+        }
+
+        /// <summary>Gia Huy (the second requester) asks; "Hỏi thăm" runs to the menu with "Nhường ghế" / "Từ chối".</summary>
+        public void HuyAsksAndExplains()
+        {
+            IgnoreXuanThenNextStation();
             ReachRequest();
+            Choose("Hỏi thăm");
         }
 
         internal sealed class FakePlayer : IPlayer

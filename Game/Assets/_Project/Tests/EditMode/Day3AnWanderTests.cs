@@ -59,6 +59,19 @@ namespace CongQuaExpress.Tests.EditMode
         }
 
         [Test]
+        public void DefaultRange_IsInCar3_AwayFromThePickpockets_AndHeIsMovedThereFirst()
+        {
+            Assert.That(Day3AnWander.DefaultMinX, Is.GreaterThan(80f), "car 3 starts at about x 80 (DL-623)");
+            Assert.That(Day3AnWander.DefaultMaxX, Is.LessThan(117f));
+            var mover = new NpcMover(() => 2f);
+            mover.Register(Day3AnWander.An, new Vector2(46.3f, 0f), true); // where the scene puts him, near Thiên Bảo (x 43)
+            var wander = new Day3AnWander(mover, _gameState, () => true);
+            wander.Tick(0.1f);
+            Assert.That(mover.TryGetPosition(Day3AnWander.An, out Vector2 at), Is.True);
+            Assert.That(at.x, Is.EqualTo(Day3AnWander.DefaultMaxX).Within(0.01f), "placed in car 3 at once, not walked through car 2");
+        }
+
+        [Test]
         public void DoesNothingOnOtherDays()
         {
             _active = false;
