@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D3_ROUTE_MAP",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Chị ấy dò hết cả tuyến rồi mới quay sang cười. Chắc tìm ra ga cần xuống rồi.)"
+    }
+  ]
+}

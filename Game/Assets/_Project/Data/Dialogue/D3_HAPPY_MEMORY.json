@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D3_HAPPY_MEMORY",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Chẳng biết hồi đó hai người làm gì mà giờ xem lại bà vẫn cười chảy nước mắt.)"
+    }
+  ]
+}

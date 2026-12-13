@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D3_TINY_HAT",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Cái mũ này mà đi với đôi giày bên kia thì vừa một bộ.)"
+    }
+  ]
+}

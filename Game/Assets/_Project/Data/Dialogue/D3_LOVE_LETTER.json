@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D3_LOVE_LETTER",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Lá thư có dán trái tim. Người nhận chắc ở gần lắm.)"
+    }
+  ]
+}

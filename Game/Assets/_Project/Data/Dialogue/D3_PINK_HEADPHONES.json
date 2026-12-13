@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D3_PINK_HEADPHONES",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Chị ấy khẽ nghiêng đầu theo nhạc. Mình đứng ngay đây mà chẳng nghe thấy gì.)"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D3_PUPPY_EARS",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Cậu ấy vừa làm đôi tai giống hệt chú cún bên cạnh kìa!)"
+    }
+  ]
+}

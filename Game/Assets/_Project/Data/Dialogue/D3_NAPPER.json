@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D3_NAPPER",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Cứ mỗi lần nghe loa báo ga là cậu ấy lại hé mắt một chút.)"
+    }
+  ]
+}

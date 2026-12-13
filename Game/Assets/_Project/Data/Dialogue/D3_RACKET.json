@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D3_RACKET",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Vừa đánh xong một trận mà tay vẫn còn xoay vợt.)"
+    }
+  ]
+}

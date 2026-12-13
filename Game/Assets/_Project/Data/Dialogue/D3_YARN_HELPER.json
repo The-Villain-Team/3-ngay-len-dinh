@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D3_YARN_HELPER",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Hình như bà đan được bao nhiêu thì cậu ấy thắt nút bấy nhiêu.)"
+    }
+  ]
+}

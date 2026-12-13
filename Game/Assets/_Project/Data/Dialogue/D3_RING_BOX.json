@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D3_RING_BOX",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Mở hộp ra rồi lại đóng. Anh ấy đang đợi đúng ga hay đợi đủ can đảm đây?)"
+    }
+  ]
+}

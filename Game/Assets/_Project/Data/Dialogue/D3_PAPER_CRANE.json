@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D3_PAPER_CRANE",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Cậu bé đỡ con hạc bằng cả hai tay, sợ nhăn mất đôi cánh.)"
+    }
+  ]
+}
