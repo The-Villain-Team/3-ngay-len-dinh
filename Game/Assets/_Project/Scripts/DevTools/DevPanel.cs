@@ -328,7 +328,7 @@ namespace CongQuaExpress.DevTools
         }
 
         /// <summary>A fake summary that only the dev panel shows (never touches the ledger): Merit rows adding up to <paramref name="merit"/>.</summary>
-        private DaySummary SampleDaySummary(int merit, int photos, int day = -1)
+        private DaySummary SampleDaySummary(int merit, int photos, int day = -1, bool thu = false, bool nguyen = false)
         {
             var rows = new List<DaySummaryRow>();
             if (merit >= _story.RewardThreshold)
@@ -344,10 +344,101 @@ namespace CongQuaExpress.DevTools
                 rows.Add(new DaySummaryRow("An ủi anh Khánh", 1));
             }
 
-            return new DaySummary(day > 0 ? day : _story.CurrentDay, rows, _story.RewardThreshold, photos, _story.FinalStationName);
+            return new DaySummary(day > 0 ? day : _story.CurrentDay, rows, _story.RewardThreshold, photos, _story.FinalStationName, thu, nguyen);
         }
 
         private int _dayEndDemoStep;
+        /// <summary>User 2026-12-14: one button per day-2 ending (sample summary, display only, no ledger change). The certificate endings do set
+        /// the certificate flag when the journal message pops in, so the journal button can be tried afterwards.</summary>
+        private void PlayDay2End(string label, bool enough, bool thu, bool nguyen)
+        {
+            if (_story.Runner.IsRunning)
+            {
+                Say("Đang có hội thoại: đóng hội thoại trước.");
+                return;
+            }
+
+            if (_story.ShowDaySummary(SampleDay2Summary(enough, thu, nguyen)))
+            {
+                _panel.gameObject.SetActive(false);
+                Say($"Màn cuối ngày 2: {label}.");
+            }
+            else
+            {
+                Say("Màn cuối ngày đang mở.");
+            }
+        }
+
+        /// <summary>Day-2 sample rows (real labels); "enough" totals 7+ (more with Thư's +1 and Nguyên's +2), "not enough" stays below 7.</summary>
+        private DaySummary SampleDay2Summary(bool enough, bool thu, bool nguyen)
+        {
+            var rows = new List<DaySummaryRow>();
+            if (enough)
+            {
+                rows.Add(new DaySummaryRow("Giúp cô Hạnh nhặt đồ bị rơi", 2));
+                rows.Add(new DaySummaryRow("Vạch trần Khang", 2));
+                rows.Add(new DaySummaryRow("Thuyết phục anh Dũng", 2));
+                rows.Add(new DaySummaryRow("Nhường ghế cho cô Lan", 1));
+            }
+            else
+            {
+                rows.Add(new DaySummaryRow("Giúp cô Hạnh nhặt đồ bị rơi", 2));
+                rows.Add(new DaySummaryRow("Nhường ghế cho Nguyên", -1));
+                rows.Add(new DaySummaryRow("Từ chối nhường ghế cô Lan", -1));
+            }
+
+            if (thu)
+            {
+                rows.Add(new DaySummaryRow("Giúp Thư tìm chỗ shipper đợi", 1));
+            }
+
+            if (nguyen)
+            {
+                rows.Add(new DaySummaryRow("Vạch trần quỹ từ thiện giả của Nguyên", 2));
+            }
+
+            return new DaySummary(2, rows, _story.RewardThreshold, 0, _story.FinalStationName, thu, nguyen);
+        }
+
+        /// <summary>User 2026-12-14: one button per day-3 ending (sample summary with real labels, display only, no ledger or flag change).</summary>
+        private void PlayDay3End(string label, bool enough, bool kid, bool an)
+        {
+            if (_story.Runner.IsRunning)
+            {
+                Say("Đang có hội thoại: đóng hội thoại trước.");
+                return;
+            }
+
+            var rows = new List<DaySummaryRow>();
+            if (enough)
+            {
+                rows.Add(new DaySummaryRow("Nhường ghế cho chị Xuân", 2));
+                rows.Add(new DaySummaryRow("Thuyết phục anh Dũng", 2));
+                rows.Add(new DaySummaryRow("Đối chất Thiên Bảo về cái ví", 2));
+                rows.Add(new DaySummaryRow("Vạch trần lời nói dối của Gia Huy", 1));
+            }
+            else
+            {
+                rows.Add(new DaySummaryRow("Nhường ghế cho chị Xuân", 2));
+                rows.Add(new DaySummaryRow("Đánh giá Gia Huy qua hình xăm", -1));
+            }
+
+            if (an)
+            {
+                rows.Add(new DaySummaryRow("Trả ví cho Thiên Ân", 2));
+            }
+
+            var summary = new DaySummary(3, rows, _story.RewardThreshold, 0, _story.FinalStationName, gamerKidWon: kid, anHelped: an);
+            if (_story.ShowDaySummary(summary))
+            {
+                _panel.gameObject.SetActive(false);
+                Say($"Màn cuối ngày 3: {label}.");
+            }
+            else
+            {
+                Say("Màn cuối ngày đang mở.");
+            }
+        }
 
         /// <summary>User 2026-12-13: one button plays the whole day-end screen (dark intro, phone, result chat, comic reaction, mascot) on a
         /// day-1 sample summary; each press shows the next ending (crush taken → crush yes → Quỳnh Anh). Display only, no ledger change.</summary>
@@ -754,6 +845,17 @@ namespace CongQuaExpress.DevTools
             Row(("Game hứng đồ (cô Hạnh)", StartHanhCatch), ("Cô Hạnh đổ đồ", SpillHanh));
             Row(("Popup Công đức +3", () => PreviewMerit(3)), ("Popup Công đức -2", () => PreviewMerit(-2)), ("Spam popup Công đức", SpamMeritPopups));
             Row(("Màn cuối ngày: cả flow (bấm lần lượt 3 kết cục)", PlayDayEndDemo));
+            Row(("Cuối ngày 2: đủ → điểm cao", () => PlayDay2End("đủ công đức: điểm cao", true, false, false)),
+                ("Cuối ngày 2: đủ + Thư → giấy khen", () => PlayDay2End("đủ + giúp Thư: giấy khen", true, true, false)));
+            Row(("Cuối ngày 2: đủ + vạch trần Nguyên → báo", () => PlayDay2End("đủ + vạch trần Nguyên: tin báo", true, false, true)),
+                ("Cuối ngày 2: đủ + Thư + Nguyên → tất cả", () => PlayDay2End("đủ + Thư + Nguyên: giấy khen + tin báo", true, true, true)));
+            Row(("Cuối ngày 2: thiếu + Nguyên → chỉ báo", () => PlayDay2End("thiếu công đức + vạch trần Nguyên: chỉ tin báo", false, false, true)),
+                ("Cuối ngày 2: thiếu → chỉ tổng kết", () => PlayDay2End("thiếu công đức: chỉ tổng kết", false, false, false)));
+            Row(("Cuối ngày 3: thiếu → rớt ví", () => PlayDay3End("thiếu công đức: rớt ví", false, false, false)),
+                ("Cuối ngày 3: đủ → học bổng", () => PlayDay3End("đủ công đức: học bổng 5 củ", true, false, false)));
+            Row(("Cuối ngày 3: đủ + nhóc → vé số", () => PlayDay3End("đủ + giúp nhóc: học bổng + vé số", true, true, false)),
+                ("Cuối ngày 3: đủ + Ân → việc IT", () => PlayDay3End("đủ + giúp Thiên Ân: học bổng + việc IT", true, false, true)));
+            Row(("Cuối ngày 3: đủ + nhóc + Ân → tất cả", () => PlayDay3End("đủ + nhóc + Thiên Ân: học bổng + vé số + việc IT", true, true, true)));
             Row(("Tổng kết ngày (thật)", () => ShowDaySummary(-1)), ("Tổng kết mẫu: đủ", () => ShowDaySummary(7)), ("Tổng kết mẫu: thiếu", () => ShowDaySummary(0)), ("Tổng kết mẫu: đủ + 3 ảnh", () => ShowDaySummary(7, 3)));
 
             Header("Tốc độ game");

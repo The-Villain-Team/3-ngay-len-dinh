@@ -1,3 +1,4 @@
+using System;
 using CongQuaExpress.Player;
 using TMPro;
 using UnityEngine;
@@ -28,6 +29,16 @@ namespace CongQuaExpress.NPC
         private int _index;
         private float _timer;
         private bool _showing;
+        private Func<bool> _canHear;
+
+        public static void Create(Transform speaker, TMP_FontAsset font, string[] lines, Func<bool> canHear)
+        {
+            AmbientChatter chatter = speaker.gameObject.AddComponent<AmbientChatter>();
+            chatter._font = font;
+            chatter._lines = lines;
+            chatter._canHear = canHear;
+            chatter._offset = new Vector3(0.65f, 3.15f, 0f);
+        }
 
         private void Start()
         {
@@ -60,7 +71,8 @@ namespace CongQuaExpress.NPC
                 return;
             }
 
-            bool inRange = _player != null && Mathf.Abs(_player.position.x - transform.position.x) <= _hearRange;
+            bool inRange = _player != null && Mathf.Abs(_player.position.x - transform.position.x) <= _hearRange
+                && (_canHear == null || _canHear());
             if (!inRange)
             {
                 _text.text = string.Empty;

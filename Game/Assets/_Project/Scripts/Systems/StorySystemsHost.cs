@@ -79,6 +79,10 @@ namespace CongQuaExpress.Systems
         [Tooltip("User 2026-12-13: Anh Hưng's wooden clock for the clock repair (Frontend/UI/ClockMinigame) + his stand sprite (face). Empty: round greybox clock.")]
         [SerializeField] private ClockMinigameArt _clockMinigameArt = new ClockMinigameArt();
 
+        [Tooltip("User 2026-12-13: Cô Hạnh's bag + falling items for her catch game (Frontend/UI/HanhCatchMinigame) + her stand sprite (face). Empty: flat shapes.")]
+        [SerializeField] private HanhCatchMinigameArt _hanhCatchMinigameArt = new HanhCatchMinigameArt();
+        [SerializeField] private PhoneGameMinigameArt _phoneGameMinigameArt = new PhoneGameMinigameArt();
+
         private bool _built;
         private NpcDialogueHandler _npcHandler;
         private PropDialogueHandler _propHandler;
@@ -156,6 +160,12 @@ namespace CongQuaExpress.Systems
 
         /// <summary>Null when the scene has no Thiên Ân. Day 3: he walks back and forth near Thiên Bảo (user 2026-12-05).</summary>
         public Day3AnWander Day3AnWander { get; private set; }
+
+        /// <summary>Day 3: Ánh Dương gets off at the second-to-last station and drops her sketchbook (DL-623, greybox).</summary>
+        public Day3NotebookFlow Day3Notebook { get; private set; }
+
+        /// <summary>The greybox sketchbook on the floor (tests, debug).</summary>
+        public NotebookPropView Day3NotebookProp { get; private set; }
 
         /// <summary>Day 3: Anh Dũng goes to find Chị Xuân and Bé Bi after the "END hòa giải" or "BAD END" of his talk (user 2026-12-07, DL-533).</summary>
         public Day3DungFindsFamily DungFindsFamily { get; private set; }
@@ -303,7 +313,7 @@ namespace CongQuaExpress.Systems
                 }
             }
 
-            DayCarryOver.Store(target, flags, Merit.TotalEarned, Merit.TotalLost);
+            DayCarryOver.Store(target, flags, Merit.TotalEarned, Merit.TotalLost, DayMerit);
             Debug.Log($"[StorySystemsHost] Day {CurrentDay} -> day {target}: {flags.Count} flags and Merit {Merit.DailyMerit} carried over.");
             DayView().FadeIn(DayRules.Title(target),
                 DayRules.Subtitle(target, ClockStationReward.BonusStationOn(target, StoryState.Get(StoryFlags.HungClockFixed))), ReloadScene);
@@ -422,8 +432,13 @@ namespace CongQuaExpress.Systems
         private bool ShowDayEndSummary(System.Action closed)
         {
             bool thuBonus = CurrentDay == 2 && StoryState.Get(StoryFlags.ThuShipperCompleted)
-                && !StoryState.Get(StoryFlags.ThuPracticeSetReceived);
-            DaySummary summary = DaySummary.FromLedger(CurrentDay, Merit, RewardThreshold, SharpPhotoCount(), FinalStationName, thuBonus);
+                && !StoryState.Get(StoryFlags.ThuCertificateReceived);
+            bool nguyenExposed = CurrentDay == 2 && StoryState.Get(StoryFlags.NguyenExposed);
+            // Day 3 (user 2026-12-14): the kid's game won → lottery ticket; Thiên Ân's wallet returned → job referral (both need enough Merit).
+            bool gamerKidWon = CurrentDay == 3 && StoryState.Get(StoryFlags.GamerKidWon);
+            bool anHelped = CurrentDay == 3 && StoryState.Get(StoryFlags.AnHelped);
+            DaySummary summary = DaySummary.FromLedger(CurrentDay, Merit, RewardThreshold, SharpPhotoCount(), FinalStationName, thuBonus,
+                nguyenExposed, gamerKidWon, anHelped);
             if (!ShowDaySummary(summary))
             {
                 return false;
@@ -451,7 +466,9 @@ namespace CongQuaExpress.Systems
             ReleaseTransitionLock();
             _transitionLock = _gameStateHost.GameState.InputLock.Acquire(InputLockReason.Transition, this);
             Debug.Log($"[StorySystemsHost] Day {CurrentDay} was the last day: end screen.");
-            DayView().FadeIn(JourneyEndTitle, string.Empty, null);
+            // DL-623 (option A): day 4 is not built yet; meeting its conditions only adds a hint under the end title.
+            bool hint = !DayRules.SecretDayPlayable && CurrentDay == DayRules.LastRegularDay && DayRules.SecretDayUnlocked(StoryState);
+            DayView().FadeIn(JourneyEndTitle, hint ? DayRules.SecretDayHint : string.Empty, null);
         }
 
         /// <summary>Shows a given summary (dev panel samples, tests).</summary>
@@ -477,7 +494,7 @@ namespace CongQuaExpress.Systems
                 if (_dayEndPhoneArt != null && _dayEndPhoneArt.IsComplete)
                 {
                     DayEndPhoneView phone = DayEndPhoneView.Create(transform, font, _dayEndPhoneArt, _systemWindowSkin, _systemMascotArt);
-                    phone.PracticeSetReceived = () => StoryState.Set(StoryFlags.ThuPracticeSetReceived, true);
+                    phone.CertificateReceived = () => StoryState.Set(StoryFlags.ThuCertificateReceived, true);
                     view = phone;
                 }
                 else
@@ -744,7 +761,15 @@ namespace CongQuaExpress.Systems
 
                 if (DayRoster.IsVisibleAtStart(CurrentDay, id))
                 {
-                    _npcs.Mover.Place(actor.Npc, actor.transform.position);
+                    Vector2 position = actor.transform.position;
+                    SeatRegistry seats = _seatSystem.Registry;
+                    if (seats.TryGetSeatOf(SeatOccupant.ForNpc(actor.Npc), out SeatId seat)
+                        && seats.GetState(seat) == SeatState.OccupiedByNpc && seats.TryGetAnchorPosition(seat, out Vector2 anchor))
+                    {
+                        position.x = anchor.x;
+                    }
+
+                    _npcs.Mover.Place(actor.Npc, position);
                 }
                 else
                 {
@@ -794,7 +819,7 @@ namespace CongQuaExpress.Systems
                 new DialogueId("D2_LAN_REQUEST"), // Day 2 seat requests (DL-517)
                 new DialogueId("D2_ANH_HUNG"), // like Quỳnh Anh: talking is free, each clock game costs 1 station (user 2026-12-13, DL-602)
                 ThuShipperFlow.Intro,
-                new DialogueId("D3_GIA_HUY"), new DialogueId("D3_CHI_XUAN"), // Day 3 seat requests incl. their talk (DL-528, PROPOSED)
+                new DialogueId("D3_GIA_HUY"), new DialogueId("D3_CHI_XUAN"), new DialogueId("D3_BE_BI"), // Day 3 seat requests and family conversation
             });
 
             IReadOnlyList<InvestigateSet> sets = SpotSetLoader.CreateDefault().LoadAll(_spotFiles, out IReadOnlyList<DialogueIssue> spotIssues);
@@ -806,31 +831,31 @@ namespace CongQuaExpress.Systems
             if (_focusView != null)
             {
                 _focusView.Bind(Investigate, sets, _investigateStage, _thoughtView);
-                _focusView.BindNguyenComparison(StoryState);
+                _focusView.BindNguyenComparison(StoryState, _minigameFrameArt);
             }
 
             BuildPictures(sets);
             DialogueActing.Create(gameObject, Runner, _talkExpressions, _player); // DL-598: talk expressions + facing
             IdleGestures.Create(gameObject, Runner, _talkExpressions); // team feedback 2026-12-13: idle gestures (PROPOSED)
 
+            var npcDialogueMap = new Dictionary<NpcId, DialogueId>();
             if (_router != null)
             {
-                var map = new Dictionary<NpcId, DialogueId>();
                 foreach (NpcDialogueEntry entry in _npcDialogues)
                 {
                     if (!string.IsNullOrWhiteSpace(entry.NpcId) && !string.IsNullOrWhiteSpace(entry.DialogueId))
                     {
-                        map[new NpcId(entry.NpcId)] = new DialogueId(entry.DialogueId);
+                        npcDialogueMap[new NpcId(entry.NpcId)] = new DialogueId(entry.DialogueId);
                     }
                 }
 
                 // Quân's click dialogue while he sits beside the girl (user 2026-12-12); he is clickable only then.
-                if (!map.ContainsKey(QuanEventFlow.Quan))
+                if (!npcDialogueMap.ContainsKey(QuanEventFlow.Quan))
                 {
-                    map[QuanEventFlow.Quan] = QuanEventFlow.SeatedDialogue;
+                    npcDialogueMap[QuanEventFlow.Quan] = QuanEventFlow.SeatedDialogue;
                 }
 
-                _npcHandler = new NpcDialogueHandler(_router.Router, Runner, map, Investigate);
+                _npcHandler = new NpcDialogueHandler(_router.Router, Runner, npcDialogueMap, Investigate);
                 _propHandler = new PropDialogueHandler(_router.Router, Runner, StoryState); // clickable props such as the metro rules sign
             }
 
@@ -908,6 +933,14 @@ namespace CongQuaExpress.Systems
 
             BuildDayTwo();
             BuildDayThree();
+            foreach (Day2SeatRequestFlow flow in _day3Requests)
+            {
+                if (flow.Spec.AfterSeatDialogue.HasValue)
+                {
+                    npcDialogueMap[flow.Spec.Npc] = flow.Spec.AfterSeatDialogue.Value;
+                }
+            }
+
             if (_npcHandler != null && (_day2Requests.Count > 0 || _day3Requests.Count > 0))
             {
                 System.Func<NpcId, bool> previous = _npcHandler.Intercept;
@@ -988,7 +1021,8 @@ namespace CongQuaExpress.Systems
                 && !_gameStateHost.GameState.InputLock.IsLocked && !Runner.IsRunning && (Investigate == null || !Investigate.IsActive)
                 && (DayEnd == null || DayEnd.State == DayEndState.Travelling) && !IsChangingDay;
             ClockReward = new ClockStationReward(StoryState, Journey, () => CurrentDay, _gameStateHost.GameState, SystemWindow(), systemWindowFree);
-            Greeting = new DayGreeting(CurrentDay, carried != null, _meritAtDayStart, _gameStateHost.GameState, SystemWindow(), systemWindowFree);
+            Greeting = new DayGreeting(CurrentDay, carried != null, carried != null ? carried.YesterdayMerit : 0, _gameStateHost.GameState,
+                SystemWindow(), systemWindowFree);
             // DL-581: time on the train counts seated or standing (also in a dialogue / Investigate); the train moves on only while seated in
             // free play; while a seat request runs the clock stands still, and its end restarts the count.
             SeatedClock = new SeatedStationClock(Journey, OnTheTrain,
@@ -1147,7 +1181,7 @@ namespace CongQuaExpress.Systems
 
             TMP_Text text = _dialogueView.GetComponentInChildren<TMP_Text>(true);
             TMP_FontAsset font = text != null ? text.font : null;
-            ThuJournalView.Create(transform, font, StoryState, _gameStateHost.GameState);
+            ThuJournalView.Create(transform, font, StoryState, _gameStateHost.GameState, _dayEndPhoneArt?.PhotoCertificate);
             ThuPhonePose pose = thu.gameObject.AddComponent<ThuPhonePose>();
             pose.Bind(Runner, StoryState, _thuPhoneDown);
             var view = ShipperMapView.Create(transform, font, _dayEndPhoneArt?.Heart);
@@ -1170,7 +1204,8 @@ namespace CongQuaExpress.Systems
             }
 
             Canvas canvas = _dialogueView.GetComponentInParent<Canvas>(true);
-            HanhCatchView view = HanhCatchView.Create(canvas != null ? canvas.rootCanvas.transform : _dialogueView.transform.parent);
+            HanhCatchView view = HanhCatchView.Create(canvas != null ? canvas.rootCanvas.transform : _dialogueView.transform.parent,
+                _minigameFrameArt, _hanhCatchMinigameArt);
             hanhRequest.RefusalStandX = HanhStandX;
             HanhSpill = new HanhSpillFlow(Director, Runner, StoryState, Merit, _gameStateHost.GameState, view,
                 new HanhSpillStage(this, hanh), Journey,
@@ -1587,12 +1622,17 @@ namespace CongQuaExpress.Systems
                 }
 
                 var flow = new Day2SeatRequestFlow(spec, Director, Runner, StoryState, Merit, _seatSystem.Registry, _player, _npcs.Mover,
-                    Investigate, _gameStateHost.GameState, _tuning.Events, Journey, NearestDoorX, NearestConnectorX, actor.transform.position.y);
+                    Investigate, _gameStateHost.GameState, _tuning.Events, Journey,
+                    spec.CompanionLeads ? FarthestDoorX : NearestDoorX, NearestConnectorX, actor.transform.position.y);
                 flow.StartAllowed = IsDayThree;
                 flow.DoorsReady = DoorsReadyForBoarding;
                 flow.CompanionSeated += DrawInFrontOfSeatedNpc;
                 flow.StepPlayerAside = x => _player.WalkToX(x);
                 _day3Requests.Add(flow);
+                if (spec.EventId == EventIds.XuanSeatRequest)
+                {
+                    _player.StandInputBlocked = () => IsDayThree() && flow.State != EventRunState.Done;
+                }
             }
 
 
@@ -1613,9 +1653,37 @@ namespace CongQuaExpress.Systems
                     chuong != null, x => NearestAnchorToX(x, CarriageAnchorKind.Connector), FindActor(Day3ThiefFlow.Bao).transform.position.y);
             }
 
-            if (FindActor(Day3DungFindsFamily.Dung) != null)
+            NpcActor dung = FindActor(Day3DungFindsFamily.Dung);
+            if (dung != null)
             {
-                DungFindsFamily = new Day3DungFindsFamily(Runner, StoryState, _npcs.Mover, x => NearestAnchorToX(x, CarriageAnchorKind.Connector));
+                DungFindsFamily = new Day3DungFindsFamily(Runner, StoryState, _npcs.Mover,
+                    x => NearestAnchorToX(x, CarriageAnchorKind.Connector), _seatSystem.Registry);
+                if (_npcHandler != null)
+                {
+                    System.Func<NpcId, bool> previous = _npcHandler.Intercept;
+                    _npcHandler.Intercept = npc => (npc == dung.Npc && DungFindsFamily.IsTravelling) || (previous != null && previous(npc));
+                }
+
+                NpcActor xuan = FindActor(Day3DungFindsFamily.Xuan);
+                NpcActor bi = FindActor(NpcIds.Of(NpcIds.BeBi));
+                DungFindsFamily.BadEndingReached += () =>
+                {
+                    dung.SetInteractable(false);
+                    if (xuan != null) { xuan.SetInteractable(false); }
+                    if (bi != null) { bi.SetInteractable(false); }
+                };
+                if (xuan != null && bi != null)
+                {
+                    bool FamilyIsTogether() => isActiveAndEnabled && IsDayThree() && StoryState.Get(StoryFlags.DungWithFamily)
+                        && dung.isActiveAndEnabled && xuan.isActiveAndEnabled && bi.isActiveAndEnabled;
+                    Day3FamilyActing.Create(gameObject, dung, xuan, bi, FamilyIsTogether, () => StoryState.Get(StoryFlags.DungConvinced));
+                    AmbientChatter.Create(xuan.transform, _controlsHintFont, new[]
+                    {
+                        "Bi: Ba coi nè, con vẽ cái huy hiệu của ba!",
+                        "Dũng: Ba thấy rồi. Bi kể tiếp đi con.",
+                        "Xuân: Bi vẽ bức này cả buổi đó anh."
+                    }, () => FamilyIsTogether() && StoryState.Get(StoryFlags.DungConvinced) && !Runner.IsRunning && !Investigate.IsActive);
+                }
             }
 
             if (FindActor(Day3AnWander.An) != null)
@@ -1625,6 +1693,14 @@ namespace CongQuaExpress.Systems
 
             BuildCatChase();
 
+            NpcActor anhDuongActor = FindActor(Day3NotebookFlow.AnhDuong);
+            if (anhDuongActor != null)
+            {
+                Day3NotebookProp = new NotebookPropView(transform, anhDuongActor.GetComponentInChildren<SpriteRenderer>());
+                Day3Notebook = new Day3NotebookFlow(Director, Journey, _npcs.Mover, StoryState, () => IsDayThree() && !IsChangingDay,
+                    x => NearestAnchorToX(x, CarriageAnchorKind.Door), Day3NotebookProp);
+            }
+
             _gamerKidActor = FindActor(GamerKidFlow.Kid);
             if (_gamerKidActor == null || _dialogueView == null)
             {
@@ -1632,7 +1708,8 @@ namespace CongQuaExpress.Systems
             }
 
             Canvas canvas = _dialogueView.GetComponentInParent<Canvas>(true);
-            PhoneGameView view = PhoneGameView.Create(canvas != null ? canvas.rootCanvas.transform : _dialogueView.transform.parent);
+            PhoneGameView view = PhoneGameView.Create(canvas != null ? canvas.rootCanvas.transform : _dialogueView.transform.parent,
+                _minigameFrameArt, _phoneGameMinigameArt);
             // Walking past him plays the bump once (user 2026-11-30); until it ended he cannot be clicked.
             GamerKid = new GamerKidFlow(Director, Runner, StoryState, _gameStateHost.GameState, view, _npcs.Mover,
                 () => IsDayThree() && !IsChangingDay && !Investigate.IsActive && _gameStateHost.GameState.CurrentMode == GameMode.Gameplay
@@ -1846,8 +1923,9 @@ namespace CongQuaExpress.Systems
                 return;
             }
 
-            if (_player != null && SeatChange != null)
+            if (_player != null)
             {
+                _player.StandInputBlocked = null;
                 _player.SitConfirmation = null;
                 _player.PointerSitConfirmation = null;
             }
@@ -1868,6 +1946,7 @@ namespace CongQuaExpress.Systems
             InvestigateUnlock?.Dispose();
             InvestigateGuide?.Dispose();
             NoMoreSeatRequests?.Dispose();
+            Day3Notebook?.Dispose();
             Greeting?.Dispose();
             ClockReward?.Dispose();
             DayEnd?.Dispose();
@@ -1951,6 +2030,8 @@ namespace CongQuaExpress.Systems
         }
 
         private float? NearestDoorX(SeatId seat) => NearestAnchorX(seat, CarriageAnchorKind.Door);
+
+        private float? FarthestDoorX(SeatId seat) => NearestAnchorX(seat, CarriageAnchorKind.Door, farthest: true);
 
         /// <summary>
         /// Where Nhi and Quân talk (user 2026-12-13, PROPOSED): one fixed open floor spot of Nhi's carriage, <see cref="TalkSpotLocalX"/>
@@ -2091,7 +2172,7 @@ namespace CongQuaExpress.Systems
         }
 
         /// <summary>The anchor of that kind in the seat's car that is nearest to the seat (DL-482 (2), (5)).</summary>
-        private float? NearestAnchorX(SeatId seat, CarriageAnchorKind kind)
+        private float? NearestAnchorX(SeatId seat, CarriageAnchorKind kind, bool farthest = false)
         {
             if (_train == null || !_seatSystem.TryGetSeat(seat, out Seat component) || !_seatSystem.Seats.TryGetAnchorPosition(seat, out Vector2 at))
             {
@@ -2108,7 +2189,13 @@ namespace CongQuaExpress.Systems
 
                 foreach (CarriageAnchor anchor in carriage.GetAnchors())
                 {
-                    if (anchor.Kind == kind && (!best.HasValue || Mathf.Abs(anchor.Position.x - at.x) < Mathf.Abs(best.Value - at.x)))
+                    if (anchor.Kind != kind)
+                    {
+                        continue;
+                    }
+
+                    float distance = Mathf.Abs(anchor.Position.x - at.x);
+                    if (!best.HasValue || (farthest ? distance > Mathf.Abs(best.Value - at.x) : distance < Mathf.Abs(best.Value - at.x)))
                     {
                         best = anchor.Position.x;
                     }

@@ -26,7 +26,7 @@ namespace CongQuaExpress.Systems
     [DefaultExecutionOrder(200)]
     public sealed class DialogueActing : MonoBehaviour
     {
-        /// <summary>Speaker name in the dialogue data → NPC (Day 1, DL-598). An unknown name falls back to the context NPC.</summary>
+        /// <summary>Speaker name in the dialogue data → NPC (Day 1, DL-598; Day 2 added 2026-12-14). An unknown name falls back to the context NPC.</summary>
         public static readonly IReadOnlyDictionary<string, string> SpeakerNpcs = new Dictionary<string, string>(StringComparer.Ordinal)
         {
             { "Báo", NpcIds.Bao },
@@ -37,6 +37,14 @@ namespace CongQuaExpress.Systems
             { "Minh Anh", NpcIds.KhanhGirlfriend }, // was "Bạn gái" before main renamed her (merge 2026-12-13)
             { "Quỳnh Anh", NpcIds.PhotoGirl },
             { "Anh công nhân", NpcIds.Worker },
+            // Day 2 (user 2026-12-14)
+            { "Nguyên", NpcIds.Nguyen },
+            { "Khang", NpcIds.Khang },
+            { "Hoa Mai", NpcIds.MilkTeaGirl },
+            { "Cô Hạnh", NpcIds.CoHanh },
+            { "Cô Lan", NpcIds.CoLan },
+            { "Chú Trần", NpcIds.ChuTran },
+            { "Anh Hưng", NpcIds.AnhHung },
         };
 
         /// <summary>

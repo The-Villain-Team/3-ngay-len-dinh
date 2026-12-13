@@ -1140,6 +1140,7 @@ GameObject:
   - component: {fileID: 39504298}
   - component: {fileID: 39504297}
   - component: {fileID: 39504300}
+  - component: {fileID: 39504301}
   m_Layer: 7
   m_Name: NPC_ANH_DUNG
   m_TagString: Untagged
@@ -1253,6 +1254,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.CharacterDepthLane
   _overlapDistance: 1.3
+--- !u!114 &39504301
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 39504295}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c5b6a8e42211f784a81730d2885921d8, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.NpcSeatPose
+  _body: {fileID: 1125548968}
+  _sitSprite: {fileID: 21300000, guid: d15477027df746d5bea5ca48e30767d7, type: 3}
 --- !u!114 &46247335
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1645,6 +1660,8 @@ MonoBehaviour:
   - {fileID: 4900000, guid: d8b4d81b6a13b0d4abc4fed38d510ba1, type: 3}
   - {fileID: 4900000, guid: 74d46d76307c46541962b7df17b1e928, type: 3}
   - {fileID: 4900000, guid: a8ccf2634455f7748a16affd06cfcd4c, type: 3}
+  - {fileID: 4900000, guid: 8cffef97c84c479680364237aeee31a4, type: 3}
+  - {fileID: 4900000, guid: fd9318170eb54875956d60c18136f132, type: 3}
   - {fileID: 4900000, guid: 35c27ab62706f76439f0f01ad073e285, type: 3}
   - {fileID: 4900000, guid: 7b12ad5b283146449b1151a60840a930, type: 3}
   - {fileID: 4900000, guid: cf9d55ee140b5f6478236e72c3c10332, type: 3}
@@ -1717,6 +1734,7 @@ MonoBehaviour:
   - {fileID: 4900000, guid: ecf89f34b80cff044b110e14c0328c30, type: 3}
   - {fileID: 4900000, guid: c9cb8d449a1c7ef48b24f03a4d41e272, type: 3}
   - {fileID: 4900000, guid: 3b90c7f131630b84fb8e6f339b7bdc17, type: 3}
+  - {fileID: 4900000, guid: a3d3c63c86454816bd675394d2372625, type: 3}
   - {fileID: 4900000, guid: 41f4efeebb633c34db69b94a7d967dba, type: 3}
   - {fileID: 4900000, guid: 612bdf54c48cf30439a13cb2ef947853, type: 3}
   - {fileID: 4900000, guid: 89a48ce81015f244c927632522315059, type: 3}
@@ -1755,9 +1773,9 @@ MonoBehaviour:
   - _npcId: NPC_THIEN_AN
     _dialogueId: D3_THIEN_AN
   - _npcId: NPC_CHI_XUAN
-    _dialogueId: D3_CHI_XUAN
+    _dialogueId: D3_BE_BI
   - _npcId: NPC_BE_BI
-    _dialogueId: D3_CHI_XUAN
+    _dialogueId: D3_BE_BI
   - _npcId: NPC_ANH_DUNG
     _dialogueId: D3_ANH_DUNG
   - _npcId: NPC_PHOTO_GIRL
@@ -1811,6 +1829,9 @@ MonoBehaviour:
     AvatarCrush: {fileID: 21300000, guid: 37cd4ee16c2b08543a83b185dcc7ade5, type: 3}
     PhotoSelfie: {fileID: 21300000, guid: f584ea74176de4441b372a8fa07e5bd7, type: 3}
     PhotoCouple: {fileID: 21300000, guid: be013e11d665c354eb06d563bb3c058f, type: 3}
+    PhotoCertificate: {fileID: 21300000, guid: 752c659d24af9734686cfbeda1d9e65c, type: 3}
+    PhotoNewsArrest: {fileID: 21300000, guid: ac55dba8f9783304590186364199d3fd, type: 3}
+    PhotoLotteryTicket: {fileID: 21300000, guid: 63b5c5560957d4c4aa0f8165cb6a79a6, type: 3}
     Hatch: {fileID: 21300000, guid: 6572649f7cd02fd4c880678a15ef8b30, type: 3}
     Halftone: {fileID: 21300000, guid: 44d7bf255d212714c8b4be07ebbe0dd8, type: 3}
     Paper: {fileID: 21300000, guid: 79108f06c41efb3468052330f4c225d0, type: 3}
@@ -1827,6 +1848,33 @@ MonoBehaviour:
     QuynhAnhPanels:
     - {fileID: 21300000, guid: e4b39ce12cd2cae4a8b74efc945ab073, type: 3}
     - {fileID: 21300000, guid: f9424723ad9d954448bc3bdd4e3999ac, type: 3}
+    ScorePanels:
+    - {fileID: 21300000, guid: 7efcd3529ae97c4439ab53430495d136, type: 3}
+    - {fileID: 21300000, guid: e7dd16e5010cd58438faaecd67938561, type: 3}
+    - {fileID: 21300000, guid: caf272f2df45ec947b040dda3151573f, type: 3}
+    CertificatePanels:
+    - {fileID: 21300000, guid: 6b3a8a2244aa0b84faa620b42209501f, type: 3}
+    - {fileID: 21300000, guid: e7e3bb7cc774e744bad99bd9bb481904, type: 3}
+    - {fileID: 21300000, guid: 0e7dca13ba4fcca41bbdf3f58e8e1e1f, type: 3}
+    NewsPanels:
+    - {fileID: 21300000, guid: 60c6ddc0a68cfec4cafe0f6d14f70cdc, type: 3}
+    - {fileID: 21300000, guid: 466e629f09808ae4584c1024485ed522, type: 3}
+    - {fileID: 21300000, guid: 604a649c781cfe0459f4fae76a0b1de4, type: 3}
+    WalletLostPanels:
+    - {fileID: 21300000, guid: c29ee3c12125c2d4fb5065652b23b137, type: 3}
+    - {fileID: 21300000, guid: f3629fddc9bbf24439e5fe0c9bb033d9, type: 3}
+    - {fileID: 21300000, guid: b64cdc34c780ea6468e5d8abab1d488f, type: 3}
+    ScholarshipPanels:
+    - {fileID: 21300000, guid: 6df605f44b1fc9343857c8ffbc8adeab, type: 3}
+    - {fileID: 21300000, guid: 447efeeaffee2074c8d6a8c216f3087b, type: 3}
+    LotteryPanels:
+    - {fileID: 21300000, guid: 8c2edacd3d9465745a3527df3d966f10, type: 3}
+    - {fileID: 21300000, guid: 0020351a457479247aef9cde4877fd9d, type: 3}
+    - {fileID: 21300000, guid: f69abef61d0486a4281270882854fc03, type: 3}
+    JobPanels:
+    - {fileID: 21300000, guid: f01bfdbb8359c7340b379c81a6c2116e, type: 3}
+    - {fileID: 21300000, guid: 4696f63ea69dae04091f5bc6e40d60c4, type: 3}
+    - {fileID: 21300000, guid: fca7ff046fbcbc142af34aa21309996e, type: 3}
   _thuPhoneDown: {fileID: 21300000, guid: d161c44f23726dadc32b86901d5f93fc, type: 3}
   _minigameFrameArt:
     Panel: {fileID: 21300000, guid: fb42dc921db484d49859817695da0cba, type: 3}
@@ -1866,6 +1914,29 @@ MonoBehaviour:
     Back: {fileID: 21300000, guid: badce706e98e4e84fa9e7bde5a2d29f2, type: 3}
     Cover: {fileID: 21300000, guid: 7eea6d1a027dd7e43a2e096c483f8741, type: 3}
     Hung: {fileID: 21300000, guid: b65263b6b349a334e8db9078b3a9a198, type: 3}
+  _hanhCatchMinigameArt:
+    Bag: {fileID: 21300000, guid: 43706c6baa961bc479126cbf49a70f60, type: 3}
+    RiceBox: {fileID: 21300000, guid: 489bbd3aed3b9c04d8b489e64b32d514, type: 3}
+    Fruit: {fileID: 21300000, guid: dd430c30ac2be6f469a1f31f25408413, type: 3}
+    WaterBottle: {fileID: 21300000, guid: efaf2aba1ccaf514cbd5cfa00c11784b, type: 3}
+    BananaPeel: {fileID: 21300000, guid: eeab6d6e6fc385944ad57f27be62cb10, type: 3}
+    EmptyCan: {fileID: 21300000, guid: dcc4d5b22bea85b4fbcf3c7430d78a89, type: 3}
+    Slipper: {fileID: 21300000, guid: 2a53a28f01a66f047848273443d28938, type: 3}
+    Rat: {fileID: 21300000, guid: 5b2c303857f72664e8dd036787ebb45f, type: 3}
+    RatDash: {fileID: 21300000, guid: ff09c5fa7120c224098a448475ac363b, type: 3}
+    Hanh: {fileID: 21300000, guid: 0fcae6ca90d67b440a98d966cd1b60e6, type: 3}
+  _phoneGameMinigameArt:
+    Body: {fileID: 21300000, guid: 638bd11be9075ee4b83337dd1aa20735, type: 3}
+    Background: {fileID: 21300000, guid: c0a8008d0bac7394aad0a9d6f505c814, type: 3}
+    HeroNormal: {fileID: 21300000, guid: e0cd65381a2adf04f9ed19369b2a957d, type: 3}
+    HeroHurt: {fileID: 21300000, guid: 1c21862ce88ac0d4aac87392b87c4cc5, type: 3}
+    BossNormal: {fileID: 21300000, guid: bfc83eada65cb4d4b82c114c6d6ce3e2, type: 3}
+    BossEnraged: {fileID: 21300000, guid: 303d4d6d83aba584cac84bcba4e6cc63, type: 3}
+    Sword: {fileID: 21300000, guid: 5d9f984f9d038d44d827469164e02eff, type: 3}
+    Fireball: {fileID: 21300000, guid: 98d3c62cf47e673449769dc6202f267e, type: 3}
+    Rock: {fileID: 21300000, guid: f6c7bb7acc5ac9844a0b35e1858574bc, type: 3}
+    Slash: {fileID: 21300000, guid: 45f1678363898e143b808f927618d9f3, type: 3}
+    Kid: {fileID: 21300000, guid: 11bfc7323fc0b8e448f2fa7f088d6192, type: 3}
 --- !u!4 &68207782
 Transform:
   m_ObjectHideFlags: 0
@@ -26390,7 +26461,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.NpcActor
   _npcId: NPC_CHI_XUAN
   _interactable: 1
-  _walkSpeedScale: 1
+  _walkSpeedScale: 1.6
 --- !u!61 &944002333
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -44732,7 +44803,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.NpcActor
   _npcId: NPC_BE_BI
   _interactable: 1
-  _walkSpeedScale: 1
+  _walkSpeedScale: 1.6
 --- !u!61 &1634641242
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -58560,6 +58631,7 @@ GameObject:
   - component: {fileID: 1917405458}
   - component: {fileID: 1917405461}
   - component: {fileID: 1917405462}
+  - component: {fileID: 1917405463}
   m_Layer: 7
   m_Name: NPC_NGUYEN
   m_TagString: Untagged
@@ -58687,6 +58759,31 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.CharacterDepthLane
   _overlapDistance: 1.3
+--- !u!114 &1917405463
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1917405456}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0fbb1c0aea273e248ae61813042b70d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.NpcWalkAnimator
+  _body: {fileID: 1659334113}
+  _walkFrames:
+  - {fileID: 21300000, guid: 119d153b64ae08245a8a1f0c65d7300b, type: 3}
+  - {fileID: 21300000, guid: 4aecdb976b0edcd41927badfe82d8b1d, type: 3}
+  - {fileID: 21300000, guid: 8ec7bccb62b9a9f4abce92eecffeb43f, type: 3}
+  - {fileID: 21300000, guid: 4b89746520170aa428d8baf502562baa, type: 3}
+  _framesPerSecond: 5
+  _stopDelay: 0.08
+  _teleportDistance: 0.5
+  _moveThreshold: 0.0005
+  _facePlayerWhenStopped: 1
+  _walkFramesRight: []
+  _restSpriteRight: {fileID: 0}
 --- !u!1 &1923441954
 GameObject:
   m_ObjectHideFlags: 0

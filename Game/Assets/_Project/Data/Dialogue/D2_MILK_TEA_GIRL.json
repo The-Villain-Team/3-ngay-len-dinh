@@ -21,7 +21,7 @@
       "text": "Cô ấy cứ khóc mãi, chẳng nói được gì."
     },
     {
-      "id": "thanks",
+      "id": "thanks", "expression": "Happy",
       "speaker": "Hoa Mai",
       "text": "Cảm ơn anh nhiều nha! Suýt nữa em bị phạt oan rồi.",
       "choices": [
@@ -33,12 +33,12 @@
       "clickOutsideToLeave": true
     },
     {
-      "id": "thanks_bye",
+      "id": "thanks_bye", "expression": "Happy",
       "speaker": "Hoa Mai",
       "text": "Lần sau gặp ai đòi phạt kiểu đó em cũng hỏi biên lai trước!"
     },
     {
-      "id": "paid",
+      "id": "paid", "expression": "Happy",
       "speaker": "Hoa Mai",
       "text": "Cảm ơn anh đã trả giúp em... Mà sao anh ta đi vội thế nhỉ?"
     },

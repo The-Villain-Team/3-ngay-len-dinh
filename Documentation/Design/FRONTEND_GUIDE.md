@@ -93,6 +93,10 @@ Có **hai cây giống hệt nhau**: một cây cho file dùng trong game, một
         │   ├── Toast/                   thông báo nhanh
         │   ├── Confirm/                 hộp xác nhận
         │   ├── FocusView/               màn cận cảnh + ảnh cận cảnh từng món
+        │   ├── Minigame/                kit khung chung của mọi mini game (DL-622)
+        │   ├── ClockMinigame/           đồng hồ Anh Hưng
+        │   ├── HanhCatchMinigame/       túi + đồ rơi của cô Hạnh
+        │   ├── PhoneGameMinigame/       điện thoại + game của nhóc
         │   ├── PhotoMinigame/           mini game chụp ảnh (DL-507)
         │   └── WorldText/               chữ nói chuyện nền trên đầu NPC
         ├── Typography/
@@ -282,6 +286,7 @@ Danh sách chưa chốt của Frontend nằm **ở mục này** (chưa chép san
   Chi tiết: `fe-world-art/INVESTIGATE_CHARACTER_STYLE.md` Phần 3.
 - **UI skin v1 (DL-555, 2026-12-09):** hội thoại, lựa chọn, suy nghĩ, xác nhận, toast, HUD (ô ga + Công đức), bong bóng "Nói chuyện" đã thay áo theo REF,
   font Nunito cho các prefab đó. **DL-556:** thêm FocusView, viền hover theo dáng nhân vật, màn "Ngày N", chuyển động UI (fade, mũi tên nhún).
-  Còn mở: màu/cỡ/chữ/thời gian (PROPOSED); mini game; font mặc định TMP (Dev Panel, mini game vẫn Liberation Sans). Cách làm + thông số: skill `fe-ui`.
+  **DL-622:** 4 mini game (chụp ảnh, đồng hồ, hứng đồ cô Hạnh, game điện thoại nhóc) đã có UI trên khung chung `MinigameFrame`; art từng game ở `Frontend/UI/{PhotoMinigame,ClockMinigame,HanhCatchMinigame,PhoneGameMinigame}`, kit chung `Frontend/UI/Minigame`.
+  Còn mở: màu/cỡ/chữ/thời gian (PROPOSED); giấy so sánh của Nguyên; font mặc định TMP (Dev Panel vẫn Liberation Sans). Cách làm + thông số: skill `fe-ui`.
 - Dáng ngồi NPC – cần code nhỏ.
 - Màn hình hệ thống (menu chính) – TBD; Pause, ba lô không có trong Prototype 1.

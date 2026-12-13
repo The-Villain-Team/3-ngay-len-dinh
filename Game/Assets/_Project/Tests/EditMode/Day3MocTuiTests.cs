@@ -29,9 +29,9 @@ namespace CongQuaExpress.Tests.EditMode
         // ---------- Gia Huy ----------
 
         [Test]
-        public void Huy_OpensDayThree_OnlyHoiThamFirst_ThenGiveOrRefuse()
+        public void Huy_ComesAfterXuan_OnlyHoiThamFirst_ThenGiveOrRefuse()
         {
-            _rig.ArriveAtFirstStation();
+            _rig.IgnoreXuanThenNextStation();
             Assert.That(_rig.HuyFlow.Step, Is.EqualTo(WorkerEventStep.Approaching));
             _rig.ReachRequest();
             Assert.That(_rig.View.Lines.Last().Text, Is.EqualTo("Bạn ơi, tôi đang bị thương, có thể nhường ghế không."));
@@ -61,7 +61,7 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(_rig.View.Lines.Last().Text, Is.EqualTo("Ừm, tôi đau quá nên nhớ nhầm"));
             Assert.That(_rig.Choices, Is.EqualTo(new[] { "Nhường ghế", "Từ chối", "Investigate" }), "the arrows lead back to give / refuse");
             Assert.That(_rig.Story.Get(StoryFlags.HuyExposed), Is.True);
-            Assert.That(_rig.Merit.DailyMerit, Is.EqualTo(_rig.Value(MeritAwards.HuyExposed)));
+            Assert.That(_rig.HuyMerit, Is.EqualTo(_rig.Value(MeritAwards.HuyExposed)));
 
             _rig.Choose("Từ chối");
             Assert.That(_rig.View.Lines.Last().Text, Is.EqualTo("..."));
@@ -69,7 +69,7 @@ namespace CongQuaExpress.Tests.EditMode
             _rig.FinishLeaving();
             Assert.That(_rig.HuyFlow.Outcome, Is.EqualTo("refused"));
             Assert.That(_rig.Mover.IsPresent(Day3TestRig.Huy), Is.False, "he walked off");
-            Assert.That(_rig.Merit.DailyMerit, Is.EqualTo(_rig.Value(MeritAwards.HuyExposed)));
+            Assert.That(_rig.HuyMerit, Is.EqualTo(_rig.Value(MeritAwards.HuyExposed)));
         }
 
         [Test]
@@ -82,7 +82,7 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(_rig.View.Lines.Last(), Is.EqualTo(("Mọi người xung quanh", "Ban đầu nhìn thấy cũng sáng sủa, đẹp trai ai dè...")));
             _rig.FinishLeaving();
             Assert.That(_rig.HuyFlow.Outcome, Is.EqualTo("refused"));
-            Assert.That(_rig.Merit.DailyMerit, Is.EqualTo(-1));
+            Assert.That(_rig.HuyMerit, Is.EqualTo(-1));
             Assert.That(_rig.Story.Get(StoryFlags.HuyExposed), Is.False);
         }
 
@@ -96,7 +96,7 @@ namespace CongQuaExpress.Tests.EditMode
             _rig.FinishTransfer();
             Assert.That(_rig.Seats.GetOccupant(Day3TestRig.PlayerSeat), Is.EqualTo(SeatOccupant.ForNpc(Day3TestRig.Huy)));
             Assert.That(_rig.Story.Get(StoryFlags.HuySeatGiven), Is.True);
-            Assert.That(_rig.Merit.DailyMerit, Is.EqualTo(0));
+            Assert.That(_rig.HuyMerit, Is.EqualTo(0));
 
             _rig.Start("D3_GIA_HUY", Day3TestRig.Huy); // a single line, so the helper already advanced past it
             Assert.That(_rig.View.Lines.Last(), Is.EqualTo(("Gia Huy", "...")));
@@ -107,7 +107,7 @@ namespace CongQuaExpress.Tests.EditMode
         [Test]
         public void Huy_InvestigateThenGiveSeat_TheRequestIsNotAskedAgain()
         {
-            _rig.ArriveAtFirstStation();
+            _rig.IgnoreXuanThenNextStation();
             _rig.ReachRequest();
             _rig.Choose("Investigate");
             _rig.Tick(); // OPEN_INVESTIGATE runs

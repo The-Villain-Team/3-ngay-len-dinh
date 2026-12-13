@@ -124,8 +124,7 @@ namespace CongQuaExpress.Interaction
             switch (kind)
             {
                 case PointerPressKind.Stand:
-                    player.RequestStandUp(); // one click stands up (DL-565)
-                    break;
+                    return player.TryStandFromInput() ? PointerPressKind.Stand : PointerPressKind.None;
 
                 case PointerPressKind.Seat:
                     if (target.IsInteractable)

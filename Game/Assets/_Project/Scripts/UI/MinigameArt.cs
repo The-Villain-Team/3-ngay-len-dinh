@@ -97,6 +97,66 @@ namespace CongQuaExpress.UI
         public static readonly Rect HungFace = new Rect(35f, 70f, 210f, 210f);
     }
 
+    /// <summary>
+    /// Sprites of Cô Hạnh's catch game (Frontend/UI/HanhCatchMinigame, user 2026-12-13: her cream cloth bag held open + 8 falling items,
+    /// drawn by ChatGPT from fe-experiment/work/minigame_ui/PROMPT_03_hanh.md). Empty slots fall back to flat coloured shapes.
+    /// </summary>
+    [Serializable]
+    public sealed class HanhCatchMinigameArt
+    {
+        [Tooltip("UI_HanhCatch_Bag: her cream cloth bag, mouth open, front view (the mouth line is 20 % below the top).")]
+        public Sprite Bag;
+        [Tooltip("UI_HanhCatch_RiceBox / Fruit / WaterBottle: her things.")]
+        public Sprite RiceBox;
+        public Sprite Fruit;
+        public Sprite WaterBottle;
+        [Tooltip("UI_HanhCatch_BananaPeel / EmptyCan / Slipper: litter.")]
+        public Sprite BananaPeel;
+        public Sprite EmptyCan;
+        public Sprite Slipper;
+        [Tooltip("UI_HanhCatch_Rat: falling, front view. UI_HanhCatch_RatDash: dashing, side view facing right.")]
+        public Sprite Rat;
+        public Sprite RatDash;
+        [Tooltip("NPC_CO_HANH_Stand: her face is cut from it for the instruction card.")]
+        public Sprite Hanh;
+    }
+
+    /// <summary>
+    /// Sprites of the kid's phone game (Frontend/UI/PhoneGameMinigame, user 2026-12-14: his black phone, the game world inside its screen,
+    /// drawn by ChatGPT from fe-experiment/work/minigame_ui/PROMPT_04_phone.md). Empty slots fall back to flat coloured shapes.
+    /// </summary>
+    [Serializable]
+    public sealed class PhoneGameMinigameArt
+    {
+        [Tooltip("UI_PhoneGame_Body: the phone held sideways; its screen is a transparent hole (see PhoneArtGeometry).")]
+        public Sprite Body;
+        [Tooltip("UI_PhoneGame_Background: volcano dusk, ground strip = bottom 8 %.")]
+        public Sprite Background;
+        [Tooltip("UI_PhoneGame_HeroNormal / HeroHurt: the chibi knight (empty fists; the sword is drawn apart).")]
+        public Sprite HeroNormal;
+        public Sprite HeroHurt;
+        [Tooltip("UI_PhoneGame_BossNormal / BossEnraged (last band).")]
+        public Sprite BossNormal;
+        public Sprite BossEnraged;
+        [Tooltip("UI_PhoneGame_Sword: horizontal, hilt left, tip right.")]
+        public Sprite Sword;
+        [Tooltip("UI_PhoneGame_Fireball: head right, tail left. UI_PhoneGame_Rock. UI_PhoneGame_Slash: crescent.")]
+        public Sprite Fireball;
+        public Sprite Rock;
+        public Sprite Slash;
+        [Tooltip("NPC_GAMER_KID_Stand: his face is cut from it for the instruction card.")]
+        public Sprite Kid;
+    }
+
+    /// <summary>Pixel measurements of UI_PhoneGame_Body (measured 2026-12-14; they belong to THAT image).</summary>
+    internal static class PhoneArtGeometry
+    {
+        public static readonly Vector2 BodySize = new Vector2(1475f, 766f);
+
+        /// <summary>The transparent screen hole (px from the top-left of the picture).</summary>
+        public static readonly Rect Hole = new Rect(113f, 54f, 1248f, 670f);
+    }
+
     /// <summary>Sprites of the photo minigame (Frontend/UI/PhotoMinigame, user 2026-12-13). Empty slots fall back to the old code-drawn art.</summary>
     [Serializable]
     public sealed class PhotoMinigameArt

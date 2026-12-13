@@ -61,6 +61,17 @@ namespace CongQuaExpress.Tests.EditMode
         }
 
         [Test]
+        public void Outcome_Day3_ScholarshipOrLostWallet()
+        {
+            var enough = new[] { new DaySummaryRow("a", 7) };
+            var short_ = new[] { new DaySummaryRow("a", 6) };
+
+            Assert.That(new DaySummary(3, enough, 7).Outcome, Is.EqualTo(DayEndOutcome.Scholarship));
+            Assert.That(new DaySummary(3, short_, 7, gamerKidWon: true, anHelped: true).Outcome, Is.EqualTo(DayEndOutcome.WalletLost),
+                "helping the kid or Thiên Ân never makes up for Merit");
+        }
+
+        [Test]
         public void FromLedger_CarriesPhotosAndPlace()
         {
             DaySummary summary = DaySummary.FromLedger(1, Ledger(), 7, 3, "Bến xe Suối Tiên");

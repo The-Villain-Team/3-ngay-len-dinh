@@ -1,0 +1,25 @@
+{
+  "npcId": "NPC_BE_BI",
+  "spots": [
+    {
+      "id": "BI_DRAWING",
+      "region": {
+        "x": -0.21,
+        "y": 0.565,
+        "width": 0.29,
+        "height": 0.39
+      },
+      "clue": "true",
+      "info": "Bức tranh của bé Bi",
+      "thought": "Một bức tranh với tận hai ông mặt trời.",
+      "image": "BI_DRAWING",
+      "effects": [
+        {
+          "type": "SetFlag",
+          "flag": "D3_SUN_ON_DRAWING",
+          "value": "true"
+        }
+      ]
+    }
+  ]
+}

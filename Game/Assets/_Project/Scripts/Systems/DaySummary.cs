@@ -30,7 +30,7 @@ namespace CongQuaExpress.Systems
         public const int QuynhAnhPhotos = 3;
 
         public DaySummary(int day, IReadOnlyList<DaySummaryRow> rows, int threshold, int sharpPhotos = 0, string place = null,
-            bool thuShipperBonus = false)
+            bool thuShipperBonus = false, bool nguyenExposed = false, bool gamerKidWon = false, bool anHelped = false)
         {
             Day = day;
             Rows = rows ?? Array.Empty<DaySummaryRow>();
@@ -38,6 +38,9 @@ namespace CongQuaExpress.Systems
             SharpPhotos = Math.Max(0, sharpPhotos);
             Place = place ?? string.Empty;
             ThuShipperBonus = thuShipperBonus;
+            NguyenExposed = nguyenExposed;
+            GamerKidWon = gamerKidWon;
+            AnHelped = anHelped;
             foreach (DaySummaryRow row in Rows)
             {
                 if (row.Value > 0)
@@ -73,10 +76,24 @@ namespace CongQuaExpress.Systems
         /// <summary>Where the day ended (the final station's name); may be empty.</summary>
         public string Place { get; }
 
+        /// <summary>Day 2: Thư's mini game was won and her reward (the certificate) was not given yet.</summary>
         public bool ThuShipperBonus { get; }
 
         /// <summary>
-        /// Day 1 resolves the photo or crush story. Day 2 reaches the school notification when the daily threshold is met.
+        /// Day 2: Nguyên was exposed (<c>D2_NGUYEN_EXPOSED</c>). The day-end phone then ends with the news of his arrest, with or without
+        /// enough Merit (user 2026-12-13).
+        /// </summary>
+        public bool NguyenExposed { get; }
+
+        /// <summary>Day 3: the kid's phone game was won (<c>D3_GAMER_KID_WON</c>): with enough Merit, his lottery ticket wins 10 million (user 2026-12-14).</summary>
+        public bool GamerKidWon { get; }
+
+        /// <summary>Day 3: Thiên Ân got his wallet back (<c>D3_AN_HELPED</c>): with enough Merit, he refers the player to an IT job (user 2026-12-14).</summary>
+        public bool AnHelped { get; }
+
+        /// <summary>
+        /// Day 1 resolves the photo or crush story. Day 2 reaches the school notification when the daily threshold is met. Day 3
+        /// (user 2026-12-14): enough Merit = the 5-million scholarship, not enough = the player drops his wallet.
         /// </summary>
         public DayEndOutcome Outcome
         {
@@ -85,6 +102,11 @@ namespace CongQuaExpress.Systems
                 if (Day == 2 && Eligible)
                 {
                     return DayEndOutcome.HighTestScore;
+                }
+
+                if (Day == 3)
+                {
+                    return Eligible ? DayEndOutcome.Scholarship : DayEndOutcome.WalletLost;
                 }
 
                 if (Day != 1)
@@ -103,7 +125,7 @@ namespace CongQuaExpress.Systems
 
         /// <summary>Builds the summary from the ledger's recorded awards (zero-value awards are skipped).</summary>
         public static DaySummary FromLedger(int day, IMeritLedger ledger, int threshold, int sharpPhotos = 0, string place = null,
-            bool thuShipperBonus = false)
+            bool thuShipperBonus = false, bool nguyenExposed = false, bool gamerKidWon = false, bool anHelped = false)
         {
             var rows = new List<DaySummaryRow>();
             if (ledger != null)
@@ -117,7 +139,7 @@ namespace CongQuaExpress.Systems
                 }
             }
 
-            return new DaySummary(day, rows, threshold, sharpPhotos, place, thuShipperBonus);
+            return new DaySummary(day, rows, threshold, sharpPhotos, place, thuShipperBonus, nguyenExposed, gamerKidWon, anHelped);
         }
     }
 
@@ -137,6 +159,12 @@ namespace CongQuaExpress.Systems
         CrushTaken,
 
         HighTestScore,
+
+        /// <summary>Day 3, enough Merit: a 5-million scholarship (+ the kid's lottery ticket / Thiên Ân's job referral as follow-ups).</summary>
+        Scholarship,
+
+        /// <summary>Day 3, not enough Merit: the player drops his wallet and loses the money in it.</summary>
+        WalletLost,
     }
 
     /// <summary>Player-facing names of the Merit awards (wording PROPOSED); unknown IDs show their ID.</summary>
