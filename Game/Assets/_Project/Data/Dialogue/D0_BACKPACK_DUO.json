@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D0_BACKPACK_DUO",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Hai anh Tây ba lô chụm đầu vào điện thoại, chỉ trỏ một hồi rồi cười phá lên)"
+    }
+  ]
+}

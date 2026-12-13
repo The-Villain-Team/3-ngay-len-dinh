@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D0_DIVA_DUO",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Hai mẹ con ngồi ngẩng cao cằm, cùng vuốt cái cằm nhọn hoắt như đang quay quảng cáo)"
+    }
+  ]
+}
