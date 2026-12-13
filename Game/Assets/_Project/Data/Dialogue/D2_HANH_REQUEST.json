@@ -2,7 +2,7 @@
   "dialogueId": "D2_HANH_REQUEST",
   "nodes": [
     {
-      "id": "request",
+      "id": "request", "expression": "Tired",
       "speaker": "Cô Hạnh",
       "text": "Cháu ơi... cho cô ngồi nhờ một lát được không? Cái túi này nặng quá, cô xách không nổi nữa.",
       "choices": [
@@ -59,7 +59,7 @@
       "next": "give_hanh"
     },
     {
-      "id": "give_hanh",
+      "id": "give_hanh", "expression": "Grateful",
       "speaker": "Cô Hạnh",
       "text": "Cảm ơn cháu nhiều nha. Đồ ăn mà để nghiêng là đổ hết."
     },
@@ -70,7 +70,7 @@
       "next": "refuse_hanh"
     },
     {
-      "id": "refuse_hanh",
+      "id": "refuse_hanh", "expression": "Tired",
       "speaker": "Cô Hạnh",
       "text": "Ừ... không sao, để cô ra kia đứng."
     },
@@ -81,13 +81,13 @@
       "next": "bag_hanh"
     },
     {
-      "id": "bag_hanh",
+      "id": "bag_hanh", "expression": "Evasive",
       "speaker": "Cô Hạnh",
       "text": "À... đồ nhà thôi cháu. Bọc kỹ cho khỏi đổ.",
       "next": "bag_hanh_2"
     },
     {
-      "id": "bag_hanh_2",
+      "id": "bag_hanh_2", "expression": "Evasive",
       "speaker": "Cô Hạnh",
       "text": "Cô sợ rơi đồ nên muốn ngồi cho dễ cầm đó cháu.",
       "choices": [

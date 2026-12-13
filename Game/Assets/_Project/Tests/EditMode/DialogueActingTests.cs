@@ -86,13 +86,25 @@ namespace CongQuaExpress.Tests.EditMode
         [Test]
         public void EveryDayOneExpression_HasASpriteForItsSpeaker()
         {
+            Assert.That(CheckDayExpressions("D1_*.json"), Is.EqualTo(76), "Day 1 lines with an expression (DL-598; +9 in round 2, team feedback 2026-12-13; +3 Quỳnh Anh, user 2026-12-13)");
+        }
+
+        [Test]
+        public void EveryDayTwoExpression_HasASpriteForItsSpeaker()
+        {
+            Assert.That(CheckDayExpressions("D2_*.json"), Is.EqualTo(74), "Day 2 lines with an expression (user 2026-12-14)");
+        }
+
+        /// <summary>Asserts every tagged line of the matching files has a sprite for its speaker; returns how many lines were checked.</summary>
+        private static int CheckDayExpressions(string pattern)
+        {
             var set = AssetDatabase.LoadAssetAtPath<TalkExpressionSet>(SetPath);
             Assert.That(set, Is.Not.Null, SetPath);
             Assert.That(set.Sprites, Has.None.Null);
             HashSet<string> names = new HashSet<string>(set.Sprites.Select(s => s.name));
 
             int checkedNodes = 0;
-            foreach (string file in Directory.GetFiles("Assets/_Project/Data/Dialogue", "D1_*.json"))
+            foreach (string file in Directory.GetFiles("Assets/_Project/Data/Dialogue", pattern))
             {
                 var data = JsonUtility.FromJson<DialogueFileData>(File.ReadAllText(file));
                 foreach (DialogueNodeData node in data.nodes.Where(n => !string.IsNullOrEmpty(n.expression)))
@@ -105,7 +117,7 @@ namespace CongQuaExpress.Tests.EditMode
                 }
             }
 
-            Assert.That(checkedNodes, Is.EqualTo(76), "Day 1 lines with an expression (DL-598; +9 in round 2, team feedback 2026-12-13; +3 Quỳnh Anh, user 2026-12-13)");
+            return checkedNodes;
         }
 
         [Test]

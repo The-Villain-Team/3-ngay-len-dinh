@@ -81,6 +81,7 @@ namespace CongQuaExpress.Systems
 
         [Tooltip("User 2026-12-13: Cô Hạnh's bag + falling items for her catch game (Frontend/UI/HanhCatchMinigame) + her stand sprite (face). Empty: flat shapes.")]
         [SerializeField] private HanhCatchMinigameArt _hanhCatchMinigameArt = new HanhCatchMinigameArt();
+        [SerializeField] private PhoneGameMinigameArt _phoneGameMinigameArt = new PhoneGameMinigameArt();
 
         private bool _built;
         private NpcDialogueHandler _npcHandler;
@@ -1511,7 +1512,8 @@ namespace CongQuaExpress.Systems
             }
 
             Canvas canvas = _dialogueView.GetComponentInParent<Canvas>(true);
-            PhoneGameView view = PhoneGameView.Create(canvas != null ? canvas.rootCanvas.transform : _dialogueView.transform.parent);
+            PhoneGameView view = PhoneGameView.Create(canvas != null ? canvas.rootCanvas.transform : _dialogueView.transform.parent,
+                _minigameFrameArt, _phoneGameMinigameArt);
             // Walking past him plays the bump once (user 2026-11-30); until it ended he cannot be clicked.
             GamerKid = new GamerKidFlow(Director, Runner, StoryState, _gameStateHost.GameState, view, _npcs.Mover,
                 () => IsDayThree() && !IsChangingDay && !Investigate.IsActive && _gameStateHost.GameState.CurrentMode == GameMode.Gameplay

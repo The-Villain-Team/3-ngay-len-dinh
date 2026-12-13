@@ -31,7 +31,7 @@
       "next": "navigator"
     },
     {
-      "id": "navigator",
+      "id": "navigator", "expression": "Smug",
       "speaker": "NVC",
       "text": "Được thôi, mình chính là một hoa tiêu đại tài đấy.",
       "next": "ask_3"

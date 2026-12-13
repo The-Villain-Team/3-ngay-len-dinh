@@ -1885,6 +1885,18 @@ MonoBehaviour:
     Rat: {fileID: 21300000, guid: 5b2c303857f72664e8dd036787ebb45f, type: 3}
     RatDash: {fileID: 21300000, guid: ff09c5fa7120c224098a448475ac363b, type: 3}
     Hanh: {fileID: 21300000, guid: 0fcae6ca90d67b440a98d966cd1b60e6, type: 3}
+  _phoneGameMinigameArt:
+    Body: {fileID: 21300000, guid: 638bd11be9075ee4b83337dd1aa20735, type: 3}
+    Background: {fileID: 21300000, guid: c0a8008d0bac7394aad0a9d6f505c814, type: 3}
+    HeroNormal: {fileID: 21300000, guid: e0cd65381a2adf04f9ed19369b2a957d, type: 3}
+    HeroHurt: {fileID: 21300000, guid: 1c21862ce88ac0d4aac87392b87c4cc5, type: 3}
+    BossNormal: {fileID: 21300000, guid: bfc83eada65cb4d4b82c114c6d6ce3e2, type: 3}
+    BossEnraged: {fileID: 21300000, guid: 303d4d6d83aba584cac84bcba4e6cc63, type: 3}
+    Sword: {fileID: 21300000, guid: 5d9f984f9d038d44d827469164e02eff, type: 3}
+    Fireball: {fileID: 21300000, guid: 98d3c62cf47e673449769dc6202f267e, type: 3}
+    Rock: {fileID: 21300000, guid: f6c7bb7acc5ac9844a0b35e1858574bc, type: 3}
+    Slash: {fileID: 21300000, guid: 45f1678363898e143b808f927618d9f3, type: 3}
+    Kid: {fileID: 21300000, guid: 11bfc7323fc0b8e448f2fa7f088d6192, type: 3}
 --- !u!4 &68207782
 Transform:
   m_ObjectHideFlags: 0
@@ -12337,7 +12349,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3827497378876184379, guid: ab077211d89b9e248aee8401d0630eff, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3827497378876184379, guid: ab077211d89b9e248aee8401d0630eff, type: 3}
       propertyPath: m_AnchorMin.x
@@ -12345,23 +12357,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3827497378876184379, guid: ab077211d89b9e248aee8401d0630eff, type: 3}
       propertyPath: m_AnchorMin.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3827497378876184379, guid: ab077211d89b9e248aee8401d0630eff, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 24
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3827497378876184379, guid: ab077211d89b9e248aee8401d0630eff, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 32
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3827497378876184379, guid: ab077211d89b9e248aee8401d0630eff, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 50
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3827497378876184379, guid: ab077211d89b9e248aee8401d0630eff, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -48
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5180100596944809446, guid: ab077211d89b9e248aee8401d0630eff, type: 3}
       propertyPath: m_AdditionalShaderChannelsFlag
@@ -12449,11 +12461,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6263957866619058654, guid: ab077211d89b9e248aee8401d0630eff, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 259.2
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6263957866619058654, guid: ab077211d89b9e248aee8401d0630eff, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 96
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7642379996542688793, guid: ab077211d89b9e248aee8401d0630eff, type: 3}
       propertyPath: m_fontColor32.rgba
@@ -12469,7 +12481,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9161285087377694733, guid: ab077211d89b9e248aee8401d0630eff, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 9161285087377694733, guid: ab077211d89b9e248aee8401d0630eff, type: 3}
       propertyPath: m_AnchorMin.x
@@ -12477,23 +12489,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9161285087377694733, guid: ab077211d89b9e248aee8401d0630eff, type: 3}
       propertyPath: m_AnchorMin.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 9161285087377694733, guid: ab077211d89b9e248aee8401d0630eff, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 141.2
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 9161285087377694733, guid: ab077211d89b9e248aee8401d0630eff, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 36.83
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 9161285087377694733, guid: ab077211d89b9e248aee8401d0630eff, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 144.6
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 9161285087377694733, guid: ab077211d89b9e248aee8401d0630eff, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -48
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -57624,6 +57636,7 @@ GameObject:
   - component: {fileID: 1917405458}
   - component: {fileID: 1917405461}
   - component: {fileID: 1917405462}
+  - component: {fileID: 1917405463}
   m_Layer: 7
   m_Name: NPC_NGUYEN
   m_TagString: Untagged
@@ -57751,6 +57764,31 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.CharacterDepthLane
   _overlapDistance: 1.3
+--- !u!114 &1917405463
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1917405456}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0fbb1c0aea273e248ae61813042b70d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.NpcWalkAnimator
+  _body: {fileID: 1659334113}
+  _walkFrames:
+  - {fileID: 21300000, guid: 119d153b64ae08245a8a1f0c65d7300b, type: 3}
+  - {fileID: 21300000, guid: 4aecdb976b0edcd41927badfe82d8b1d, type: 3}
+  - {fileID: 21300000, guid: 8ec7bccb62b9a9f4abce92eecffeb43f, type: 3}
+  - {fileID: 21300000, guid: 4b89746520170aa428d8baf502562baa, type: 3}
+  _framesPerSecond: 5
+  _stopDelay: 0.08
+  _teleportDistance: 0.5
+  _moveThreshold: 0.0005
+  _facePlayerWhenStopped: 1
+  _walkFramesRight: []
+  _restSpriteRight: {fileID: 0}
 --- !u!1 &1923441954
 GameObject:
   m_ObjectHideFlags: 0

@@ -117,13 +117,13 @@
       "next": "refuse_nguyen"
     },
     {
-      "id": "refuse_nguyen",
+      "id": "refuse_nguyen", "expression": "Annoyed",
       "speaker": "Nguyên",
       "text": "Bộ em không có lòng tốt à.",
       "next": "refuse_nguyen_huff"
     },
     {
-      "id": "refuse_nguyen_huff",
+      "id": "refuse_nguyen_huff", "expression": "Annoyed",
       "speaker": "Nguyên",
       "text": "Hừ."
     },
@@ -211,49 +211,49 @@
       ]
     },
     {
-      "id": "watch_nvc",
+      "id": "watch_nvc", "expression": "Firm",
       "speaker": "NVC",
       "text": "Đồng hồ này nhìn đắt tiền quá. Là của anh à?",
       "next": "watch_nguyen"
     },
     {
-      "id": "watch_nguyen",
+      "id": "watch_nguyen", "expression": "Annoyed",
       "speaker": "Nguyên",
       "text": "Anh mang đồng hồ gì thì có liên quan gì em?",
       "next": "request"
     },
     {
-      "id": "label_nvc",
+      "id": "label_nvc", "expression": "Firm",
       "speaker": "NVC",
       "text": "Sao tem áo ấm lại dán đè lên tên quỹ xây trường vậy anh?",
       "next": "label_nguyen"
     },
     {
-      "id": "label_nguyen",
+      "id": "label_nguyen", "expression": "Annoyed",
       "speaker": "Nguyên",
       "text": "Hộp cũ bên quỹ xây trường cho anh dùng lại. Chứ em tưởng mỗi đợt anh phải mua một cái hộp mới à?",
       "next": "request"
     },
     {
-      "id": "expose_nvc",
+      "id": "expose_nvc", "expression": "Firm",
       "speaker": "NVC",
       "text": "Anh thu 500 triệu, sao bên nhóm chỉ nhận 500 nghìn?",
       "next": "expose_nguyen"
     },
     {
-      "id": "expose_nguyen",
+      "id": "expose_nguyen", "expression": "Busted",
       "speaker": "Nguyên",
       "text": "Thì anh chuyển năm trăm rồi. Phần còn lại anh giữ tiền công.",
       "next": "expose_reaction"
     },
     {
-      "id": "expose_reaction",
+      "id": "expose_reaction", "expression": "Surprised",
       "speaker": "NVC",
       "text": "ANH LẤY TIỀN CÔNG NỬA TỈ Á???",
       "next": "expose_leave"
     },
     {
-      "id": "expose_leave",
+      "id": "expose_leave", "expression": "Busted",
       "speaker": "Nguyên",
       "text": "Ờ… thôi, anh xuống ga đây.",
       "next": "expose_think"
