@@ -209,6 +209,9 @@ namespace CongQuaExpress.Systems
         /// <summary>Null when the scene has no gamer kid (DL-527).</summary>
         public GamerKidFlow GamerKid { get; private set; }
 
+        /// <summary>Day 3, Mướp the cat (red light / green light in car 4, user 2026-12-14); null when the scene has no old woman or cat.</summary>
+        public CatChaseFlow CatChase { get; private set; }
+
         /// <summary>Cô Hạnh's spilled bag + clean-up game (DAY2_PLAN §3.2); null when the scene has no Cô Hạnh.</summary>
         public HanhSpillFlow HanhSpill { get; private set; }
 
@@ -1211,6 +1214,128 @@ namespace CongQuaExpress.Systems
                       && !_gameStateHost.GameState.InputLock.IsLocked);
         }
 
+        /// <summary>How far before car 4's far wall Mướp stops running (PROPOSED).</summary>
+        private const float CatEndMargin = 2.5f;
+
+        /// <summary>
+        /// Day 3 (user 2026-12-14): the old woman in car 3 asks the player to catch Mướp, who ran off to car 4; the chase is red light /
+        /// green light in the world, with the normal controls (<see cref="CatChaseFlow"/>).
+        /// </summary>
+        private void BuildCatChase()
+        {
+            NpcActor granny = FindActor(CatChaseFlow.Granny);
+            NpcActor cat = FindActor(CatChaseFlow.Cat);
+            if (granny == null || cat == null || _dialogueView == null || _train == null || _train.Carriages.Count < 4)
+            {
+                return;
+            }
+
+            Carriage car4 = _train.Carriages[3];
+            Canvas canvas = _dialogueView.GetComponentInParent<Canvas>(true);
+            CatChaseHudView view = CatChaseHudView.Create(canvas != null ? canvas.rootCanvas.transform : _dialogueView.transform.parent);
+            float catStartX = Mathf.Clamp(cat.transform.position.x, car4.InnerLeft + 4f, car4.InnerRight - CatEndMargin);
+            CatChase = new CatChaseFlow(Director, Runner, StoryState, view, new CatChaseStage(this, granny, cat),
+                () => _player != null ? (float?)_player.transform.position.x : null,
+                () => IsDayThree() && !IsChangingDay && !Investigate.IsActive && _gameStateHost.GameState.CurrentMode == GameMode.Gameplay
+                      && !_gameStateHost.GameState.InputLock.IsLocked,
+                car4.InnerLeft, catStartX, car4.InnerRight - CatEndMargin);
+        }
+
+        /// <summary>Mướp in the world (greybox): moved through the mover; the "Head" child shows which way it looks.</summary>
+        private sealed class CatChaseStage : ICatChaseStage
+        {
+            private const float HeadOffsetX = 0.42f;
+            private const float BesideGrannyX = 0.8f;
+            private readonly StorySystemsHost _host;
+            private readonly NpcActor _granny;
+            private readonly NpcActor _cat;
+            private readonly Transform _head;
+            private readonly TMP_Text _label;
+            private readonly string _name;
+            private readonly float _floorY;
+            private System.IDisposable _frame;
+
+            public CatChaseStage(StorySystemsHost host, NpcActor granny, NpcActor cat)
+            {
+                _host = host;
+                _granny = granny;
+                _cat = cat;
+                _head = cat.transform.Find("Head");
+                Transform label = cat.transform.Find("Label");
+                _label = label != null ? label.GetComponent<TMP_Text>() : null;
+                _name = _label != null ? _label.text : "";
+                _floorY = cat.transform.position.y;
+            }
+
+            public void ShowCat(float x, CatLight phase)
+            {
+                _host._npcs?.Mover.Place(CatChaseFlow.Cat, new Vector2(x, _floorY));
+                bool faces = phase == CatLight.Turning || phase == CatLight.Red;
+                if (_head != null)
+                {
+                    Vector3 local = _head.localPosition;
+                    local.x = faces ? -HeadOffsetX : HeadOffsetX; // the player comes from the left
+                    _head.localPosition = local;
+                }
+
+                if (_label != null)
+                {
+                    _label.text = phase == CatLight.Turning ? "!" : phase == CatLight.Red ? "! !" : phase == CatLight.Fleeing ? "?!" : _name;
+                }
+            }
+
+            public void HideCat()
+            {
+                _host._npcs?.Mover.Remove(CatChaseFlow.Cat);
+            }
+
+            /// <summary>Margin kept between the screen edge and the player / the cat (world units, PROPOSED).</summary>
+            private const float FrameMargin = 1.6f;
+
+            public void FrameChase(float playerX, float catX)
+            {
+                CameraRig rig = _host._camera;
+                CameraConfig config = _host._tuning != null ? _host._tuning.Camera : null;
+                Camera camera = rig != null ? rig.GetComponent<Camera>() : null;
+                if (rig == null || config == null || camera == null)
+                {
+                    return;
+                }
+
+                // Midpoint of the two; zoom out only when they do not both fit at the normal size.
+                float baseSize = config.OrthographicSize.Value;
+                float aspect = Mathf.Max(0.1f, camera.aspect);
+                float halfWidth = Mathf.Abs(catX - playerX) / 2f + FrameMargin;
+                float size = Mathf.Max(baseSize, halfWidth / aspect);
+                var view = new CameraView(new Vector2((playerX + catX) / 2f, config.ViewCenterY.Value), size);
+                System.IDisposable previous = _frame;
+                _frame = rig.Overrides.Push(view, this);
+                previous?.Dispose();
+            }
+
+            public void ReleaseFrame()
+            {
+                System.IDisposable frame = _frame;
+                _frame = null;
+                frame?.Dispose();
+            }
+
+            public void PlaceCatWithGranny()
+            {
+                Vector2 at = _granny.transform.position;
+                if (_host._npcs != null && _host._npcs.Mover.TryGetPosition(CatChaseFlow.Granny, out Vector2 position))
+                {
+                    at = position;
+                }
+
+                ShowCat(at.x + BesideGrannyX, CatLight.Red); // looks at the player, calm now
+                if (_label != null)
+                {
+                    _label.text = _name;
+                }
+            }
+        }
+
         /// <summary>Extra distance beyond the camera's half width so Cô Hạnh stands fully out of view (PROPOSED).</summary>
         private const float HanhOutOfViewMargin = 1.5f;
 
@@ -1566,6 +1691,8 @@ namespace CongQuaExpress.Systems
                 Day3AnWander = new Day3AnWander(_npcs.Mover, _gameStateHost.GameState, () => IsDayThree() && !IsChangingDay);
             }
 
+            BuildCatChase();
+
             NpcActor anhDuongActor = FindActor(Day3NotebookFlow.AnhDuong);
             if (anhDuongActor != null)
             {
@@ -1734,6 +1861,7 @@ namespace CongQuaExpress.Systems
             }
 
             HanhSpill?.Tick(Time.deltaTime);
+            CatChase?.Tick(Time.deltaTime);
             Day3Thief?.Tick(Time.deltaTime);
             KhanhProposal?.Tick(Time.deltaTime);
             Day3AnWander?.Tick(Time.deltaTime);
@@ -1807,6 +1935,7 @@ namespace CongQuaExpress.Systems
             ClockMinigame?.Dispose();
             _thuShipper?.Dispose();
             HanhSpill?.Dispose();
+            CatChase?.Dispose();
             GamerKid?.Dispose();
             OpeningSystem?.Dispose();
             if (_systemWindow != null)

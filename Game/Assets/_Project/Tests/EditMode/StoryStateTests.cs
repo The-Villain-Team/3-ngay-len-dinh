@@ -57,6 +57,7 @@ namespace CongQuaExpress.Tests.EditMode
                 "D0_METRO_RULES_READ", // user 2026-12-13
                 "D3_ANH_DUONG_NOTEBOOK_PICKED",
                 "D3_GAMER_KID_WON", "D3_GAMER_KID_LOST", // DL-527
+                "D3_CAT_HELP_ACCEPTED", "D3_CAT_CAUGHT", "D3_CAT_ESCAPED", "D3_CAT_RETURNED", // user 2026-12-14
                 "D2_HANH_SPILLED", "D2_HANH_CLEANED", "D2_HANH_CLEAN_LOST", "D2_HANH_SPILL_SKIPPED", // DAY2_PLAN §3.2
             };
 
