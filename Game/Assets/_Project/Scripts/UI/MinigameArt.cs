@@ -97,6 +97,30 @@ namespace CongQuaExpress.UI
         public static readonly Rect HungFace = new Rect(35f, 70f, 210f, 210f);
     }
 
+    /// <summary>
+    /// Sprites of Cô Hạnh's catch game (Frontend/UI/HanhCatchMinigame, user 2026-12-13: her cream cloth bag held open + 8 falling items,
+    /// drawn by ChatGPT from fe-experiment/work/minigame_ui/PROMPT_03_hanh.md). Empty slots fall back to flat coloured shapes.
+    /// </summary>
+    [Serializable]
+    public sealed class HanhCatchMinigameArt
+    {
+        [Tooltip("UI_HanhCatch_Bag: her cream cloth bag, mouth open, front view (the mouth line is 20 % below the top).")]
+        public Sprite Bag;
+        [Tooltip("UI_HanhCatch_RiceBox / Fruit / WaterBottle: her things.")]
+        public Sprite RiceBox;
+        public Sprite Fruit;
+        public Sprite WaterBottle;
+        [Tooltip("UI_HanhCatch_BananaPeel / EmptyCan / Slipper: litter.")]
+        public Sprite BananaPeel;
+        public Sprite EmptyCan;
+        public Sprite Slipper;
+        [Tooltip("UI_HanhCatch_Rat: falling, front view. UI_HanhCatch_RatDash: dashing, side view facing right.")]
+        public Sprite Rat;
+        public Sprite RatDash;
+        [Tooltip("NPC_CO_HANH_Stand: her face is cut from it for the instruction card.")]
+        public Sprite Hanh;
+    }
+
     /// <summary>Sprites of the photo minigame (Frontend/UI/PhotoMinigame, user 2026-12-13). Empty slots fall back to the old code-drawn art.</summary>
     [Serializable]
     public sealed class PhotoMinigameArt

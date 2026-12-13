@@ -106,8 +106,7 @@ namespace CongQuaExpress.Tests.PlayMode
             Assert.That(mark.gameObject.activeSelf, Is.True);
             Assert.That(Vector2.Distance(mark.anchorMin, blank), Is.LessThan(0.01f));
             var ring = mark.GetComponent<RawImage>();
-            Assert.That(ring.texture, Is.Not.Null);
-            Assert.That(ring.color.r, Is.GreaterThan(ring.color.g));
+            Assert.That(ring.texture, Is.Not.Null, "the red pen loop art (user 2026-12-13) or the code-drawn red ring");
             yield return ClickNguyenArea("Xác nhận", Vector2.one * 0.5f);
             Assert.That(Focus.GetComponentsInChildren<TMPro.TMP_Text>().Any(text => text.text == "Hmmm, hình như không có gì bất thường"), Is.True);
             Assert.That(Story.StoryState.Get(StoryFlags.NguyenPapersCompared), Is.False);
@@ -116,10 +115,12 @@ namespace CongQuaExpress.Tests.PlayMode
             yield return ClickNguyenArea("Quay lại", Vector2.one * 0.5f);
             yield return ClickNguyenArea("Đối chiếu", Vector2.one * 0.5f);
             Assert.That(mark.gameObject.activeSelf, Is.False);
-            var amount = new Vector2(0.50f, 0.26f);
-            yield return ClickNguyenArea("Phiếu bàn giao", amount);
-            yield return ClickNguyenArea("Bảng tổng kết", amount);
-            Assert.That(Vector2.Distance(mark.anchorMin, amount), Is.LessThan(0.01f));
+            // The units "tr" / "k" of the total rows on the 1024 x 1536 sheet grid (NguyenComparisonView, user 2026-12-13).
+            var summaryUnit = new Vector2(0.847f, 0.234f);
+            var handoverUnit = new Vector2(0.853f, 0.336f);
+            yield return ClickNguyenArea("Phiếu bàn giao", handoverUnit);
+            yield return ClickNguyenArea("Bảng tổng kết", summaryUnit);
+            Assert.That(Vector2.Distance(mark.anchorMin, summaryUnit), Is.LessThan(0.01f));
             yield return ClickNguyenArea("Xác nhận", Vector2.one * 0.5f);
             Assert.That(Story.StoryState.Get(StoryFlags.NguyenPapersCompared), Is.True);
             Assert.That(Story.StoryState.Get(StoryFlags.NguyenExposed), Is.False);
