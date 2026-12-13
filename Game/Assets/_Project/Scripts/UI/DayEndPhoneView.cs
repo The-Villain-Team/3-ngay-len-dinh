@@ -32,6 +32,8 @@ namespace CongQuaExpress.UI
         public Sprite PhotoCertificate;
         [Tooltip("UI_DayEnd_NewsArrest: the news photo of Nguyên taken away by the police (day 2). Empty: a navy block.")]
         public Sprite PhotoNewsArrest;
+        [Tooltip("UI_DayEnd_LotteryTicket: the lottery ticket the gamer kid gave the player (day 3). Empty: a navy block.")]
+        public Sprite PhotoLotteryTicket;
         [Tooltip("UI_DayEnd_Hatch: faint ink hatching of the screen (tiled).")]
         public Sprite Hatch;
         [Tooltip("UI_DayEnd_Halftone: halftone dots over the backdrop (tiled).")]
@@ -54,6 +56,14 @@ namespace CongQuaExpress.UI
         public Sprite[] CertificatePanels = new Sprite[0];
         [Tooltip("UI_DayEnd_React_News_1..3: day 2, news of Nguyên's arrest (reads → 'that's me' → detective). Empty: no reaction.")]
         public Sprite[] NewsPanels = new Sprite[0];
+        [Tooltip("UI_DayEnd_React_WalletLost_1..3: day 3, not enough Merit, the lost wallet. Empty: no reaction.")]
+        public Sprite[] WalletLostPanels = new Sprite[0];
+        [Tooltip("UI_DayEnd_React_Scholarship_1..3: day 3, the 5-million scholarship. Empty: no reaction.")]
+        public Sprite[] ScholarshipPanels = new Sprite[0];
+        [Tooltip("UI_DayEnd_React_Lottery_1..3: day 3, the kid's lottery ticket wins 10 million. Empty: no reaction.")]
+        public Sprite[] LotteryPanels = new Sprite[0];
+        [Tooltip("UI_DayEnd_React_Job_1..3: day 3, Thiên Ân's IT job referral. Empty: no reaction.")]
+        public Sprite[] JobPanels = new Sprite[0];
 
         /// <summary>The reaction's comic panels in order, at most 3, empty slots skipped.</summary>
         public List<Sprite> Reaction(DayEndReaction reaction)
@@ -78,6 +88,18 @@ namespace CongQuaExpress.UI
                     break;
                 case DayEndReaction.News:
                     panels = NewsPanels;
+                    break;
+                case DayEndReaction.WalletLost:
+                    panels = WalletLostPanels;
+                    break;
+                case DayEndReaction.Scholarship:
+                    panels = ScholarshipPanels;
+                    break;
+                case DayEndReaction.Lottery:
+                    panels = LotteryPanels;
+                    break;
+                case DayEndReaction.Job:
+                    panels = JobPanels;
                     break;
                 default:
                     panels = null;
@@ -514,7 +536,7 @@ namespace CongQuaExpress.UI
                 _gagSounded = true;
                 if (_audio != null && Application.isPlaying)
                 {
-                    _audio.PlayOneShot(SystemSounds.Clip(_reactionOutcome == DayEndReaction.CrushTaken ? GagSound.SadTrombone : GagSound.HappyJingle));
+                    _audio.PlayOneShot(SystemSounds.Clip(IsSadReaction ? GagSound.SadTrombone : GagSound.HappyJingle));
                 }
             }
 
@@ -1072,7 +1094,9 @@ namespace CongQuaExpress.UI
             RectTransform mascotLayer = Stretch("MascotLayer", layer);
             _mascot = SystemMascotView.Create(mascotLayer, _mascotArt);
             _mascot.Hide();
-            RectTransform say = Box("MascotSay", layer, new Vector2(0.5f, 0.5f), MascotSpot + new Vector2(125f, 10f), new Vector2(500f, 70f));
+            // Fixed home (read once here): re-reading it from the live position after the slide-out made it drift left on every day end.
+            _mascotSayHome = MascotSpot + new Vector2(125f, 10f);
+            RectTransform say = Box("MascotSay", layer, new Vector2(0.5f, 0.5f), _mascotSayHome, new Vector2(500f, 70f));
             say.pivot = new Vector2(0f, 0.5f);
             _mascotSay = say.gameObject.AddComponent<CanvasGroup>();
             _mascotSay.alpha = 0f;
@@ -1175,15 +1199,18 @@ namespace CongQuaExpress.UI
             var thought = (RectTransform)_thought.transform;
             _thoughtHome = last.anchoredPosition + new Vector2(0f, -last.sizeDelta.y * 0.5f - 60f);
             thought.anchoredPosition = _thoughtHome;
-            _mascotSayHome = ((RectTransform)_mascotSay.transform).anchoredPosition;
+            ((RectTransform)_mascotSay.transform).anchoredPosition = _mascotSayHome;
         }
 
-        /// <summary>Gag effects inside the last panel: gloom lines (crush taken) or sparkles / hearts (happy outcomes).</summary>
+        /// <summary>The sad endings (crush taken, day-3 lost wallet): gloom lines and the "wah wah" trombone instead of sparkles and the jingle.</summary>
+        private bool IsSadReaction => _reactionOutcome == DayEndReaction.CrushTaken || _reactionOutcome == DayEndReaction.WalletLost;
+
+        /// <summary>Gag effects inside the last panel: gloom lines (sad endings) or sparkles / hearts (happy outcomes).</summary>
         private void BuildFx(RectTransform window, Vector2 size)
         {
             var random = new System.Random(7);
             float R(float a, float b) => a + (float)random.NextDouble() * (b - a);
-            if (_reactionOutcome == DayEndReaction.CrushTaken)
+            if (IsSadReaction)
             {
                 // Manga "gloom" lines hanging over the top of the panel.
                 for (int i = 0; i < 11; i++)
@@ -1291,11 +1318,14 @@ namespace CongQuaExpress.UI
                 }
             }
 
-            float w = Mathf.Ceil(_thoughtText.GetPreferredValues(_thoughtText.text).x) + 2f * 34f;
-            const float h = 76f;
+            // Long thoughts (day 3) wrap instead of running off screen: width capped, the bubble grows to two lines.
+            const float maxW = 820f;
+            float w = Mathf.Min(maxW, Mathf.Ceil(_thoughtText.GetPreferredValues(_thoughtText.text).x) + 2f * 34f);
+            float textH = Mathf.Ceil(_thoughtText.GetPreferredValues(_thoughtText.text, w - 68f, 0f).y);
+            float h = Mathf.Max(76f, textH + 30f);
             bubble.sizeDelta = new Vector2(w, h);
             Bubble(bubble, 0f, 0f, w, h, Cream, 22f, 4f, 7f, 0);
-            Place(_thoughtText.rectTransform, 0f, 0f, w, h);
+            Place(_thoughtText.rectTransform, 34f, 0f, w - 68f, h);
             _thoughtText.transform.SetAsLastSibling();
         }
 
@@ -1653,6 +1683,8 @@ namespace CongQuaExpress.UI
                     return _art.PhotoCertificate;
                 case DayEndPhoto.NewsArrest:
                     return _art.PhotoNewsArrest;
+                case DayEndPhoto.LotteryTicket:
+                    return _art.PhotoLotteryTicket;
                 default:
                     return null;
             }
@@ -1792,6 +1824,19 @@ namespace CongQuaExpress.UI
                 case DayEndContact.News:
                     Img("NewsAvatar", _content, _art.Circle, Minus, ax + 5f, ay + 5f, 48f, 48f);
                     Label("NewsInitial", _content, 20f, Cream, true, ax + 5f, ay + 5f, 48f, 48f, TextAlignmentOptions.Center).text = "TN";
+                    break;
+                // Day 3: initial avatars like the school / news (PROPOSED; pictures later if wanted).
+                case DayEndContact.Bank:
+                    Img("BankAvatar", _content, _art.Circle, Hex(0x426F78), ax + 5f, ay + 5f, 48f, 48f);
+                    Label("BankInitial", _content, 20f, Cream, true, ax + 5f, ay + 5f, 48f, 48f, TextAlignmentOptions.Center).text = "NH";
+                    break;
+                case DayEndContact.Lottery:
+                    Img("LotteryAvatar", _content, _art.Circle, Minus, ax + 5f, ay + 5f, 48f, 48f);
+                    Label("LotteryInitial", _content, 20f, Cream, true, ax + 5f, ay + 5f, 48f, 48f, TextAlignmentOptions.Center).text = "XS";
+                    break;
+                case DayEndContact.ThienAn:
+                    Img("ThienAnAvatar", _content, _art.Circle, Hex(0x6C5C94), ax + 5f, ay + 5f, 48f, 48f);
+                    Label("ThienAnInitial", _content, 26f, Cream, true, ax + 5f, ay + 5f, 48f, 48f, TextAlignmentOptions.Center).text = "Â";
                     break;
                 default:
                     Sprite face = chat.Contact == DayEndContact.QuynhAnh ? _art.AvatarQuynhAnh : _art.AvatarCrush;

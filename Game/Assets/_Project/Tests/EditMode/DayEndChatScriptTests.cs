@@ -41,7 +41,8 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(taken.Messages.Any(m => m.Photo == DayEndPhoto.Couple), Is.True);
             Assert.That(taken.Messages.Last().Text, Is.EqualTo("À... không có gì đâu"));
             Assert.That(new[] { quynh, yes, taken }.All(c => c.Banner), Is.True, "the system banner rides on every outcome chat");
-            Assert.That(DayEndChatScript.OutcomeChat(Summary(7, 3, day: 3)), Is.Null);
+            // Day 3 got its own endings (user 2026-12-14, DayThree_* tests); a day without content still has no outcome chat.
+            Assert.That(DayEndChatScript.OutcomeChat(Summary(7, 3, day: 4)), Is.Null);
         }
 
         [TestCase(6, true, false, false)]
@@ -146,6 +147,61 @@ namespace CongQuaExpress.Tests.EditMode
                     Assert.That(view.Step, Is.EqualTo(step));
                     Assert.That(received, Is.EqualTo(step >= 6 ? 1 : 0));
                 }
+            }
+            finally
+            {
+                Object.DestroyImmediate(parent);
+            }
+        }
+
+        private static DaySummary Day3(int merit, bool kid, bool an) =>
+            new DaySummary(3, new[] { new DaySummaryRow("Ngày 3", merit) }, 7, gamerKidWon: kid, anHelped: an);
+
+        // User 2026-12-14: day 3 endings.
+        [TestCase(3, false, false, new[] { DayEndContact.Bank }, DayEndReaction.WalletLost)]
+        [TestCase(3, true, true, new[] { DayEndContact.Bank }, DayEndReaction.WalletLost)]
+        [TestCase(7, false, false, new[] { DayEndContact.School }, DayEndReaction.Scholarship)]
+        [TestCase(7, true, false, new[] { DayEndContact.School, DayEndContact.Lottery }, DayEndReaction.Lottery)]
+        [TestCase(7, false, true, new[] { DayEndContact.School, DayEndContact.ThienAn }, DayEndReaction.Job)]
+        [TestCase(7, true, true, new[] { DayEndContact.School, DayEndContact.Lottery, DayEndContact.ThienAn }, DayEndReaction.Job)]
+        public void DayThree_ChatsAndStripFollowMeritKidAndAn(int merit, bool kid, bool an, DayEndContact[] contacts, DayEndReaction reaction)
+        {
+            DaySummary summary = Day3(merit, kid, an);
+            Assert.That(DayEndChatScript.FollowUpChats(summary).Select(chat => chat.Contact), Is.EqualTo(contacts));
+            Assert.That(DayEndChatScript.ReactionOf(summary), Is.EqualTo(reaction));
+            Assert.That(DayEndChatScript.ReactionThought(reaction), Is.Not.Empty);
+            Assert.That(DayEndChatScript.MascotLine(reaction), Is.Not.Empty);
+        }
+
+        [Test]
+        public void DayThree_RewardTexts_NameTheAmounts()
+        {
+            string Texts(DayEndChat chat) => string.Join("\n", chat.Messages.Select(m => m.Text));
+            DaySummary all = Day3(7, true, true);
+            Assert.That(Texts(DayEndChatScript.OutcomeChat(all)), Does.Contain("5.000.000đ"));
+            Assert.That(Texts(DayEndChatScript.LotteryChat(all)), Does.Contain("10.000.000đ"));
+            Assert.That(DayEndChatScript.LotteryChat(all).Messages.Any(m => m.Photo == DayEndPhoto.LotteryTicket), Is.True);
+            Assert.That(Texts(DayEndChatScript.JobChat(all)), Does.Contain("2000 đô"));
+        }
+
+        [Test]
+        public void DayThreePhone_AllRewards_ReachesTheJobChat()
+        {
+            var parent = new GameObject("DayThreePhoneTest");
+            try
+            {
+                DayEndPhoneView view = DayEndPhoneView.Create(parent.transform, null, null, null);
+                view.Show(Day3(7, true, true), () => { });
+                view.Advance(); // black intro → phone
+                view.Advance(); // reveal the summary
+                for (int step = 2; step <= 4; step++)
+                {
+                    view.Advance(); // → next chat
+                    view.Advance(); // finish the switch / reveal
+                    Assert.That(view.Step, Is.EqualTo(step));
+                }
+
+                Assert.That(view.VisibleTexts.Any(line => line.Contains("2000 đô")), Is.True);
             }
             finally
             {
