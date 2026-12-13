@@ -63,6 +63,60 @@ namespace CongQuaExpress.Tests.EditMode
             if (reward != null)
             {
                 Assert.That(reward.Messages.Count(m => m.Kind == DayEndMessageKind.JournalReward), Is.EqualTo(1));
+                Assert.That(reward.Messages.Any(m => m.Photo == DayEndPhoto.Certificate), Is.True, "the reward is the certificate (user 2026-12-13)");
+                Assert.That(reward.Messages.Any(m => m.Text.Contains(DayEndChatScript.CertificateItem)), Is.True);
+            }
+        }
+
+        [TestCase(7, false)]
+        [TestCase(3, false)]
+        [TestCase(7, true)]
+        [TestCase(3, true)]
+        public void DayTwo_NewsOfNguyensArrest_ComesLast_WheneverHeWasExposed(int merit, bool helpedThu)
+        {
+            var exposed = new DaySummary(2, new[] { new DaySummaryRow("Ngày 2", merit) }, 7, thuShipperBonus: helpedThu, nguyenExposed: true);
+            var notExposed = new DaySummary(2, new[] { new DaySummaryRow("Ngày 2", merit) }, 7, thuShipperBonus: helpedThu);
+
+            var chats = DayEndChatScript.FollowUpChats(exposed);
+            int expected = (merit >= 7 ? 1 : 0) + (merit >= 7 && helpedThu ? 5 : 0) + 1;
+            Assert.That(chats.Count, Is.EqualTo(expected));
+            DayEndChat news = chats.Last();
+            Assert.That(news.Contact, Is.EqualTo(DayEndContact.News));
+            Assert.That(news.Messages[0].Kind, Is.EqualTo(DayEndMessageKind.Article));
+            Assert.That(news.Messages[0].Photo, Is.EqualTo(DayEndPhoto.NewsArrest));
+            Assert.That(news.Messages[0].Text, Is.EqualTo(DayEndChatScript.NewsHeadline));
+
+            Assert.That(DayEndChatScript.FollowUpChats(notExposed).Count, Is.EqualTo(expected - 1));
+            Assert.That(DayEndChatScript.FollowUpChats(notExposed).Any(c => c.Contact == DayEndContact.News), Is.False);
+        }
+
+        [Test]
+        public void NewsChat_OnlyOnDayTwo()
+        {
+            var dayOne = new DaySummary(1, new[] { new DaySummaryRow("Ngày 1", 7) }, 7, nguyenExposed: true);
+            Assert.That(DayEndChatScript.NewsChat(dayOne), Is.Null);
+        }
+
+        [Test]
+        public void DayTwoPhone_NotEnoughMerit_ShowsTheSummaryThenTheNews()
+        {
+            var parent = new GameObject("DayTwoNewsTest");
+            try
+            {
+                var summary = new DaySummary(2, new[] { new DaySummaryRow("Ngày 2", 2) }, 7, nguyenExposed: true);
+                DayEndPhoneView view = DayEndPhoneView.Create(parent.transform, null, null, null);
+                view.Show(summary, () => { });
+                view.Advance(); // black intro → phone
+                view.Advance(); // reveal the summary
+                Assert.That(view.Step, Is.EqualTo(1));
+                view.Advance(); // → news
+                view.Advance(); // finish the switch
+                Assert.That(view.Step, Is.EqualTo(2));
+                Assert.That(view.VisibleTexts, Has.Member(DayEndChatScript.NewsHeadline));
+            }
+            finally
+            {
+                Object.DestroyImmediate(parent);
             }
         }
 
@@ -75,12 +129,12 @@ namespace CongQuaExpress.Tests.EditMode
                 var summary = new DaySummary(2, new[] { new DaySummaryRow("Ngày 2", 7) }, 7, thuShipperBonus: true);
                 DayEndPhoneView view = DayEndPhoneView.Create(parent.transform, null, null, null);
                 int received = 0;
-                view.PracticeSetReceived = () => received++;
+                view.CertificateReceived = () => received++;
                 view.Show(summary, () => { });
-                view.Advance(); // open the summary
+                view.Advance(); // the black "Tối hôm đó..." screen opens the chain → phone
                 view.Advance(); // reveal the summary
-                view.Advance(); // end-of-day black screen
-                view.Advance(); // open the school notification
+                view.Advance(); // → the school notification
+                view.Advance(); // finish the switch
                 view.Advance(); // reveal the score
                 Assert.That(view.Step, Is.EqualTo(2));
                 Assert.That(view.VisibleTexts.Any(line => line.Contains("9/10")), Is.True);
@@ -134,15 +188,57 @@ namespace CongQuaExpress.Tests.EditMode
         }
 
         [Test]
-        public void ReactionThought_EveryDay1OutcomeHasOne()
+        public void ReactionThought_EveryReactionHasOne()
         {
-            Assert.That(DayEndChatScript.ReactionThought(DayEndOutcome.CrushTaken), Is.Not.Empty);
-            Assert.That(DayEndChatScript.ReactionThought(DayEndOutcome.CrushYes), Is.Not.Empty);
-            Assert.That(DayEndChatScript.ReactionThought(DayEndOutcome.QuynhAnh), Is.Not.Empty);
-            Assert.That(DayEndChatScript.ReactionThought(DayEndOutcome.None), Is.Null);
-            Assert.That(DayEndChatScript.MascotLine(DayEndOutcome.CrushTaken), Is.Not.Empty);
-            Assert.That(DayEndChatScript.MascotLine(DayEndOutcome.CrushYes), Is.Not.Empty);
-            Assert.That(DayEndChatScript.MascotLine(DayEndOutcome.QuynhAnh), Is.Not.Empty);
+            foreach (DayEndReaction reaction in System.Enum.GetValues(typeof(DayEndReaction)))
+            {
+                if (reaction == DayEndReaction.None)
+                {
+                    Assert.That(DayEndChatScript.ReactionThought(reaction), Is.Null);
+                    Assert.That(DayEndChatScript.MascotLine(reaction), Is.Null);
+                }
+                else
+                {
+                    Assert.That(DayEndChatScript.ReactionThought(reaction), Is.Not.Empty, reaction.ToString());
+                    Assert.That(DayEndChatScript.MascotLine(reaction), Is.Not.Empty, reaction.ToString());
+                }
+            }
+        }
+
+        [TestCase(1, 3, false, false, DayEndReaction.CrushTaken)]
+        [TestCase(1, 7, false, false, DayEndReaction.CrushYes)]
+        [TestCase(2, 3, false, false, DayEndReaction.None)]
+        [TestCase(2, 7, false, false, DayEndReaction.Score)]
+        [TestCase(2, 7, false, true, DayEndReaction.News)]
+        [TestCase(2, 7, true, false, DayEndReaction.Certificate)]
+        [TestCase(2, 7, true, true, DayEndReaction.Certificate)]
+        [TestCase(2, 3, false, true, DayEndReaction.News)]
+        public void ReactionOf_PicksOneStrip_CertificateBeforeNewsBeforeScore(int day, int merit, bool thu, bool nguyen, DayEndReaction expected)
+        {
+            var summary = new DaySummary(day, new[] { new DaySummaryRow("x", merit) }, 7, thuShipperBonus: thu, nguyenExposed: nguyen);
+
+            Assert.That(DayEndChatScript.ReactionOf(summary), Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void Art_HasPanelsForEveryDay2Reaction()
+        {
+            Sprite[] none = new Sprite[0];
+            var texture = new Texture2D(2, 2);
+            try
+            {
+                Sprite s = Sprite.Create(texture, new Rect(0f, 0f, 2f, 2f), Vector2.one * 0.5f);
+                var art = new DayEndPhoneArt { ScorePanels = new[] { s }, CertificatePanels = new[] { s, s }, NewsPanels = new[] { s, s, s } };
+                Assert.That(art.Reaction(DayEndReaction.Score).Count, Is.EqualTo(1));
+                Assert.That(art.Reaction(DayEndReaction.Certificate).Count, Is.EqualTo(2));
+                Assert.That(art.Reaction(DayEndReaction.News).Count, Is.EqualTo(3));
+                Assert.That(art.Reaction(DayEndReaction.None).Count, Is.EqualTo(0));
+                Assert.That(none.Length, Is.EqualTo(0));
+            }
+            finally
+            {
+                Object.DestroyImmediate(texture);
+            }
         }
 
         [Test]
@@ -168,12 +264,12 @@ namespace CongQuaExpress.Tests.EditMode
                 view.Advance(); // skip the fade
                 Assert.That(view.ShowingReaction, Is.True);
                 Assert.That(view.ReactionPanelCount, Is.EqualTo(3), "empty slots skipped, at most 3 panels");
-                Assert.That(view.ReactionText, Is.EqualTo(DayEndChatScript.ReactionThought(DayEndOutcome.CrushTaken)));
+                Assert.That(view.ReactionText, Is.EqualTo(DayEndChatScript.ReactionThought(DayEndReaction.CrushTaken)));
                 Assert.That(view.MascotText, Is.Empty, "the mascot speaks only after the strip");
 
                 view.Advance(); // show the whole strip at once
                 Assert.That(view.ShowingReaction, Is.True);
-                Assert.That(view.MascotText, Is.EqualTo(DayEndChatScript.MascotLine(DayEndOutcome.CrushTaken)));
+                Assert.That(view.MascotText, Is.EqualTo(DayEndChatScript.MascotLine(DayEndReaction.CrushTaken)));
 
                 view.Advance(); // fade to black, then closed
             }

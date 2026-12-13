@@ -79,6 +79,9 @@ namespace CongQuaExpress.Systems
         [Tooltip("User 2026-12-13: Anh Hưng's wooden clock for the clock repair (Frontend/UI/ClockMinigame) + his stand sprite (face). Empty: round greybox clock.")]
         [SerializeField] private ClockMinigameArt _clockMinigameArt = new ClockMinigameArt();
 
+        [Tooltip("User 2026-12-13: Cô Hạnh's bag + falling items for her catch game (Frontend/UI/HanhCatchMinigame) + her stand sprite (face). Empty: flat shapes.")]
+        [SerializeField] private HanhCatchMinigameArt _hanhCatchMinigameArt = new HanhCatchMinigameArt();
+
         private bool _built;
         private NpcDialogueHandler _npcHandler;
         private PropDialogueHandler _propHandler;
@@ -419,8 +422,10 @@ namespace CongQuaExpress.Systems
         private bool ShowDayEndSummary(System.Action closed)
         {
             bool thuBonus = CurrentDay == 2 && StoryState.Get(StoryFlags.ThuShipperCompleted)
-                && !StoryState.Get(StoryFlags.ThuPracticeSetReceived);
-            DaySummary summary = DaySummary.FromLedger(CurrentDay, Merit, RewardThreshold, SharpPhotoCount(), FinalStationName, thuBonus);
+                && !StoryState.Get(StoryFlags.ThuCertificateReceived);
+            bool nguyenExposed = CurrentDay == 2 && StoryState.Get(StoryFlags.NguyenExposed);
+            DaySummary summary = DaySummary.FromLedger(CurrentDay, Merit, RewardThreshold, SharpPhotoCount(), FinalStationName, thuBonus,
+                nguyenExposed);
             if (!ShowDaySummary(summary))
             {
                 return false;
@@ -474,7 +479,7 @@ namespace CongQuaExpress.Systems
                 if (_dayEndPhoneArt != null && _dayEndPhoneArt.IsComplete)
                 {
                     DayEndPhoneView phone = DayEndPhoneView.Create(transform, font, _dayEndPhoneArt, _systemWindowSkin, _systemMascotArt);
-                    phone.PracticeSetReceived = () => StoryState.Set(StoryFlags.ThuPracticeSetReceived, true);
+                    phone.CertificateReceived = () => StoryState.Set(StoryFlags.ThuCertificateReceived, true);
                     view = phone;
                 }
                 else
@@ -803,7 +808,7 @@ namespace CongQuaExpress.Systems
             if (_focusView != null)
             {
                 _focusView.Bind(Investigate, sets, _investigateStage, _thoughtView);
-                _focusView.BindNguyenComparison(StoryState);
+                _focusView.BindNguyenComparison(StoryState, _minigameFrameArt);
             }
 
             BuildPictures(sets);
@@ -1144,7 +1149,7 @@ namespace CongQuaExpress.Systems
 
             TMP_Text text = _dialogueView.GetComponentInChildren<TMP_Text>(true);
             TMP_FontAsset font = text != null ? text.font : null;
-            ThuJournalView.Create(transform, font, StoryState, _gameStateHost.GameState);
+            ThuJournalView.Create(transform, font, StoryState, _gameStateHost.GameState, _dayEndPhoneArt?.PhotoCertificate);
             ThuPhonePose pose = thu.gameObject.AddComponent<ThuPhonePose>();
             pose.Bind(Runner, StoryState, _thuPhoneDown);
             var view = ShipperMapView.Create(transform, font, _dayEndPhoneArt?.Heart);
@@ -1167,7 +1172,8 @@ namespace CongQuaExpress.Systems
             }
 
             Canvas canvas = _dialogueView.GetComponentInParent<Canvas>(true);
-            HanhCatchView view = HanhCatchView.Create(canvas != null ? canvas.rootCanvas.transform : _dialogueView.transform.parent);
+            HanhCatchView view = HanhCatchView.Create(canvas != null ? canvas.rootCanvas.transform : _dialogueView.transform.parent,
+                _minigameFrameArt, _hanhCatchMinigameArt);
             hanhRequest.RefusalStandX = HanhStandX;
             HanhSpill = new HanhSpillFlow(Director, Runner, StoryState, Merit, _gameStateHost.GameState, view,
                 new HanhSpillStage(this, hanh), Journey,
