@@ -486,9 +486,22 @@ namespace CongQuaExpress.Systems
             Finish("aborted: " + reason);
         }
 
-        /// <summary>Quân's standing point: beside the configured stand seat (EventConfig, DL-490).</summary>
+        /// <summary>
+        /// Quân's place at Nhi's talk spot (user 2026-12-13: after a refusal, and as a cameo, he walks to one fixed open spot of car 1,
+        /// the one where Nhi later talks to him, so he does not walk again or cover other passengers). Set by the host; null or a null
+        /// result = the configured stand seat.
+        /// </summary>
+        public Func<float?> TalkStandX { get; set; }
+
+        /// <summary>Quân's standing point: his place at the talk spot, else beside the configured stand seat (EventConfig, DL-490).</summary>
         private float? StandX()
         {
+            float? talk = TalkStandX?.Invoke();
+            if (talk.HasValue)
+            {
+                return talk;
+            }
+
             string seatName = _config != null ? _config.QuanStandSeat : string.Empty;
             if (string.IsNullOrWhiteSpace(seatName) || !_seats.TryGetAnchorPosition(new SeatId(seatName), out Vector2 seat))
             {

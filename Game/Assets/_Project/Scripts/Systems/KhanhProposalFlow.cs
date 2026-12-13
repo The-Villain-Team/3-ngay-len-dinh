@@ -162,6 +162,12 @@ namespace CongQuaExpress.Systems
         /// <summary>True while the proposal dialogue itself is on screen (Khánh has reached her).</summary>
         public bool InProposalDialogue => _phase == Phase.Dialogue;
 
+        /// <summary>
+        /// Anchor x of the seat the neighbour gave Khánh after the proposal; null while he has none. The passenger drawn on that seat
+        /// (<see cref="NPC.ProposalOnlooker"/>, the shy girl) moves off it and stands beside the couple (user 2026-12-13).
+        /// </summary>
+        public float? KhanhSeatX { get; private set; }
+
         /// <summary>True while Khánh kneels (tests).</summary>
         public bool IsKneeling => _kneeling;
 
@@ -467,6 +473,7 @@ namespace CongQuaExpress.Systems
 
             _mover.Stop(Khanh);
             _mover.Place(Khanh, new Vector2(anchor.x, _floorY));
+            KhanhSeatX = anchor.x;
             Debug.Log($"[KhanhProposal] {passenger} gave seat {seat} to Khánh.");
             return true;
         }

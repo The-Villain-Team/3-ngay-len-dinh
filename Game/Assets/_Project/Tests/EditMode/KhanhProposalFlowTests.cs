@@ -171,6 +171,7 @@ namespace CongQuaExpress.Tests.EditMode
                 "Khánh stands on the seat anchor, so he is drawn seated");
             Assert.That(_seats.GetOccupant(GirlSeat), Is.EqualTo(SeatOccupant.ForNpc(KhanhProposalFlow.Girlfriend)), "she sits on her own seat again");
             Assert.That(_stage.CoupleSeated, Is.True, "the two lean their heads together (user 2026-12-13)");
+            Assert.That(_flow.KhanhSeatX, Is.EqualTo(GirlX - 1f).Within(0.001f), "the passenger drawn there moves off (user 2026-12-13)");
             Run(ref _stage.PendingFadeIn);
 
             Assert.That(_flow.Done, Is.True);
@@ -197,6 +198,10 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(ProposalOnlooker.ModeFor(true, false, false), Is.EqualTo(ProposalOnlookerMode.Still), "user: Base while Khánh comes over");
             Assert.That(ProposalOnlooker.ModeFor(true, true, false), Is.EqualTo(ProposalOnlookerMode.Cheer), "user: surprised / clapping on the proposal");
             Assert.That(ProposalOnlooker.ModeFor(false, false, true), Is.EqualTo(ProposalOnlookerMode.Cheer), "and it keeps repeating afterwards");
+            Assert.That(ProposalOnlooker.ModeFor(true, false, false, true), Is.EqualTo(ProposalOnlookerMode.Admire),
+                "Khánh took her seat behind the black screen: she stands and admires the couple (user 2026-12-13)");
+            Assert.That(ProposalOnlooker.ModeFor(false, false, true, true), Is.EqualTo(ProposalOnlookerMode.Admire));
+            Assert.That(ProposalOnlooker.StandXFor(154.9f, -1.7f), Is.EqualTo(153.2f).Within(0.001f), "left of the couple, between door and seat");
         }
 
         [Test]
@@ -264,6 +269,7 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(_seats.GetOccupant(NeighbourSeat), Is.EqualTo(Neighbour));
             Assert.That(_seats.TryGetSeatOf(SeatOccupant.ForNpc(KhanhProposalFlow.Khanh), out _), Is.False, "Khánh stays standing beside her");
             Assert.That(_stage.CoupleSeated, Is.False, "no seated couple picture while he stands");
+            Assert.That(_flow.KhanhSeatX, Is.Null, "no passenger has to move");
             Assert.That(_seats.GetOccupant(GirlSeat), Is.EqualTo(SeatOccupant.ForNpc(KhanhProposalFlow.Girlfriend)));
         }
 

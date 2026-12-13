@@ -37496,6 +37496,18 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 065b33dc6e969984c9a5c47ddcc1683c, type: 3}
   _cheerMinHold: 0.6
   _cheerMaxHold: 1
+  _moveRoot: {fileID: 729888036}
+  _standOffsetX: -1.7
+  _rootCollider: {fileID: 729888040}
+  _standColliderSize: {x: 0.8, y: 2.4}
+  _admire:
+  - {fileID: 21300000, guid: 7793c53966bf7d5478d5d6249cc3d6b8, type: 3}
+  - {fileID: 21300000, guid: 81f3d8f957a3b1f42b8422e57eee46bb, type: 3}
+  - {fileID: 21300000, guid: 81f3d8f957a3b1f42b8422e57eee46bb, type: 3}
+  - {fileID: 21300000, guid: 841ecb0d88ec4b44187e6fb03df74435, type: 3}
+  - {fileID: 21300000, guid: 81f3d8f957a3b1f42b8422e57eee46bb, type: 3}
+  _admireMinHold: 0.6
+  _admireMaxHold: 1.2
 --- !u!1 &1378342682
 GameObject:
   m_ObjectHideFlags: 0
