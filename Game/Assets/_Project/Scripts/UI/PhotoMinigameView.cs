@@ -871,7 +871,7 @@ namespace CongQuaExpress.UI
         }
 
         /// <summary>A white rounded square with a 9-slice border (photo frame and caption bubble).</summary>
-        private static Sprite RoundedSprite()
+        internal static Sprite RoundedSprite()
         {
             if (_roundedSprite != null)
             {

@@ -13,7 +13,7 @@ namespace CongQuaExpress.UI
     /// <para>Pictures are placeholders drawn in code until real art exists: <c>CHU_TRAN_NOTEBOOK</c> = a notebook page on which
     /// Chú Trần practises writing his daughter's name; <c>HANH_BAG</c> = Cô Hạnh's bag, taped-up parcels that look suspicious.
     /// Day 3: <c>BI_DRAWING</c> (Bi's family drawing, a sun badge on the
-    /// father's shirt), <c>DUNG_SUN_BADGE</c> (Anh Dũng's sun badge), <c>GIA_HUY_GLARE</c> (Gia Huy glares and walks off).
+    /// father's shirt), <c>DUNG_SUN_BADGE</c> (Anh Dũng's sun badge).
     /// An unknown key logs one warning and shows nothing.</para>
     /// </summary>
     public sealed class DialogueImageView : MonoBehaviour
@@ -22,7 +22,6 @@ namespace CongQuaExpress.UI
         public const string HanhBag = "HANH_BAG";
         public const string BiDrawing = "BI_DRAWING";
         public const string DungSunBadge = "DUNG_SUN_BADGE";
-        public const string GiaHuyGlare = "GIA_HUY_GLARE";
         public const string ThuShipperSelected = "THU_SHIPPER_SELECTED";
         public const string ThuShipperConfirmed = "THU_SHIPPER_CONFIRMED";
 
@@ -98,7 +97,6 @@ namespace CongQuaExpress.UI
                 case HanhBag: picture = BuildBag(); break;
                 case BiDrawing: picture = BuildDrawing(); break;
                 case DungSunBadge: picture = BuildSunBadge(); break;
-                case GiaHuyGlare: picture = BuildGlare(); break;
                 case ThuShipperSelected:
                 case ThuShipperConfirmed:
                     TMP_Text fontSource = GetComponentInParent<Canvas>()?.rootCanvas.GetComponentInChildren<TMP_Text>(true);
@@ -267,18 +265,6 @@ namespace CongQuaExpress.UI
             Shape(c, Vector2.zero, new Vector2(500f, 340f), new Color(0.32f, 0.34f, 0.4f)); // shirt
             Shape(c, Vector2.zero, new Vector2(200f, 200f), new Color(0.85f, 0.85f, 0.88f), 45f); // pin
             Sun(c, Vector2.zero, 50f, new Color(1f, 0.75f, 0.1f));
-            root.gameObject.SetActive(false);
-            return root;
-        }
-
-        private RectTransform BuildGlare()
-        {
-            RectTransform root = Card("Glare", "[Ảnh tạm] Gia Huy lườm mình rồi bỏ đi", out RectTransform c, out _);
-            Shape(c, Vector2.zero, new Vector2(500f, 340f), new Color(0.2f, 0.2f, 0.24f));
-            Shape(c, new Vector2(0f, 0f), new Vector2(220f, 260f), new Color(0.86f, 0.74f, 0.62f)); // face
-            Shape(c, new Vector2(-50f, 40f), new Vector2(60f, 14f), new Color(0.1f, 0.1f, 0.1f), -15f); // narrowed eyes
-            Shape(c, new Vector2(50f, 40f), new Vector2(60f, 14f), new Color(0.1f, 0.1f, 0.1f), 15f);
-            Shape(c, new Vector2(0f, -70f), new Vector2(70f, 8f), new Color(0.35f, 0.15f, 0.15f));
             root.gameObject.SetActive(false);
             return root;
         }

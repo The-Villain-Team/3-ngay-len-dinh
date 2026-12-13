@@ -93,9 +93,9 @@ namespace CongQuaExpress.UI
             dim.color = new Color(0.05f, 0.09f, 0.13f, 0.84f);
             RectTransform layout = Box(root, "Shipper map and phone", -762, -403, 1524, 806, new Vector2(0.5f, 0.5f));
             RectTransform map = BuildMap(layout, font, 0, 0, OnPin, _pins);
-            RectTransform tooltip = Box(map, "Landmark tooltip", 28, 610, 840, 52);
-            Fill(tooltip, Ink);
-            _tooltip = Label(tooltip, "Name", "", 16, 0, 808, 52, 24, White, font);
+            RectTransform tooltip = Box(map, "Landmark tooltip", 412, 24, 308, 46);
+            Round(Fill(tooltip, Ink), 18);
+            _tooltip = Label(tooltip, "Name", "", 0, 0, 308, 46, 22, White, font, true, TextAlignmentOptions.Center);
             foreach (ShipperLandmarkLabel label in map.GetComponentsInChildren<ShipperLandmarkLabel>())
             {
                 label.Tooltip = _tooltip;
@@ -103,13 +103,18 @@ namespace CongQuaExpress.UI
             tooltip.gameObject.SetActive(false);
 
             RectTransform phone = Box(layout, "Phone", 966, 0, 558, 806);
-            Fill(phone, Ink);
+            Round(Fill(phone, Ink), 40);
             RectTransform screen = Box(phone, "Screen", 14, 14, 530, 778);
-            Fill(screen, White);
-            Label(screen, "Contact", "Shipper", 24, 13, 250, 38, 27, Teal, font, true);
-            CreateButton(screen, "Ra ngoài", 375, 12, 132, 42, Paper, Ink, font,
+            Round(Fill(screen, new Color32(221, 239, 231, 255)), 29);
+            Round(Fill(Box(screen, "Header", 0, 0, 530, 71), Teal), 26);
+            Fill(Box(screen, "Header base", 0, 38, 530, 33), Teal);
+            Round(Fill(Box(screen, "Avatar", 22, 12, 48, 48), Amber), 24);
+            Label(screen, "Initial", "S", 22, 12, 48, 48, 28, Ink, font, true, TextAlignmentOptions.Center);
+            Label(screen, "Contact", "Shipper", 84, 10, 250, 48, 28, White, font, true);
+            var exit = CreateButton(screen, "Ra ngoài", 375, 14, 132, 42, White, Ink, font,
                 () => _finish?.Invoke(), out _);
-            Label(screen, "Question", "Shipper đang đợi ở điểm nào?", 24, 66, 482, 47, 30, Ink, font, true);
+            Round((Image)exit.targetGraphic, 18);
+            Label(screen, "Question", "Shipper đang đợi ở điểm nào?", 24, 74, 482, 40, 28, Ink, font, true);
             for (int i = 0; i < _hearts.Length; i++)
             {
                 if (heart != null)
@@ -126,16 +131,37 @@ namespace CongQuaExpress.UI
 
             for (int i = 0; i < Messages.Length; i++)
             {
-                RectTransform bubble = Box(screen, "Tin " + (i + 1), 24, 159 + i * 78, 482, 70);
-                Fill(bubble, i % 2 == 0 ? Paper : new Color32(222, 235, 232, 255));
-                TMP_Text message = Label(bubble, "Message", Messages[i], 14, 2, 454, 66, 24, Ink, font);
+                float top = 159 + i * 78;
+                Round(Fill(Box(screen, "Shadow", 48, top + 3, 466, 70), new Color32(172, 203, 192, 255)), 17);
+                RectTransform bubble = Box(screen, "Tin " + (i + 1), 48, top, 466, 70);
+                Round(Fill(bubble, White), 17);
+                Round(Fill(Box(bubble, "Step", -36, 17, 36, 36), Teal), 18);
+                Label(bubble, "Number", (i + 1).ToString(), -36, 17, 36, 36, 20, White, font, true, TextAlignmentOptions.Center);
+                TMP_Text message = Label(bubble, "Message", Messages[i], 16, 2, 434, 66, 23, Ink, font);
                 message.textWrappingMode = TextWrappingModes.Normal;
+                message.enableAutoSizing = true;
+                message.fontSizeMin = 18;
+                message.fontSizeMax = 23;
             }
 
             _hint = CreateButton(screen, "Xin gợi ý", 331, 115, 175, 36, Amber, Ink, font, ToggleHint, out _);
-            _feedback = Label(screen, "Feedback", "", 24, 555, 482, 141, 24, Rose, font);
+            Round((Image)_hint.targetGraphic, 16);
+            Round(Fill(Box(screen, "Note", 16, 555, 498, 134), new Color32(255, 243, 209, 255)), 16);
+            _feedback = Label(screen, "Feedback", "", 32, 560, 466, 124, 23, Rose, font);
             _feedback.textWrappingMode = TextWrappingModes.Normal;
+            _feedback.enableAutoSizing = true;
+            _feedback.fontSizeMin = 18;
+            _feedback.fontSizeMax = 23;
             _confirm = CreateButton(screen, "Xác nhận vị trí", 24, 704, 482, 54, Teal, White, font, Confirm, out _confirmLabel);
+            Round((Image)_confirm.targetGraphic, 20);
+            Round(Fill(Box(screen, "Home", 203, 766, 124, 5), Ink), 2);
+        }
+
+        private static void Round(Image image, float radius)
+        {
+            image.sprite = PhotoMinigameView.RoundedSprite();
+            image.type = Image.Type.Sliced;
+            image.pixelsPerUnitMultiplier = 40f / radius;
         }
 
         public static RectTransform BuildDialogueMap(Transform parent, TMP_FontAsset font, bool delivered)
@@ -150,8 +176,16 @@ namespace CongQuaExpress.UI
             Action<string> select, Dictionary<string, Image> pins, bool delivered = false)
         {
             RectTransform map = Box(parent, "Bản đồ", x, y, 950, select != null ? 806 : 644);
-            Fill(map, Paper);
-            Label(map, "Title", delivered ? "Đã gặp shipper ở C4" : "Bản đồ khu phố", 28, 15, 670, 55, 36, Ink, font, true);
+            Round(Fill(map, Ink), 30);
+            Round(Fill(Box(map, "Paper", 6, 6, 938, map.sizeDelta.y - 12), Paper), 24);
+            Round(Fill(Box(map, "Title tab", 22, 19, delivered ? 442 : 365, 56), Amber), 16);
+            Label(map, "Title", delivered ? "Đã gặp shipper ở C4" : "Bản đồ khu phố", 42, 19, 420, 55, 34, Ink, font, true);
+            if (select != null)
+            {
+                Round(Fill(Box(map, "Legend", 20, 615, 910, 170), White), 20);
+                Label(map, "Legend title", "ĐỊA ĐIỂM", 42, 625, 240, 32, 21, Teal, font, true);
+                Fill(Box(map, "Rule", 182, 641, 720, 2), Paper);
+            }
             Label(map, "North", "BẮC", 780, 15, 118, 31, 22, Teal, font, true, TextAlignmentOptions.Center);
             Stroke(map, 839, 67, 839, 49, Teal);
             Stroke(map, 831, 56, 839, 48, Teal);
@@ -166,6 +200,17 @@ namespace CongQuaExpress.UI
             Stroke(map, 868, 83, 874, 77, Teal);
 
             float[] crossX = { 325, 492, 762 };
+            float[] edges = { 128, 325, 492, 762, 934 };
+            float[] roadY = { 211, 384, 527 };
+            for (int col = 0; col < edges.Length - 1; col++)
+            {
+                for (int row = 0; row < roadY.Length - 1; row++)
+                {
+                    Color block = (col + row) % 2 == 0 ? new Color32(204, 224, 195, 255) : new Color32(238, 217, 186, 255);
+                    Round(Fill(Box(map, "Block", edges[col] + 22, roadY[row] + 22,
+                        edges[col + 1] - edges[col] - 44, roadY[row + 1] - roadY[row] - 44), block), 18);
+                }
+            }
             string[] verticalNames = { "Bàng", "Trúc", "Cau" };
             for (int i = 0; i < crossX.Length; i++)
             {
@@ -173,7 +218,6 @@ namespace CongQuaExpress.UI
                 Label(map, verticalNames[i], verticalNames[i], crossX[i] - 65, 86, 130, 39, 25, Ink, font, true, TextAlignmentOptions.Center);
             }
 
-            float[] roadY = { 211, 384, 527 };
             string[] rowNames = { "Hoa Sứ", "Mộc Lan", "Ngọc Lan" };
             for (int i = 0; i < roadY.Length; i++)
             {
@@ -200,14 +244,27 @@ namespace CongQuaExpress.UI
             }
             Label(map, "Barrier label", "Rào chắn [RC]", 623, 150, 170, 33, 22, Rose, font, true);
 
-            Landmark(map, "[XB]", "Trạm xe buýt", 845, 246, font, select != null);
-            Landmark(map, "[TH]", "Tiệm tạp hóa", 525, 282, font, select != null);
-            Landmark(map, "[CV]", "Công viên", 795, 282, font, select != null);
-            Landmark(map, "[CT]", "Cổng trường", 366, 419, font, select != null);
-            Landmark(map, "[BM]", "Tiệm bánh mì", 567, 419, font, select != null);
-            Landmark(map, "[NT]", "Nhà thuốc", 843, 419, font, select != null);
-            Landmark(map, "[CF]", "Quán cà phê", 567, 562, font, select != null);
+            if (select != null) LegendEntry(map, font, 0, "[CH]", "Chợ Hoa Sứ");
+            Landmark(map, "[XB]", "Trạm xe buýt", 845, 246, font, select != null, 1);
+            Landmark(map, "[TH]", "Tiệm tạp hóa", 525, 282, font, select != null, 2);
+            Landmark(map, "[CV]", "Công viên", 795, 282, font, select != null, 3);
+            Landmark(map, "[CT]", "Cổng trường", 366, 419, font, select != null, 4);
+            Landmark(map, "[BM]", "Tiệm bánh mì", 567, 419, font, select != null, 5);
+            Landmark(map, "[NT]", "Nhà thuốc", 843, 419, font, select != null, 6);
+            Landmark(map, "[CF]", "Quán cà phê", 567, 562, font, select != null, 7);
             return map;
+        }
+
+        private static void LegendEntry(Transform map, TMP_FontAsset font, int index, string code, string name)
+        {
+            float x = 38 + index % 4 * 220;
+            float y = 669 + index / 4 * 54;
+            Round(Fill(Box(map, "Key", x, y, 54, 36), Teal), 10);
+            Label(map, "Code", code, x, y, 54, 36, 18, White, font, true, TextAlignmentOptions.Center);
+            TMP_Text caption = Label(map, "Place", name, x + 62, y, 151, 36, 20, Ink, font);
+            caption.enableAutoSizing = true;
+            caption.fontSizeMin = 16;
+            caption.fontSizeMax = 20;
         }
 
         private static void Road(Transform parent, float x, float y, float width, float height)
@@ -215,6 +272,12 @@ namespace CongQuaExpress.UI
             RectTransform road = Box(parent, "Road", x, y, width, height);
             Fill(road, new Color32(158, 170, 155, 255));
             Fill(Box(road, "Pavement", 3, 3, width - 6, height - 6), White);
+            bool horizontal = width > height;
+            for (float d = 9; d < Mathf.Max(width, height) - 12; d += 25)
+            {
+                Fill(Box(road, "Lane", horizontal ? d : 13, horizontal ? 13 : d,
+                    horizontal ? 12 : 4, horizontal ? 4 : 12), new Color32(207, 193, 157, 255));
+            }
         }
 
         private static void Pin(Transform parent, string id, float x, float y, TMP_FontAsset font,
@@ -225,19 +288,23 @@ namespace CongQuaExpress.UI
                 bool selected = id == ShipperMapSession.Answer;
                 bool confirmed = selected && delivered;
                 RectTransform pin = Box(parent, id, x - 32, y - 20, 64, 40);
-                Fill(pin, selected ? Teal : Ink);
-                Label(pin, "Pin", id, 0, 0, confirmed ? 42 : 64, 40, 22, White, font, true, TextAlignmentOptions.Center);
+                Round(Fill(pin, selected ? Amber : Ink), 15);
+                Label(pin, "Pin", id, 0, 0, confirmed ? 42 : 64, 40, 22, selected ? Ink : White, font, true, TextAlignmentOptions.Center);
                 if (confirmed)
                 {
-                    Stroke(pin, 42, 21, 47, 26, White);
-                    Stroke(pin, 47, 26, 57, 15, White);
+                    Stroke(pin, 42, 21, 47, 26, Ink);
+                    Stroke(pin, 47, 26, 57, 15, Ink);
                 }
                 return;
             }
 
             Button button = CreateButton(parent, id, x - 32, y - 20, 64, 40, Ink, White, font,
                 () => select(id), out _);
-            pins.Add(id, (Image)button.targetGraphic);
+            var image = (Image)button.targetGraphic;
+            Round(image, 15);
+            image.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+            image.rectTransform.anchoredPosition = new Vector2(x, -y);
+            pins.Add(id, image);
         }
 
         private static void Stroke(Transform parent, float x, float y, float endX, float endY, Color color)
@@ -250,14 +317,16 @@ namespace CongQuaExpress.UI
         }
 
         private static void Landmark(Transform parent, string code, string name, float x, float y,
-            TMP_FontAsset font, bool interactive)
+            TMP_FontAsset font, bool interactive, int legendIndex)
         {
             TMP_Text label = Label(parent, code, code, x, y, 72, 32, 20, White, font, true, TextAlignmentOptions.Center);
             RectTransform background = Box(parent, name, x, y, 72, 32);
             Image image = Fill(background, Teal);
+            Round(image, 10);
             background.SetSiblingIndex(label.transform.GetSiblingIndex());
             if (interactive)
             {
+                LegendEntry(parent, font, legendIndex, code, name);
                 image.raycastTarget = true;
                 background.gameObject.AddComponent<ShipperLandmarkLabel>().Text = name + " " + code;
             }
@@ -297,7 +366,10 @@ namespace CongQuaExpress.UI
         {
             foreach (var pin in _pins)
             {
-                pin.Value.color = pin.Key == _session.Selected ? Teal : Ink;
+                bool selected = pin.Key == _session.Selected;
+                pin.Value.color = selected ? Amber : Ink;
+                pin.Value.GetComponentInChildren<TMP_Text>().color = selected ? Ink : White;
+                pin.Value.transform.localScale = Vector3.one * (selected ? 1.16f : 1f);
             }
 
             for (int i = 0; i < _hearts.Length; i++)
@@ -307,12 +379,15 @@ namespace CongQuaExpress.UI
                 if (_heartLabels[i] != null) _heartLabels[i].color = life;
             }
 
-            _feedback.text = _showHint ? "NVC (nghĩ)\n" + ShipperMapSession.Hint : _session.Feedback ?? "";
-            _feedback.color = _showHint ? Teal : Rose;
+            _feedback.text = _showHint ? "NVC (nghĩ)\n" + ShipperMapSession.Hint
+                : _session.Feedback ?? (_session.Selected == null
+                    ? "Chọn một ghim trên bản đồ. Bạn có thể đổi ghim trước khi xác nhận."
+                    : "Đang chọn ghim <b>" + _session.Selected + "</b>.\nXác nhận sai sẽ mất một trái tim.");
+            _feedback.color = _showHint || _session.Feedback == null ? Teal : Rose;
             _hint.gameObject.SetActive(_session.Lives == 1 && !_session.Solved);
             _hint.GetComponentInChildren<TMP_Text>().text = _showHint ? "Đóng gợi ý" : "Xin gợi ý";
             _confirm.interactable = !_showHint && (_session.CanConfirm || _session.Lives == 0);
-            _confirmLabel.text = _session.Lives == 0 ? "Tiếp tục" : "Xác nhận vị trí";
+            _confirmLabel.text = _session.Lives == 0 ? "Tiếp tục" : "Xác nhận vị trí " + _session.Selected;
         }
 
         internal static RectTransform Box(Transform parent, string name, float x, float y, float width, float height,
