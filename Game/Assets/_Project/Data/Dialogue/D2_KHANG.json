@@ -9,13 +9,17 @@
     {
       "condition": "D2_KHANG_BACKED_OFF",
       "node": "after_backoff"
+    },
+    {
+      "condition": "D2_KHANG_FOOD_HEARD && !D0_METRO_RULES_READ",
+      "node": "need_rules"
     }
   ],
   "nodes": [
     {
       "id": "start",
       "speaker": "Khang",
-      "text": "(Anh ta khoanh tay, liếc nhìn bạn đầy khó chịu.)",
+      "text": "Gì nữa đây cậu?",
       "choices": [
         {
           "text": "Hỏi chuyện...",
@@ -26,8 +30,8 @@
           "next": "block_nvc"
         },
         {
-          "text": "Có gì đó sai sai...",
-          "condition": "D2_KHANG_FOOD_HEARD && !D2_KHANG_ARGUE_LOST && !D2_KHANG_BACKED_OFF && !D2_KHANG_EXPOSED",
+          "text": "Em thấy chưa đúng lắm...",
+          "condition": "D0_METRO_RULES_READ && D2_KHANG_FOOD_HEARD && !D2_KHANG_ARGUE_LOST && !D2_KHANG_BACKED_OFF && !D2_KHANG_EXPOSED",
           "next": "argue_nvc"
         },
         {
@@ -187,11 +191,22 @@
       "id": "food_think",
       "speaker": "NVC (nghĩ)",
       "text": "Trời, chỉ là đem trà sữa à. Vậy mà nãy mình tưởng cổ đem vũ khí lên tàu luôn đấy.",
+      "next": "food_khang_3"
+    },
+    {
+      "id": "food_khang_3",
+      "speaker": "Khang",
+      "text": "Sao, cậu còn muốn nói gì?",
       "choices": [
         {
-          "text": "Có gì đó sai sai...",
-          "condition": "D2_KHANG_FOOD_HEARD && !D2_KHANG_ARGUE_LOST && !D2_KHANG_BACKED_OFF && !D2_KHANG_EXPOSED",
+          "text": "Em thấy chưa đúng lắm...",
+          "condition": "D0_METRO_RULES_READ && D2_KHANG_FOOD_HEARD && !D2_KHANG_ARGUE_LOST && !D2_KHANG_BACKED_OFF && !D2_KHANG_EXPOSED",
           "next": "argue_nvc"
+        },
+        {
+          "text": "Để em xem nội quy đã...",
+          "condition": "!D0_METRO_RULES_READ",
+          "next": "rules_nvc"
         },
         {
           "text": "Thôi, em không xen vào.",
@@ -234,6 +249,16 @@
       "text": "Thôi... thôi tôi còn ca khác! Tới giờ đổi ca rồi!"
     },
     {
+      "id": "rules_nvc",
+      "speaker": "NVC",
+      "text": "Dạ, để em xem lại bảng nội quy đã."
+    },
+    {
+      "id": "need_rules",
+      "speaker": "NVC (nghĩ)",
+      "text": "Mình nên đọc nội quy trước."
+    },
+    {
       "id": "bye_khang",
       "speaker": "Khang",
       "text": "Biết điều vậy là tốt."
@@ -241,7 +266,7 @@
     {
       "id": "argue_nvc",
       "speaker": "NVC",
-      "text": "Khoan đã anh, em thấy chuyện này có gì đó sai sai.",
+      "text": "Khoan đã anh, em thấy anh phạt vậy chưa đúng lắm.",
       "next": "r1"
     },
     {

@@ -13,16 +13,12 @@
   "nodes": [
     {
       "id": "start",
-      "speaker": "Anh Hưng",
-      "text": "(Anh ấy đang chăm chú vặn một chiếc đồng hồ cũ.)",
+      "speaker": "NVC (nghĩ)",
+      "text": "Một anh thợ đồng hồ thì phải.",
       "choices": [
         {
           "text": "Anh đang làm gì vậy",
           "next": "what_nvc"
-        },
-        {
-          "text": "Em bận rồi anh ơi.",
-          "next": "bye_hung"
         }
       ],
       "clickOutsideToLeave": true

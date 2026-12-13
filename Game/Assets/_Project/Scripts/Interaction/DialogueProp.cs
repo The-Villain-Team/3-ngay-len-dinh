@@ -14,6 +14,9 @@ namespace CongQuaExpress.Interaction
         [Tooltip("Dialogue opened by a click (must be listed in the story host's dialogue files).")]
         [SerializeField] private string _dialogueId = "D0_METRO_RULES";
 
+        [Tooltip("Story Flag set to true when the dialogue opens (user 2026-12-13: reading the rules sign; empty = none).")]
+        [SerializeField] private string _flagOnRead = "D0_METRO_RULES_READ";
+
         [SerializeField] private bool _interactable = true;
 
         public InteractableKind Kind => InteractableKind.Prop;
@@ -27,5 +30,8 @@ namespace CongQuaExpress.Interaction
         public Vector2 Position => transform.position;
 
         public string DialogueId => _dialogueId ?? string.Empty;
+
+        /// <summary>Story Flag set when this prop's dialogue starts; empty = none.</summary>
+        public string FlagOnRead => _flagOnRead ?? string.Empty;
     }
 }

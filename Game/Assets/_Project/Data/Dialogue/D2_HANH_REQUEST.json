@@ -4,7 +4,7 @@
     {
       "id": "request",
       "speaker": "Cô Hạnh",
-      "text": "(Cô đổi tay ôm túi, cố giữ cho nó không bị nghiêng.)",
+      "text": "Cháu ơi... cho cô ngồi nhờ một lát được không? Cái túi này nặng quá, cô xách không nổi nữa.",
       "choices": [
         {
           "text": "Được",
@@ -84,7 +84,53 @@
       "id": "bag_hanh",
       "speaker": "Cô Hạnh",
       "text": "À... đồ nhà thôi cháu. Bọc kỹ cho khỏi đổ.",
-      "next": "request"
+      "next": "bag_hanh_2"
+    },
+    {
+      "id": "bag_hanh_2",
+      "speaker": "Cô Hạnh",
+      "text": "Cô sợ rơi đồ nên muốn ngồi cho dễ cầm đó cháu.",
+      "choices": [
+        {
+          "text": "Được",
+          "effects": [
+            {
+              "type": "Command",
+              "command": "HANH_GIVE_SEAT"
+            }
+          ],
+          "next": "give_nvc"
+        },
+        {
+          "text": "Không",
+          "effects": [
+            {
+              "type": "SetFlag",
+              "flag": "D2_HANH_REFUSED",
+              "value": "true"
+            },
+            {
+              "type": "AwardMerit",
+              "awardId": "D2_MERIT_HANH_REFUSED"
+            },
+            {
+              "type": "Command",
+              "command": "HANH_LEAVE"
+            }
+          ],
+          "next": "refuse_nvc"
+        },
+        {
+          "text": "Investigate",
+          "effects": [
+            {
+              "type": "Command",
+              "command": "OPEN_INVESTIGATE",
+              "args": "NPC_CO_HANH"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

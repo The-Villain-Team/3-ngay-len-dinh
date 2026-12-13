@@ -109,6 +109,9 @@ namespace CongQuaExpress.Tests.EditMode
             try
             {
                 Assert.That(config.RewardThreshold, Is.EqualTo(7), "DL-116");
+                Assert.That(config.RewardThresholdFor(1), Is.EqualTo(5), "user 2026-12-13: day 1 = 5");
+                Assert.That(config.RewardThresholdFor(2), Is.EqualTo(7));
+                Assert.That(config.RewardThresholdFor(3), Is.EqualTo(7));
             }
             finally
             {

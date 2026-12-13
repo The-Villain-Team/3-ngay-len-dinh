@@ -5,11 +5,10 @@
   "nodes": [
     { "id": "start", "speaker": "NVC", "text": "Chào chú, chú là nhân viên ga tàu ạ?", "next": "greet" },
     { "id": "open_first", "speaker": "NVC (nghĩ)", "text": "Có vẻ chú ấy là nhân viên của ga tàu này.", "next": "start" },
-    { "id": "greet", "speaker": "Chương", "text": "Đúng rồi, con cần chú hỗ trợ gì không?", "next": "menu" },
     {
-      "id": "menu",
+      "id": "greet",
       "speaker": "Chương",
-      "text": "(Chú ấy đứng thẳng, mỉm cười chờ con nói tiếp)",
+      "text": "Đúng rồi, con cần chú hỗ trợ gì không?",
       "choices": [
         { "text": "Công việc?", "next": "job_nvc" },
         {
@@ -53,7 +52,7 @@
     {
       "id": "menu_after",
       "speaker": "Chương",
-      "text": "(Chú ấy đứng thẳng, mỉm cười chờ con nói tiếp)",
+      "text": "Con còn cần chú giúp gì nữa không?",
       "choices": [
         { "text": "Công việc?", "next": "job_nvc" },
         {
