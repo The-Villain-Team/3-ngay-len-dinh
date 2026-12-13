@@ -420,7 +420,8 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(issues, Is.Empty, string.Join("\n", issues));
             Assert.That(sets.Select(s => s.Spots.Count), Is.EqualTo(new[] { 2, 1, 3 }), "ring and bag / drawing / ring, badge and watch");
             Assert.That(assets[1].text, Does.Contain("D3_SUN_ON_DRAWING").And.Contain("BI_DRAWING"));
-            Assert.That(assets[2].text, Does.Contain("D3_DUNG_BADGE_SEEN").And.Contain("DUNG_SUN_BADGE"));
+            Assert.That(assets[2].text, Does.Contain("D3_DUNG_BADGE_SEEN"));
+            Assert.That(assets[2].text, Does.Not.Contain("DUNG_SUN_BADGE"), "user 2026-12-14: no placeholder picture; the Focus View close-up shows the badge");
         }
     }
 }

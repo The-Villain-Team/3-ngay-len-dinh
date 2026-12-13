@@ -218,6 +218,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: cd3281754fc2add41861524941c4b0e1, type: 2}
   - {fileID: 11400000, guid: 13a42a2fe7a6d2246b459b9906028505, type: 2}
   - {fileID: 11400000, guid: 519b79f5d5c04774289257a8b74b77dc, type: 2}
+  - {fileID: 11400000, guid: 0d21a9dd9cb3cc941bf6599caf529cde, type: 2}
   _availableColor: {r: 0.35, g: 0.9, b: 1, a: 0.08}
   _blockedColor: {r: 0.55, g: 0.55, b: 0.55, a: 0.05}
   _investigatedColor: {r: 0.4, g: 0.85, b: 0.5, a: 0.08}
