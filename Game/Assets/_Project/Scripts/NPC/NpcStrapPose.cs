@@ -34,6 +34,12 @@ namespace CongQuaExpress.NPC
 
         public bool IsHolding => _holding;
 
+        /// <summary>The raised-arm sprite shown while holding a strap.</summary>
+        public Sprite HoldSprite => _holdSprite;
+
+        /// <summary>The normal Stand sprite (the Body's sprite at Awake), shown when not holding.</summary>
+        public Sprite StandSprite => _standSprite;
+
         /// <summary>Fist x relative to the NPC's x while it faces the viewer's left (the art's own direction).</summary>
         public float GripOffsetX => _gripPoint.x;
 

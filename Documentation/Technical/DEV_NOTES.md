@@ -78,7 +78,9 @@ player is within an `EventConfig` x range; the host keeps the NPC non-interactiv
   `WorldArt/Characters` (made with `fe-experiment/tools/pack_expr.py`: PPU from a head match + pivot at the feet) + add it to the asset's
   list + tag the node. New speaker name = add it to `DialogueActing.SpeakerNpcs`. `DialogueActingTests` checks every Day-1 key has a sprite
   (update its count of 73 when tagging more lines). Same component turns talkers to face each other (`NpcWalkAnimator.Face` /
-  `PlayerWalkAnimator.Face`; standing only). During the opening the protagonist shows `PLAYER_Sit_Look*`, which has no expression variants.
+  `PlayerWalkAnimator.Face`; standing only). Strap pose (`NpcStrapPose`, Báo / worker always stop under a strap): with no
+  `<StandStrap>_<Key>` sprite the Stand variant is used (`DialogueActing.FindVariant`; he lets go for that line). `DialogueActing.Reactions` (`"<dialogue>/<node>"` → character, key): a non-speaker reacts while that
+  node shows (Báo `Arrogant` already on `D1_BAO_REQUEST/praise_1`, right after "Ngầu..."). During the opening the protagonist shows `PLAYER_Sit_Look*`, which has no expression variants.
 - Idle gestures (DL-615): `Systems/IdleGestures` (host-built, order 190) plays `TalkExpressions.asset` → `_idleGestures` (base sprite +
   frames `<Base>_Idle_NN` with seconds) on any NPC whose Body shows the base, every `_idleMinPause`–`_idleMaxPause` s; stops when a
   dialogue runs or another system changes the sprite. Idle frames are sized by a LEG match (`fe-experiment/tools/idle_leg_check.py`), not

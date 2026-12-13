@@ -3,15 +3,9 @@
   "spots": [
     {
       "id": "TAN_OUTFIT",
-      "region": { "x": -0.49, "y": 1.14, "width": 0.37, "height": 0.67 },
+      "region": { "x": -0.49, "y": 1.12, "width": 0.59, "height": 0.69 },
       "clue": "false",
-      "thought": "Trang phục đúng nhân viên kiểu mẫu luôn."
-    },
-    {
-      "id": "TAN_TIE",
-      "region": { "x": -0.12, "y": 1.12, "width": 0.22, "height": 0.58 },
-      "clue": "false",
-      "thought": "Cà vạt lệch hẳn sang một bên mà anh ta chẳng để ý."
+      "thought": "Áo quần thì xộc xệch, cà vạt lệch hẳn sang một bên mà anh ta chẳng để ý."
     }
   ]
 }
