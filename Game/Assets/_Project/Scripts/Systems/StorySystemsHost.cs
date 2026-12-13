@@ -83,6 +83,9 @@ namespace CongQuaExpress.Systems
         [SerializeField] private HanhCatchMinigameArt _hanhCatchMinigameArt = new HanhCatchMinigameArt();
         [SerializeField] private PhoneGameMinigameArt _phoneGameMinigameArt = new PhoneGameMinigameArt();
 
+        [Tooltip("User 2026-12-14: Mướp's four poses (world) + the chase HUD icons and bubbles. Empty poses: greybox cat.")]
+        [SerializeField] private CatChaseMinigameArt _catChaseMinigameArt = new CatChaseMinigameArt();
+
         private bool _built;
         private NpcDialogueHandler _npcHandler;
         private PropDialogueHandler _propHandler;
@@ -1232,20 +1235,31 @@ namespace CongQuaExpress.Systems
 
             Carriage car4 = _train.Carriages[3];
             Canvas canvas = _dialogueView.GetComponentInParent<Canvas>(true);
-            CatChaseHudView view = CatChaseHudView.Create(canvas != null ? canvas.rootCanvas.transform : _dialogueView.transform.parent);
+            CatChaseHudView view = CatChaseHudView.Create(canvas != null ? canvas.rootCanvas.transform : _dialogueView.transform.parent,
+                _minigameFrameArt, _catChaseMinigameArt);
             float catStartX = Mathf.Clamp(cat.transform.position.x, car4.InnerLeft + 4f, car4.InnerRight - CatEndMargin);
-            CatChase = new CatChaseFlow(Director, Runner, StoryState, view, new CatChaseStage(this, granny, cat),
+            CatChase = new CatChaseFlow(Director, Runner, StoryState, view, new CatChaseStage(this, granny, cat, _catChaseMinigameArt),
                 () => _player != null ? (float?)_player.transform.position.x : null,
                 () => IsDayThree() && !IsChangingDay && !Investigate.IsActive && _gameStateHost.GameState.CurrentMode == GameMode.Gameplay
                       && !_gameStateHost.GameState.InputLock.IsLocked,
                 car4.InnerLeft, catStartX, car4.InnerRight - CatEndMargin);
         }
 
-        /// <summary>Mướp in the world (greybox): moved through the mover; the "Head" child shows which way it looks.</summary>
+        /// <summary>
+        /// Mướp in the world, moved through the mover. With art (user 2026-12-14, INPUT_05_cat): the "Body" sprite swaps to the pose of the
+        /// phase and a bubble above the cat warns ("!" while it turns, an eye while it watches). Without art: the greybox, whose "Head"
+        /// child shows which way it looks and whose label shows "!" marks.
+        /// </summary>
         private sealed class CatChaseStage : ICatChaseStage
         {
             private const float HeadOffsetX = 0.42f;
             private const float BesideGrannyX = 0.8f;
+
+            /// <summary>Bubble above the cat: size factor of the kit sprite, offset toward the head (it looks left in both warning poses).</summary>
+            private const float AlertScale = 0.45f;
+            private const float AlertOffsetX = -0.12f;
+            private const float AlertGap = 0.2f;
+
             private readonly StorySystemsHost _host;
             private readonly NpcActor _granny;
             private readonly NpcActor _cat;
@@ -1253,9 +1267,12 @@ namespace CongQuaExpress.Systems
             private readonly TMP_Text _label;
             private readonly string _name;
             private readonly float _floorY;
+            private readonly CatChaseMinigameArt _art;
+            private readonly SpriteRenderer _body;
+            private readonly SpriteRenderer _alert;
             private System.IDisposable _frame;
 
-            public CatChaseStage(StorySystemsHost host, NpcActor granny, NpcActor cat)
+            public CatChaseStage(StorySystemsHost host, NpcActor granny, NpcActor cat, CatChaseMinigameArt art)
             {
                 _host = host;
                 _granny = granny;
@@ -1265,11 +1282,65 @@ namespace CongQuaExpress.Systems
                 _label = label != null ? label.GetComponent<TMP_Text>() : null;
                 _name = _label != null ? _label.text : "";
                 _floorY = cat.transform.position.y;
+                Transform body = cat.transform.Find("Body");
+                if (art != null && art.HasPoses && body != null && body.TryGetComponent(out SpriteRenderer bodyRenderer))
+                {
+                    _art = art;
+                    _body = bodyRenderer;
+                    if (_head != null)
+                    {
+                        _head.gameObject.SetActive(false);
+                    }
+
+                    var alert = new GameObject("Alert");
+                    alert.layer = cat.gameObject.layer;
+                    alert.transform.SetParent(cat.transform, false);
+                    alert.transform.localScale = Vector3.one * AlertScale;
+                    _alert = alert.AddComponent<SpriteRenderer>();
+                    _alert.sortingLayerID = bodyRenderer.sortingLayerID;
+                    _alert.sortingOrder = bodyRenderer.sortingOrder + 2;
+                    _alert.enabled = false;
+                    SetPose(art.Away, null);
+                }
+            }
+
+            /// <summary>Art only: the pose and the bubble above it (null = none).</summary>
+            private void SetPose(Sprite pose, Sprite bubble)
+            {
+                _body.sprite = pose;
+                _alert.sprite = bubble;
+                _alert.enabled = bubble != null;
+                if (bubble != null)
+                {
+                    float top = _body.transform.localPosition.y + pose.bounds.max.y * _body.transform.localScale.y;
+                    _alert.transform.localPosition = new Vector3(AlertOffsetX, top + AlertGap + bubble.bounds.extents.y * AlertScale, 0f);
+                }
             }
 
             public void ShowCat(float x, CatLight phase)
             {
                 _host._npcs?.Mover.Place(CatChaseFlow.Cat, new Vector2(x, _floorY));
+                if (_art != null)
+                {
+                    switch (phase)
+                    {
+                        case CatLight.Turning:
+                            SetPose(_art.Turn, _art.AlertTurn);
+                            break;
+                        case CatLight.Red:
+                            SetPose(_art.Watch, _art.AlertWatch);
+                            break;
+                        case CatLight.Fleeing:
+                            SetPose(_art.Run, null);
+                            break;
+                        default:
+                            SetPose(_art.Away, null);
+                            break;
+                    }
+
+                    return;
+                }
+
                 bool faces = phase == CatLight.Turning || phase == CatLight.Red;
                 if (_head != null)
                 {
@@ -1329,6 +1400,11 @@ namespace CongQuaExpress.Systems
                 }
 
                 ShowCat(at.x + BesideGrannyX, CatLight.Red); // looks at the player, calm now
+                if (_art != null)
+                {
+                    SetPose(_art.Watch, null); // no warning bubble: the game is over
+                }
+
                 if (_label != null)
                 {
                     _label.text = _name;
