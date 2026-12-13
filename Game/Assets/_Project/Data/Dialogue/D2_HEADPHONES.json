@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D2_HEADPHONES",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Giờ thì mình hiểu vì sao bạn ấy đeo tai nghe.)"
+    }
+  ]
+}

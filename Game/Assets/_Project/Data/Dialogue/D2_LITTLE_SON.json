@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D2_LITTLE_SON",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Như phiên bản tí hon của ba vậy.)"
+    }
+  ]
+}

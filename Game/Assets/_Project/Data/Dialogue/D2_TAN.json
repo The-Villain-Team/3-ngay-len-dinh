@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D2_TAN",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Tân đứng tận toa cuối rồi.)"
+    }
+  ]
+}

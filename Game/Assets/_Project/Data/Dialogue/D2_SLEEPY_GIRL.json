@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D2_SLEEPY_GIRL",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Ôm ba lô ngủ ngon quá, coi chừng lỡ ga đấy.)"
+    }
+  ]
+}

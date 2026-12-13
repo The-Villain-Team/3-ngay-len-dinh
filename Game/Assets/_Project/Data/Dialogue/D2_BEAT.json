@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D2_BEAT",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Tai nghe đeo ở cổ mà anh ấy vẫn gật đúng nhịp.)"
+    }
+  ]
+}

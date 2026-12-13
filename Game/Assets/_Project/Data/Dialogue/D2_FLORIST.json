@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D2_FLORIST",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Mùi cúc thơm thoang thoảng tới tận đây.)"
+    }
+  ]
+}

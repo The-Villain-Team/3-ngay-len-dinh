@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D2_FEAR",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Tàu vừa rung nhẹ là bạn ấy giật bắn mình.)"
+    }
+  ]
+}

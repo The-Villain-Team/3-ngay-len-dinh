@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D2_PAINTER",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Có vẻ bạn họa sĩ cũng nhận nhầm đồng môn rồi.)"
+    }
+  ]
+}

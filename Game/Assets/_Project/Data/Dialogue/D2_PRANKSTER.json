@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D2_PRANKSTER",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Lại lên dây cót cho cái găng tay đồ chơi rồi!)"
+    }
+  ]
+}

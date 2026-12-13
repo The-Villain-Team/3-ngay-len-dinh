@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D2_BLUE",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Tấm ảnh nhỏ thế mà cậu ấy ngắm mãi.)"
+    }
+  ]
+}

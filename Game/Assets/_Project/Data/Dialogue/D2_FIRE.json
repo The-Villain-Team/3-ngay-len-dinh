@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D2_FIRE",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Tóc cô ấy vừa bốc lửa thật à?)"
+    }
+  ]
+}

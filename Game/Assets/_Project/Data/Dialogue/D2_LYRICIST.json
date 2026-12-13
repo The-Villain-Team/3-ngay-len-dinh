@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D2_LYRICIST",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Tiếng bánh tàu chạy cũng thành nhịp cho anh ấy viết lời.)"
+    }
+  ]
+}
