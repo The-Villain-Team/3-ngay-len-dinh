@@ -1,4 +1,6 @@
 using System;
+using System.Collections;
+using System.Collections.Generic;
 using CongQuaExpress.Systems;
 using TMPro;
 using UnityEngine;
@@ -9,38 +11,38 @@ using static CongQuaExpress.UI.ClockRepairUi;
 namespace CongQuaExpress.UI
 {
     /// <summary>
-    /// Screen of Anh Hưng's clock repair (DL-517; three stages since 2026-11-29; reworked 2026-11-30; look PROPOSED, flat greybox).
-    /// Built in code on the UI canvas like <see cref="PhotoMinigameView"/>, over a see-through dark layer (the train stays visible
-    /// behind, 88 % like the photo mini game).
+    /// Screen of Anh Hưng's clock repair (DL-517; three stages since 2026-11-29; reworked 2026-11-30). Built in code on the UI canvas like
+    /// <see cref="PhotoMinigameView"/>, in the shared minigame frame (<see cref="MinigameFrame"/>: blurred train behind, title chip, step
+    /// pips, timer, hint, instruction card, stamp, result card, "Bỏ cuộc"). UI pass 2026-12-13 (fe-experiment/work/minigame_ui/
+    /// INPUT_02_clock.md, user-approved): the clock is Anh Hưng's own wooden mantel clock (<see cref="ClockMinigameArt"/>); amber = right,
+    /// coral = wrong.
     /// <list type="bullet">
-    /// <item>One real clock: first the player clicks the 4 screws of its back cover to open it (only when starting at gear level 1);
-    /// stages 1 – 2 work on the round brass movement inside (<see cref="ClockGearStage"/>, <see cref="ClockOilStage"/>); before
-    /// stage 3 the clock flips over to its face (the hands, here).</item>
-    /// <item>Little text: three progress pips at the top (small dots under the first one = gear levels), an instruction card with
-    /// Anh Hưng's line and "Bắt đầu" before each stage (gear levels 2 and 3 start at once), and big short stamps for feedback
-    /// ("CHẠY RỒI!", "NGON!", "HẮT XÌ!", ...), like "NÉT!" in the photo mini game.</item>
+    /// <item>First (only when starting at gear level 1) the card "MỞ NẮP", then the player clicks the 4 screws of the back cover; the
+    /// cover drops off the open back where the gears go. Stages 1 – 2 work on the brass plate inside (<see cref="ClockGearStage"/>,
+    /// <see cref="ClockOilStage"/>); before stage 3 the clock flips over to its face (the hands, here).</item>
+    /// <item>Three step pips in the top bar (small dots under the first one = gear levels), an instruction card with Anh Hưng's face, one
+    /// short line and one short hint before each stage (gear level 2 starts at once), big stamps for feedback ("CHẠY RỒI!", "NGON!",
+    /// "HẮT XÌ!", ...), a result card at the end.</item>
     /// <item>Stage 3 keeps the DL-517 hands (press on the dial and drag; the hand nearest to the pointer's angle is grabbed, the hour
-    /// hand only within the inner dial) and the countdown that starts on "Bắt đầu".</item>
+    /// hand only within the inner dial) and the countdown that starts on "Bắt đầu"; the target time sits in a chip next to the timer.</item>
     /// </list>
     /// "Bỏ cuộc" closes the screen without a win. Sounds are synthesised (<see cref="ClockRepairSounds"/>).
     /// </summary>
     public sealed class ClockMinigameView : MonoBehaviour, IClockMinigameView
     {
-        private const float DialRadius = 260f;
-        private static readonly Vector2 DialCentre = new Vector2(0f, -30f);
+        private const float DialRadius = 225f; // radius of the cream dial on screen
+        private static readonly Vector2 ClockCentre = new Vector2(0f, -8f); // centre of the clock picture (hands stage)
+        private const float RoundDialRadius = 260f; // the old round greybox clock (no art)
         private const float HourGrabRadius = 0.62f; // fraction of the dial radius
         private const float StageClearedSeconds = 1.8f;
-        private const float ClosingSeconds = 1.6f;
+        private const float ClosingSeconds = 1.4f;
         private const float FlipSeconds = 0.7f;
         private const float StampSeconds = 1.1f;
-        private const float CoverRadius = 300f;
         private const float ScrewSpinSeconds = 1.2f; // user 2026-11-30: slower
         private const float CoverLiftSeconds = 0.55f;
+        private const float InputDelay = 0.35f;
         private const int WarningSeconds = 10;
-        private static readonly Color Good = new Color(0.55f, 1f, 0.55f);
-        private static readonly Color Bad = new Color(1f, 0.45f, 0.4f);
-        private static readonly Color PipIdle = new Color(1f, 1f, 1f, 0.25f);
-        private static readonly Color PipNow = new Color(1f, 0.85f, 0.35f);
+        private const string HungName = "Anh Hưng";
 
         private enum Phase
         {
@@ -50,23 +52,30 @@ namespace CongQuaExpress.UI
             Cleared,
             Flipping,
             Closing,
+            Result,
         }
+
+        private MinigameFrameArt _frameArt = new MinigameFrameArt();
+        private ClockMinigameArt _art = new ClockMinigameArt();
 
         private RectTransform _root;
         private RectTransform _stageHolder;
-        private Image[] _pips;
+        private MinigameFrame _frame;
+        private MinigameFrame.IntroCard _introCard;
+        private MinigameFrame.Stamp _stamp;
+        private MinigameFrame.ResultCard _result;
+        private MinigameFrame.HintPill _hint;
+        private GameObject _giveUp;
+        private List<Image> _pips;
+        private readonly List<TMP_Text> _pipNumbers = new List<TMP_Text>();
         private Image[] _levelDots;
-        private TMP_Text _stamp;
-        private TMP_Text _stampShadow;
-        private RectTransform _intro;
-        private TMP_Text _introRequest;
-        private TMP_Text _introText;
-        private RectTransform _handsPanel;
-        private RectTransform _dial;
-        private RectTransform _minuteHand;
-        private RectTransform _hourHand;
         private TMP_Text _timer;
         private TMP_Text _target;
+        private RectTransform _handsPanel;
+        private RectTransform _dial;
+        private float _dialRadius;
+        private RectTransform _minuteHand;
+        private RectTransform _hourHand;
         private RectTransform _cover;
         private CanvasGroup _coverGroup;
         private RectTransform[] _screws;
@@ -80,15 +89,17 @@ namespace CongQuaExpress.UI
         private Phase _phase;
         private float _phaseTimer;
         private bool _closeResult;
+        private bool _closeNextFrame;
+        private float _wait;
         private int _dragging; // 0 none, 1 minute hand, 2 hour hand
         private float _lastAngle;
         private int _lastWarning;
-        private float _stampTime = -1f;
         private float _flip = -1f;
         private bool _flipPending;
         private float _coverLift = -1f;
+        private Vector2 _coverHome;
 
-        public static ClockMinigameView Create(Transform parent)
+        public static ClockMinigameView Create(Transform parent, MinigameFrameArt frameArt = null, ClockMinigameArt art = null)
         {
             var go = new GameObject("ClockMinigameView", typeof(RectTransform));
             go.layer = parent.gameObject.layer;
@@ -96,7 +107,10 @@ namespace CongQuaExpress.UI
             rect.SetParent(parent, false);
             Stretch(rect);
             rect.SetAsLastSibling();
-            return go.AddComponent<ClockMinigameView>();
+            ClockMinigameView view = go.AddComponent<ClockMinigameView>();
+            view._frameArt = frameArt ?? new MinigameFrameArt();
+            view._art = art ?? new ClockMinigameArt();
+            return view;
         }
 
         public void Play(ClockRepairSession session, Action<bool> finished)
@@ -105,11 +119,50 @@ namespace CongQuaExpress.UI
             _session = session ?? throw new ArgumentNullException(nameof(session));
             _finished = finished;
             transform.SetAsLastSibling();
-            _root.gameObject.SetActive(true);
             _stageHolder.localScale = Vector3.one;
             _flip = -1f;
             _flipPending = false;
-            HideStamp();
+            _closeNextFrame = false;
+            _stamp.Hide();
+            _result.Hide();
+            _hint.Hide();
+            _introCard.Hide();
+            _giveUp.SetActive(true);
+            StopAllCoroutines();
+            StartCoroutine(OpenAfterSnapshot());
+        }
+
+        public void Stop()
+        {
+            StopAllCoroutines();
+            _session?.Hands.StopTimer();
+            _session = null;
+            _finished = null;
+            if (_root != null)
+            {
+                _gears.Hide();
+                _oil.Hide();
+                _introCard.Hide();
+                _root.gameObject.SetActive(false);
+                _frame.ReleaseBackdrop();
+            }
+        }
+
+        /// <summary>Same as a click on "Bắt đầu" of the instruction card; for tools and tests.</summary>
+        public void StartStage() => _introCard?.Start();
+
+        private void OnDestroy() => _frame?.ReleaseBackdrop();
+
+        private IEnumerator OpenAfterSnapshot()
+        {
+            _root.gameObject.SetActive(false);
+            yield return _frame.CaptureBackdrop();
+            if (_session == null)
+            {
+                yield break;
+            }
+
+            _root.gameObject.SetActive(true);
             if (_session.Stage == ClockRepairStage.Gears && _session.GearLevel == 0)
             {
                 ShowOpening();
@@ -120,29 +173,19 @@ namespace CongQuaExpress.UI
             }
         }
 
-        public void Stop()
-        {
-            _session?.Hands.StopTimer();
-            _session = null;
-            _finished = null;
-            if (_root != null)
-            {
-                _gears.Hide();
-                _oil.Hide();
-                _root.gameObject.SetActive(false);
-            }
-        }
-
         private void Update()
         {
-            if (_session == null)
+            if (_session == null || _root == null || !_root.gameObject.activeSelf)
             {
                 return;
             }
 
             float deltaTime = Time.unscaledDeltaTime;
             Mouse mouse = Mouse.current;
-            AnimateStamp(deltaTime);
+            _wait = Mathf.Max(0f, _wait - deltaTime);
+            _introCard.Tick(deltaTime);
+            _stamp.Tick(deltaTime);
+            _result.Tick(deltaTime);
             AnimateFlip(deltaTime);
             switch (_phase)
             {
@@ -157,7 +200,7 @@ namespace CongQuaExpress.UI
 
                     break;
                 case Phase.Playing:
-                    UpdateStage(mouse, deltaTime, true);
+                    UpdateStage(mouse, deltaTime, _wait <= 0f);
                     CheckStageEnd();
                     break;
                 case Phase.Cleared:
@@ -176,7 +219,19 @@ namespace CongQuaExpress.UI
                     _phaseTimer -= deltaTime;
                     if (_phaseTimer <= 0f)
                     {
+                        ShowResult();
+                    }
+
+                    break;
+                case Phase.Result:
+                    // Closed one frame after the click, so the same click does not also reach the train.
+                    if (_closeNextFrame)
+                    {
                         Close(_closeResult);
+                    }
+                    else if (_wait <= 0f && mouse != null && mouse.leftButton.wasPressedThisFrame)
+                    {
+                        _closeNextFrame = true;
                     }
 
                     break;
@@ -201,7 +256,7 @@ namespace CongQuaExpress.UI
                 ShowStage(!sameStage);
                 if (sameStage)
                 {
-                    Stamp($"MÁY {_session.GearLevel + 1}!", PipNow);
+                    Stamp($"MÁY {_session.GearLevel + 1}!", true);
                 }
             }
         }
@@ -238,16 +293,16 @@ namespace CongQuaExpress.UI
 
         // ---------- Opening the back cover ----------
 
+        /// <summary>The open back with the gears is laid out first; the cover sits on its plate, held by 4 screws; the card goes first.</summary>
         private void ShowOpening()
         {
-            _phase = Phase.Opening;
-            _gears.Hide();
             _oil.Hide();
             _handsPanel.gameObject.SetActive(false);
-            _intro.gameObject.SetActive(false);
-            RefreshPips();
+            _gears.Show(_session.Gears);
+            RefreshTopBar();
+            PlaceCover(_gears.PlateScreenCentre, _gears.PlateScreenRadius);
             _cover.gameObject.SetActive(true);
-            _cover.anchoredPosition = Vector2.zero;
+            _cover.SetAsLastSibling();
             _coverGroup.alpha = 1f;
             _coverLift = -1f;
             for (int i = 0; i < _screws.Length; i++)
@@ -257,11 +312,35 @@ namespace CongQuaExpress.UI
                 _screws[i].localScale = Vector3.one;
                 _screws[i].localEulerAngles = new Vector3(0f, 0f, 45f * i);
             }
+
+            _phase = Phase.Intro;
+            ShowCard("MỞ NẮP", "“Đồng hồ đứng rồi, em mở giúp anh!”", "Bấm 4 con ốc", () =>
+            {
+                _phase = Phase.Opening;
+                _wait = InputDelay;
+                _hint.Show("Bấm vào ốc");
+            });
+        }
+
+        /// <summary>The cover a little larger than the plate, over it; the screws on its 4 diagonal holes.</summary>
+        private void PlaceCover(Vector2 centre, float plateRadius)
+        {
+            float radius = plateRadius * 1.08f;
+            _coverHome = centre;
+            _cover.anchoredPosition = centre;
+            _cover.sizeDelta = Vector2.one * radius * 2f * (456f / ClockArtGeometry.CoverRadius);
+            float holes = _art.Cover != null ? radius * ClockArtGeometry.CoverHoleRadius / ClockArtGeometry.CoverRadius : radius - 50f;
+            for (int i = 0; i < _screws.Length; i++)
+            {
+                float angle = (45f + 90f * i) * Mathf.Deg2Rad;
+                _screws[i].anchoredPosition = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * holes;
+                _screws[i].sizeDelta = Vector2.one * Mathf.Max(34f, radius * 0.15f);
+            }
         }
 
         private void OnScrewPressed(int index)
         {
-            if (_session == null || _phase != Phase.Opening || _screwTime[index] >= 0f)
+            if (_session == null || _phase != Phase.Opening || _wait > 0f || _screwTime[index] >= 0f)
             {
                 return;
             }
@@ -303,12 +382,13 @@ namespace CongQuaExpress.UI
             if (_coverLift < 0f)
             {
                 _coverLift = 0f;
+                _hint.Hide();
                 PlaySound(ClockSound.Place);
             }
 
             _coverLift += deltaTime;
             float lift = Mathf.Clamp01(_coverLift / CoverLiftSeconds);
-            _cover.anchoredPosition = new Vector2(0f, -lift * lift * 500f);
+            _cover.anchoredPosition = _coverHome + new Vector2(0f, -lift * lift * 500f);
             _coverGroup.alpha = 1f - lift;
             if (lift >= 1f)
             {
@@ -319,14 +399,14 @@ namespace CongQuaExpress.UI
 
         // ---------- Stages ----------
 
-        /// <param name="withIntro">Show the instruction card; false for gear levels 2 and 3 (they start at once).</param>
+        /// <param name="withIntro">Show the instruction card; false for gear level 2 (it starts at once).</param>
         private void ShowStage(bool withIntro = true)
         {
             _gears.Hide();
             _oil.Hide();
             _handsPanel.gameObject.SetActive(false);
             _cover.gameObject.SetActive(false);
-            RefreshPips();
+            RefreshTopBar();
             switch (_session.Stage)
             {
                 case ClockRepairStage.Gears:
@@ -338,7 +418,7 @@ namespace CongQuaExpress.UI
                 default:
                     _dragging = 0;
                     _lastWarning = int.MaxValue;
-                    _target.text = $"Chỉnh về {ClockPuzzle.Format(_session.Hands.TargetMinutes)}";
+                    _target.text = ClockPuzzle.Format(_session.Hands.TargetMinutes);
                     _handsPanel.gameObject.SetActive(true);
                     RefreshHands();
                     break;
@@ -354,67 +434,80 @@ namespace CongQuaExpress.UI
             }
         }
 
-        private void RefreshPips()
+        /// <summary>Step pips (hidden when the run is the hands only, DL-574), gear level dots, the target time and the timer.</summary>
+        private void RefreshTopBar()
         {
+            bool hands = _session.Stage == ClockRepairStage.Hands;
+            _target.transform.parent.gameObject.SetActive(hands);
+            _timer.transform.parent.gameObject.SetActive(hands && _session.Hands.TimeLimitSeconds > 0f);
+
+            _pips[0].transform.parent.gameObject.SetActive(_session.FirstStage != ClockRepairStage.Hands);
             int current = _session.StageNumber - 1;
-            for (int i = 0; i < _pips.Length; i++)
+            bool gears = _session.Stage == ClockRepairStage.Gears;
+            for (int i = 0; i < _pips.Count; i++)
             {
-                _pips[i].color = i < current ? Good : i == current ? PipNow : PipIdle;
-                _pips[i].rectTransform.localScale = Vector3.one * (i == current ? 1.25f : 1f);
+                bool done = i < current || _session.IsComplete;
+                bool now = i == current && !_session.IsComplete;
+                _pips[i].sprite = done ? _frameArt.PipDone : now ? _frameArt.PipNow : _frameArt.PipTodo;
+                _pips[i].color = _pips[i].sprite != null ? Color.white : done ? MinigameFrame.Amber : now ? MinigameFrame.Cream : new Color(1f, 1f, 1f, 0.3f);
+                _pips[i].rectTransform.localScale = Vector3.one * (now ? 1.15f : 1f);
+                _pips[i].rectTransform.anchoredPosition = new Vector2(_pips[i].rectTransform.anchoredPosition.x, gears ? 7f : 0f);
+                _pipNumbers[i].gameObject.SetActive(!done);
+                _pipNumbers[i].color = now ? MinigameFrame.Navy : new Color(1f, 0.95f, 0.9f, 0.55f);
             }
 
-            // DL-574: a run that starts at the hands has one step only, so no progress pips.
-            _pips[0].transform.parent.gameObject.SetActive(_session.FirstStage != ClockRepairStage.Hands);
-            bool gears = _session.Stage == ClockRepairStage.Gears;
             for (int i = 0; i < _levelDots.Length; i++)
             {
-                _levelDots[i].gameObject.SetActive(i < _session.GearLevelCount);
-                _levelDots[i].color = !gears || i < _session.GearLevel ? Good : i == _session.GearLevel ? PipNow : PipIdle;
+                _levelDots[i].gameObject.SetActive(gears && i < _session.GearLevelCount);
+                _levelDots[i].color = i < _session.GearLevel ? MinigameFrame.Amber : i == _session.GearLevel ? MinigameFrame.Cream
+                    : new Color(1f, 1f, 1f, 0.3f);
             }
         }
 
         private void ShowIntro()
         {
             _phase = Phase.Intro;
-            _intro.gameObject.SetActive(true);
-            _intro.SetAsLastSibling();
             switch (_session.Stage)
             {
                 case ClockRepairStage.Gears:
-                    _introRequest.text = "Anh Hưng: \"Bánh răng rớt ra hết rồi, em lắp lại giúp anh nha.\"";
-                    _introText.text = "Kéo bánh răng lên trục để bánh có cóc hãm quay theo mũi tên xanh.";
+                    ShowCard("BÁNH RĂNG", "“Bánh răng rớt hết, lắp lại giúp anh nha!”", "Kéo bánh vào trục", () => BeginPlaying());
                     break;
                 case ClockRepairStage.Oil:
-                    _introRequest.text = "Anh Hưng: \"Máy khô dầu kêu cót két quá. Tra vừa đủ thôi nha!\"";
-                    _introText.text = "Giữ chuột trên lỗ để nhỏ dầu. Ống bên cạnh lên tới vạch xanh thì buông, chạm đỏ là tràn!";
+                    ShowCard("TRA DẦU", "“Khô dầu rồi, tra vừa đủ thôi nha!”", "Giữ chuột để nhỏ dầu", () => BeginPlaying());
                     break;
                 default:
-                    ClockPuzzle hands = _session.Hands;
-                    _introRequest.text = _session.FirstStage == ClockRepairStage.Hands
-                        ? $"Anh Hưng: \"Em chỉnh giúp anh về {ClockPuzzle.Format(hands.TargetMinutes)} nhé.\""
-                        : $"Anh Hưng: \"Cuối cùng, em chỉnh giúp anh về {ClockPuzzle.Format(hands.TargetMinutes)} nhé.\"";
-                    _introText.text = hands.TimeLimitSeconds > 0f
-                        ? $"Hai kim bị lệch, kéo kim này kim kia cũng chạy theo. Chỉnh cả hai về đúng chỗ. Em có {Mathf.CeilToInt(hands.TimeLimitSeconds)} giây."
-                        : "Hai kim bị lệch, kéo kim này kim kia cũng chạy theo. Chỉnh cả hai về đúng chỗ.";
+                    string time = ClockPuzzle.Format(_session.Hands.TargetMinutes);
+                    string line = _session.FirstStage == ClockRepairStage.Hands
+                        ? $"“Em chỉnh về {time} giúp anh nhé!”"
+                        : $"“Cuối cùng, chỉnh về {time} giúp anh!”";
+                    ShowCard("CHỈNH KIM", line, "Kéo kim", () => BeginPlaying());
                     break;
             }
         }
 
-        private void OnStartPressed()
+        private void ShowCard(string banner, string line, string hint, Action start)
         {
-            if (_session != null && _phase == Phase.Intro)
-            {
-                BeginPlaying();
-            }
+            _hint.Hide();
+            Sprite face = _art.Hung;
+            _introCard.Show(banner, face, face != null ? ClockArtGeometry.HungFace : Rect.zero, HungName, line, hint, start);
         }
 
         private void BeginPlaying()
         {
-            _intro.gameObject.SetActive(false);
             _phase = Phase.Playing;
-            if (_session.Stage == ClockRepairStage.Hands)
+            _wait = InputDelay;
+            switch (_session.Stage)
             {
-                _session.Hands.StartTimer();
+                case ClockRepairStage.Gears:
+                    _hint.Show("Kéo bánh răng");
+                    break;
+                case ClockRepairStage.Oil:
+                    _hint.Show("Giữ chuột để nhỏ");
+                    break;
+                default:
+                    _hint.Show("Kéo kim");
+                    _session.Hands.StartTimer();
+                    break;
             }
         }
 
@@ -442,20 +535,20 @@ namespace CongQuaExpress.UI
             {
                 case ClockRepairStage.Gears when _gears.Completed:
                     PlaySound(ClockSound.Success);
-                    Stamp("CHẠY RỒI!", Good);
+                    Stamp("CHẠY RỒI!", true);
                     EnterCleared();
                     break;
                 case ClockRepairStage.Oil when _oil.Completed:
                     EnterCleared(); // the oil stage already stamped "CÚC CU!"
                     break;
                 case ClockRepairStage.Hands when _session.Hands.IsSolved:
-                    Stamp("CHUẨN!", Good);
+                    Stamp("CHUẨN!", true);
                     PlaySound(ClockSound.Success);
                     _session.CompleteStage();
                     EnterClosing(true);
                     break;
                 case ClockRepairStage.Hands when _session.Hands.IsTimedOut:
-                    Stamp("HẾT GIỜ!", Bad);
+                    Stamp("HẾT GIỜ!", false);
                     PlaySound(ClockSound.Fail);
                     EnterClosing(false);
                     break;
@@ -466,6 +559,7 @@ namespace CongQuaExpress.UI
         {
             _phase = Phase.Cleared;
             _phaseTimer = StageClearedSeconds;
+            _hint.Hide();
         }
 
         private void EnterClosing(bool solved)
@@ -473,6 +567,25 @@ namespace CongQuaExpress.UI
             _phase = Phase.Closing;
             _phaseTimer = ClosingSeconds;
             _closeResult = solved;
+            _hint.Hide();
+        }
+
+        /// <summary>The result card: ✓ "SỬA XONG!" or ✕ "HẾT GIỜ…", the step pips (none for a hands-only run); waits for a click.</summary>
+        private void ShowResult()
+        {
+            _phase = Phase.Result;
+            _giveUp.SetActive(false);
+            _closeNextFrame = false;
+            _wait = 0.6f;
+            RefreshTopBar();
+            List<bool> steps = null;
+            if (_session.FirstStage != ClockRepairStage.Hands)
+            {
+                int done = _session.IsComplete ? 3 : _session.StageNumber - 1;
+                steps = new List<bool> { done > 0, done > 1, done > 2 };
+            }
+
+            _result.Show(_closeResult ? "SỬA XONG!" : "HẾT GIỜ…", _closeResult, steps, _frameArt.PipDone, _frameArt.PipTodo);
         }
 
         // ---------- Stage 3: clock hands + countdown ----------
@@ -539,7 +652,7 @@ namespace CongQuaExpress.UI
                 return false;
             }
 
-            distance = local.magnitude / DialRadius;
+            distance = local.magnitude / _dialRadius;
             angle = Mathf.Atan2(local.x, local.y) * Mathf.Rad2Deg;
             if (angle < 0f)
             {
@@ -554,13 +667,11 @@ namespace CongQuaExpress.UI
             ClockPuzzle puzzle = _session.Hands;
             _minuteHand.localEulerAngles = new Vector3(0f, 0f, -puzzle.MinuteHandAngle);
             _hourHand.localEulerAngles = new Vector3(0f, 0f, -puzzle.HourHandAngle);
-            bool limited = puzzle.TimeLimitSeconds > 0f;
-            _timer.gameObject.SetActive(limited);
-            if (limited)
+            if (puzzle.TimeLimitSeconds > 0f)
             {
                 int seconds = Mathf.CeilToInt(puzzle.RemainingSeconds);
-                _timer.text = $"{seconds}s";
-                _timer.color = seconds <= WarningSeconds ? new Color(1f, 0.4f, 0.35f) : Color.white;
+                _timer.text = $"0:{seconds:00}";
+                _timer.color = seconds <= WarningSeconds ? MinigameFrame.Coral : MinigameFrame.Cream;
             }
         }
 
@@ -579,46 +690,7 @@ namespace CongQuaExpress.UI
             }
         }
 
-        // ---------- Stamps ("NÉT!"-style feedback) ----------
-
-        private void Stamp(string text, Color color)
-        {
-            _stamp.text = text;
-            _stampShadow.text = text;
-            _stamp.color = color;
-            _stampTime = 0f;
-            _stamp.transform.parent.SetAsLastSibling();
-            AnimateStamp(0f);
-        }
-
-        private void HideStamp()
-        {
-            _stampTime = -1f;
-            _stamp.transform.parent.gameObject.SetActive(false);
-        }
-
-        private void AnimateStamp(float deltaTime)
-        {
-            if (_stampTime < 0f)
-            {
-                return;
-            }
-
-            _stampTime += deltaTime;
-            if (_stampTime >= StampSeconds)
-            {
-                HideStamp();
-                return;
-            }
-
-            Transform holder = _stamp.transform.parent;
-            holder.gameObject.SetActive(true);
-            float pop = Mathf.Clamp01(_stampTime / 0.12f);
-            holder.localScale = Vector3.one * Mathf.Lerp(1.8f, 1f, pop);
-            float alpha = _stampTime > 0.7f ? 1f - (_stampTime - 0.7f) / (StampSeconds - 0.7f) : 1f;
-            _stamp.alpha = alpha;
-            _stampShadow.alpha = alpha * 0.7f;
-        }
+        private void Stamp(string text, bool good) => _stamp.Show(text, good, StampSeconds - 0.2f, good ? -6f : 5f);
 
         // ---------- UI construction ----------
 
@@ -638,76 +710,71 @@ namespace CongQuaExpress.UI
 
             _root = NewRect("Root", transform);
             Stretch(_root);
-            AddImage(_root, new Color(0f, 0f, 0f, 0.88f)).raycastTarget = true; // the train shows through; blocks clicks to it
+            _frame = new MinigameFrame(_root, _frameArt, fontSource != null ? fontSource.font : null);
+            _frame.BuildBackdrop();
 
             _stageHolder = NewRect("Clock", _root);
             Stretch(_stageHolder);
-            _gears = new ClockGearStage(this, _stageHolder, fontSource, PlaySound);
-            _oil = new ClockOilStage(this, _stageHolder, PlaySound, Stamp);
-            BuildHands(fontSource);
-            BuildCover(fontSource);
-            BuildPips();
+            _gears = new ClockGearStage(this, _stageHolder, fontSource, PlaySound, _frame, _art);
+            _oil = new ClockOilStage(this, _stageHolder, PlaySound, Stamp, _art);
+            BuildHands();
+            BuildCover();
 
-            AddButton(_root, "GiveUp", new Vector2(720f, -300f), new Vector2(220f, 64f), "Bỏ cuộc", new Color(0.35f, 0.2f, 0.2f), fontSource,
-                OnGiveUpPressed);
-
-            _intro = Place(NewRect("Intro", _root), new Vector2(0f, -20f), new Vector2(1000f, 300f));
-            AddImage(_intro, new Color(0.14f, 0.12f, 0.1f, 0.96f)).raycastTarget = true;
-            _introRequest = AddText(Place(NewRect("Request", _intro), new Vector2(0f, 90f), new Vector2(920f, 70f)), fontSource, string.Empty, 28f,
-                new Color(1f, 0.9f, 0.55f));
-            _introRequest.textWrappingMode = TextWrappingModes.Normal;
-            _introText = AddText(Place(NewRect("Text", _intro), new Vector2(0f, 10f), new Vector2(920f, 80f)), fontSource, string.Empty, 28f, Color.white);
-            _introText.textWrappingMode = TextWrappingModes.Normal;
-            AddButton(_intro, "Start", new Vector2(0f, -95f), new Vector2(240f, 70f), "Bắt đầu", new Color(0.2f, 0.45f, 0.3f), fontSource, OnStartPressed);
-
-            RectTransform stampHolder = Place(NewRect("Stamp", _root), new Vector2(0f, 60f), new Vector2(1200f, 160f));
-            stampHolder.localEulerAngles = new Vector3(0f, 0f, 6f);
-            _stampShadow = AddText(Place(NewRect("Shadow", stampHolder), new Vector2(6f, -6f), new Vector2(1200f, 160f)), fontSource, string.Empty, 110f,
-                new Color(0f, 0f, 0f, 0.7f));
-            _stamp = AddText(Place(NewRect("Text", stampHolder), Vector2.zero, new Vector2(1200f, 160f)), fontSource, string.Empty, 110f, Color.white);
-            _stamp.fontStyle = FontStyles.Bold;
-            _stampShadow.fontStyle = FontStyles.Bold;
-            stampHolder.gameObject.SetActive(false);
+            float right = _frame.BuildTitle("ĐỒNG HỒ", _frameArt.IconClock);
+            BuildPips(right);
+            _timer = _frame.BuildTimer();
+            _target = _frame.BuildInfoPill("Target", 1126f - 18f - 200f, 200f, _frameArt.IconClock, "0:00", true);
+            _hint = _frame.BuildHint();
+            _giveUp = _frame.BuildGiveUp(OnGiveUpPressed).gameObject;
+            _stamp = _frame.BuildStamp();
+            _introCard = _frame.BuildIntroCard();
+            _result = _frame.BuildResult();
 
             _root.gameObject.SetActive(false);
         }
 
-        /// <summary>Three stage pips at the top; small dots under the first one for the gear levels.</summary>
-        private void BuildPips()
+        /// <summary>Three step pips (Bánh răng · Tra dầu · Chỉnh kim) in the token tray; small dots under the first one for the gear levels.</summary>
+        private void BuildPips(float right)
         {
-            RectTransform bar = Place(NewRect("Progress", _root), new Vector2(0f, 495f), new Vector2(300f, 60f));
-            _pips = new Image[3];
-            for (int i = 0; i < _pips.Length; i++)
+            _pips = _frame.BuildTokens(right, 3, _frameArt.PipTodo, new Vector2(36f, 36f), 24f);
+            for (int i = 0; i < _pips.Count; i++)
             {
-                _pips[i] = AddImage(Place(NewRect("Pip" + i, bar), new Vector2((i - 1) * 80f, 6f), new Vector2(30f, 30f)), PipIdle, Circle());
+                TMP_Text number = _frame.Text(MinigameFrame.Stretch(NewRect("Number", _pips[i].transform)), (i + 1).ToString(), 22f, MinigameFrame.Navy,
+                    true);
+                _pipNumbers.Add(number);
             }
 
-            _levelDots = new Image[3];
+            RectTransform tray = (RectTransform)_pips[0].transform.parent;
+            Vector2 first = _pips[0].rectTransform.anchoredPosition;
+            _levelDots = new Image[2];
             for (int i = 0; i < _levelDots.Length; i++)
             {
-                _levelDots[i] = AddImage(Place(NewRect("Level" + i, bar), new Vector2(-80f + (i - 1) * 16f, -24f), new Vector2(10f, 10f)), PipIdle,
-                    Circle());
+                RectTransform dot = MinigameFrame.Place(NewRect("Level" + i, tray), new Vector2(0f, 0.5f), new Vector2(first.x + (i - 0.5f) * 14f, -21f),
+                    new Vector2(8f, 8f), new Vector2(0.5f, 0.5f));
+                _levelDots[i] = AddImage(dot, Color.white, Circle());
             }
         }
 
-        /// <summary>The closed back of the clock: a wooden cover held by 4 screws (click each one to take it out).</summary>
-        private void BuildCover(TMP_Text fontSource)
+        /// <summary>The back cover (brass disc) held by 4 screws; laid over the gear stage's plate by <see cref="PlaceCover"/>.</summary>
+        private void BuildCover()
         {
-            _cover = NewRect("BackCover", _stageHolder);
-            Stretch(_cover);
+            _cover = Place(NewRect("BackCover", _stageHolder), Vector2.zero, new Vector2(600f, 600f));
             _coverGroup = _cover.gameObject.AddComponent<CanvasGroup>();
-            AddClockCase(_cover, "Case", Vector2.zero, CoverRadius, new Color(0.5f, 0.3f, 0.17f), out RectTransform back);
-            AddImage(Place(NewRect("Groove", back), Vector2.zero, Vector2.one * (CoverRadius - 120f) * 2f), new Color(0.44f, 0.26f, 0.14f), Circle());
-            AddImage(Place(NewRect("Centre", back), Vector2.zero, Vector2.one * (CoverRadius - 130f) * 2f), new Color(0.5f, 0.3f, 0.17f), Circle());
+            if (_art.Cover != null)
+            {
+                AddImage(_cover, Color.white, _art.Cover);
+            }
+            else
+            {
+                AddImage(_cover, new Color(0.5f, 0.3f, 0.17f), Circle());
+            }
 
             _screws = new RectTransform[4];
             _screwTime = new float[4];
             for (int i = 0; i < _screws.Length; i++)
             {
-                float angle = (45f + 90f * i) * Mathf.Deg2Rad;
-                Vector2 at = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * (CoverRadius - 70f);
-                RectTransform screw = AddScrew(back, "Screw" + i, at, 64f);
-                Image head = screw.GetComponent<Image>();
+                RectTransform screw = Place(NewRect("Screw" + i, _cover), Vector2.zero, new Vector2(48f, 48f));
+                Image head = AddImage(screw, Color.white, ScrewHead());
                 head.raycastTarget = true;
                 Button button = screw.gameObject.AddComponent<Button>();
                 button.targetGraphic = head;
@@ -716,49 +783,58 @@ namespace CongQuaExpress.UI
                 _screws[i] = screw;
             }
 
-            AddText(Place(NewRect("Hint", _cover), new Vector2(0f, -CoverRadius - 100f), new Vector2(900f, 40f)), fontSource,
-                "Bấm vào 4 con ốc để mở nắp", 26f, new Color(1f, 1f, 1f, 0.75f));
             _cover.gameObject.SetActive(false);
         }
 
-        private void BuildHands(TMP_Text fontSource)
+        /// <summary>The clock face (Anh Hưng's clock, or the old round greybox clock without art), the two hands and the centre pin.</summary>
+        private void BuildHands()
         {
             _handsPanel = NewRect("HandsStage", _stageHolder);
             Stretch(_handsPanel);
-            _target = AddText(Place(NewRect("Target", _handsPanel), new Vector2(620f, 270f), new Vector2(380f, 60f)), fontSource, string.Empty, 36f,
-                PipNow);
-            _timer = AddText(Place(NewRect("Timer", _handsPanel), new Vector2(620f, 195f), new Vector2(380f, 80f)), fontSource, string.Empty, 60f,
-                Color.white);
-
-            AddClockCase(_handsPanel, "Case", DialCentre, DialRadius - 14f, new Color(0.97f, 0.94f, 0.86f), out _);
-            _dial = Place(NewRect("Dial", _handsPanel), DialCentre, new Vector2(DialRadius * 2f, DialRadius * 2f));
-
-            // No numbers (user 2026-11-30, DL-524: harder); only the ticks, the hour ticks longer.
-            for (int i = 0; i < 60; i++)
+            Vector2 dialCentre;
+            if (_art.Front != null)
             {
-                RectTransform tick = NewRect("Tick", _dial);
-                tick.anchorMin = tick.anchorMax = new Vector2(0.5f, 0.5f);
-                tick.pivot = new Vector2(0.5f, 0f);
-                tick.sizeDelta = new Vector2(i % 5 == 0 ? 7f : 3f, i % 15 == 0 ? 40f : i % 5 == 0 ? 26f : 12f);
-                tick.localEulerAngles = new Vector3(0f, 0f, -i * 6f);
-                tick.anchoredPosition = (Vector2)(tick.localRotation * Vector2.up) * (DialRadius - 36f - tick.sizeDelta.y);
-                AddImage(tick, new Color(0.3f, 0.25f, 0.2f));
+                _dialRadius = DialRadius;
+                float scale = DialRadius / ClockArtGeometry.DialRadius;
+                dialCentre = ClockCentre + ClockArtGeometry.DialOffset * scale;
+                AddClockPicture(_handsPanel, "Case", _art.Front, dialCentre, DialRadius, ClockArtGeometry.DialOffset, ClockArtGeometry.DialRadius);
+                _dial = Place(NewRect("Dial", _handsPanel), dialCentre, Vector2.one * DialRadius * 2f);
+            }
+            else
+            {
+                _dialRadius = RoundDialRadius;
+                dialCentre = new Vector2(0f, -30f);
+                AddClockCase(_handsPanel, "Case", dialCentre, RoundDialRadius - 14f, new Color(0.97f, 0.94f, 0.86f), out _);
+                _dial = Place(NewRect("Dial", _handsPanel), dialCentre, Vector2.one * RoundDialRadius * 2f);
+                // No numbers (user 2026-11-30, DL-524: harder); only the ticks, the hour ticks longer.
+                for (int i = 0; i < 60; i++)
+                {
+                    RectTransform tick = NewRect("Tick", _dial);
+                    tick.anchorMin = tick.anchorMax = new Vector2(0.5f, 0.5f);
+                    tick.pivot = new Vector2(0.5f, 0f);
+                    tick.sizeDelta = new Vector2(i % 5 == 0 ? 7f : 3f, i % 15 == 0 ? 40f : i % 5 == 0 ? 26f : 12f);
+                    tick.localEulerAngles = new Vector3(0f, 0f, -i * 6f);
+                    tick.anchoredPosition = (Vector2)(tick.localRotation * Vector2.up) * (RoundDialRadius - 36f - tick.sizeDelta.y);
+                    AddImage(tick, new Color(0.3f, 0.25f, 0.2f));
+                }
             }
 
-            _hourHand = Hand("HourHand", DialRadius * 0.5f, 16f, new Color(0.15f, 0.15f, 0.18f));
-            _minuteHand = Hand("MinuteHand", DialRadius * 0.8f, 9f, new Color(0.65f, 0.15f, 0.12f));
-            AddImage(Place(NewRect("Pin", _dial), Vector2.zero, new Vector2(28f, 28f)), new Color(0.1f, 0.1f, 0.1f), Circle());
+            _hourHand = Hand("HourHand", _dialRadius * 0.55f, true);
+            _minuteHand = Hand("MinuteHand", _dialRadius * 0.84f, false);
+            AddImage(Place(NewRect("Pin", _dial), Vector2.zero, new Vector2(30f, 30f)), new Color(0.95f, 0.78f, 0.45f), Knob());
             _handsPanel.gameObject.SetActive(false);
         }
 
-        private RectTransform Hand(string name, float length, float width, Color color)
+        /// <summary>A hand of <paramref name="length"/> from the centre to its tip (the sprite's pivot is at 12 % of its height).</summary>
+        private RectTransform Hand(string name, float length, bool hour)
         {
             RectTransform hand = NewRect(name, _dial);
             hand.anchorMin = hand.anchorMax = new Vector2(0.5f, 0.5f);
-            hand.pivot = new Vector2(0.5f, 0.1f);
-            hand.sizeDelta = new Vector2(width, length);
+            hand.pivot = new Vector2(0.5f, 0.12f);
+            float height = length / 0.88f;
+            hand.sizeDelta = new Vector2(height * 64f / ClockHandHeight(hour), height);
             hand.anchoredPosition = Vector2.zero;
-            AddImage(hand, color);
+            AddImage(hand, Color.white, ClockHand(hour));
             return hand;
         }
     }
