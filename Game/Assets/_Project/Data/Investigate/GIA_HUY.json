@@ -31,7 +31,6 @@
       "clue": "true",
       "info": "Hình xăm",
       "thought": "Một hình xăm kì lạ",
-      "image": "GIA_HUY_TATTOO",
       "effects": [
         {
           "type": "SetFlag",
