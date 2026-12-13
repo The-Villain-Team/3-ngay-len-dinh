@@ -219,6 +219,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 13a42a2fe7a6d2246b459b9906028505, type: 2}
   - {fileID: 11400000, guid: 519b79f5d5c04774289257a8b74b77dc, type: 2}
   - {fileID: 11400000, guid: 0d21a9dd9cb3cc941bf6599caf529cde, type: 2}
+  - {fileID: 11400000, guid: 7d63e52cacec425b83723f3726c72067, type: 2}
+  - {fileID: 11400000, guid: 1a5910b5dea44d438adcf3590e94f306, type: 2}
+  - {fileID: 11400000, guid: 2d8cba679037435ab31a361d80a2413b, type: 2}
+  - {fileID: 11400000, guid: a0ca61a6ed4b49bbbb81a62c66c1d603, type: 2}
   _availableColor: {r: 0.35, g: 0.9, b: 1, a: 0.08}
   _blockedColor: {r: 0.55, g: 0.55, b: 0.55, a: 0.05}
   _investigatedColor: {r: 0.4, g: 0.85, b: 0.5, a: 0.08}

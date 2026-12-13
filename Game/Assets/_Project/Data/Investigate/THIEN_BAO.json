@@ -31,7 +31,6 @@
       "clue": "true",
       "info": "Ví",
       "thought": "Cái ví này, không lẽ..",
-      "image": "BAO_WALLET",
       "effects": [
         {
           "type": "SetFlag",
