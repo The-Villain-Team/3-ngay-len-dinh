@@ -110,9 +110,9 @@ namespace CongQuaExpress.Systems
         /// <summary>The Day 2 requesters in order: Cô Hạnh opens the day, then Nguyên, then Cô Lan (Chú Bảy removed, user 2026-12-13, DL-603).</summary>
         public static SeatRequestSpec[] Day2() => new[]
         {
-            new SeatRequestSpec(EventIds.HanhSeatRequest, NpcIds.CoHanh, "D2_HANH_INTRO", "D2_HANH_REQUEST", CommandIds.HanhGiveSeat,
+            new SeatRequestSpec(EventIds.HanhSeatRequest, NpcIds.CoHanh, null, "D2_HANH_REQUEST", CommandIds.HanhGiveSeat,
                 CommandIds.HanhLeave, StoryFlags.HanhSeatGiven, MeritAwards.HanhSeatGiven, EventIds.BaoTriggerStation, null, true, "Cô Hạnh"),
-            new SeatRequestSpec(EventIds.NguyenSeatRequest, NpcIds.Nguyen, "D2_NGUYEN_INTRO", "D2_NGUYEN_REQUEST", CommandIds.NguyenGiveSeat,
+            new SeatRequestSpec(EventIds.NguyenSeatRequest, NpcIds.Nguyen, null, "D2_NGUYEN_REQUEST", CommandIds.NguyenGiveSeat,
                 CommandIds.NguyenLeave, StoryFlags.NguyenSeatGiven, MeritAwards.NguyenSeatGiven, -1, EventIds.HanhSeatRequest, true, "Nguyên",
                 continueTalkAfterSeat: true, exposedLeaveCommand: CommandIds.NguyenExposedLeave), // seated: he collects from the row (−1)
             new SeatRequestSpec(EventIds.LanSeatRequest, NpcIds.CoLan, "D2_LAN_INTRO", "D2_LAN_REQUEST", CommandIds.LanGiveSeat,

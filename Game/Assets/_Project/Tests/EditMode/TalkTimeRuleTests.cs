@@ -197,7 +197,7 @@ namespace CongQuaExpress.Tests.EditMode
                 out IReadOnlyList<DialogueIssue> issues);
             Assert.That(issues.Where(i => i.IsError), Is.Empty, string.Join("\n", issues));
             Assert.That(library.TryGet(new DialogueId("D1_CHUONG"), out DialogueDefinition chuong), Is.True);
-            Assert.That(chuong.TryGetNode("menu", out DialogueNode menu), Is.True);
+            Assert.That(chuong.TryGetNode("greet", out DialogueNode menu), Is.True);
             Assert.That(chuong.TryGetNode("menu_after", out DialogueNode after), Is.True);
 
             Assert.That(menu.Choices.Select(c => (c.Text, TalkTimeRule.IsTopic(chuong, c))), Is.EqualTo(new[]
@@ -222,7 +222,7 @@ namespace CongQuaExpress.Tests.EditMode
             var journey = new TrainJourney();
 
             library.TryGet(new DialogueId("D1_CHUONG"), out DialogueDefinition chuong);
-            chuong.TryGetNode("menu", out DialogueNode menu);
+            chuong.TryGetNode("greet", out DialogueNode menu);
             Assert.That(menu.Choices.Select(c => ChoiceTimeCost.Of(c, journey, null)), Is.EqualTo(new[] { 0, 1, 0, 0 }));
 
             library.TryGet(new DialogueId("D1_KHANH"), out DialogueDefinition khanh);

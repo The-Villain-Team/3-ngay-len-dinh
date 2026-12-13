@@ -208,8 +208,8 @@ namespace CongQuaExpress.Systems
         private SystemWindowView _systemWindow;
         private MascotGuideView _mascotGuide;
 
-        /// <summary>Merit a day needs for the reward result (configuration, 7).</summary>
-        public int RewardThreshold => _tuning.Merit.RewardThreshold;
+        /// <summary>Merit today needs for the reward result (configuration: day 1 = 5, user 2026-12-13; other days 7).</summary>
+        public int RewardThreshold => _tuning.Merit.RewardThresholdFor(CurrentDay);
 
         /// <summary>The end-of-day Merit summary window (UI only, opened from the dev panel for now); null until first shown.</summary>
         public DaySummaryFlow DaySummaryWindow { get; private set; }
@@ -727,7 +727,7 @@ namespace CongQuaExpress.Systems
                 }
 
                 _npcHandler = new NpcDialogueHandler(_router.Router, Runner, map, Investigate);
-                _propHandler = new PropDialogueHandler(_router.Router, Runner); // clickable props such as the metro rules sign
+                _propHandler = new PropDialogueHandler(_router.Router, Runner, StoryState); // clickable props such as the metro rules sign
             }
 
             // The seat the player starts the day on ("ghế ban đầu", GDD §6.4).

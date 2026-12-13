@@ -149,6 +149,9 @@ namespace CongQuaExpress.Systems
         // DL-602 (user 2026-12-13): the clock game was started at least once (his talk then offers a retry, 1 station like the first try).
         public static readonly StoryFlagId HungClockTried = new StoryFlagId("D2_HUNG_CLOCK_TRIED");
 
+        // User 2026-12-13: the player has read a metro rules sign (set by DialogueProp; Khang only talks again after it, ID PROPOSED).
+        public static readonly StoryFlagId MetroRulesRead = new StoryFlagId("D0_METRO_RULES_READ");
+
         // Day 3 (user 2026-11-28): the player picked up Ánh Dương's notebook at the second-to-last station. The Day 3 event that sets it
         // is not built yet; it is the second day 4 condition (DayRules).
         public static readonly StoryFlagId AnhDuongNotebookPicked = new StoryFlagId("D3_ANH_DUONG_NOTEBOOK_PICKED");
@@ -251,6 +254,7 @@ namespace CongQuaExpress.Systems
             StoryFlagDefinition.Stored(KhangBackedOff, StoryFlagCategory.EventOutcome),
             StoryFlagDefinition.Stored(KhangPaidByPlayer, StoryFlagCategory.EventOutcome),
             StoryFlagDefinition.Stored(HungClockTried, StoryFlagCategory.EventOutcome),
+            StoryFlagDefinition.Stored(MetroRulesRead, StoryFlagCategory.Discovery),
             StoryFlagDefinition.Stored(AnhDuongNotebookPicked, StoryFlagCategory.EventOutcome),
             StoryFlagDefinition.Stored(GamerKidWon, StoryFlagCategory.EventOutcome),
             StoryFlagDefinition.Stored(GamerKidLost, StoryFlagCategory.EventOutcome),

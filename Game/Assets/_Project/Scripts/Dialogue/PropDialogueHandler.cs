@@ -1,6 +1,7 @@
 using System;
 using CongQuaExpress.Core;
 using CongQuaExpress.Interaction;
+using CongQuaExpress.Systems;
 using UnityEngine;
 
 namespace CongQuaExpress.Dialogue
@@ -16,11 +17,14 @@ namespace CongQuaExpress.Dialogue
 
         private readonly IInteractionRouter _router;
         private readonly IDialogueRunner _runner;
+        private readonly IStoryState _story;
 
-        public PropDialogueHandler(IInteractionRouter router, IDialogueRunner runner)
+        /// <param name="story">Optional: receives the prop's <see cref="DialogueProp.FlagOnRead"/> when its dialogue starts.</param>
+        public PropDialogueHandler(IInteractionRouter router, IDialogueRunner runner, IStoryState story = null)
         {
             _router = router ?? throw new ArgumentNullException(nameof(router));
             _runner = runner ?? throw new ArgumentNullException(nameof(runner));
+            _story = story;
             _router.InteractionRequested += OnRequested;
         }
 
@@ -43,6 +47,10 @@ namespace CongQuaExpress.Dialogue
             }
 
             LastResult = _runner.StartDialogue(new DialogueId(prop.DialogueId), new DialogueContext(PropSpeaker, DialogueStartSource.PlayerInteraction));
+            if (_story != null && LastResult == DialogueStartResult.Started && !string.IsNullOrWhiteSpace(prop.FlagOnRead))
+            {
+                _story.Set(new StoryFlagId(prop.FlagOnRead), true);
+            }
         }
     }
 }

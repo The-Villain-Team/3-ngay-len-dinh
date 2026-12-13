@@ -201,7 +201,8 @@ namespace CongQuaExpress.Tests.EditMode
             Choose("Túi đồ?");
             Advance();
             Advance();
-            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Được", "Không", "Túi đồ?", "Investigate" }), "the topic returns to the request");
+            Assert.That(_view.Lines.Last(), Is.EqualTo(("Cô Hạnh", "Cô sợ rơi đồ nên muốn ngồi cho dễ cầm đó cháu.")), "user 2026-12-13: a new line, not the ask again");
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Được", "Không", "Investigate" }));
 
             Choose("Được");
             Advance();
@@ -290,6 +291,35 @@ namespace CongQuaExpress.Tests.EditMode
         }
 
         [Test]
+        public void Khang_AfterTheMilkTeaStory_LocksUntilTheRulesSignIsRead()
+        {
+            // User 2026-12-13: he first tells the milk-tea story; only then the argument waits for the rules sign.
+            _player.FinishStandUp();
+            Assert.That(_runner.StartDialogue(KhangScamFlow.Dialogue, new DialogueContext(KhangScamFlow.Khang, DialogueStartSource.PlayerInteraction)),
+                Is.EqualTo(DialogueStartResult.Started));
+            for (int i = 0; i < 5; i++)
+            {
+                Advance(); // the argument
+            }
+
+            Assert.That(_runner.StartDialogue(KhangScamFlow.Dialogue, new DialogueContext(KhangScamFlow.Khang, DialogueStartSource.PlayerInteraction)),
+                Is.EqualTo(DialogueStartResult.Started));
+            Assert.That(_view.Choices.Last(), Has.Some.EqualTo("Hỏi chuyện..."), "the story is open before the rules are read");
+            AskAboutTheMilkTea();
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Để em xem nội quy đã...", "Thôi, em không xen vào.", "Investigate" }));
+            _runner.Abort();
+
+            Assert.That(_runner.StartDialogue(KhangScamFlow.Dialogue, new DialogueContext(KhangScamFlow.Khang, DialogueStartSource.PlayerInteraction)),
+                Is.EqualTo(DialogueStartResult.Started));
+            Assert.That(_view.Lines.Last(), Is.EqualTo(("NVC (nghĩ)", "Mình nên đọc nội quy trước.")));
+            _runner.Abort();
+
+            _story.Set(StoryFlags.MetroRulesRead, true);
+            StartKhang();
+            Assert.That(_view.Choices.Last(), Has.Some.EqualTo("Em thấy chưa đúng lắm..."));
+        }
+
+        [Test]
         public void Khang_BlockTheWay_AnswersThenOffersTheTwoChoices()
         {
             _player.FinishStandUp();
@@ -307,13 +337,13 @@ namespace CongQuaExpress.Tests.EditMode
             _player.FinishStandUp();
             StartKhang(); // the argument
             StartKhang();
-            Assert.That(_view.Choices.Last(), Has.None.EqualTo("Có gì đó sai sai..."), "nothing to argue about yet");
+            Assert.That(_view.Choices.Last(), Has.None.EqualTo("Em thấy chưa đúng lắm..."), "nothing to argue about yet");
             AskAboutTheMilkTea();
-            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Có gì đó sai sai...", "Thôi, em không xen vào.", "Investigate" }));
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Em thấy chưa đúng lắm...", "Thôi, em không xen vào.", "Investigate" }));
             _runner.Abort();
 
             StartKhang();
-            Assert.That(_view.Choices.Last(), Has.Some.EqualTo("Có gì đó sai sai..."), "once heard, the argument is also in his menu");
+            Assert.That(_view.Choices.Last(), Has.Some.EqualTo("Em thấy chưa đúng lắm..."), "once heard, the argument is also in his menu");
             StartArgument();
             Assert.That(_view.Lines.Last(), Is.EqualTo(("Khang", "Sai cái gì? Luật là không được đem đồ ăn lên tàu.")));
             Assert.That(_view.Choices.Last(),
@@ -476,13 +506,13 @@ namespace CongQuaExpress.Tests.EditMode
             StartKhang();
             StartKhang();
             AskAboutTheMilkTea();
-            string thought = _view.Lines.Last().Text;
+            (string, string) line = _view.Lines.Last();
             Choose("Investigate"); // no Investigate in this fixture: the command only logs
             Assert.That(_runner.IsRunning, Is.False);
 
             StartKhang(); // the re-open after Investigate
-            Assert.That(_view.Lines.Last(), Is.EqualTo(("NVC (nghĩ)", thought)));
-            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Có gì đó sai sai...", "Thôi, em không xen vào.", "Investigate" }));
+            Assert.That(_view.Lines.Last(), Is.EqualTo(line));
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Em thấy chưa đúng lắm...", "Thôi, em không xen vào.", "Investigate" }));
             _runner.Abort();
 
             StartKhang();
@@ -785,13 +815,13 @@ namespace CongQuaExpress.Tests.EditMode
         }
 
         [Test]
-        public void AnhHung_NoOpeningThought_AskThenAgree_StartsTheClockGame()
+        public void AnhHung_OpeningThought_AskThenAgree_StartsTheClockGame()
         {
             _player.FinishStandUp();
             Assert.That(_runner.StartDialogue(new DialogueId("D2_ANH_HUNG"), new DialogueContext(ClockMinigameFlow.Hung, DialogueStartSource.PlayerInteraction)),
                 Is.EqualTo(DialogueStartResult.Started));
-            Assert.That(_view.Lines.Last().Speaker, Is.EqualTo("Anh Hưng"), "no thought first (user 2026-11-30)");
-            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Anh đang làm gì vậy", "Em bận rồi anh ơi." }));
+            Assert.That(_view.Lines.Last(), Is.EqualTo(("NVC (nghĩ)", "Một anh thợ đồng hồ thì phải.")), "user 2026-12-13 (replaces 2026-11-30)");
+            Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Anh đang làm gì vậy" }));
             Choose("Anh đang làm gì vậy");
             Assert.That(_view.Lines.Last(), Is.EqualTo(("NVC", "Anh ơi, anh đang làm gì vậy?")));
             Advance();
@@ -940,6 +970,8 @@ namespace CongQuaExpress.Tests.EditMode
                 {
                     Advance();
                 }
+
+                _story.Set(StoryFlags.MetroRulesRead, true); // user 2026-12-13: he talks again only after the rules sign was read
             }
         }
 
@@ -947,10 +979,10 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(_runner.StartDialogue(new DialogueId("D2_MILK_TEA_GIRL"), new DialogueContext(KhangScamFlow.HoaMai, DialogueStartSource.PlayerInteraction)),
                 Is.EqualTo(DialogueStartResult.Started));
 
-        /// <summary>From the menu after the milk tea talk (or Khang's menu): "Có gì đó sai sai..." up to round 1's choices.</summary>
+        /// <summary>From the menu after the milk tea talk (or Khang's menu): "Em thấy chưa đúng lắm..." up to round 1's choices.</summary>
         private void StartArgument()
         {
-            Choose("Có gì đó sai sai...");
+            Choose("Em thấy chưa đúng lắm...");
             Advance();
         }
 
@@ -994,6 +1026,8 @@ namespace CongQuaExpress.Tests.EditMode
             Advance();
             Advance();
             Assert.That(_view.Lines.Last().Speaker, Is.EqualTo("NVC (nghĩ)"));
+            Advance(); // user 2026-12-13: the choices hang on a spoken line, not on the thought
+            Assert.That(_view.Lines.Last(), Is.EqualTo(("Khang", "Sao, cậu còn muốn nói gì?")));
         }
 
         private void Choose(string text)
