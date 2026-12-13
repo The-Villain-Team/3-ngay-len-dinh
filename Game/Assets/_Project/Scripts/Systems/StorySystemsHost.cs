@@ -425,8 +425,11 @@ namespace CongQuaExpress.Systems
             bool thuBonus = CurrentDay == 2 && StoryState.Get(StoryFlags.ThuShipperCompleted)
                 && !StoryState.Get(StoryFlags.ThuCertificateReceived);
             bool nguyenExposed = CurrentDay == 2 && StoryState.Get(StoryFlags.NguyenExposed);
+            // Day 3 (user 2026-12-14): the kid's game won → lottery ticket; Thiên Ân's wallet returned → job referral (both need enough Merit).
+            bool gamerKidWon = CurrentDay == 3 && StoryState.Get(StoryFlags.GamerKidWon);
+            bool anHelped = CurrentDay == 3 && StoryState.Get(StoryFlags.AnHelped);
             DaySummary summary = DaySummary.FromLedger(CurrentDay, Merit, RewardThreshold, SharpPhotoCount(), FinalStationName, thuBonus,
-                nguyenExposed);
+                nguyenExposed, gamerKidWon, anHelped);
             if (!ShowDaySummary(summary))
             {
                 return false;

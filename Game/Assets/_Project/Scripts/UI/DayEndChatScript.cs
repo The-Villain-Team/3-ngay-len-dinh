@@ -46,6 +46,9 @@ namespace CongQuaExpress.UI
 
         /// <summary>Day 2: the news photo of Nguyên being taken away by the police.</summary>
         NewsArrest,
+
+        /// <summary>Day 3: the lottery ticket the gamer kid gave the player. Empty: a navy block.</summary>
+        LotteryTicket,
     }
 
     /// <summary>Which comic strip closes the day (see <see cref="DayEndChatScript.ReactionOf"/>).</summary>
@@ -64,6 +67,18 @@ namespace CongQuaExpress.UI
 
         /// <summary>Day 2: the news of Nguyên's arrest.</summary>
         News,
+
+        /// <summary>Day 3, not enough Merit: the lost wallet.</summary>
+        WalletLost,
+
+        /// <summary>Day 3: the 5-million scholarship.</summary>
+        Scholarship,
+
+        /// <summary>Day 3: the gamer kid's lottery ticket wins 10 million.</summary>
+        Lottery,
+
+        /// <summary>Day 3: Thiên Ân's IT job referral.</summary>
+        Job,
     }
 
     /// <summary>Whose avatar the chat header shows.</summary>
@@ -74,6 +89,15 @@ namespace CongQuaExpress.UI
         Crush,
         School,
         News,
+
+        /// <summary>Day 3: the bank's automatic notice (lost wallet).</summary>
+        Bank,
+
+        /// <summary>Day 3: the lottery results lookup.</summary>
+        Lottery,
+
+        /// <summary>Day 3: Thiên Ân.</summary>
+        ThienAn,
     }
 
     public sealed class DayEndMessage
@@ -170,6 +194,21 @@ namespace CongQuaExpress.UI
                             Text = "Chín điểm… Cái câu cuối mình sửa ngay trước khi nộp, vậy mà đúng thiệt."
                         });
 
+                // Day 3 (user 2026-12-14; wording PROPOSED).
+                case DayEndOutcome.Scholarship:
+                    return SchoolChat("Phòng Công tác Sinh viên", "Thông báo học bổng",
+                        Incoming("Chúc mừng bạn được xét <b>học bổng khuyến khích học tập</b> học kỳ này, trị giá <b>5.000.000đ</b>."),
+                        Thought("Năm củ! Học kỳ này khỏi lo tiền ăn rồi."));
+
+                case DayEndOutcome.WalletLost:
+                {
+                    var chat = new DayEndChat { Contact = DayEndContact.Bank, Name = "Ngân hàng", Status = "Thông báo tự động" };
+                    chat.Messages.Add(Thought("Ủa... cái ví đâu rồi? Mới nãy còn nằm trong túi quần mà."));
+                    chat.Messages.Add(Incoming("Yêu cầu khóa thẻ ATM của Quý khách đã được xử lý thành công."));
+                    chat.Messages.Add(Thought("Rớt đâu mất tiêu rồi... Nguyên tháng tiền ăn nằm hết trong đó."));
+                    return chat;
+                }
+
                 default:
                     return null;
             }
@@ -253,9 +292,48 @@ namespace CongQuaExpress.UI
             return chat;
         }
 
+        // ----- Day 3: the gamer kid's lottery ticket, Thiên Ân's job referral (user 2026-12-14; only with enough Merit; wording PROPOSED) -----
+
+        public const string LotteryPrize = "10.000.000đ";
+        public const string JobSalary = "2000 đô/tháng";
+
+        /// <summary>Day 3, enough Merit and the kid's game won: the player checks the ticket the kid gave him; it wins 10 million. Null otherwise.</summary>
+        public static DayEndChat LotteryChat(DaySummary summary)
+        {
+            if (summary == null || summary.Outcome != DayEndOutcome.Scholarship || !summary.GamerKidWon)
+            {
+                return null;
+            }
+
+            var chat = new DayEndChat { Contact = DayEndContact.Lottery, Name = "Dò vé số", Status = "Kết quả xổ số tối nay" };
+            chat.Messages.Add(Thought("Tờ vé số thằng nhóc dúi vào tay lúc xuống ga... Dò thử chơi."));
+            chat.Messages.Add(new DayEndMessage { Kind = DayEndMessageKind.Photo, Photo = DayEndPhoto.LotteryTicket });
+            chat.Messages.Add(Incoming("Chúc mừng! Vé của bạn trúng giải: <b>" + LotteryPrize + "</b>."));
+            chat.Messages.Add(Thought("MƯỜI CỦ?! Thằng nhóc đó đúng là thần tài nhí!"));
+            return chat;
+        }
+
+        /// <summary>Day 3, enough Merit and Thiên Ân's wallet returned: he refers the player to an IT job at 2000 dollars a month. Null otherwise.</summary>
+        public static DayEndChat JobChat(DaySummary summary)
+        {
+            if (summary == null || summary.Outcome != DayEndOutcome.Scholarship || !summary.AnHelped)
+            {
+                return null;
+            }
+
+            var chat = new DayEndChat { Contact = DayEndContact.ThienAn, Name = "Thiên Ân", Status = "Đang hoạt động", OnlineDot = true };
+            chat.Messages.Add(Incoming("Chào em, anh là Thiên Ân nè, người được em lấy lại cái ví hồi chiều đó. Cảm ơn em nhiều lắm!"));
+            chat.Messages.Add(Incoming("Công ty anh đang tuyển lập trình viên IT, lương <b>" + JobSalary + "</b>. Anh giới thiệu em vô nha, em gửi CV cho anh là được."));
+            chat.Messages.Add(Outgoing("Dạ?! 2000 đô một tháng hả anh?!"));
+            chat.Messages.Add(Incoming("Ừ, coi như anh trả ơn. Mai gửi liền nha!"));
+            chat.Messages.Add(Outgoing("Dạ em gửi liền ạ!!"));
+            return chat;
+        }
+
         /// <summary>
-        /// Every chat after the system's summary, in order: the outcome chat (day 1 result / day-2 score), Thư's reward chats, then the
-        /// news of Nguyên's arrest. The phone shows step n (n ≥ 2) = item n − 2.
+        /// Every chat after the system's summary, in order: the outcome chat (day 1 result / day-2 score / day-3 scholarship or lost
+        /// wallet), Thư's reward chats, the news of Nguyên's arrest, then day 3's lottery ticket and job referral. The phone shows step
+        /// n (n ≥ 2) = item n − 2.
         /// </summary>
         public static List<DayEndChat> FollowUpChats(DaySummary summary)
         {
@@ -280,6 +358,14 @@ namespace CongQuaExpress.UI
             if (news != null)
             {
                 chats.Add(news);
+            }
+
+            foreach (DayEndChat day3 in new[] { LotteryChat(summary), JobChat(summary) })
+            {
+                if (day3 != null)
+                {
+                    chats.Add(day3);
+                }
             }
 
             return chats;
@@ -321,6 +407,16 @@ namespace CongQuaExpress.UI
                     }
 
                     return summary.NguyenExposed ? DayEndReaction.News : DayEndReaction.Score;
+                case DayEndOutcome.WalletLost:
+                    return DayEndReaction.WalletLost;
+                case DayEndOutcome.Scholarship:
+                    // Day 3: the biggest reward of the day closes it (priority PROPOSED: job > lottery > scholarship).
+                    if (summary.AnHelped)
+                    {
+                        return DayEndReaction.Job;
+                    }
+
+                    return summary.GamerKidWon ? DayEndReaction.Lottery : DayEndReaction.Scholarship;
                 default:
                     return summary.Day == 2 && summary.NguyenExposed ? DayEndReaction.News : DayEndReaction.None;
             }
@@ -343,6 +439,14 @@ namespace CongQuaExpress.UI
                     return "Người tốt việc tốt... Treo ở đâu cho đẹp đây ta?";
                 case DayEndReaction.News:
                     return "Thám tử Nam xuất hiện... Thôi, ngủ đã, mai còn đi tàu.";
+                case DayEndReaction.WalletLost:
+                    return "Ba ngày đi tàu... giúp người ta tìm ví, rốt cuộc người mất ví lại là mình.";
+                case DayEndReaction.Scholarship:
+                    return "Học bổng năm củ... Ba ngày đi tàu cũng đáng lắm chứ.";
+                case DayEndReaction.Lottery:
+                    return "Học bổng năm củ, vé số mười củ... Mình đang mơ hả trời?";
+                case DayEndReaction.Job:
+                    return "Học bổng, vé số, giờ thêm việc IT hai ngàn đô... Lên đỉnh thật rồi!";
                 default:
                     return null;
             }
@@ -365,6 +469,14 @@ namespace CongQuaExpress.UI
                     return "Giúp người, người giúp lại! Luật của Hệ thống Tích Đức mà.";
                 case DayEndReaction.News:
                     return "Vạch trần kẻ gian cũng là tích đức nhé! Mai tiếp tục!";
+                case DayEndReaction.WalletLost:
+                    return "Thiếu công đức thì của đi thay người đó, Ký chủ~";
+                case DayEndReaction.Scholarship:
+                    return "Tích đức ba ngày, học bổng tới tay! Hệ thống không lừa ai đâu~";
+                case DayEndReaction.Lottery:
+                    return "Giúp một đứa nhỏ, trúng mười củ! Phúc đức đó, Ký chủ!";
+                case DayEndReaction.Job:
+                    return "Gieo nhân lành, gặt quả ngọt! Chúc mừng Ký chủ đã lên đỉnh!";
                 default:
                     return null;
             }
@@ -380,6 +492,8 @@ namespace CongQuaExpress.UI
             return (summary.Eligible ? "Đủ" : "Chưa đủ") + " Công đức <b>" + summary.Total + " / " + summary.Threshold + "</b> <b>→</b> <b><color=" + colour + ">"
                    + ResultWord(summary) + "</color></b>";
         }
+
+        private static DayEndMessage Thought(string text) => new DayEndMessage { Kind = DayEndMessageKind.Thought, Text = text };
 
         private static DayEndMessage Incoming(string text) => new DayEndMessage { Kind = DayEndMessageKind.Text, Text = text };
 

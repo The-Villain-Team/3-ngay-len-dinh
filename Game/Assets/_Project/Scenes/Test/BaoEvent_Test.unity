@@ -1807,6 +1807,7 @@ MonoBehaviour:
     PhotoCouple: {fileID: 21300000, guid: be013e11d665c354eb06d563bb3c058f, type: 3}
     PhotoCertificate: {fileID: 21300000, guid: 752c659d24af9734686cfbeda1d9e65c, type: 3}
     PhotoNewsArrest: {fileID: 21300000, guid: ac55dba8f9783304590186364199d3fd, type: 3}
+    PhotoLotteryTicket: {fileID: 21300000, guid: 63b5c5560957d4c4aa0f8165cb6a79a6, type: 3}
     Hatch: {fileID: 21300000, guid: 6572649f7cd02fd4c880678a15ef8b30, type: 3}
     Halftone: {fileID: 21300000, guid: 44d7bf255d212714c8b4be07ebbe0dd8, type: 3}
     Paper: {fileID: 21300000, guid: 79108f06c41efb3468052330f4c225d0, type: 3}
@@ -1835,6 +1836,21 @@ MonoBehaviour:
     - {fileID: 21300000, guid: 60c6ddc0a68cfec4cafe0f6d14f70cdc, type: 3}
     - {fileID: 21300000, guid: 466e629f09808ae4584c1024485ed522, type: 3}
     - {fileID: 21300000, guid: 604a649c781cfe0459f4fae76a0b1de4, type: 3}
+    WalletLostPanels:
+    - {fileID: 21300000, guid: c29ee3c12125c2d4fb5065652b23b137, type: 3}
+    - {fileID: 21300000, guid: f3629fddc9bbf24439e5fe0c9bb033d9, type: 3}
+    - {fileID: 21300000, guid: b64cdc34c780ea6468e5d8abab1d488f, type: 3}
+    ScholarshipPanels:
+    - {fileID: 21300000, guid: 6df605f44b1fc9343857c8ffbc8adeab, type: 3}
+    - {fileID: 21300000, guid: 447efeeaffee2074c8d6a8c216f3087b, type: 3}
+    LotteryPanels:
+    - {fileID: 21300000, guid: 8c2edacd3d9465745a3527df3d966f10, type: 3}
+    - {fileID: 21300000, guid: 0020351a457479247aef9cde4877fd9d, type: 3}
+    - {fileID: 21300000, guid: f69abef61d0486a4281270882854fc03, type: 3}
+    JobPanels:
+    - {fileID: 21300000, guid: f01bfdbb8359c7340b379c81a6c2116e, type: 3}
+    - {fileID: 21300000, guid: 4696f63ea69dae04091f5bc6e40d60c4, type: 3}
+    - {fileID: 21300000, guid: fca7ff046fbcbc142af34aa21309996e, type: 3}
   _thuPhoneDown: {fileID: 21300000, guid: d161c44f23726dadc32b86901d5f93fc, type: 3}
   _minigameFrameArt:
     Panel: {fileID: 21300000, guid: fb42dc921db484d49859817695da0cba, type: 3}
