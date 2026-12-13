@@ -1,4 +1,4 @@
-# NPC_DIVA_DUO: mẹ diva + con trai "sigma", T4-09 + T4-10, 1 sprite chung, 4 khung (DL-602)
+# NPC_DIVA_DUO: mẹ diva + con trai "sigma", T4-09 + T4-10, 1 sprite chung, 4 khung (DL-605)
 
 - **Trạng thái:** làm 2026-12-13; user duyệt 2 bảng thiết kế; khung ngồi user lưu, Claude kiểm tra; **chưa được user xem trong game**. Chỉ ngày 1.
 - **Thiết kế:** `fe-experiment\work\char_diva_mom\INPUT.md`, `char_sigma_son\INPUT.md`; bảng `NPC_DIVA_MOM_Sheet.png` (mẫu thân `NPC_KID_MOM_Sheet.png`), `NPC_SIGMA_SON_Sheet.png` (mẫu thân `NPC_MU_BOY_Sheet.png`); prompt `PROMPT_01_COPY.txt` (sinh bằng `gen_diva.py`, scratchpad).

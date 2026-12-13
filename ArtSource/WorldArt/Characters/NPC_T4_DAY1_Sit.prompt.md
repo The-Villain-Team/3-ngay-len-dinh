@@ -1,4 +1,4 @@
-# NPC toa 4 ngày 1: T4-01/02, T4-05, T4-06, T4-07/08 (DL-601)
+# NPC toa 4 ngày 1: T4-01/02, T4-05, T4-06, T4-07/08 (DL-604)
 
 - **Nguồn:** user tự có sẵn các khung ngồi (không qua prompt của Claude), để trong `fe-experiment\work\`:
   `char_backpackMan_duo\Ảnh hai thằng tây balo\`, `char_BaLaoDanLen\Bà lão đan len\`, `char_football_kid\Ảnh cu con ôm bóng\`, `char_oldCouple\Hai ông bà vỗ lưng nhau\`.

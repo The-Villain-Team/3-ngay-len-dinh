@@ -2,8 +2,16 @@
   "dialogueId": "D2_MILK_TEA_GIRL",
   "openings": [
     {
-      "condition": "D2_KHANG_EXPOSED",
+      "condition": "D2_KHANG_EXPOSED || D2_KHANG_BACKED_OFF",
       "node": "thanks"
+    },
+    {
+      "condition": "D2_KHANG_PAID_BY_PLAYER",
+      "node": "paid"
+    },
+    {
+      "condition": "D2_KHANG_ARGUE_LOST",
+      "node": "fined"
     }
   ],
   "nodes": [
@@ -27,7 +35,17 @@
     {
       "id": "thanks_bye",
       "speaker": "Hoa Mai",
-      "text": "Lần sau gặp ai đòi phạt kiểu đó em cũng hỏi mã nhân viên trước!"
+      "text": "Lần sau gặp ai đòi phạt kiểu đó em cũng hỏi biên lai trước!"
+    },
+    {
+      "id": "paid",
+      "speaker": "Hoa Mai",
+      "text": "Cảm ơn anh đã trả giúp em... Mà sao anh ta đi vội thế nhỉ?"
+    },
+    {
+      "id": "fined",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Cô ấy đã nộp phạt, mắt vẫn còn đỏ hoe.)"
     }
   ]
 }

@@ -164,6 +164,12 @@ namespace CongQuaExpress.Systems
         /// <summary>"No more seat requests" system notice (user 2026-12-13).</summary>
         public NoMoreSeatRequestsNotice NoMoreSeatRequests { get; private set; }
 
+        /// <summary>Anh Hưng's "+1 ga" (DAY2_PLAN §3.4): a station hold on day 2, day 3 from Tân Cảng.</summary>
+        public ClockStationReward ClockReward { get; private set; }
+
+        /// <summary>Day 2 opening system window by yesterday's Merit (DAY2_PLAN §3.1).</summary>
+        public DayGreeting Greeting { get; private set; }
+
         /// <summary>DL-569: the "Bỏ qua ngày" button (top right, free play only).</summary>
         public SkipDayButtonView SkipDayButton { get; private set; }
 
@@ -287,7 +293,8 @@ namespace CongQuaExpress.Systems
 
             DayCarryOver.Store(target, flags, Merit.TotalEarned, Merit.TotalLost);
             Debug.Log($"[StorySystemsHost] Day {CurrentDay} -> day {target}: {flags.Count} flags and Merit {Merit.DailyMerit} carried over.");
-            DayView().FadeIn(DayRules.Title(target), DayRules.Subtitle(target), ReloadScene);
+            DayView().FadeIn(DayRules.Title(target),
+                DayRules.Subtitle(target, ClockStationReward.BonusStationOn(target, StoryState.Get(StoryFlags.HungClockFixed))), ReloadScene);
             return true;
         }
 
@@ -665,7 +672,9 @@ namespace CongQuaExpress.Systems
             _meritAtDayStart = Merit.DailyMerit;
             Day3Rules = new Day3StoryRules(StoryState);
             Director = new EventDirector(new ConditionEvaluator(StoryState));
-            Journey = new TrainJourney();
+            // DAY2_PLAN §3.4: day 3 starts one station earlier (Tân Cảng) once Anh Hưng's clock was fixed on day 2.
+            Journey = new TrainJourney(TrainJourney.StationsFor(
+                ClockStationReward.BonusStationOn(CurrentDay, StoryState.Get(StoryFlags.HungClockFixed))));
             Journey.StationArrived += Director.NotifyStationArrived;
             Journey.RegisterSpendCommand(Director.Commands); // DL-580: the station passes during the talk, at the choice
 
@@ -680,8 +689,9 @@ namespace CongQuaExpress.Systems
             {
                 BaoEventFlow.RequestDialogue, QuanEventFlow.RequestDialogue, WorkerEventFlow.RequestDialogue,
                 PhotoMinigameFlow.RequestDialogue, // talking to her is free; each photo game costs 1 station via its choice (user 2026-12-11)
-                new DialogueId("D2_HANH_REQUEST"), new DialogueId("D2_NGUYEN_REQUEST"), new DialogueId("D2_CHU_BAY_REQUEST"),
+                new DialogueId("D2_HANH_REQUEST"), new DialogueId("D2_NGUYEN_REQUEST"),
                 new DialogueId("D2_LAN_REQUEST"), // Day 2 seat requests (DL-517)
+                new DialogueId("D2_ANH_HUNG"), // like Quỳnh Anh: talking is free, each clock game costs 1 station (user 2026-12-13, DL-602)
                 new DialogueId("D3_GIA_HUY"), new DialogueId("D3_CHI_XUAN"), // Day 3 seat requests incl. their talk (DL-528, PROPOSED)
             });
 
@@ -860,6 +870,11 @@ namespace CongQuaExpress.Systems
                 () => _gameStateHost.GameState.CurrentMode == GameMode.Gameplay && !_gameStateHost.GameState.InputLock.IsLocked
                     && !Runner.IsRunning && (Investigate == null || !Investigate.IsActive)
                     && (DayEnd == null || DayEnd.State == DayEndState.Travelling) && !IsChangingDay);
+            System.Func<bool> systemWindowFree = () => _gameStateHost.GameState.CurrentMode == GameMode.Gameplay
+                && !_gameStateHost.GameState.InputLock.IsLocked && !Runner.IsRunning && (Investigate == null || !Investigate.IsActive)
+                && (DayEnd == null || DayEnd.State == DayEndState.Travelling) && !IsChangingDay;
+            ClockReward = new ClockStationReward(StoryState, Journey, () => CurrentDay, _gameStateHost.GameState, SystemWindow(), systemWindowFree);
+            Greeting = new DayGreeting(CurrentDay, carried != null, _meritAtDayStart, _gameStateHost.GameState, SystemWindow(), systemWindowFree);
             // DL-581: time on the train counts seated or standing (also in a dialogue / Investigate); the train moves on only while seated in
             // free play; while a seat request runs the clock stands still, and its end restarts the count.
             SeatedClock = new SeatedStationClock(Journey, OnTheTrain,
@@ -871,7 +886,9 @@ namespace CongQuaExpress.Systems
             if (carried != null)
             {
                 _transitionLock = _gameStateHost.GameState.InputLock.Acquire(InputLockReason.Transition, this);
-                DayView().ShowThenFadeOut(DayRules.Title(CurrentDay), DayRules.Subtitle(CurrentDay), ReleaseTransitionLock);
+                DayView().ShowThenFadeOut(DayRules.Title(CurrentDay),
+                    DayRules.Subtitle(CurrentDay, ClockStationReward.BonusStationOn(CurrentDay, StoryState.Get(StoryFlags.HungClockFixed))),
+                    ReleaseTransitionLock);
             }
             else if (_playOpeningSystem && OpeningSystemFlow.ShouldPlay(CurrentDay, false))
             {
@@ -987,7 +1004,8 @@ namespace CongQuaExpress.Systems
                     () => IsDayTwo() && !IsChangingDay && !Investigate.IsActive && _gameStateHost.GameState.CurrentMode == GameMode.Gameplay
                           && !_gameStateHost.GameState.InputLock.IsLocked,
                     () => _player != null ? (Vector2?)_player.transform.position : null,
-                    _tuning.Events != null ? _tuning.Events.KhangSceneRangeX.Value : EventConfig.DefaultKhangSceneRangeX);
+                    _tuning.Events != null ? _tuning.Events.KhangSceneRangeX.Value : EventConfig.DefaultKhangSceneRangeX,
+                    _seatSystem.Registry); // DL-602: after the argument Hoa Mai sits down
                 _khangInteractable = _khangActor.InteractableSetting; // Khang is still hidden here
                 _hoaMaiActor = FindActor(KhangScamFlow.HoaMai);
                 _hoaMaiInteractable = _hoaMaiActor != null && _hoaMaiActor.InteractableSetting;
@@ -1191,6 +1209,8 @@ namespace CongQuaExpress.Systems
             SkipDayButton?.SetVisible(CanSkipDay);
             InvestigateGuide?.Tick(Time.deltaTime);
             NoMoreSeatRequests?.Tick(Time.deltaTime);
+            Greeting?.Tick();
+            ClockReward?.Tick();
             BaoEvent?.Tick(Time.deltaTime);
             QuanEvent?.Tick(Time.deltaTime);
             GirlSeatChange?.Tick(Time.deltaTime);
@@ -1261,7 +1281,7 @@ namespace CongQuaExpress.Systems
         private static readonly string[] SeatRequestEvents =
         {
             EventIds.BaoSeatRequest, EventIds.QuanSeatRequest, EventIds.GirlSeatChange, EventIds.WorkerSeatRequest,
-            EventIds.HanhSeatRequest, EventIds.NguyenSeatRequest, EventIds.ChuBaySeatRequest, EventIds.LanSeatRequest,
+            EventIds.HanhSeatRequest, EventIds.NguyenSeatRequest, EventIds.LanSeatRequest,
             EventIds.GiaHuySeatRequest, EventIds.XuanSeatRequest,
         };
 
@@ -1305,6 +1325,8 @@ namespace CongQuaExpress.Systems
             InvestigateUnlock?.Dispose();
             InvestigateGuide?.Dispose();
             NoMoreSeatRequests?.Dispose();
+            Greeting?.Dispose();
+            ClockReward?.Dispose();
             DayEnd?.Dispose();
             SeatedClock?.Dispose();
             if (Director != null)
