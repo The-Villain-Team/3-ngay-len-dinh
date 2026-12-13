@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D3_FAMILY_ALBUM",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Ông lật đến tấm ảnh này là quay sang nhìn bà.)"
+    }
+  ]
+}

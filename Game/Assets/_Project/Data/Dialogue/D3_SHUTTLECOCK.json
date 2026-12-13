@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D3_SHUTTLECOCK",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Quả cầu cứ nảy lên đúng lúc tàu xóc.)"
+    }
+  ]
+}

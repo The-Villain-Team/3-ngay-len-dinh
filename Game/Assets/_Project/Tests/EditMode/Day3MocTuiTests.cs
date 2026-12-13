@@ -471,7 +471,7 @@ namespace CongQuaExpress.Tests.EditMode
         // ---------- Data ----------
 
         [Test]
-        public void SpotData_LoadsWithTheDrawIoThoughtsAndPictures()
+        public void SpotData_LoadsCluesAndThoughtsWithoutPlaceholderPictures()
         {
             TextAsset[] assets = new[] { "GIA_HUY", "THIEN_BAO" }.Select(f => AssetDatabase.LoadAssetAtPath<TextAsset>($"Assets/_Project/Data/Investigate/{f}.json")).ToArray();
             Assert.That(assets, Has.None.Null);
@@ -479,8 +479,13 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(issues, Is.Empty, string.Join("\n", issues));
             Assert.That(sets.Count, Is.EqualTo(2));
             string all = string.Concat(assets.Select(a => a.text));
-            foreach (string text in new[] { "D3_HUY_BANDAGE_MISMATCH", "D3_HUY_TATTOO", "D3_BAO_TATTOO", "D3_BAO_WALLET", "GIA_HUY_TATTOO", "BAO_WALLET",
-                         "băng ở tay trái", "Ví đen, có hình con mèo" })
+            foreach (var spot in sets.SelectMany(set => set.Spots))
+            {
+                Assert.That(spot.Image, Is.Null.Or.Empty, "Focus View supplies the detail video.");
+            }
+
+            foreach (string text in new[] { "D3_HUY_BANDAGE_MISMATCH", "D3_HUY_TATTOO", "D3_BAO_TATTOO", "D3_BAO_WALLET",
+                         "Sao anh ta lại quấn băng tay trái", "Cái ví này, không lẽ.." })
             {
                 Assert.That(all, Does.Contain(text));
             }

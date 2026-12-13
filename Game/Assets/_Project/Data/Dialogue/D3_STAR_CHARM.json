@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D3_STAR_CHARM",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Tàu vừa rung là ngôi sao trên ba lô lại đung đưa.)"
+    }
+  ]
+}

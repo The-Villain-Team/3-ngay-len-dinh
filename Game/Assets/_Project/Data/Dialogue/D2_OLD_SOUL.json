@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D2_OLD_SOUL",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Cái nơ với cặp kính làm cậu ấy trông như thầy giáo.)"
+    }
+  ]
+}

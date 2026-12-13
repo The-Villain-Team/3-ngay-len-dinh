@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D2_VOLUNTEER",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Xách đồ cho cả câu lạc bộ mà vẫn sung sức ghê.)"
+    }
+  ]
+}

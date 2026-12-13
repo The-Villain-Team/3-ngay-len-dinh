@@ -54,6 +54,11 @@ namespace CongQuaExpress.NPC
         public const string D3HuyGuest = "NPC_D3_HUY_GUEST";
 
 
+        /// <summary>Day 3: the old woman in car 3 whose cat Mướp ran off to car 4, and the cat (user 2026-12-14; greybox, IDs PROPOSED).</summary>
+        public const string CatGranny = "NPC_D3_CAT_GRANNY";
+
+        public const string Cat = "NPC_D3_CAT";
+
         /// <summary>The six Day 3 NPCs, in the user's list order.</summary>
         public static readonly string[] Day3 = { GiaHuy, ThienBao, ThienAn, ChiXuan, BeBi, AnhDung };
 

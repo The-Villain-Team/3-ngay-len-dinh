@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D3_DAISIES",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Vẫn bó cúc vàng ấy. Hôm nay hoa nở bung hết rồi.)"
+    }
+  ]
+}

@@ -201,12 +201,12 @@ MonoBehaviour:
     _npc:
       _value: NPC_ANH_HUNG
     _status: 1
-    _source: "User 2026-12-11: Anh H\u01B0ng sits on day 2 (replaces a background passenger; no sit art yet, stands at the seat). Seat number PROPOSED"
+    _source: "User 2026-12-11: Anh H\u01B0ng sits on day 2 (replaces a background passenger; seated animation). Seat number PROPOSED"
   - _seat:
-      _value: T3-10
+      _value: T3-04
     _kind: 0
     _npc:
-      _value: BG_T3_10
+      _value: BG_T3_04
     _status: 2
     _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
   - _seat:
@@ -250,7 +250,7 @@ MonoBehaviour:
     _npc:
       _value: NPC_CHU_TRAN
     _status: 1
-    _source: "User 2026-12-11: Ch\xFA Tr\u1EA7n sits on day 2 (replaces a background passenger; no sit art yet, stands at the seat). Seat number PROPOSED"
+    _source: "User 2026-12-11: Ch\xFA Tr\u1EA7n sits on day 2 (replaces a background passenger; seated animation). Seat number PROPOSED"
   - _seat:
       _value: T4-06
     _kind: 0
@@ -308,10 +308,10 @@ MonoBehaviour:
     _status: 1
     _source: "DL-505 (user rule): car 1 is full, so B\xE1o's and Qu\xE2n's seat requests make sense; which seats: PROPOSED"
   - _seat:
-      _value: T2-06
+      _value: T2-04
     _kind: 0
     _npc:
-      _value: BG_T2_06
+      _value: BG_T2_04
     _status: 1
     _source: 'DL-505: one free seat left in this car, so the worker''s request makes sense once the player sits there; which seats: PROPOSED'
   - _seat:

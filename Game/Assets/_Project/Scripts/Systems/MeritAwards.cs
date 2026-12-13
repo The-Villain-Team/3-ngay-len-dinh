@@ -91,5 +91,8 @@ namespace CongQuaExpress.Systems
         public static readonly MeritAwardId HanhCleaned = new MeritAwardId("D2_MERIT_HANH_CLEANED");
 
         public static readonly MeritAwardId ThuShipperHelped = new MeritAwardId("D2_MERIT_THU_SHIPPER_HELPED");
+
+        /// <summary>Day 3: caught Mướp in car 4 and gave it back to the old woman. +1 (user 2026-12-14).</summary>
+        public static readonly MeritAwardId CatReturned = new MeritAwardId("D3_MERIT_CAT_RETURNED");
     }
 }

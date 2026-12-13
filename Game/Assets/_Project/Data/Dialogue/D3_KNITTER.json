@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D3_KNITTER",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Mới qua một ga mà chiếc khăn đã dài thêm cả gang tay.)"
+    }
+  ]
+}

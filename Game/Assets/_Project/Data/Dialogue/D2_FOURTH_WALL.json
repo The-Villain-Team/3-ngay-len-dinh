@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D2_FOURTH_WALL",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Khoan... bạn ấy đang nhìn thẳng vào mình à?)"
+    }
+  ]
+}

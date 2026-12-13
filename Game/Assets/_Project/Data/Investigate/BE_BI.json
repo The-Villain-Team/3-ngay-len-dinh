@@ -12,7 +12,6 @@
       "clue": "true",
       "info": "Bức tranh của bé Bi",
       "thought": "Một bức tranh với tận hai ông mặt trời.",
-      "image": "BI_DRAWING",
       "effects": [
         {
           "type": "SetFlag",

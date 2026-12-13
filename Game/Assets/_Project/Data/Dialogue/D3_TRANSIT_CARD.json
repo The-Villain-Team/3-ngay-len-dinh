@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D3_TRANSIT_CARD",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Cầm sẵn thẻ trên tay mà giờ cậu ấy mới nhớ ra phải xuống ga nào.)"
+    }
+  ]
+}

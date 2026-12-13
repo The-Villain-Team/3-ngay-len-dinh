@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D3_ENCOURAGEMENT",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Đeo tai nghe kín mít mà vẫn biết lúc nào nên cổ vũ.)"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D3_TOY_BUS",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Xe buýt chạy từ đầu gối trái sang đầu gối phải. Tuyến này ngắn ghê!)"
+    }
+  ]
+}

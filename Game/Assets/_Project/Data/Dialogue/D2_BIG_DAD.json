@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D2_BIG_DAD",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Hai cha con vươn vai cùng nhịp luôn!)"
+    }
+  ]
+}

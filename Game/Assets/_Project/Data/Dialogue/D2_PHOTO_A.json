@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D2_PHOTO_A",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Đến lượt bạn ấy làm nhiếp ảnh gia rồi.)"
+    }
+  ]
+}

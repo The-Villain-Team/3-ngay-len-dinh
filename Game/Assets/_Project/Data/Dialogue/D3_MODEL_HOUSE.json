@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D3_MODEL_HOUSE",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Tàu vừa rung một cái, chị ấy đã kịp giữ mái nhà.)"
+    }
+  ]
+}

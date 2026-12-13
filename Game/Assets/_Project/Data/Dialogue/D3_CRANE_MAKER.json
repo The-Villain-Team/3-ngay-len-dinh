@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D3_CRANE_MAKER",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Tờ giấy đỏ qua tay chị ấy một lát đã mọc cánh.)"
+    }
+  ]
+}

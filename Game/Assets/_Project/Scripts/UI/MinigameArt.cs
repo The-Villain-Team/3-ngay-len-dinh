@@ -148,6 +148,35 @@ namespace CongQuaExpress.UI
         public Sprite Kid;
     }
 
+    /// <summary>
+    /// Art of Mướp's red light / green light chase (user 2026-12-14, fe-experiment/work/minigame_ui/INPUT_05_cat.md): the cat's four
+    /// world poses (Frontend/WorldArt/Characters, drawn by ChatGPT from PROMPT_05_cat.md; pivot = bottom of the paws) and the kit pieces
+    /// Claude drew (Frontend/UI/Minigame, cat_kit.js). Empty pose slots keep the greybox cat; empty icons fall back to flat shapes.
+    /// </summary>
+    [Serializable]
+    public sealed class CatChaseMinigameArt
+    {
+        [Tooltip("NPC_D3_CAT_Away: sits facing right (away from the player), licking a paw. Green light.")]
+        public Sprite Away;
+        [Tooltip("NPC_D3_CAT_Turn: body right, head turned back to the left. The short warning.")]
+        public Sprite Turn;
+        [Tooltip("NPC_D3_CAT_Watch: sits facing left, staring at the player. Red light; also beside the old woman afterwards.")]
+        public Sprite Watch;
+        [Tooltip("NPC_D3_CAT_Run: gallops to the right. While it runs farther away.")]
+        public Sprite Run;
+        [Tooltip("UI_Minigame_IconCat: title chip icon.")]
+        public Sprite IconCat;
+        [Tooltip("UI_Minigame_EyeClosed / EyeHalf / EyeOpen: white, tinted by the status pill.")]
+        public Sprite EyeClosed;
+        public Sprite EyeHalf;
+        public Sprite EyeOpen;
+        [Tooltip("UI_Minigame_CatAlertTurn (amber '!') / CatAlertWatch (coral eye): bubbles above the cat in the world.")]
+        public Sprite AlertTurn;
+        public Sprite AlertWatch;
+
+        public bool HasPoses => Away != null && Turn != null && Watch != null && Run != null;
+    }
+
     /// <summary>Pixel measurements of UI_PhoneGame_Body (measured 2026-12-14; they belong to THAT image).</summary>
     internal static class PhoneArtGeometry
     {

@@ -12,8 +12,7 @@ namespace CongQuaExpress.UI
     /// <see cref="ClockMinigameView"/>; nothing in it takes clicks. Each frame it reads the key given by <c>currentKey</c> (null = none).
     /// <para>Pictures are placeholders drawn in code until real art exists: <c>CHU_TRAN_NOTEBOOK</c> = a notebook page on which
     /// Chú Trần practises writing his daughter's name; <c>HANH_BAG</c> = Cô Hạnh's bag, taped-up parcels that look suspicious.
-    /// Day 3 (DL-528, draw.io blue boxes; art still missing, so each is a labelled greybox card): <c>GIA_HUY_TATTOO</c> (a king on a
-    /// throne in a wasteland), <c>BAO_WALLET</c> (black wallet with a blue cat), <c>BI_DRAWING</c> (Bi's family drawing, a sun badge on the
+    /// Day 3: <c>BI_DRAWING</c> (Bi's family drawing, a sun badge on the
     /// father's shirt), <c>DUNG_SUN_BADGE</c> (Anh Dũng's sun badge), <c>GIA_HUY_GLARE</c> (Gia Huy glares and walks off).
     /// An unknown key logs one warning and shows nothing.</para>
     /// </summary>
@@ -21,8 +20,6 @@ namespace CongQuaExpress.UI
     {
         public const string ChuTranNotebook = "CHU_TRAN_NOTEBOOK";
         public const string HanhBag = "HANH_BAG";
-        public const string GiaHuyTattoo = "GIA_HUY_TATTOO";
-        public const string BaoWallet = "BAO_WALLET";
         public const string BiDrawing = "BI_DRAWING";
         public const string DungSunBadge = "DUNG_SUN_BADGE";
         public const string GiaHuyGlare = "GIA_HUY_GLARE";
@@ -99,8 +96,6 @@ namespace CongQuaExpress.UI
             {
                 case ChuTranNotebook: picture = BuildNotebook(); break;
                 case HanhBag: picture = BuildBag(); break;
-                case GiaHuyTattoo: picture = BuildTattoo(); break;
-                case BaoWallet: picture = BuildWallet(); break;
                 case BiDrawing: picture = BuildDrawing(); break;
                 case DungSunBadge: picture = BuildSunBadge(); break;
                 case GiaHuyGlare: picture = BuildGlare(); break;
@@ -242,36 +237,6 @@ namespace CongQuaExpress.UI
 
             Shape(parent, center, new Vector2(radius * 1.5f, radius * 1.5f), color, 45f);
             Shape(parent, center, new Vector2(radius * 1.5f, radius * 1.5f), color);
-        }
-
-        private RectTransform BuildTattoo()
-        {
-            RectTransform root = Card("Tattoo", "[Ảnh tạm] Hình xăm: một vị vua ngồi trên ngai vàng giữa mảnh đất hoang tàn", out RectTransform c, out _);
-            Shape(c, Vector2.zero, new Vector2(500f, 340f), new Color(0.86f, 0.74f, 0.62f)); // skin
-            Color ink = new Color(0.12f, 0.16f, 0.22f);
-            Shape(c, new Vector2(0f, -130f), new Vector2(420f, 14f), ink); // barren ground
-            Shape(c, new Vector2(-150f, -110f), new Vector2(40f, 30f), ink, 20f);
-            Shape(c, new Vector2(160f, -112f), new Vector2(30f, 24f), ink, -15f);
-            Shape(c, new Vector2(0f, -20f), new Vector2(120f, 190f), ink); // throne back
-            Shape(c, new Vector2(0f, -85f), new Vector2(170f, 40f), ink); // seat
-            Shape(c, new Vector2(0f, 10f), new Vector2(46f, 46f), new Color(0.86f, 0.74f, 0.62f)); // head
-            Shape(c, new Vector2(0f, 48f), new Vector2(60f, 20f), new Color(0.75f, 0.6f, 0.15f)); // crown
-            root.gameObject.SetActive(false);
-            return root;
-        }
-
-        private RectTransform BuildWallet()
-        {
-            RectTransform root = Card("Wallet", "[Ảnh tạm] Ví màu đen có hình con mèo màu xanh", out RectTransform c, out _);
-            Shape(c, new Vector2(0f, 0f), new Vector2(360f, 230f), new Color(0.07f, 0.07f, 0.08f), -6f);
-            Color cat = new Color(0.25f, 0.55f, 0.95f);
-            Shape(c, new Vector2(0f, -10f), new Vector2(110f, 90f), cat, -6f); // head
-            Shape(c, new Vector2(-38f, 42f), new Vector2(34f, 34f), cat, 39f); // ears
-            Shape(c, new Vector2(38f, 34f), new Vector2(34f, 34f), cat, 39f);
-            Shape(c, new Vector2(-22f, -2f), new Vector2(12f, 12f), Color.white);
-            Shape(c, new Vector2(22f, -6f), new Vector2(12f, 12f), Color.white);
-            root.gameObject.SetActive(false);
-            return root;
         }
 
         private RectTransform BuildDrawing()

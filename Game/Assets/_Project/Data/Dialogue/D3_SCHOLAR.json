@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D3_SCHOLAR",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Chỉnh kính xong lại liếc sang trang sách bên cạnh.)"
+    }
+  ]
+}

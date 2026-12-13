@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D2_SULKY_BOY",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Cứ quay đi rồi lại liếc sang bên cạnh...)"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D2_CHATTERBOX",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Anh này kể từ lúc lên tàu đến giờ vẫn chưa hết chuyện!)"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D2_CUBE",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Còn một mặt nữa thôi...)"
+    }
+  ]
+}

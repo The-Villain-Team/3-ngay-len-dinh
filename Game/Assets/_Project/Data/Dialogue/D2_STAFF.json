@@ -1,0 +1,10 @@
+{
+  "dialogueId": "D2_STAFF",
+  "nodes": [
+    {
+      "id": "start",
+      "speaker": "NVC (nghĩ)",
+      "text": "(Đi tàu mà vẫn phải trực bộ đàm à?)"
+    }
+  ]
+}

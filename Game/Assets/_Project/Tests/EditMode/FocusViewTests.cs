@@ -512,6 +512,25 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(bao.GetDetail(Watch), Is.Not.Null, "the watch has its detail loop");
         }
 
+        [TestCase(NpcIds.BeBi, "BI_DRAWING")]
+        [TestCase(NpcIds.ChiXuan, "XUAN_RING")]
+        [TestCase(NpcIds.ChiXuan, "XUAN_BAG")]
+        [TestCase(NpcIds.GiaHuy, "HUY_BANDAGE")]
+        [TestCase(NpcIds.GiaHuy, "HUY_TATTOO")]
+        [TestCase(NpcIds.ThienBao, "BAO_TATTOO")]
+        [TestCase(NpcIds.ThienBao, "BAO_WALLET")]
+        public void Video_DayThreeSpot_HasASelectableRegionGlowAndCloseUp(string npcId, string spotId)
+        {
+            var visual = _prefabVisuals.Single(v => v != null && v.Npc == new NpcId(npcId));
+            Assert.That(visual.IsPanel, Is.True);
+            Assert.That(visual.Overview, Is.Not.Null);
+            Assert.That(visual.GetDetail(spotId), Is.Not.Null);
+            Assert.That(visual.TryGetSpotRect(spotId, out Rect spot), Is.True);
+            Assert.That(visual.TryGetSpotGlow(spotId, out Rect glow, out Rect uv), Is.True);
+            Assert.That(glow.Contains(spot.center), Is.True);
+            Assert.That(uv.yMax, Is.LessThanOrEqualTo(visual.OverviewUv.yMin));
+        }
+
         [Test]
         public void Video_WithAVisual_ReplacesTheWindow_AndPlacesSpotsOnThePicture()
         {
