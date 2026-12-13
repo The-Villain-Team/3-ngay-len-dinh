@@ -707,6 +707,7 @@ namespace CongQuaExpress.Systems
             if (_focusView != null)
             {
                 _focusView.Bind(Investigate, sets, _investigateStage, _thoughtView);
+                _focusView.BindNguyenComparison(StoryState);
             }
 
             BuildPictures(sets);

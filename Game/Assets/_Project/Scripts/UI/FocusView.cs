@@ -3,6 +3,8 @@ using System.Collections;
 using System.Collections.Generic;
 using CongQuaExpress.Core;
 using CongQuaExpress.Interaction;
+using CongQuaExpress.NPC;
+using CongQuaExpress.Systems;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -93,6 +95,8 @@ namespace CongQuaExpress.UI
         [SerializeField] private float _prewarmDelay = 0.35f;
 
         private readonly Dictionary<string, SpotWidget> _widgets = new Dictionary<string, SpotWidget>();
+        private NguyenComparisonView _nguyenComparison;
+        private IStoryState _nguyenStory;
         private readonly Dictionary<NpcId, InvestigateSet> _sets = new Dictionary<NpcId, InvestigateSet>();
         private IInvestigateSession _session;
         private ThoughtView _thought;
@@ -233,6 +237,21 @@ namespace CongQuaExpress.UI
             }
         }
 
+        public void BindNguyenComparison(IStoryState story)
+        {
+            _nguyenStory = story;
+            _nguyenComparison = new NguyenComparisonView(_root.transform, _hintText != null ? _hintText.font : TMP_Settings.defaultFontAsset, () =>
+            {
+                if (_session != null && _session.IsActive && _session.Npc == new NpcId(NpcIds.Nguyen)
+                    && NguyenPapersFound() && _nguyenStory.Set(StoryFlags.NguyenPapersCompared, true))
+                {
+                    _session.Exit();
+                }
+            });
+        }
+
+        private bool NguyenPapersFound() => _nguyenStory.Get(StoryFlags.NguyenPapersFound);
+
         /// <summary>Screen-space rectangle of a spot (null when the spot or the NPC position is unknown). Also used by tests.</summary>
         public Rect? GetSpotScreenRect(string spotId)
         {
@@ -305,7 +324,8 @@ namespace CongQuaExpress.UI
                 return;
             }
 
-            if (IsThoughtShowing)
+            if (IsThoughtShowing || (_nguyenComparison != null && (_nguyenComparison.IsOpen
+                || (_nguyenComparison.OpenButton.gameObject.activeInHierarchy && ScreenRectOf(_nguyenComparison.OpenButton).Contains(screenPosition)))))
             {
                 _exitClickArmed = false;
                 SetHovered(null);
@@ -346,6 +366,12 @@ namespace CongQuaExpress.UI
         {
             if (_session == null || !_session.IsActive)
             {
+                return;
+            }
+
+            if (_nguyenComparison != null && _nguyenComparison.IsOpen)
+            {
+                _nguyenComparison.Close();
                 return;
             }
 
@@ -513,6 +539,7 @@ namespace CongQuaExpress.UI
         private void OnDestroy()
         {
             Unbind();
+            _nguyenComparison?.ReleaseTexture();
         }
 
         private void Update()
@@ -528,7 +555,15 @@ namespace CongQuaExpress.UI
                 }
             }
 
-            if (_session == null || !_session.IsActive || (InputBlocked != null && InputBlocked()))
+            bool interactionBlocked = InputBlocked != null && InputBlocked();
+            if (_nguyenComparison != null)
+            {
+                _nguyenComparison.SetAvailable(!interactionBlocked && _session != null && _session.IsActive
+                    && _session.Npc == new NpcId(NpcIds.Nguyen) && !IsThoughtShowing
+                    && NguyenPapersFound() && !_nguyenStory.Get(StoryFlags.NguyenPapersCompared));
+            }
+
+            if (_session == null || !_session.IsActive || interactionBlocked)
             {
                 return;
             }
@@ -670,7 +705,12 @@ namespace CongQuaExpress.UI
                 _infoText.text = result.InfoText;
             }
 
-            if (result.ThoughtText.Length > 0 && _thought != null)
+            if (_nguyenComparison != null && _session != null && _session.Npc == new NpcId(NpcIds.Nguyen)
+                && result.SpotId == "NGUYEN_PAPERS" && NguyenPapersFound() && !_nguyenStory.Get(StoryFlags.NguyenPapersCompared))
+            {
+                _nguyenComparison.Open();
+            }
+            else if (result.ThoughtText.Length > 0 && _thought != null)
             {
                 _thought.ShowThought(result.ThoughtText);
                 _thoughtOpenedByView = true;
@@ -937,6 +977,8 @@ namespace CongQuaExpress.UI
 
         private void OnExited(NpcId npc)
         {
+            _nguyenComparison?.Close();
+            _nguyenComparison?.SetAvailable(false);
             if (_thoughtOpenedByView && _thought != null && (_thought.IsShowing || _thought.IsFadingOut))
             {
                 _thought.Hide();

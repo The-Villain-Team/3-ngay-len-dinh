@@ -8,6 +8,7 @@ using CongQuaExpress.Train;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
+using UnityEngine.UI;
 
 namespace CongQuaExpress.Tests.PlayMode
 {
@@ -21,6 +22,62 @@ namespace CongQuaExpress.Tests.PlayMode
         private const string GiveBaoSeat = "Được thôi...";
         private static readonly NpcId Quan = new NpcId(NpcIds.Quan);
         private static readonly NpcId Girl = new NpcId(NpcIds.PinkHairGirl);
+
+        [UnityTest]
+        public IEnumerator Nguyen_OneSpotOpensBothPapers_CirclesMoveAndComparisonWorksAtZeroAttempts()
+        {
+            yield return StartScene();
+            Story.SetDay(2);
+            var nguyen = new NpcId(NpcIds.Nguyen);
+            Assert.That(Npcs.Mover.Place(nguyen, new Vector2(13.6f, 0f)), Is.True);
+            while (Story.Investigate.RemainingAttempts > 1)
+            {
+                Assert.That(Story.InvestigateBudget.TryConsume(), Is.True);
+            }
+
+            Assert.That(Story.Investigate.Start(nguyen), Is.True);
+            yield return HoldSpot("NGUYEN_PAPERS", () => Story.StoryState.Get(StoryFlags.NguyenPapersFound));
+            Assert.That(Story.Investigate.RemainingAttempts, Is.Zero);
+            yield return WaitUntil(() => Focus.GetComponentsInChildren<Button>().Any(b => b.name == "Xác nhận"), "both papers to open");
+            int station = Station;
+            var blank = new Vector2(0.17f, 0.35f);
+            yield return ClickNguyenArea("Bảng tổng kết", blank);
+            var paper = (RectTransform)Focus.GetComponentsInChildren<Image>().Single(image => image.name == "Bảng tổng kết").transform;
+            var mark = (RectTransform)paper.Find("Vòng tròn");
+            Assert.That(mark.gameObject.activeSelf, Is.True);
+            Assert.That(Vector2.Distance(mark.anchorMin, blank), Is.LessThan(0.01f));
+            var ring = mark.GetComponent<RawImage>();
+            Assert.That(ring.texture, Is.Not.Null);
+            Assert.That(ring.color.r, Is.GreaterThan(ring.color.g));
+            yield return ClickNguyenArea("Xác nhận", Vector2.one * 0.5f);
+            Assert.That(Focus.GetComponentsInChildren<TMPro.TMP_Text>().Any(text => text.text == "Hmmm, hình như không có gì bất thường"), Is.True);
+            Assert.That(Story.StoryState.Get(StoryFlags.NguyenPapersCompared), Is.False);
+            Assert.That(Story.Investigate.IsActive, Is.True);
+
+            yield return ClickNguyenArea("Quay lại", Vector2.one * 0.5f);
+            yield return ClickNguyenArea("Đối chiếu", Vector2.one * 0.5f);
+            Assert.That(mark.gameObject.activeSelf, Is.False);
+            var amount = new Vector2(0.50f, 0.26f);
+            yield return ClickNguyenArea("Phiếu bàn giao", amount);
+            yield return ClickNguyenArea("Bảng tổng kết", amount);
+            Assert.That(Vector2.Distance(mark.anchorMin, amount), Is.LessThan(0.01f));
+            yield return ClickNguyenArea("Xác nhận", Vector2.one * 0.5f);
+            Assert.That(Story.StoryState.Get(StoryFlags.NguyenPapersCompared), Is.True);
+            Assert.That(Story.StoryState.Get(StoryFlags.NguyenExposed), Is.False);
+            Assert.That(Story.Investigate.IsActive, Is.False);
+            Assert.That(Story.Investigate.RemainingAttempts, Is.Zero);
+            Assert.That(Station, Is.EqualTo(station));
+        }
+
+        private IEnumerator ClickNguyenArea(string label, Vector2 position)
+        {
+            Image area = Focus.GetComponentsInChildren<Image>().Single(image => image.name == label);
+            var rect = (RectTransform)area.transform;
+            Canvas canvas = area.GetComponentInParent<Canvas>();
+            Camera camera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+            Vector2 localPoint = Rect.NormalizedToPoint(rect.rect, position);
+            yield return ClickScreen(RectTransformUtility.WorldToScreenPoint(camera, rect.TransformPoint(localPoint)));
+        }
 
         [UnityTest]
         public IEnumerator Smoke_SceneBuildsEverySystem_AndDeparts()

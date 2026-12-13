@@ -258,6 +258,9 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Được", "Không", "Quyên góp gì?", "Investigate" }));
             Choose("Không");
             Advance();
+            Assert.That(_view.Lines.Last().Text, Is.EqualTo("Bộ em không có lòng tốt à."));
+            Advance();
+            Assert.That(_view.Lines.Last().Text, Is.EqualTo("Hừ."));
             Advance();
             FinishLeaving();
             Assert.That(_story.Get(StoryFlags.NguyenRefused), Is.True);
@@ -613,78 +616,81 @@ namespace CongQuaExpress.Tests.EditMode
 
         // ---------- Nguyên (DAY2_PLAN §3.3) ----------
 
-        [Test]
-        public void Nguyen_ComplainsOfBeingPoor_AndEachClueOpensItsOwnChoice()
+        private const string NguyenExposureChoice = "Anh thu 500 triệu, sao bên nhóm chỉ nhận 500 nghìn?";
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Nguyen_PapersNeedComparisonBeforeTheExposureChoice(bool papersFound)
         {
+            _story.Set(StoryFlags.NguyenPapersFound, papersFound);
             ReachNguyen();
-            Assert.That(_view.Lines.Any(l => l.Speaker == "Nguyên" && l.Text.Contains("Anh cũng nghèo lắm em")), Is.True);
             Assert.That(_view.Choices.Last(), Is.EqualTo(new[] { "Được", "Không", "Quyên góp gì?", "Investigate" }));
-            _runner.Abort();
-
-            _story.Set(StoryFlags.NguyenWatchFound, true);
-            _runner.StartDialogue(new DialogueId("D2_NGUYEN_REQUEST"), new DialogueContext(new NpcId(NpcIds.Nguyen), DialogueStartSource.EventDirector));
-            Assert.That(_view.Choices.Last(), Has.Some.EqualTo("Nghèo mà đeo đồng hồ xịn...").And.None.EqualTo("Nhãn hộp bị dán đè..."));
-            _runner.Abort();
-
-            _story.Set(StoryFlags.NguyenLabelFound, true);
-            _runner.StartDialogue(new DialogueId("D2_NGUYEN_REQUEST"), new DialogueContext(new NpcId(NpcIds.Nguyen), DialogueStartSource.EventDirector));
-            Assert.That(_view.Choices.Last(), Is.EqualTo(new[]
-            {
-                "Được", "Không", "Quyên góp gì?", "Nghèo mà đeo đồng hồ xịn...", "Nhãn hộp bị dán đè...", "Investigate",
-            }));
+            Choose("Quyên góp gì?");
+            Advance();
+            Assert.That(_view.Lines.Last().Text, Does.Contain("anh cũng gửi lên cho tụi nhỏ hết"));
+            Assert.That(_view.Choices.Last(), Does.Contain("Rồi, anh ngồi đi."));
+            Assert.That(_view.Choices.Last(), Does.Contain("Không, em cũng mệt."));
+            Assert.That(_view.Choices.Last(), Has.None.EqualTo("Quyên góp gì?"));
+            Assert.That(_view.Choices.Last(), Has.None.EqualTo(NguyenExposureChoice));
         }
 
         [Test]
-        public void Nguyen_OneContradiction_IsNotEnough_BothSaid_ExposeHim_PlusTwo_AndHeLeaves()
+        public void Nguyen_CanExplainBothTheWatchAndLabelWithoutLosingMeritOrLeaving()
         {
             _story.Set(StoryFlags.NguyenWatchFound, true);
             _story.Set(StoryFlags.NguyenLabelFound, true);
             ReachNguyen();
             int meritBefore = _merit.DailyMerit;
 
-            Choose("Nghèo mà đeo đồng hồ xịn...");
-            Assert.That(_view.Lines.Last(), Is.EqualTo(("NVC", "Anh nói anh nghèo mà đeo đồng hồ xịn vậy anh?")));
+            Choose("Đồng hồ này của anh à?");
             Advance();
-            Assert.That(_view.Lines.Last().Text, Does.Contain("Chừng đó chưa đủ bằng chứng nói lên gì đâu nhé."));
+            Assert.That(_view.Lines.Last().Text, Is.EqualTo("Anh mang đồng hồ gì thì có liên quan gì em?"));
             Advance();
-            Assert.That(_view.Choices.Last(), Has.None.EqualTo("Nghèo mà đeo đồng hồ xịn..."), "a said contradiction is not offered again");
+            Choose("Sao tem trên hộp lại dán đè lên tên quỹ khác?");
+            Advance();
+            Assert.That(_view.Lines.Last().Text, Does.Contain("cho anh dùng lại"));
+            Advance();
+            Tick();
+
             Assert.That(_story.Get(StoryFlags.NguyenExposed), Is.False);
-
-            Choose("Nhãn hộp bị dán đè...");
-            for (int i = 0; i < 5; i++)
-            {
-                Advance();
-            }
-
-            Assert.That(_runner.IsRunning, Is.False);
-            Assert.That(_story.Get(StoryFlags.NguyenExposed), Is.True);
-            Assert.That(_merit.DailyMerit, Is.EqualTo(meritBefore + 2));
-            int station = _journey.CurrentStationIndex;
-            FinishLeaving();
-            Assert.That(_flows[1].Outcome, Is.EqualTo("exposed"));
-            Assert.That(_flows[1].State, Is.EqualTo(EventRunState.Done));
-            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(station), "being exposed is not a refusal: no station cost");
+            Assert.That(_merit.DailyMerit, Is.EqualTo(meritBefore));
+            Assert.That(_runner.IsRunning, Is.True);
+            Assert.That(_view.Choices.Last(), Has.None.EqualTo(NguyenExposureChoice));
         }
 
         [Test]
-        public void Nguyen_LabelFirst_ThenWatch_AlsoExposes_AndTheWatchLineNamesThePrice_AfterAnhHungsClock()
+        public void Nguyen_ComparingUnlocksTheChoice_AndFinishingItExposesHimForTwoMerit()
         {
-            _story.Set(StoryFlags.NguyenWatchFound, true);
-            _story.Set(StoryFlags.NguyenLabelFound, true);
-            _story.Set(StoryFlags.HungClockFixed, true);
+            _story.Set(StoryFlags.NguyenPapersFound, true);
+            _story.Set(StoryFlags.NguyenPapersCompared, true);
             ReachNguyen();
-            Choose("Nhãn hộp bị dán đè...");
-            Advance();
-            Assert.That(_view.Lines.Last().Text, Does.Contain("Chừng đó chưa đủ bằng chứng"));
-            Advance();
-            Choose("Nghèo mà đeo đồng hồ xịn...");
-            Assert.That(_view.Lines.Last().Text, Does.Contain("Loại này cả trăm triệu đó anh."));
-            for (int i = 0; i < 5; i++)
-            {
-                Advance();
-            }
+            int meritBefore = _merit.DailyMerit;
 
+            Choose(NguyenExposureChoice);
+            Assert.That(_view.Lines.Last(), Is.EqualTo(("NVC", NguyenExposureChoice)));
+            Tick();
+            Assert.That(_merit.DailyMerit, Is.EqualTo(meritBefore));
+            Advance();
+            Assert.That(_view.Lines.Last().Text, Does.Contain("Phần còn lại anh giữ tiền công."));
+            Advance();
+            Assert.That(_view.Lines.Last().Text, Is.EqualTo("ANH LẤY TIỀN CÔNG NỬA TỈ Á???"));
+            Advance();
+            Advance();
+            Assert.That(_view.Lines.Last(), Is.EqualTo(("NVC (nghĩ)", "Chạy nhanh thật. Chiều về mình phải báo cho mấy anh công an thôi.")));
+            Advance();
+            Assert.That(_runner.IsRunning, Is.False);
+
+            int station = _journey.CurrentStationIndex;
+            FinishLeaving();
             Assert.That(_story.Get(StoryFlags.NguyenExposed), Is.True);
+            Assert.That(_merit.DailyMerit, Is.EqualTo(meritBefore + 2));
+            Assert.That(_flows[1].Outcome, Is.EqualTo("exposed"));
+            Assert.That(_flows[1].State, Is.EqualTo(EventRunState.Done));
+            Assert.That(_journey.CurrentStationIndex, Is.EqualTo(station));
+
+            NextStation();
+            ReachChoices();
+            Assert.That(_flows[2].Step, Is.EqualTo(WorkerEventStep.Request), "Cô Lan still follows Nguyên");
         }
 
         [Test]
@@ -703,7 +709,7 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(_story.Get(StoryFlags.NguyenSeatGiven), Is.True);
             Assert.That(_merit.DailyMerit, Is.EqualTo(meritBefore - 1));
             Assert.That(_view.Lines.Last().Speaker, Is.EqualTo("Nguyên"), "seated, he turns to the row at once");
-            Assert.That(_view.Lines.Last().Text, Does.Contain("góp chút ít"));
+            Assert.That(_view.Lines.Last().Text, Does.Contain("con gửi hết cho nhóm"));
             Advance();
             Assert.That(_view.Lines.Last().Speaker, Is.EqualTo("NVC (nghĩ)"));
         }
