@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using CongQuaExpress.Systems;
 using TMPro;
@@ -9,45 +10,55 @@ using UnityEngine.UI;
 namespace CongQuaExpress.UI
 {
     /// <summary>
-    /// Greybox screen of the photo mini game (DL-507, DL-514; layout and art PROPOSED placeholders). Builds its own UI in code under the
-    /// RectTransform it sits on (a full-screen child of a Screen Space canvas), so the scene needs no extra set-up.
+    /// Screen of the photo mini game (DL-507, DL-514; UI skin user 2026-12-13, mockup v2 in fe-experiment/work/minigame_ui; values PROPOSED).
+    /// Builds its own UI in code under the RectTransform it sits on (a full-screen child of a Screen Space canvas), with the shared
+    /// <see cref="MinigameFrame"/>: blurred train behind a navy dim, the "CHỤP ẢNH" chip, three camera tokens, an instruction card before
+    /// each shot (Quỳnh Anh's face, one short line, one short hint, "Bắt đầu"), a stamp after each shot and a result card at the end.
     /// <list type="bullet">
-    /// <item>Shot 1 (<see cref="PhotoShotKind.Focus"/>): the blur of <see cref="PhotoFocusModel"/> is drawn as ghost copies of her
-    /// picture plus a shake; the focus frame turns green while sharp. A left click shoots.</item>
-    /// <item>Shot 2 (<see cref="PhotoShotKind.Track"/>): her icon moves up and down; holding the left mouse button lifts the blurry
-    /// frame, releasing lets it fall (DL-515, DL-516); the bar fills while she is inside; full bar = sharp, time out = blurry.</item>
-    /// <item>Shot 3 (<see cref="PhotoShotKind.Align"/>): two faint white circles; the player's circle follows the mouse onto the
-    /// wandering one; a left click shoots.</item>
-    /// <item>After each shot: a white flash and "NÉT!" / "NHÒE..."; after the last one the score, then the screen closes.</item>
-    /// <item><see cref="ShowSelfie"/>: the photo of the player and her, framed like a post on a photo-sharing app; a click closes it.</item>
+    /// <item>The viewfinder: the carriage window (<see cref="PhotoMinigameArt.Background"/>) with Quỳnh Anh posing in front
+    /// (<see cref="PhotoMinigameArt.Girl"/>), 4 cream corner marks, a faint rule-of-thirds grid and a blinking dot.</item>
+    /// <item>Shot 1 (<see cref="PhotoShotKind.Focus"/>): the blur of <see cref="PhotoFocusModel"/> is drawn as ghost copies of her picture
+    /// plus a shake; the corner marks turn amber and pop while sharp. A left click shoots.</item>
+    /// <item>Shot 2 (<see cref="PhotoShotKind.Track"/>): her face moves up and down in a lane on the right; holding the left mouse button
+    /// lifts the frame, releasing lets it fall (DL-515, DL-516); the bar fills while she is inside; the timer pill counts down.</item>
+    /// <item>Shot 3 (<see cref="PhotoShotKind.Align"/>): a faint white ring wanders; the player's amber ring follows the mouse; a left click
+    /// shoots.</item>
+    /// <item>After each shot: a white flash and the stamp "NÉT!" (amber) / "NHÒE…" (coral). After the last one the result card; a click
+    /// closes the screen.</item>
+    /// <item><see cref="ShowSelfie"/>: the selfie (<see cref="PhotoMinigameArt.Selfie"/>) framed like a post; a click closes it.</item>
     /// </list>
-    /// Input: mouse only (DL-516, user 2026-11-27), New Input System <see cref="Mouse.current"/>, read only while the screen is open.
+    /// Empty art slots fall back to the old code-drawn placeholders. Input: mouse only (DL-516), New Input System <see cref="Mouse.current"/>.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class PhotoMinigameView : MonoBehaviour, IPhotoMinigameView
     {
-        private const string Title = "Chụp ảnh giúp Quỳnh Anh";
-        private const string FocusHint = "Ảnh 1: Tàu rung làm máy mất nét. Click chuột trái đúng lúc khung chuyển XANH để chụp!";
-        private const string TrackHint = "Ảnh 2: Giữ chuột trái để khung bay lên, thả ra thì khung rơi xuống. Giữ Quỳnh Anh trong khung cho tới khi thanh đầy!";
-        private const string AlignHint = "Ảnh 3: Rê chuột đưa vòng tròn của bạn khớp vào tâm đang di chuyển, rồi click chuột trái để chụp!";
-        private const string SelfieName = "Quỳnh Anh";
+        private const string Title = "CHỤP ẢNH";
+        private const string GirlName = "Quỳnh Anh";
+        // One short line + one short hint per shot (user 2026-12-13: "text hơi nhiều"; wording PROPOSED).
+        private static readonly string[] IntroLines = { "“Chụp giúp mình tấm nha!”", "“Tàu lắc quá, giữ chắc nha!”", "“Tấm cuối, lấy nét vào mình!”" };
+        private static readonly string[] IntroHints = { "Bấm khi khung sáng", "Giữ chuột để nâng khung", "Rê vòng vào tâm rồi bấm" };
+        private static readonly string[] PlayHints = { "Bấm khi khung sáng", "Giữ để nâng khung", "Rê vòng vào tâm" };
         private const string SelfieTime = "vừa xong";
         private const string SelfieCaption = "thợ chụp đại tài";
-        private const string SelfieHint = "Click để đóng";
 
         [Header("Feel (PROPOSED)")]
         [SerializeField] private float _maxGhostOffset = 26f;
         [SerializeField] private float _maxShake = 18f;
-        [SerializeField] private float _shotPause = 0.6f;
-        [SerializeField] private float _resultPause = 1.8f;
-        [SerializeField] private float _stageIntro = 1.2f;
+        [SerializeField] private float _shotPause = 0.9f;
         [SerializeField] private float _inputDelay = 0.35f;
 
-        private static readonly Color Sharp = new Color(0.3f, 0.95f, 0.4f);
-        private static readonly Color Blurry = new Color(1f, 0.35f, 0.3f);
         private static readonly Color Faint = new Color(1f, 1f, 1f, 0.55f);
+        private static readonly Color RecRed = new Color(0.92f, 0.33f, 0.31f);
 
+        // Viewfinder geometry (canvas units, 1920 × 1080 reference).
+        private static readonly Vector2 FinderSize = new Vector2(1300f, 800f);
+        private const float FinderY = -20f;
+        private const float LaneX = 515f;
         private const float LaneHalfHeight = 230f;
+        /// <summary>Face disc of shot 2 (px).</summary>
+        private const float IconSize = 92f;
+        /// <summary>Visible frame height of shot 2 at the model's default band: band (2 × 0.2 × lane) + one face.</summary>
+        private const float FrameBand = 2f * PhotoTrackModel.DefaultFrameHalfHeight * LaneHalfHeight + IconSize;
         private const float AlignHalfWidth = 400f;
         private const float AlignHalfHeight = 250f;
 
@@ -58,55 +69,62 @@ namespace CongQuaExpress.UI
         private static Sprite _discSprite;
         private static Sprite _roundedSprite;
 
+        private MinigameFrameArt _frameArt = new MinigameFrameArt();
+        private PhotoMinigameArt _art = new PhotoMinigameArt();
+        private TMP_FontAsset _font;
+
         private RectTransform _root;
+        private MinigameFrame _frame;
+        private MinigameFrame.IntroCard _introCard;
+        private MinigameFrame.Stamp _stamp;
+        private MinigameFrame.ResultCard _result;
+        private MinigameFrame.HintPill _hint;
+        private TMP_Text _timer;
+        private List<Image> _tokens;
+        private readonly List<bool> _shotSharp = new List<bool>();
+
         private RectTransform _subject;
         private Image _girl;
         private readonly List<Image> _ghosts = new List<Image>();
-        private readonly List<RectTransform> _trees = new List<RectTransform>();
         private Image _flash;
-        private TMP_Text _hint;
-        private TMP_Text _counter;
-        private TMP_Text _big;
-        private readonly List<Image> _thumbs = new List<Image>();
-        private readonly List<TMP_Text> _thumbLabels = new List<TMP_Text>();
+        private Image _rec;
 
         // Shot 1.
         private GameObject _focusScene;
-        private GameObject _focusHud;
         private readonly List<Image> _corners = new List<Image>();
+        private RectTransform _cornerBox;
         private Image _focusFill;
-        private TMP_Text _focusStatus;
+        private float _sharpAge = -1f;
 
         // Shot 2.
         private GameObject _trackScene;
-        private GameObject _trackHud;
         private RectTransform _icon;
-        private RectTransform _frame;
-        private readonly List<Image> _frameSides = new List<Image>();
+        private RectTransform _frameRect;
+        private Image _frameImage;
         private Image _trackFill;
-        private TMP_Text _trackStatus;
 
         // Shot 3.
         private GameObject _alignScene;
-        private GameObject _alignHud;
         private RectTransform _alignArea;
         private RectTransform _target;
         private RectTransform _reticle;
         private readonly List<Image> _alignMarks = new List<Image>();
-        private TMP_Text _alignStatus;
 
         // Selfie.
         private RectTransform _selfieRoot;
+        private MinigameFrame _selfieFrame;
+        private RectTransform _selfieCard;
+        private float _selfieAge;
 
         private PhotoShootSession _session;
         private Action<int> _finished;
         private PhotoShotKind _shownKind;
+        private bool _showing;
+        private bool _resultOpen;
+        private bool _closeNextFrame;
         private float _pause;
-        private float _intro;
         private float _wait;
         private float _flashTime;
-        private bool _closing;
-        private float _treeScroll;
         private Action _selfieClosed;
         private bool _selfieOpen;
         private bool _selfieCloseNextFrame;
@@ -116,15 +134,20 @@ namespace CongQuaExpress.UI
         public bool IsShowingSelfie => _selfieOpen;
 
         /// <summary>Creates the view as a full-screen child of <paramref name="parent"/> (the canvas of the dialogue box).</summary>
-        public static PhotoMinigameView Create(Transform parent)
+        public static PhotoMinigameView Create(Transform parent, MinigameFrameArt frameArt = null, PhotoMinigameArt art = null)
         {
             var go = new GameObject("PhotoMinigameView", typeof(RectTransform));
             go.layer = parent.gameObject.layer;
+            go.SetActive(false);
             var rect = (RectTransform)go.transform;
             rect.SetParent(parent, false);
             Stretch(rect);
             rect.SetAsLastSibling();
-            return go.AddComponent<PhotoMinigameView>();
+            PhotoMinigameView view = go.AddComponent<PhotoMinigameView>();
+            view._frameArt = frameArt ?? new MinigameFrameArt();
+            view._art = art ?? new PhotoMinigameArt();
+            go.SetActive(true);
+            return view;
         }
 
         public void Play(PhotoShootSession session, Action<int> finished)
@@ -135,19 +158,23 @@ namespace CongQuaExpress.UI
             _pause = 0f;
             _flashTime = 0f;
             _wait = _inputDelay;
-            _closing = false;
+            _resultOpen = false;
+            _closeNextFrame = false;
+            _shotSharp.Clear();
             transform.SetAsLastSibling();
             _selfieRoot.gameObject.SetActive(false);
-            _root.gameObject.SetActive(true);
-            for (int i = 0; i < _thumbs.Count; i++)
+            _stamp.Hide();
+            _result.Hide();
+            _hint.Hide();
+            RefreshTokens();
+            _showing = false;
+            StartCoroutine(OpenAfterSnapshot(_frame, () =>
             {
-                _thumbs[i].color = new Color(1f, 1f, 1f, 0.15f);
-                _thumbLabels[i].text = (i + 1).ToString();
-            }
-
-            _big.text = string.Empty;
-            EnterStage(session.CurrentKind);
-            Refresh();
+                _root.gameObject.SetActive(true);
+                _showing = true;
+                ShowIntro(_session.CurrentKind);
+                Refresh();
+            }));
         }
 
         public void ShowSelfie(Action closed)
@@ -159,27 +186,37 @@ namespace CongQuaExpress.UI
             _wait = Mathf.Max(_inputDelay, 0.6f);
             transform.SetAsLastSibling();
             _root.gameObject.SetActive(false);
-            _selfieRoot.gameObject.SetActive(true);
+            StartCoroutine(OpenAfterSnapshot(_selfieFrame, () =>
+            {
+                _selfieAge = 0f;
+                _selfieRoot.gameObject.SetActive(true);
+            }));
         }
 
         public void Stop()
         {
+            StopAllCoroutines();
             _session = null;
             _finished = null;
+            _showing = false;
+            _resultOpen = false;
             _selfieOpen = false;
             _selfieCloseNextFrame = false;
             _selfieClosed = null;
-            if (_root != null)
+            if (_root != null && _introCard != null)
             {
+                _introCard.Hide();
                 _root.gameObject.SetActive(false);
                 _selfieRoot.gameObject.SetActive(false);
+                _frame.ReleaseBackdrop();
+                _selfieFrame.ReleaseBackdrop();
             }
         }
 
         /// <summary>Same as a left click on shots 1 and 3; for tools and tests.</summary>
         public void Shoot()
         {
-            if (_session == null || _closing || _pause > 0f || _intro > 0f || !_session.CanShoot)
+            if (_session == null || !_showing || _resultOpen || _introCard.IsOpen || _pause > 0f || !_session.CanShoot)
             {
                 return;
             }
@@ -188,6 +225,9 @@ namespace CongQuaExpress.UI
             bool sharp = _session.TakeShot();
             OnShot(index, sharp);
         }
+
+        /// <summary>Same as a click on "Bắt đầu" of the instruction card; for tools and tests.</summary>
+        public void StartShot() => _introCard?.Start();
 
         /// <summary>Closes the selfie (same as a click on it); for tools and tests.</summary>
         public void CloseSelfie()
@@ -199,6 +239,7 @@ namespace CongQuaExpress.UI
 
             _selfieOpen = false;
             _selfieRoot.gameObject.SetActive(false);
+            _selfieFrame.ReleaseBackdrop();
             Action closed = _selfieClosed;
             _selfieClosed = null;
             closed?.Invoke();
@@ -206,18 +247,31 @@ namespace CongQuaExpress.UI
 
         private void Awake() => Build();
 
+        private void OnDestroy()
+        {
+            _frame?.ReleaseBackdrop();
+            _selfieFrame?.ReleaseBackdrop();
+        }
+
+        private IEnumerator OpenAfterSnapshot(MinigameFrame frame, Action open)
+        {
+            yield return frame.CaptureBackdrop();
+            open();
+        }
+
         private void Update()
         {
             float dt = Time.deltaTime;
             _wait = Mathf.Max(0f, _wait - dt);
             if (_selfieOpen)
             {
+                TickSelfie(dt);
                 // Closed one frame after the click, so the same click does not also reach the train (gameplay resumes after it).
                 if (_selfieCloseNextFrame)
                 {
                     CloseSelfie();
                 }
-                else if (_wait <= 0f && ShootPressed())
+                else if (_wait <= 0f && _selfieRoot.gameObject.activeSelf && ShootPressed())
                 {
                     _selfieCloseNextFrame = true;
                 }
@@ -225,40 +279,50 @@ namespace CongQuaExpress.UI
                 return;
             }
 
-            if (_session == null)
+            if (_session == null || !_showing)
             {
                 return;
             }
 
+            _introCard.Tick(dt);
+            _stamp.Tick(dt);
+            _result.Tick(dt);
             _flashTime = Mathf.Max(0f, _flashTime - dt);
-            if (_pause > 0f)
+
+            if (_resultOpen)
+            {
+                if (_closeNextFrame)
+                {
+                    Finish();
+                    return;
+                }
+
+                if (_wait <= 0f && ShootPressed())
+                {
+                    _closeNextFrame = true;
+                }
+            }
+            else if (_introCard.IsOpen)
+            {
+                // Nothing moves until "Bắt đầu".
+            }
+            else if (_pause > 0f)
             {
                 _pause -= dt;
-                if (_closing && _pause <= _resultPause && _session.IsFinished)
-                {
-                    _big.text = $"Ảnh đẹp: {_session.SharpShots}/{PhotoShootSession.ShotCount}";
-                    _big.color = Color.white;
-                }
-
                 if (_pause <= 0f)
                 {
-                    _big.text = string.Empty;
-                    if (_closing)
+                    if (_session.IsFinished)
                     {
-                        Finish();
-                        return;
+                        ShowResult();
                     }
-
-                    EnterStage(_session.CurrentKind);
+                    else
+                    {
+                        ShowIntro(_session.CurrentKind);
+                    }
                 }
             }
-            else if (_intro > 0f)
-            {
-                _intro -= dt;
-                _big.text = _intro > 0f ? "Chuẩn bị..." : string.Empty;
-                _big.color = Color.white;
-            }
-            else if (_session.Advance(dt, _shownKind == PhotoShotKind.Track ? new Vector2(0f, HoldUp() ? 1f : 0f) : ReadAim(), out bool sharp))
+            else if (_session.Advance(dt, _shownKind == PhotoShotKind.Track ? new Vector2(0f, _wait <= 0f && HoldUp() ? 1f : 0f) : ReadAim(),
+                         out bool sharp))
             {
                 OnShot(_session.ShotsTaken - 1, sharp);
             }
@@ -267,7 +331,6 @@ namespace CongQuaExpress.UI
                 Shoot();
             }
 
-            _treeScroll += dt * 520f;
             Refresh();
         }
 
@@ -304,37 +367,58 @@ namespace CongQuaExpress.UI
             return new Vector2((local.x - centre.x) / AlignHalfWidth, (local.y - centre.y) / AlignHalfHeight);
         }
 
+        private void ShowIntro(PhotoShotKind kind)
+        {
+            EnterStage(kind);
+            int i = (int)kind;
+            _hint.Hide();
+            _introCard.Show("ẢNH " + (i + 1), Face(), FaceCrop(), GirlName, IntroLines[i], IntroHints[i], () =>
+            {
+                _wait = Mathf.Max(_wait, _inputDelay);
+                _hint.Show(PlayHints[i]);
+            });
+        }
+
         private void OnShot(int index, bool sharp)
         {
             _flashTime = 0.18f;
             _pause = _shotPause;
-            if (index >= 0 && index < _thumbs.Count)
-            {
-                _thumbs[index].color = sharp ? Sharp : Blurry;
-                _thumbLabels[index].text = sharp ? "Nét" : "Nhòe";
-            }
+            _shotSharp.Add(sharp);
+            RefreshTokens();
+            _hint.Hide();
+            _stamp.Show(sharp ? "NÉT!" : "NHÒE…", sharp, _shotPause - 0.15f, sharp ? -6f : 5f);
+        }
 
-            _big.text = sharp ? "NÉT!" : "NHÒE...";
-            _big.color = sharp ? Sharp : Blurry;
-            if (_session.IsFinished)
+        private void ShowResult()
+        {
+            int sharp = _session.SharpShots;
+            string banner = sharp == PhotoShootSession.ShotCount ? "HOÀN HẢO!" : sharp > 0 ? "XONG!" : "NHÒE HẾT…";
+            _result.Show(banner, sharp > 0, _shotSharp, _frameArt.TokenCameraOn, _frameArt.TokenCameraOff);
+            _resultOpen = true;
+            _closeNextFrame = false;
+            _wait = 0.6f;
+        }
+
+        private void RefreshTokens()
+        {
+            for (int i = 0; i < _tokens.Count; i++)
             {
-                _closing = true;
-                _pause = _shotPause + _resultPause;
+                bool taken = i < _shotSharp.Count;
+                bool lit = taken && _shotSharp[i];
+                _tokens[i].sprite = lit ? _frameArt.TokenCameraOn : _frameArt.TokenCameraOff;
+                _tokens[i].color = _tokens[i].sprite == null ? (lit ? MinigameFrame.Amber : Faint) : taken && !lit ? new Color(1f, 0.6f, 0.58f, 1f) : Color.white;
             }
         }
 
         private void EnterStage(PhotoShotKind kind)
         {
             _shownKind = kind;
-            _intro = kind == PhotoShotKind.Focus ? 0f : _stageIntro;
             _wait = Mathf.Max(_wait, _inputDelay);
+            _sharpAge = -1f;
             _focusScene.SetActive(kind == PhotoShotKind.Focus);
-            _focusHud.SetActive(kind == PhotoShotKind.Focus);
             _trackScene.SetActive(kind == PhotoShotKind.Track);
-            _trackHud.SetActive(kind == PhotoShotKind.Track);
             _alignScene.SetActive(kind == PhotoShotKind.Align);
-            _alignHud.SetActive(kind == PhotoShotKind.Align);
-            _hint.text = kind == PhotoShotKind.Focus ? FocusHint : kind == PhotoShotKind.Track ? TrackHint : AlignHint;
+            _timer.transform.parent.gameObject.SetActive(kind == PhotoShotKind.Track);
         }
 
         private void Finish()
@@ -354,43 +438,54 @@ namespace CongQuaExpress.UI
 
             float time = _session.Focus.Time + _session.Track.Time + _session.Align.Time;
             Vector2 bob = new Vector2(0f, Mathf.Sin(time * 2f) * 4f);
+            Vector2 home = SubjectHome();
             switch (_shownKind)
             {
                 case PhotoShotKind.Focus:
                 {
                     PhotoFocusModel focus = _session.Focus;
                     SetSubject(focus.Blur, 1f);
-                    _subject.anchoredPosition = new Vector2(focus.ShakeX, focus.ShakeY) * _maxShake + bob;
-                    Color frame = focus.IsSharp ? Sharp : Blurry;
-                    foreach (Image corner in _corners)
+                    _subject.anchoredPosition = home + new Vector2(focus.ShakeX, focus.ShakeY) * _maxShake + bob;
+                    bool sharp = focus.IsSharp;
+                    if (sharp && _sharpAge < 0f)
                     {
-                        corner.color = frame;
+                        _sharpAge = 0f;
+                    }
+                    else if (!sharp)
+                    {
+                        _sharpAge = -1f;
                     }
 
-                    ((RectTransform)_focusFill.transform).anchorMax = new Vector2(1f - focus.Blur, 1f);
-                    _focusFill.color = frame;
-                    _focusStatus.text = focus.IsSharp ? "ĐÃ LẤY NÉT" : "Đang lấy nét...";
-                    _focusStatus.color = frame;
+                    if (_sharpAge >= 0f)
+                    {
+                        _sharpAge += Time.deltaTime;
+                    }
+
+                    float pop = _sharpAge >= 0f ? 1f + 0.08f * Mathf.Sin(Mathf.Clamp01(_sharpAge / 0.18f) * Mathf.PI) : 1f;
+                    _cornerBox.localScale = Vector3.one * pop;
+                    foreach (Image corner in _corners)
+                    {
+                        corner.color = sharp ? MinigameFrame.Amber : MinigameFrame.Cream;
+                    }
+
+                    ((RectTransform)_focusFill.transform).anchorMax = new Vector2(Mathf.Max(0.02f, 1f - focus.Blur), 1f);
+                    _focusFill.color = sharp ? MinigameFrame.Amber : new Color(1f, 0.95f, 0.9f, 0.6f);
                     break;
                 }
 
                 case PhotoShotKind.Track:
                 {
                     PhotoTrackModel track = _session.Track;
-                    SetSubject(0.8f, 0.35f);
-                    _subject.anchoredPosition = bob;
+                    SetSubject(0.8f, 0.45f);
+                    _subject.anchoredPosition = home + bob;
                     _icon.anchoredPosition = new Vector2(0f, track.IconY * LaneHalfHeight);
-                    _frame.anchoredPosition = new Vector2(0f, track.FrameY * LaneHalfHeight);
-                    _frame.sizeDelta = new Vector2(220f, track.FrameHalfHeight * 2f * LaneHalfHeight);
-                    Color frame = track.IconInFrame ? Sharp : Faint;
-                    foreach (Image side in _frameSides)
-                    {
-                        side.color = frame;
-                    }
-
-                    ((RectTransform)_trackFill.transform).anchorMax = new Vector2(track.Fill, 1f);
-                    _trackStatus.text = $"Còn {track.TimeLeft:0.0} giây";
-                    _trackStatus.color = track.TimeLeft < 2f ? Blurry : Color.white;
+                    _frameRect.anchoredPosition = new Vector2(0f, track.FrameY * LaneHalfHeight);
+                    _frameRect.sizeDelta = new Vector2(_frameRect.sizeDelta.x, track.FrameHalfHeight * 2f * LaneHalfHeight + IconSize + 36f);
+                    _frameImage.color = track.IconInFrame ? MinigameFrame.Amber : MinigameFrame.Cream;
+                    ((RectTransform)_trackFill.transform).anchorMax = new Vector2(Mathf.Max(0.02f, track.Fill), 1f);
+                    int seconds = Mathf.CeilToInt(Mathf.Max(0f, track.TimeLeft));
+                    _timer.text = $"0:{seconds:00}";
+                    _timer.color = track.TimeLeft < 2f ? MinigameFrame.Coral : MinigameFrame.Cream;
                     break;
                 }
 
@@ -398,32 +493,30 @@ namespace CongQuaExpress.UI
                 {
                     PhotoAlignModel align = _session.Align;
                     SetSubject(Mathf.Clamp01(align.Distance / 0.6f), 1f);
-                    _subject.anchoredPosition = bob;
+                    _subject.anchoredPosition = home + bob;
                     _target.anchoredPosition = Scale(align.Target);
                     _reticle.anchoredPosition = Scale(align.Reticle);
-                    Color mark = align.IsAligned ? Sharp : Faint;
-                    foreach (Image image in _alignMarks)
-                    {
-                        image.color = mark;
-                    }
-
-                    _alignStatus.text = align.IsAligned ? "KHỚP RỒI, CHỤP!" : "Đưa vòng tròn vào tâm...";
-                    _alignStatus.color = align.IsAligned ? Sharp : Color.white;
+                    _alignMarks[0].color = align.IsAligned ? MinigameFrame.Amber : Faint;
+                    _alignMarks[1].color = align.IsAligned ? MinigameFrame.Amber : Faint;
                     break;
                 }
             }
 
-            _counter.text = $"Ảnh: {Mathf.Min(_session.ShotsTaken, PhotoShootSession.ShotCount)}/{PhotoShootSession.ShotCount}";
+            _rec.color = new Color(RecRed.r, RecRed.g, RecRed.b, Mathf.Repeat(time, 1.2f) < 0.7f ? 1f : 0.25f);
             _flash.color = new Color(1f, 1f, 1f, Mathf.Clamp01(_flashTime / 0.18f) * 0.9f);
-
-            for (int i = 0; i < _trees.Count; i++)
-            {
-                float x = Mathf.Repeat(-_treeScroll + i * 320f, 1280f) - 640f;
-                _trees[i].anchoredPosition = new Vector2(x, _trees[i].anchoredPosition.y);
-            }
         }
 
+        /// <summary>Her face for the discs: a square of the posing picture (pixels from its top-left), else the day-end avatar.</summary>
+        private static readonly Rect GirlFaceCrop = new Rect(45f, 40f, 360f, 360f);
+
+        private Sprite Face() => _art.Girl != null ? _art.Girl : _art.Avatar != null ? _art.Avatar : GirlSprite();
+
+        private Rect FaceCrop() => _art.Girl != null ? GirlFaceCrop : Rect.zero;
+
         private static Vector2 Scale(Vector2 point) => new Vector2(point.x * AlignHalfWidth, point.y * AlignHalfHeight);
+
+        /// <summary>Where her picture rests: head near the top of the viewfinder, cut below the knees (real art) or centred (placeholder).</summary>
+        private Vector2 SubjectHome() => _art.Girl != null ? new Vector2(-40f, -215f) : Vector2.zero;
 
         /// <summary>Draws her picture with a blur (0 sharp … 1 very blurry) and an overall opacity.</summary>
         private void SetSubject(float blur, float alpha)
@@ -439,6 +532,18 @@ namespace CongQuaExpress.UI
             _girl.color = new Color(1f, 1f, 1f, Mathf.Lerp(1f, 0.45f, blur) * alpha);
         }
 
+        private void TickSelfie(float dt)
+        {
+            if (_selfieCard == null || !_selfieRoot.gameObject.activeSelf)
+            {
+                return;
+            }
+
+            _selfieAge += dt;
+            float k = Mathf.Clamp01(_selfieAge / 0.3f);
+            _selfieCard.anchoredPosition = new Vector2(0f, Mathf.Lerp(-40f, 0f, MinigameFrame.BackOut(k)));
+        }
+
         // ---------- UI construction ----------
 
         private void Build()
@@ -450,265 +555,248 @@ namespace CongQuaExpress.UI
 
             Canvas canvas = GetComponentInParent<Canvas>();
             TMP_Text fontSource = canvas != null ? canvas.rootCanvas.GetComponentInChildren<TMP_Text>(true) : null;
+            _font = fontSource != null ? fontSource.font : null;
 
-            _root = NewRect("Root", transform);
-            Stretch(_root);
-            AddImage(_root, new Color(0f, 0f, 0f, 0.88f));
+            _root = Stretch(NewRect("Root", transform));
+            _frame = new MinigameFrame(_root, _frameArt, _font);
+            _frame.BuildBackdrop();
 
-            // Viewfinder: the train window behind her.
-            RectTransform finder = NewRect("Viewfinder", _root);
-            Center(finder, new Vector2(0f, 30f), new Vector2(980f, 640f));
-            finder.gameObject.AddComponent<RectMask2D>();
-            AddImage(finder, new Color(0.18f, 0.2f, 0.24f));
+            BuildViewfinder();
 
-            RectTransform window = NewRect("Window", finder);
-            Center(window, new Vector2(0f, 90f), new Vector2(1280f, 300f));
-            AddImage(window, new Color(0.62f, 0.82f, 0.96f));
-            for (int i = 0; i < 4; i++)
-            {
-                RectTransform tree = NewRect("Tree " + i, window);
-                Center(tree, new Vector2(0f, -70f + (i % 2) * 20f), new Vector2(90f + (i % 3) * 30f, 120f + (i % 2) * 40f));
-                AddImage(tree, new Color(0.25f, 0.55f, 0.3f));
-                _trees.Add(tree);
-            }
+            float right = _frame.BuildTitle(Title, _frameArt.IconCamera);
+            _tokens = _frame.BuildTokens(right, PhotoShootSession.ShotCount, _frameArt.TokenCameraOff, new Vector2(48f, 37f), 14f);
+            _timer = _frame.BuildTimer();
+            _hint = _frame.BuildHint();
+            _stamp = _frame.BuildStamp();
+            _introCard = _frame.BuildIntroCard();
+            _result = _frame.BuildResult();
 
-            RectTransform frameBar = NewRect("WindowFrame", finder);
-            Center(frameBar, new Vector2(0f, -70f), new Vector2(1280f, 26f));
-            AddImage(frameBar, new Color(0.75f, 0.76f, 0.8f));
-
-            _subject = NewRect("Subject", finder);
-            Center(_subject, Vector2.zero, new Vector2(330f, 420f));
-            for (int i = 0; i < 4; i++)
-            {
-                RectTransform ghost = NewRect("Ghost " + i, _subject);
-                Stretch(ghost);
-                Image image = AddImage(ghost, Color.white);
-                image.sprite = GirlSprite();
-                image.preserveAspect = true;
-                _ghosts.Add(image);
-            }
-
-            _girl = AddImage(Stretch(NewRect("Girl", _subject)), Color.white);
-            _girl.sprite = GirlSprite();
-            _girl.preserveAspect = true;
-
-            BuildFocusStage(finder, fontSource);
-            BuildTrackStage(finder, fontSource);
-            BuildAlignStage(finder, fontSource);
-
-            _flash = AddImage(Stretch(NewRect("Flash", finder)), Color.clear);
-
-            // Shared texts and the three shot slots.
-            AddText(Center(NewRect("Title", _root), new Vector2(0f, 440f), new Vector2(1200f, 60f)), fontSource, Title, 44f, Color.white);
-            _hint = AddText(Center(NewRect("Hint", _root), new Vector2(0f, 378f), new Vector2(1500f, 70f)), fontSource, FocusHint, 26f,
-                new Color(0.85f, 0.85f, 0.85f));
-            _hint.textWrappingMode = TextWrappingModes.Normal;
-            _counter = AddText(Center(NewRect("Counter", _root), new Vector2(640f, 330f), new Vector2(260f, 44f)), fontSource, string.Empty, 32f, Color.white);
-            _big = AddText(Center(NewRect("Big", _root), new Vector2(0f, 30f), new Vector2(900f, 120f)), fontSource, string.Empty, 84f, Color.white);
-
-            for (int i = 0; i < PhotoShootSession.ShotCount; i++)
-            {
-                RectTransform thumb = Center(NewRect("Shot " + i, _root), new Vector2(-150f + i * 150f, -450f), new Vector2(120f, 64f));
-                _thumbs.Add(AddImage(thumb, new Color(1f, 1f, 1f, 0.15f)));
-                _thumbLabels.Add(AddText(Stretch(NewRect("Label", thumb)), fontSource, (i + 1).ToString(), 28f, Color.black));
-            }
-
-            BuildSelfie(fontSource);
-
-            // Only the two full-screen backgrounds catch the pointer, so clicks never reach the world behind.
-            foreach (Graphic graphic in GetComponentsInChildren<Graphic>(true))
-            {
-                graphic.raycastTarget = graphic.gameObject == _root.gameObject || graphic.gameObject == _selfieRoot.gameObject;
-            }
+            BuildSelfie();
 
             _root.gameObject.SetActive(false);
             _selfieRoot.gameObject.SetActive(false);
         }
 
-        private void BuildFocusStage(RectTransform finder, TMP_Text fontSource)
+        private void BuildViewfinder()
+        {
+            // Bezel: the kit panel a little larger than the viewfinder; the viewfinder clips to a rounded rectangle.
+            RectTransform bezel = MinigameFrame.Place(NewRect("Bezel", _root), new Vector2(0.5f, 0.5f), new Vector2(0f, FinderY),
+                FinderSize + new Vector2(28f + 56f, 28f + 56f), new Vector2(0.5f, 0.5f));
+            _frame.Sliced(bezel, _frameArt.Panel, MinigameFrame.Navy);
+
+            RectTransform finder = MinigameFrame.Place(NewRect("Viewfinder", _root), new Vector2(0.5f, 0.5f), new Vector2(0f, FinderY), FinderSize,
+                new Vector2(0.5f, 0.5f));
+            Image clip = _frame.Img(finder, _frameArt.Round, new Color(0.18f, 0.2f, 0.24f));
+            clip.type = _frameArt.Round != null ? Image.Type.Sliced : Image.Type.Simple;
+            clip.pixelsPerUnitMultiplier = 0.6f;
+            finder.gameObject.AddComponent<Mask>().showMaskGraphic = true;
+
+            if (_art.Background != null)
+            {
+                RectTransform back = Stretch(NewRect("Background", finder));
+                _frame.Img(back, _art.Background, Color.white);
+                var fitter = back.gameObject.AddComponent<AspectRatioFitter>();
+                fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+                fitter.aspectRatio = _art.Background.rect.width / _art.Background.rect.height;
+            }
+            else
+            {
+                _frame.Img(MinigameFrame.Place(NewRect("Window", finder), new Vector2(0.5f, 0.5f), new Vector2(0f, 90f), new Vector2(1400f, 300f),
+                    new Vector2(0.5f, 0.5f)), null, new Color(0.62f, 0.82f, 0.96f));
+            }
+
+            Sprite girlSprite = _art.Girl != null ? _art.Girl : GirlSprite();
+            Vector2 subjectSize = _art.Girl != null ? new Vector2(380f, 380f * _art.Girl.rect.height / _art.Girl.rect.width) : new Vector2(330f, 420f);
+            _subject = MinigameFrame.Place(NewRect("Subject", finder), new Vector2(0.5f, 0.5f), SubjectHome(), subjectSize, new Vector2(0.5f, 0.5f));
+            for (int i = 0; i < 4; i++)
+            {
+                Image ghost = _frame.Img(Stretch(NewRect("Ghost " + i, _subject)), girlSprite, Color.white);
+                ghost.preserveAspect = true;
+                _ghosts.Add(ghost);
+            }
+
+            _girl = _frame.Img(Stretch(NewRect("Girl", _subject)), girlSprite, Color.white);
+            _girl.preserveAspect = true;
+
+            // Camera screen marks: rule-of-thirds grid and the blinking dot.
+            for (int i = -1; i <= 1; i += 2)
+            {
+                _frame.Img(MinigameFrame.Place(NewRect("GridV", finder), new Vector2(0.5f, 0.5f), new Vector2(i * FinderSize.x / 6f, 0f),
+                    new Vector2(2f, FinderSize.y), new Vector2(0.5f, 0.5f)), null, new Color(1f, 1f, 1f, 0.12f));
+                _frame.Img(MinigameFrame.Place(NewRect("GridH", finder), new Vector2(0.5f, 0.5f), new Vector2(0f, i * FinderSize.y / 6f),
+                    new Vector2(FinderSize.x, 2f), new Vector2(0.5f, 0.5f)), null, new Color(1f, 1f, 1f, 0.12f));
+            }
+
+            _rec = _frame.Img(MinigameFrame.Place(NewRect("Rec", finder), new Vector2(0f, 1f), new Vector2(46f, -42f), new Vector2(20f, 20f),
+                new Vector2(0.5f, 0.5f)), DiscSprite(), RecRed);
+            _rec.color = RecRed;
+
+            BuildFocusStage(finder);
+            BuildTrackStage(finder);
+            BuildAlignStage(finder);
+
+            _flash = _frame.Img(Stretch(NewRect("Flash", finder)), null, Color.clear);
+        }
+
+        private void BuildFocusStage(RectTransform finder)
         {
             RectTransform scene = Stretch(NewRect("FocusScene", finder));
             _focusScene = scene.gameObject;
-            Vector2[] cornerPositions = { new Vector2(-120f, 150f), new Vector2(120f, 150f), new Vector2(120f, -70f), new Vector2(-120f, -70f) };
+            _cornerBox = MinigameFrame.Place(NewRect("Corners", scene), new Vector2(0.5f, 0.5f), new Vector2(-40f, 150f), new Vector2(380f, 400f),
+                new Vector2(0.5f, 0.5f));
+            Vector2[] anchors = { new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f), new Vector2(0f, 0f) };
             for (int i = 0; i < 4; i++)
             {
-                RectTransform corner = NewRect("Corner " + i, scene);
-                Center(corner, cornerPositions[i], new Vector2(56f, 56f));
+                RectTransform corner = MinigameFrame.Place(NewRect("Corner " + i, _cornerBox), anchors[i], Vector2.zero, new Vector2(64f, 64f),
+                    new Vector2(0.5f, 0.5f));
                 corner.localEulerAngles = new Vector3(0f, 0f, -90f * i);
-                Image image = AddImage(corner, Blurry);
-                image.sprite = CornerSprite();
-                _corners.Add(image);
+                _corners.Add(_frame.Img(corner, CornerSprite(), MinigameFrame.Cream));
+                _corners[i].color = MinigameFrame.Cream;
             }
 
-            RectTransform hud = Stretch(NewRect("FocusHud", _root));
-            _focusHud = hud.gameObject;
-            _focusStatus = AddText(Center(NewRect("Status", hud), new Vector2(0f, -330f), new Vector2(600f, 44f)), fontSource, string.Empty, 30f, Color.white);
-            RectTransform bar = Center(NewRect("FocusBar", hud), new Vector2(0f, -378f), new Vector2(600f, 22f));
-            AddImage(bar, new Color(1f, 1f, 1f, 0.15f));
-            _focusFill = AddImage(Stretch(NewRect("Fill", bar)), Blurry);
-            RectTransform mark = Center(NewRect("SharpMark", bar), new Vector2(300f * (1f - 2f * PhotoFocusModel.DefaultSharpThreshold), 0f),
-                new Vector2(4f, 34f));
-            AddImage(mark, Color.white);
+            _focusFill = BuildBar(scene, "FocusBar", out RectTransform bar);
+            RectTransform mark = MinigameFrame.Place(NewRect("SharpMark", bar), new Vector2(0.5f, 0.5f),
+                new Vector2(210f * (1f - 2f * PhotoFocusModel.DefaultSharpThreshold), 0f), new Vector2(4f, 30f), new Vector2(0.5f, 0.5f));
+            _frame.Img(mark, null, MinigameFrame.Cream);
         }
 
-        private void BuildTrackStage(RectTransform finder, TMP_Text fontSource)
+        /// <summary>A thin rounded bar at the bottom of the viewfinder (420 × 16); returns the fill (anchorMax.x = 0 … 1).</summary>
+        private Image BuildBar(RectTransform scene, string name, out RectTransform bar)
+        {
+            bar = MinigameFrame.Place(NewRect(name, scene), new Vector2(0.5f, 0f), new Vector2(0f, 46f), new Vector2(420f, 16f), new Vector2(0.5f, 0.5f));
+            Image back = _frame.Img(bar, _frameArt.Round, new Color(0.1f, 0.12f, 0.3f, 0.6f));
+            back.type = _frameArt.Round != null ? Image.Type.Sliced : Image.Type.Simple;
+            back.color = new Color(0.1f, 0.12f, 0.3f, 0.6f);
+            back.pixelsPerUnitMultiplier = 6f;
+            RectTransform fillRect = NewRect("Fill", bar);
+            fillRect.anchorMin = Vector2.zero;
+            fillRect.anchorMax = new Vector2(0f, 1f);
+            fillRect.offsetMin = fillRect.offsetMax = Vector2.zero;
+            Image fill = _frame.Img(fillRect, _frameArt.Round, MinigameFrame.Amber);
+            fill.type = _frameArt.Round != null ? Image.Type.Sliced : Image.Type.Simple;
+            fill.color = MinigameFrame.Amber;
+            fill.pixelsPerUnitMultiplier = 6f;
+            return fill;
+        }
+
+        private void BuildTrackStage(RectTransform finder)
         {
             RectTransform scene = Stretch(NewRect("TrackScene", finder));
             _trackScene = scene.gameObject;
-            RectTransform lane = Center(NewRect("Lane", scene), Vector2.zero, new Vector2(260f, LaneHalfHeight * 2f + 130f));
-            AddImage(lane, new Color(0f, 0f, 0f, 0.25f));
+            RectTransform lane = MinigameFrame.Place(NewRect("Lane", scene), new Vector2(0.5f, 0.5f), new Vector2(LaneX, 20f),
+                new Vector2(150f, LaneHalfHeight * 2f + FrameBand + 2f * 18f), new Vector2(0.5f, 0.5f));
+            Image laneImage = _frame.Img(lane, _frameArt.Round, new Color(0.1f, 0.12f, 0.3f, 0.45f));
+            laneImage.type = _frameArt.Round != null ? Image.Type.Sliced : Image.Type.Simple;
+            laneImage.color = new Color(0.1f, 0.12f, 0.3f, 0.45f);
 
-            _icon = Center(NewRect("Icon", scene), Vector2.zero, new Vector2(100f, 128f));
-            Image icon = AddImage(_icon, Color.white);
-            icon.sprite = GirlSprite();
-            icon.preserveAspect = true;
+            RectTransform track = MinigameFrame.Place(NewRect("Track", lane), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(150f, LaneHalfHeight * 2f),
+                new Vector2(0.5f, 0.5f));
+            _icon = MinigameFrame.Place(_frame.Portrait("Icon", track, IconSize, Face(), FaceCrop()), new Vector2(0.5f, 0.5f), Vector2.zero,
+                new Vector2(IconSize, IconSize),
+                new Vector2(0.5f, 0.5f));
 
-            _frame = Center(NewRect("Frame", scene), Vector2.zero, new Vector2(220f, 100f));
-            AddImage(Stretch(NewRect("Haze", _frame)), new Color(1f, 1f, 1f, 0.12f));
-            AddFrameSide(_frame, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, 6f));
-            AddFrameSide(_frame, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 6f));
-            AddFrameSide(_frame, new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(6f, 0f));
-            AddFrameSide(_frame, new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(6f, 0f));
+            // The frame (user fix pass 2026-12-13, Fix2.png: it read as a thin halo above her face): a crisp cream capsule 128 px wide
+            // around the face, as tall as the "in frame" band plus one face, so the face sits fully inside it exactly when it counts.
+            // Drawn behind the face disc.
+            _frameRect = MinigameFrame.Place(NewRect("Frame", track), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(128f + 36f, 100f),
+                new Vector2(0.5f, 0.5f));
+            _frameRect.SetAsFirstSibling();
+            _frameImage = _frame.Img(_frameRect, _frameArt.PillOutline, Color.white);
+            _frameImage.type = _frameArt.PillOutline != null ? Image.Type.Sliced : Image.Type.Simple;
 
-            RectTransform hud = Stretch(NewRect("TrackHud", _root));
-            _trackHud = hud.gameObject;
-            _trackStatus = AddText(Center(NewRect("Status", hud), new Vector2(0f, -330f), new Vector2(600f, 44f)), fontSource, string.Empty, 30f, Color.white);
-            RectTransform bar = Center(NewRect("FillBar", hud), new Vector2(0f, -378f), new Vector2(600f, 22f));
-            AddImage(bar, new Color(1f, 1f, 1f, 0.15f));
-            _trackFill = AddImage(Stretch(NewRect("Fill", bar)), Sharp);
+            _trackFill = BuildBar(scene, "FillBar", out _);
         }
 
-        private void AddFrameSide(RectTransform frame, Vector2 anchorMin, Vector2 anchorMax, Vector2 thickness)
-        {
-            RectTransform side = NewRect("Side", frame);
-            side.anchorMin = anchorMin;
-            side.anchorMax = anchorMax;
-            side.pivot = new Vector2(0.5f, 0.5f);
-            side.anchoredPosition = Vector2.zero;
-            side.sizeDelta = thickness;
-            _frameSides.Add(AddImage(side, Faint));
-        }
-
-        private void BuildAlignStage(RectTransform finder, TMP_Text fontSource)
+        private void BuildAlignStage(RectTransform finder)
         {
             RectTransform scene = Stretch(NewRect("AlignScene", finder));
             _alignScene = scene.gameObject;
             _alignArea = scene;
-            _target = Center(NewRect("Target", scene), Vector2.zero, new Vector2(120f, 120f));
-            _reticle = Center(NewRect("Reticle", scene), Vector2.zero, new Vector2(120f, 120f));
-            foreach (RectTransform circle in new[] { _target, _reticle })
+            _target = MinigameFrame.Place(NewRect("Target", scene), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(120f, 120f), new Vector2(0.5f, 0.5f));
+            _alignMarks.Add(_frame.Img(Stretch(NewRect("Ring", _target)), RingSprite(), Faint));
+            _reticle = MinigameFrame.Place(NewRect("Reticle", scene), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(120f, 120f), new Vector2(0.5f, 0.5f));
+            _alignMarks.Add(_frame.Img(Stretch(NewRect("Ring", _reticle)), RingSprite(), Faint));
+            _frame.Img(MinigameFrame.Place(NewRect("PlusH", _reticle), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(26f, 4f), new Vector2(0.5f, 0.5f)),
+                null, MinigameFrame.Amber);
+            _frame.Img(MinigameFrame.Place(NewRect("PlusV", _reticle), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(4f, 26f), new Vector2(0.5f, 0.5f)),
+                null, MinigameFrame.Amber);
+            foreach (Image mark in _alignMarks)
             {
-                Image ring = AddImage(Stretch(NewRect("Ring", circle)), Faint);
-                ring.sprite = RingSprite();
-                _alignMarks.Add(ring);
-                Image dot = AddImage(Center(NewRect("Dot", circle), Vector2.zero, new Vector2(14f, 14f)), Faint);
-                dot.sprite = DiscSprite();
-                _alignMarks.Add(dot);
+                mark.color = Faint;
             }
-
-            RectTransform hud = Stretch(NewRect("AlignHud", _root));
-            _alignHud = hud.gameObject;
-            _alignStatus = AddText(Center(NewRect("Status", hud), new Vector2(0f, -340f), new Vector2(700f, 44f)), fontSource, string.Empty, 30f, Color.white);
         }
 
-        /// <summary>The post: a rounded square photo with a caption bubble, the poster's avatar, name and time below.</summary>
-        private void BuildSelfie(TMP_Text fontSource)
+        /// <summary>The post: the selfie in a rounded frame on a kit panel, the poster line, the caption with a heart, "Đóng" with the mouse.</summary>
+        private void BuildSelfie()
         {
             _selfieRoot = Stretch(NewRect("Selfie", transform));
-            AddImage(_selfieRoot, new Color(0.07f, 0.07f, 0.08f, 0.97f));
+            _selfieFrame = new MinigameFrame(_selfieRoot, _frameArt, _font);
+            _selfieFrame.BuildBackdrop();
+            MinigameFrame f = _selfieFrame;
 
-            RectTransform photo = Center(NewRect("Photo", _selfieRoot), new Vector2(0f, 50f), new Vector2(640f, 640f));
-            Image photoMask = AddImage(photo, Color.white);
-            photoMask.sprite = RoundedSprite();
+            _selfieCard = MinigameFrame.Place(NewRect("Card", _selfieRoot), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(700f + 56f, 720f + 56f),
+                new Vector2(0.5f, 0.5f));
+            f.Sliced(_selfieCard, _frameArt.Panel, MinigameFrame.Navy);
+
+            // Poster line on top: avatar, name, time.
+            MinigameFrame.Place(f.Portrait("Avatar", _selfieCard, 64f, Face(), FaceCrop()), new Vector2(0f, 1f), new Vector2(28f + 66f, -28f - 58f),
+                new Vector2(64f, 64f), new Vector2(0.5f, 0.5f));
+            TMP_Text name = f.Text(MinigameFrame.Place(NewRect("Name", _selfieCard), new Vector2(0f, 1f), new Vector2(28f + 118f, -28f - 42f),
+                new Vector2(300f, 40f), new Vector2(0f, 0.5f)), GirlName, 30f, MinigameFrame.Cream, true);
+            name.alignment = TextAlignmentOptions.Left;
+            TMP_Text time = f.Text(MinigameFrame.Place(NewRect("Time", _selfieCard), new Vector2(0f, 1f), new Vector2(28f + 118f, -28f - 76f),
+                new Vector2(300f, 32f), new Vector2(0f, 0.5f)), SelfieTime, 22f, new Color(1f, 0.95f, 0.9f, 0.55f), false);
+            time.alignment = TextAlignmentOptions.Left;
+
+            // The photo.
+            Vector2 photoSize = new Vector2(640f, 640f / 1.4526f);
+            RectTransform photo = MinigameFrame.Place(NewRect("Photo", _selfieCard), new Vector2(0.5f, 1f), new Vector2(0f, -28f - 130f), photoSize,
+                new Vector2(0.5f, 1f));
+            Image photoMask = f.Img(photo, _frameArt.Round != null ? _frameArt.Round : RoundedSprite(), Color.white);
             photoMask.type = Image.Type.Sliced;
+            photoMask.color = Color.white;
             photo.gameObject.AddComponent<Mask>().showMaskGraphic = true;
-
-            // Inside the photo: the train window, then the two of them side by side.
-            AddImage(Stretch(NewRect("Wall", photo)), new Color(0.93f, 0.9f, 0.84f));
-            RectTransform window = Center(NewRect("Window", photo), new Vector2(0f, 150f), new Vector2(560f, 260f));
-            AddImage(window, new Color(0.62f, 0.82f, 0.96f));
-            AddImage(Center(NewRect("Hill", window), new Vector2(-120f, -110f), new Vector2(420f, 90f)), new Color(0.45f, 0.72f, 0.45f));
-            AddImage(Center(NewRect("Hill2", window), new Vector2(170f, -120f), new Vector2(360f, 70f)), new Color(0.35f, 0.62f, 0.38f));
-            AddImage(Center(NewRect("Sill", photo), new Vector2(0f, 12f), new Vector2(640f, 22f)), new Color(0.75f, 0.76f, 0.8f));
-
-            Image player = AddImage(Center(NewRect("Player", photo), new Vector2(140f, -130f), new Vector2(330f, 420f)), Color.white);
-            player.sprite = PlayerSprite();
-            player.preserveAspect = true;
-            Image girl = AddImage(Center(NewRect("Girl", photo), new Vector2(-130f, -150f), new Vector2(310f, 395f)), Color.white);
-            girl.sprite = GirlSprite();
-            girl.preserveAspect = true;
-
-            RectTransform caption = Center(NewRect("Caption", photo), new Vector2(0f, -262f), new Vector2(330f, 58f));
-            Image captionBack = AddImage(caption, new Color(0f, 0f, 0f, 0.45f));
-            captionBack.sprite = RoundedSprite();
-            captionBack.type = Image.Type.Sliced;
-            AddText(Stretch(NewRect("Text", caption)), fontSource, SelfieCaption, 30f, Color.white);
-
-            // Poster line under the photo.
-            RectTransform avatar = Center(NewRect("Avatar", _selfieRoot), new Vector2(-120f, -320f), new Vector2(56f, 56f));
-            Image ring = AddImage(avatar, new Color(1f, 0.78f, 0.25f));
-            ring.sprite = DiscSprite();
-            Image face = AddImage(Center(NewRect("Face", avatar), new Vector2(0f, -4f), new Vector2(48f, 48f)), Color.white);
-            face.sprite = GirlSprite();
-            face.preserveAspect = true;
-            TMP_Text name = AddText(Center(NewRect("Name", _selfieRoot), new Vector2(10f, -320f), new Vector2(180f, 44f)), fontSource, SelfieName, 30f,
-                Color.white);
-            name.fontStyle = FontStyles.Bold;
-            AddText(Center(NewRect("Time", _selfieRoot), new Vector2(150f, -320f), new Vector2(140f, 44f)), fontSource, SelfieTime, 26f,
-                new Color(0.6f, 0.6f, 0.62f));
-
-            AddText(Center(NewRect("Hint", _selfieRoot), new Vector2(0f, -440f), new Vector2(600f, 40f)), fontSource, SelfieHint, 24f,
-                new Color(0.55f, 0.55f, 0.58f));
-        }
-
-        private static RectTransform NewRect(string name, Transform parent)
-        {
-            var go = new GameObject(name, typeof(RectTransform));
-            go.layer = parent.gameObject.layer;
-            var rect = (RectTransform)go.transform;
-            rect.SetParent(parent, false);
-            return rect;
-        }
-
-        private static RectTransform Stretch(RectTransform rect)
-        {
-            rect.anchorMin = Vector2.zero;
-            rect.anchorMax = Vector2.one;
-            rect.offsetMin = rect.offsetMax = Vector2.zero;
-            return rect;
-        }
-
-        private static RectTransform Center(RectTransform rect, Vector2 position, Vector2 size)
-        {
-            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
-            rect.anchoredPosition = position;
-            rect.sizeDelta = size;
-            return rect;
-        }
-
-        private static Image AddImage(RectTransform rect, Color color)
-        {
-            Image image = rect.gameObject.AddComponent<Image>();
-            image.color = color;
-            return image;
-        }
-
-        private static TMP_Text AddText(RectTransform rect, TMP_Text fontSource, string text, float size, Color color)
-        {
-            TextMeshProUGUI label = rect.gameObject.AddComponent<TextMeshProUGUI>();
-            if (fontSource != null && fontSource.font != null)
+            if (_art.Selfie != null)
             {
-                label.font = fontSource.font;
+                RectTransform picture = Stretch(NewRect("Picture", photo));
+                f.Img(picture, _art.Selfie, Color.white);
+                var fitter = picture.gameObject.AddComponent<AspectRatioFitter>();
+                fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+                fitter.aspectRatio = _art.Selfie.rect.width / _art.Selfie.rect.height;
+            }
+            else
+            {
+                f.Img(Stretch(NewRect("Wall", photo)), null, new Color(0.93f, 0.9f, 0.84f));
+                Image player = f.Img(MinigameFrame.Place(NewRect("Player", photo), new Vector2(0.5f, 0.5f), new Vector2(120f, -20f), new Vector2(260f, 330f),
+                    new Vector2(0.5f, 0.5f)), PlayerSprite(), Color.white);
+                player.preserveAspect = true;
+                Image girl = f.Img(MinigameFrame.Place(NewRect("Girl", photo), new Vector2(0.5f, 0.5f), new Vector2(-120f, -30f), new Vector2(250f, 320f),
+                    new Vector2(0.5f, 0.5f)), GirlSprite(), Color.white);
+                girl.preserveAspect = true;
             }
 
-            UiText.ShowLiterally(label);
-            label.text = text;
-            label.fontSize = size;
-            label.color = color;
-            label.alignment = TextAlignmentOptions.Center;
-            label.textWrappingMode = TextWrappingModes.NoWrap;
-            return label;
+            // Caption with a heart under the photo.
+            RectTransform heart = MinigameFrame.Place(NewRect("Heart", _selfieCard), new Vector2(0f, 1f),
+                new Vector2(28f + 50f, -28f - 130f - photoSize.y - 52f), new Vector2(44f, 40f), new Vector2(0.5f, 0.5f));
+            f.Img(heart, _frameArt.Heart, MinigameFrame.Coral).preserveAspect = true;
+            TMP_Text caption = f.Text(MinigameFrame.Place(NewRect("Caption", _selfieCard), new Vector2(0f, 1f),
+                new Vector2(28f + 88f, -28f - 130f - photoSize.y - 52f), new Vector2(520f, 44f), new Vector2(0f, 0.5f)), SelfieCaption, 30f,
+                MinigameFrame.Cream, false);
+            caption.alignment = TextAlignmentOptions.Left;
+
+            // "Đóng" with the mouse icon, bottom right (a control icon always says what it does).
+            Image mouse = f.Img(MinigameFrame.Place(NewRect("Mouse", _selfieCard), new Vector2(1f, 0f), new Vector2(-28f - 96f, 28f + 22f),
+                new Vector2(18f, 24f), new Vector2(0.5f, 0f)), _frameArt.IconMouse, Color.white);
+            mouse.preserveAspect = true;
+            mouse.color = new Color(1f, 1f, 1f, 0.6f);
+            TMP_Text close = f.Text(MinigameFrame.Place(NewRect("Close", _selfieCard), new Vector2(1f, 0f), new Vector2(-28f - 24f, 28f + 16f),
+                new Vector2(60f, 34f), new Vector2(1f, 0f)), "Đóng", 22f, new Color(1f, 0.95f, 0.9f, 0.6f), false);
+            close.alignment = TextAlignmentOptions.Right;
         }
+
+        private static RectTransform NewRect(string name, Transform parent) => MinigameFrame.NewRect(name, parent);
+
+        private static RectTransform Stretch(RectTransform rect) => MinigameFrame.Stretch(rect);
 
         // ---------- Placeholder art, drawn once in code until real art exists ----------
 

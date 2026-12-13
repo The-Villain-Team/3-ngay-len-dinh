@@ -952,7 +952,8 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(sets.Count, Is.EqualTo(2));
             Assert.That(assets[0].text, Does.Contain("Bụng ông này bự thật.").And.Contain("D2_KHANG_BADGE_FOUND"));
             Assert.That(assets[1].text, Does.Contain("D2_HANH_BAG_FOUND").And.Contain("Mấy món đồ nhìn có vẻ khả nghi."));
-            Assert.That(sets[1].Spots.Single(s => s.Id == "HANH_BAG").Image, Is.EqualTo(DialogueImageView.HanhBag), "DL-526: the bag picture");
+            // User 2026-12-13: the real Investigate close-up video replaces the code-drawn bag picture (DL-526 image dropped).
+            Assert.That(sets[1].Spots.Single(s => s.Id == "HANH_BAG").Image, Is.Null.Or.Empty, "the close-up video is the bag picture now");
         }
 
         [Test]

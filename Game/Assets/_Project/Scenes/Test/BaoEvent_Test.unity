@@ -1822,6 +1822,44 @@ MonoBehaviour:
     QuynhAnhPanels:
     - {fileID: 21300000, guid: e4b39ce12cd2cae4a8b74efc945ab073, type: 3}
     - {fileID: 21300000, guid: f9424723ad9d954448bc3bdd4e3999ac, type: 3}
+  _minigameFrameArt:
+    Panel: {fileID: 21300000, guid: fb42dc921db484d49859817695da0cba, type: 3}
+    Pill: {fileID: 21300000, guid: f320b69feb3878341b7715065c563057, type: 3}
+    PillAmber: {fileID: 21300000, guid: c952570e0ac3a4940b5589707e5e895d, type: 3}
+    PillCoral: {fileID: 21300000, guid: 96a342755845b724ba741bd5b1fa91f0, type: 3}
+    PillOutline: {fileID: 21300000, guid: e8c4df1eecbccb14aa8938f7a90a1fd1, type: 3}
+    Round: {fileID: 21300000, guid: f7f7237932fc6c64282c8a47d28ab4d2, type: 3}
+    StampAmber: {fileID: 21300000, guid: 88abb3444cd395c47808aad0f787bf8a, type: 3}
+    StampCoral: {fileID: 21300000, guid: 19d78fa48e9f4f24189ad3a93f99cb8f, type: 3}
+    Heart: {fileID: 21300000, guid: 39f989de4e62cef4d9f7960f7bc37917, type: 3}
+    HeartEmpty: {fileID: 21300000, guid: dc86181f5962e604b9fcf3aafc511f53, type: 3}
+    PipDone: {fileID: 21300000, guid: e3d4d5e5c61ca5a4fa0c0f573d0c2477, type: 3}
+    PipNow: {fileID: 21300000, guid: 4e65f07cf2b458e4385a1f8912b72765, type: 3}
+    PipTodo: {fileID: 21300000, guid: 7ca75cf41b896dd43a7b744cd68d3cad, type: 3}
+    IconTimer: {fileID: 21300000, guid: 913556683cc62a0479e647c5b5902bd9, type: 3}
+    IconClose: {fileID: 21300000, guid: 109d890f47145334e823ec2e5770af67, type: 3}
+    IconMouse: {fileID: 21300000, guid: adf0a5e30624e984384989303cbd62fc, type: 3}
+    ArrowRight: {fileID: 21300000, guid: d318a032fdf63084580cbb095c06e7f0, type: 3}
+    ResultWin: {fileID: 21300000, guid: 13ed1813afde93348a82f28c5a86f8d8, type: 3}
+    ResultLose: {fileID: 21300000, guid: a0eb255258ab7a94098525ff17cfd0a3, type: 3}
+    PortraitRing: {fileID: 21300000, guid: cddb8ed9aa69fdc48966057e0b43230f, type: 3}
+    PortraitMask: {fileID: 21300000, guid: cade80e764e1275478be3a9bf339ed50, type: 3}
+    IconClock: {fileID: 21300000, guid: d7ff2c96676178f468428b96b604c7cd, type: 3}
+    IconCamera: {fileID: 21300000, guid: fdd674818669dab4e849df2bba1d1b88, type: 3}
+    IconBag: {fileID: 21300000, guid: 90fd70709403f3e47b841e8b0ce6b514, type: 3}
+    IconPhone: {fileID: 21300000, guid: 8d60b8b2edc0ea540a21d3125aeecc12, type: 3}
+    TokenCameraOn: {fileID: 21300000, guid: 8be9aa16023f0a94789dd19947796073, type: 3}
+    TokenCameraOff: {fileID: 21300000, guid: 4d885eba9bb61114f8a68562155aa287, type: 3}
+  _photoMinigameArt:
+    Background: {fileID: 21300000, guid: d648cf9c5868b3b49aebcc7fcc25bb75, type: 3}
+    Girl: {fileID: 21300000, guid: e4b98b7e26a28ad4b844e75c51249b22, type: 3}
+    Avatar: {fileID: 21300000, guid: 52144e60d60782d44b56b4f737374d98, type: 3}
+    Selfie: {fileID: 21300000, guid: f584ea74176de4441b372a8fa07e5bd7, type: 3}
+  _clockMinigameArt:
+    Front: {fileID: 21300000, guid: 2f2254375d6b0d845b7e3e3b5f54b956, type: 3}
+    Back: {fileID: 21300000, guid: badce706e98e4e84fa9e7bde5a2d29f2, type: 3}
+    Cover: {fileID: 21300000, guid: 7eea6d1a027dd7e43a2e096c483f8741, type: 3}
+    Hung: {fileID: 21300000, guid: b65263b6b349a334e8db9078b3a9a198, type: 3}
 --- !u!4 &68207782
 Transform:
   m_ObjectHideFlags: 0

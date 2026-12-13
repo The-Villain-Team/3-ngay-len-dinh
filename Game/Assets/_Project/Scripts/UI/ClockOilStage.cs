@@ -24,7 +24,11 @@ namespace CongQuaExpress.UI
     /// </summary>
     internal sealed class ClockOilStage
     {
-        private static readonly Vector2 PlateCentre = new Vector2(0f, -40f);
+        // UI pass 2026-12-13: with the wooden clock art (much taller than the round case) the whole stage is drawn at PictureScale, the
+        // clock centred between the top bar and the hint pill; amber = enough / done, coral = spilled (no green / red).
+        private const float PictureScale = 0.72f;
+        private static readonly Vector2 PicturePlateCentre = new Vector2(-10f, -15f);
+        private static readonly Vector2 RoundPlateCentre = new Vector2(0f, -40f);
         private const float SqueakSeconds = 1.7f;
 
         // Tube beside each hole.
@@ -47,15 +51,18 @@ namespace CongQuaExpress.UI
         private const int SneezeBlobs = 16;
         private const float CuckooSeconds = 1.6f;
 
-        private static readonly Color Good = new Color(0.4f, 1f, 0.45f);
-        private static readonly Color Bad = new Color(1f, 0.4f, 0.32f);
+        private static readonly Color Good = MinigameFrame.Amber;
+        private static readonly Color Bad = MinigameFrame.Coral;
         private static readonly Color OilColor = new Color(0.98f, 0.72f, 0.15f);
         private static readonly Color HoleRim = new Color(0.45f, 0.36f, 0.22f);
         private static readonly Color Glass = new Color(0.85f, 0.92f, 1f, 0.28f);
 
         private readonly Component _owner;
         private readonly Action<ClockSound> _play;
-        private readonly Action<string, Color> _stamp;
+        private readonly Action<string, bool> _stamp;
+        private readonly ClockMinigameArt _art;
+        private Vector2 _caseHome;
+        private Vector2 _cuckooHome;
         private readonly RectTransform _root;
         private readonly RectTransform _can;
         private readonly RectTransform _target;
@@ -90,13 +97,15 @@ namespace CongQuaExpress.UI
             public float FadeFrom; // seconds of life where fading starts
         }
 
-        public ClockOilStage(Component owner, RectTransform parent, Action<ClockSound> play, Action<string, Color> stamp)
+        public ClockOilStage(Component owner, RectTransform parent, Action<ClockSound> play, Action<string, bool> stamp, ClockMinigameArt art)
         {
             _owner = owner;
             _play = play;
             _stamp = stamp;
+            _art = art ?? new ClockMinigameArt();
             _root = NewRect("OilStage", parent);
             Stretch(_root);
+            _root.localScale = Vector3.one * (_art.Back != null ? PictureScale : 1f);
 
             // Where the drops land: a ring the size of the catch area.
             _target = Place(NewRect("Target", _root), Vector2.zero, Vector2.one * 64f);
@@ -107,6 +116,9 @@ namespace CongQuaExpress.UI
         }
 
         public bool Completed => _puzzle != null && _puzzle.IsSolved;
+
+        /// <summary>Centre of the movement plate in this stage's units.</summary>
+        private Vector2 PlateCentre => _art.Back != null ? PicturePlateCentre : RoundPlateCentre;
 
         public void Show(OilPuzzle puzzle)
         {
@@ -152,7 +164,7 @@ namespace CongQuaExpress.UI
             if (inside)
             {
                 _target.anchoredPosition = PlateCentre + spout;
-                _targetImage.color = _hovered >= 0 ? Good : new Color(1f, 1f, 1f, 0.6f);
+                _targetImage.color = _hovered >= 0 ? Good : new Color(MinigameFrame.Cream.r, MinigameFrame.Cream.g, MinigameFrame.Cream.b, 0.6f);
                 _can.anchoredPosition = PlateCentre + spout + new Vector2(0f, DropHeight);
                 _can.localEulerAngles = new Vector3(0f, 0f, pouring ? 12f : 0f);
             }
@@ -173,12 +185,12 @@ namespace CongQuaExpress.UI
             {
                 _cuckooTime = 0f;
                 _play(ClockSound.Cuckoo);
-                _stamp("CÚC CU!", Good);
+                _stamp("CÚC CU!", true);
             }
             else if (events.Done >= 0)
             {
                 _play(ClockSound.SyncChime);
-                _stamp("NGON!", Good);
+                _stamp("NGON!", true);
             }
 
             if (inputEnabled && !_puzzle.IsSolved)
@@ -215,7 +227,7 @@ namespace CongQuaExpress.UI
                     _jolt = JoltSeconds;
                     _nextJolt = UnityEngine.Random.Range(JoltMinGap, JoltMaxGap);
                     _play(ClockSound.Thud);
-                    _stamp("RẦM!", new Color(0.85f, 0.85f, 0.9f));
+                    _stamp("RẦM!", false);
                 }
             }
 
@@ -232,7 +244,7 @@ namespace CongQuaExpress.UI
         private void Sneeze(Vector2 hole)
         {
             _play(ClockSound.Sneeze);
-            _stamp("HẮT XÌ!", Bad);
+            _stamp("HẮT XÌ!", false);
             _sneezeShake = SneezeShakeSeconds;
             Vector2 from = PlateCentre + hole;
             for (int i = 0; i < SneezeBlobs; i++)
@@ -282,7 +294,7 @@ namespace CongQuaExpress.UI
             float shake = (_jolt > 0f ? 6f * _jolt / JoltSeconds : 0f) + (_sneezeShake > 0f ? 14f * _sneezeShake / SneezeShakeSeconds : 0f);
             _sneezeShake = Mathf.Max(0f, _sneezeShake - deltaTime);
             float time = _puzzle.Time;
-            _case.anchoredPosition = PlateCentre + new Vector2(10f, -14f)
+            _case.anchoredPosition = _caseHome
                 + (shake > 0f ? new Vector2(Mathf.Sin(time * 61f), Mathf.Cos(time * 47f)) * shake : Vector2.zero);
 
             for (int i = 0; i < _puzzle.PointCount; i++)
@@ -383,7 +395,7 @@ namespace CongQuaExpress.UI
             float pop = Mathf.Clamp01(_cuckooTime / 0.2f);
             float bob = _cuckooTime < CuckooSeconds ? Mathf.Abs(Mathf.Sin(_cuckooTime * Mathf.PI / 0.3f)) * 10f : 0f;
             _cuckoo.localScale = Vector3.one * pop;
-            _cuckoo.anchoredPosition = new Vector2(0f, OilPuzzle.PlateRadius + 44f + bob);
+            _cuckoo.anchoredPosition = _cuckooHome + new Vector2(0f, bob);
         }
 
         // ---------- Construction ----------
@@ -392,8 +404,8 @@ namespace CongQuaExpress.UI
         private static RectTransform BuildCan(RectTransform parent)
         {
             RectTransform can = Place(NewRect("OilCan", parent), Vector2.zero, new Vector2(10f, 10f));
-            var red = new Color(0.85f, 0.2f, 0.17f);
-            var redDark = new Color(0.6f, 0.12f, 0.1f);
+            Color red = MinigameFrame.Coral; // kit coral instead of the greybox red (UI pass 2026-12-13)
+            var redDark = new Color(0.68f, 0.33f, 0.3f);
 
             RectTransform spout = NewRect("Spout", can);
             spout.anchorMin = spout.anchorMax = new Vector2(0.5f, 0.5f);
@@ -427,23 +439,38 @@ namespace CongQuaExpress.UI
             _built.Clear();
             ClearBlobs();
 
-            _case = AddClockCase(_root, "Case", PlateCentre, OilPuzzle.PlateRadius, BrassDark, out _plate);
-            _built.Add(_case.gameObject);
-
-            // Plate decoration: an engraved ring and four screws.
-            AddImage(Place(NewRect("Engraving", _plate), Vector2.zero, Vector2.one * (OilPuzzle.PlateRadius - 22f) * 2f),
-                new Color(0.68f, 0.53f, 0.27f, 0.6f), Ring());
-            for (int s = 0; s < 4; s++)
+            if (_art.Back != null)
             {
-                float a = (45f + 90f * s) * Mathf.Deg2Rad;
-                AddScrew(_plate, "PlateScrew" + s, new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (OilPuzzle.PlateRadius - 30f), 22f)
-                    .localEulerAngles = new Vector3(0f, 0f, 30f * s);
+                // Anh Hưng's clock from the back, its opening = the plate; the bird pops up over the top of the arch.
+                float pxScale = OilPuzzle.PlateRadius / ClockArtGeometry.OpeningRadius;
+                _case = AddClockPicture(_root, "Case", _art.Back, PlateCentre, OilPuzzle.PlateRadius, ClockArtGeometry.OpeningOffset,
+                    ClockArtGeometry.OpeningRadius);
+                _plate = Place(NewRect("Plate", _case), ClockArtGeometry.OpeningOffset * pxScale, Vector2.one * OilPuzzle.PlateRadius * 2f);
+                _cuckooHome = new Vector2(0f, ClockArtGeometry.ArchTop * pxScale - 8f);
+                _cuckoo = AddCuckoo(_case, _cuckooHome);
+            }
+            else
+            {
+                _case = AddClockCase(_root, "Case", PlateCentre, OilPuzzle.PlateRadius, BrassDark, out _plate);
+                // Plate decoration: an engraved ring and four screws.
+                AddImage(Place(NewRect("Engraving", _plate), Vector2.zero, Vector2.one * (OilPuzzle.PlateRadius - 22f) * 2f),
+                    new Color(0.68f, 0.53f, 0.27f, 0.6f), Ring());
+                for (int s = 0; s < 4; s++)
+                {
+                    float a = (45f + 90f * s) * Mathf.Deg2Rad;
+                    AddScrew(_plate, "PlateScrew" + s, new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (OilPuzzle.PlateRadius - 30f), 22f)
+                        .localEulerAngles = new Vector3(0f, 0f, 30f * s);
+                }
+
+                // The cuckoo's door on top of the case; the bird sits behind it until the end.
+                RectTransform wood = (RectTransform)_plate.parent;
+                AddImage(Place(NewRect("Door", wood), new Vector2(0f, OilPuzzle.PlateRadius + 36f), new Vector2(64f, 40f)), WoodDark);
+                _cuckooHome = new Vector2(0f, OilPuzzle.PlateRadius + 44f);
+                _cuckoo = AddCuckoo(wood, _cuckooHome);
             }
 
-            // The cuckoo's door on top of the case; the bird sits behind it until the end.
-            RectTransform wood = (RectTransform)_plate.parent;
-            AddImage(Place(NewRect("Door", wood), new Vector2(0f, OilPuzzle.PlateRadius + 36f), new Vector2(64f, 40f)), WoodDark);
-            _cuckoo = AddCuckoo(wood, new Vector2(0f, OilPuzzle.PlateRadius + 44f));
+            _caseHome = _case.anchoredPosition;
+            _built.Add(_case.gameObject);
             _cuckoo.localScale = Vector3.zero;
 
             int count = _puzzle.PointCount;
@@ -454,7 +481,7 @@ namespace CongQuaExpress.UI
             _fillImages = new Image[count];
             _tubeFrames = new Image[count];
             _shownLevel = new float[count];
-            var wheelColors = new[] { Brass, new Color(0.88f, 0.74f, 0.44f) };
+            var wheelColors = new[] { Color.white, new Color(1f, 0.9f, 0.82f) };
             int wheelIndex = 0;
             for (int i = 0; i < count; i++)
             {
@@ -464,12 +491,8 @@ namespace CongQuaExpress.UI
                     float wheelRadius = point.OrbitRadius + OilPuzzle.WheelRim;
                     RectTransform wheel = Place(NewRect("Wheel" + i, _plate), point.Centre, Vector2.one * wheelRadius * 2f / 0.92f);
                     Color color = wheelColors[wheelIndex++ % 2];
-                    AddImage(wheel, color, Gear());
-                    // A darker web with a lighter rim: reads as a cut brass wheel rather than a flat disc.
-                    AddImage(Place(NewRect("Web", wheel), Vector2.zero, Vector2.one * (wheelRadius - 14f) * 2f), color * 0.85f + new Color(0f, 0f, 0f, 0.15f),
-                        Circle());
-                    AddImage(Place(NewRect("Hub", wheel), Vector2.zero, new Vector2(36f, 36f)), new Color(0.3f, 0.24f, 0.14f), Circle());
-                    AddImage(Place(NewRect("Arbor", wheel), Vector2.zero, new Vector2(14f, 14f)), Steel, Circle());
+                    AddImage(wheel, color, BrassGear()); // brass wheel with spokes (the plate shows through them)
+                    AddImage(Place(NewRect("Arbor", wheel), Vector2.zero, new Vector2(20f, 20f)), Steel, Knob());
                     _wheels[i] = wheel;
                 }
             }
@@ -500,10 +523,10 @@ namespace CongQuaExpress.UI
             float bottom = -TubeHeight / 2f;
             float bandLow = (point.BandMin - 0.5f) / capacity * TubeHeight;
             float bandHigh = (point.BandMax + 0.5f) / capacity * TubeHeight;
-            AddImage(Place(NewRect("GreenZone", tube), new Vector2(0f, bottom + (bandLow + bandHigh) / 2f), new Vector2(TubeWidth, bandHigh - bandLow)),
-                new Color(0.25f, 0.85f, 0.35f, 0.35f));
-            AddImage(Place(NewRect("RedCap", tube), new Vector2(0f, bottom + (bandHigh + TubeHeight) / 2f), new Vector2(TubeWidth, TubeHeight - bandHigh)),
-                new Color(1f, 0.3f, 0.25f, 0.45f));
+            AddImage(Place(NewRect("EnoughZone", tube), new Vector2(0f, bottom + (bandLow + bandHigh) / 2f), new Vector2(TubeWidth, bandHigh - bandLow)),
+                new Color(Good.r, Good.g, Good.b, 0.4f));
+            AddImage(Place(NewRect("SpillCap", tube), new Vector2(0f, bottom + (bandHigh + TubeHeight) / 2f), new Vector2(TubeWidth, TubeHeight - bandHigh)),
+                new Color(Bad.r, Bad.g, Bad.b, 0.5f));
 
             RectTransform fill = NewRect("Oil", tube);
             fill.anchorMin = fill.anchorMax = new Vector2(0.5f, 0.5f);

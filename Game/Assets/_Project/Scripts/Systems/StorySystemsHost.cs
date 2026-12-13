@@ -70,6 +70,15 @@ namespace CongQuaExpress.Systems
         [SerializeField] private DayEndPhoneArt _dayEndPhoneArt = new DayEndPhoneArt();
         [SerializeField] private Sprite _thuPhoneDown;
 
+        [Tooltip("User 2026-12-13: sprites of the shared minigame frame (Frontend/UI/Kit + Frontend/UI/Minigame). Empty slots: flat colours.")]
+        [SerializeField] private MinigameFrameArt _minigameFrameArt = new MinigameFrameArt();
+
+        [Tooltip("User 2026-12-13: art of the photo minigame (Frontend/UI/PhotoMinigame + DayEnd avatar / selfie). Empty slots: code placeholders.")]
+        [SerializeField] private PhotoMinigameArt _photoMinigameArt = new PhotoMinigameArt();
+
+        [Tooltip("User 2026-12-13: Anh Hưng's wooden clock for the clock repair (Frontend/UI/ClockMinigame) + his stand sprite (face). Empty: round greybox clock.")]
+        [SerializeField] private ClockMinigameArt _clockMinigameArt = new ClockMinigameArt();
+
         private bool _built;
         private NpcDialogueHandler _npcHandler;
         private PropDialogueHandler _propHandler;
@@ -874,7 +883,8 @@ namespace CongQuaExpress.Systems
                 if (view == null && _dialogueView != null)
                 {
                     Canvas canvas = _dialogueView.GetComponentInParent<Canvas>(true);
-                    view = PhotoMinigameView.Create(canvas != null ? canvas.rootCanvas.transform : _dialogueView.transform.parent);
+                    view = PhotoMinigameView.Create(canvas != null ? canvas.rootCanvas.transform : _dialogueView.transform.parent, _minigameFrameArt,
+                        _photoMinigameArt);
                 }
 
                 if (view != null)
@@ -1118,7 +1128,8 @@ namespace CongQuaExpress.Systems
             if (FindActor(ClockMinigameFlow.Hung) != null && _dialogueView != null)
             {
                 Canvas canvas = _dialogueView.GetComponentInParent<Canvas>(true);
-                ClockMinigameView view = ClockMinigameView.Create(canvas != null ? canvas.rootCanvas.transform : _dialogueView.transform.parent);
+                ClockMinigameView view = ClockMinigameView.Create(canvas != null ? canvas.rootCanvas.transform : _dialogueView.transform.parent,
+                    _minigameFrameArt, _clockMinigameArt);
                 ClockMinigame = new ClockMinigameFlow(Director, Runner, StoryState, _gameStateHost.GameState, view);
             }
         }
