@@ -850,6 +850,34 @@ namespace CongQuaExpress.Tests.EditMode
         }
 
         [Test]
+        public void QuanRefusal_HeWaitsAtTheTalkSpot_AndDoesNotWalkAgainForTheTalk()
+        {
+            // User 2026-12-13: refused, Quân walks to one open spot (where Nhi later talks to him) and stays there.
+            KeepTheWorkerAway();
+            float quanX = GirlSeatChangeFlow.QuanXAtTalkSpot(5f, _events);
+            _quan.TalkStandX = () => quanX;
+            _girl.TalkSpotX = _ => 5f;
+            RefuseQuanAfterFindingTheGallery();
+            Assert.That(_mover.TryGetPosition(Quan, out Vector2 waiting) && Mathf.Abs(waiting.x - quanX) < 0.01f, Is.True,
+                "he waits at the talk spot, not at the stand seat");
+
+            _story.Set(StoryFlags.QuanIdentityConfirmed, true);
+            WarnTheGirl();
+            Tick();
+            Tick();
+            Assert.That(_girl.Step, Is.EqualTo(GirlSeatChangeStep.Walking));
+            Assert.That(_mover.IsMoving(Quan), Is.False, "Quân is already at the talk spot");
+            Walk();
+            Tick();
+
+            Assert.That(_girl.Step, Is.EqualTo(GirlSeatChangeStep.AwaitingPlayer));
+            Assert.That(_girl.QuanStandX, Is.EqualTo(quanX).Within(0.01f));
+            Assert.That(_mover.TryGetPosition(Quan, out Vector2 quanAt) && Mathf.Abs(quanAt.x - quanX) < 0.01f, Is.True);
+            float girlX = quanX + EventConfig.DefaultGirlStandOffsetX * GirlSeatChangeFlow.TalkSpotGapScale;
+            Assert.That(_mover.TryGetPosition(Girl, out Vector2 girlAt) && Mathf.Abs(girlAt.x - girlX) < 0.01f, Is.True, "she joins him");
+        }
+
+        [Test]
         public void Worker_NeverCutsIn_BetweenWarningTheGirlAndTheConfrontation()
         {
             // DL-570 bug: when the warning dialogue ended, the worker started in the same director step, before Nhi's seat change.

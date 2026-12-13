@@ -178,6 +178,17 @@ namespace CongQuaExpress.Tests.EditMode
         }
 
         [Test]
+        public void PickPriority_SidePassengerBeforeTheSeatUnderIt()
+        {
+            // User 2026-12-13 (DL-618): a side passenger (prop) sitting on a seat is clickable over its whole body.
+            var seat = FakeTarget.ForSeat("T1-07", 22.85f);
+            var prop = FakeTarget.ForProp(23.4f);
+            Assert.That(PickRules.Select(new IInteractable[] { seat, prop }, new Vector2(22.85f, 1f)), Is.SameAs(prop));
+            var npc = FakeTarget.ForNpc("NPC_GIRL", 23f);
+            Assert.That(PickRules.Select(new IInteractable[] { seat, prop, npc }, new Vector2(22.85f, 1f)), Is.SameAs(npc), "a story NPC still wins");
+        }
+
+        [Test]
         public void PickPriority_SameKind_ClosestToThePointer()
         {
             var a = FakeTarget.ForNpc("NPC_A", 10f);
@@ -224,6 +235,8 @@ namespace CongQuaExpress.Tests.EditMode
             public static FakeTarget ForNpc(string id, float x) => new FakeTarget(InteractableKind.Npc, new NpcId(id), default, x);
 
             public static FakeTarget ForSeat(string id, float x) => new FakeTarget(InteractableKind.Seat, default, new SeatId(id), x);
+
+            public static FakeTarget ForProp(float x) => new FakeTarget(InteractableKind.Prop, default, default, x);
         }
 
         private sealed class FakeNotification : INotificationView

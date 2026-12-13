@@ -14,6 +14,12 @@ namespace CongQuaExpress.NPC
 
         /// <summary>During and after the proposal: surprised / clapping frames repeat.</summary>
         Cheer,
+
+        /// <summary>
+        /// Khánh got her seat (behind the black screen after the proposal): she stands beside the couple and repeats the admiring
+        /// frames (user 2026-12-13).
+        /// </summary>
+        Admire,
     }
 
     /// <summary>
@@ -34,16 +40,40 @@ namespace CongQuaExpress.NPC
         [SerializeField] private float _cheerMinHold = 0.6f;
         [SerializeField] private float _cheerMaxHold = 1.0f;
 
+        [Header("Standing beside the couple (user 2026-12-13)")]
+        [Tooltip("Moved off the seat Khánh takes: the clickable passenger root (collider, dialogue).")]
+        [SerializeField] private Transform _moveRoot;
+        [Tooltip("Where she stands, relative to the seat Khánh takes (negative = to the left).")]
+        [SerializeField] private float _standOffsetX = -1.7f;
+        [Tooltip("Click box while standing (root collider); zero = keep the seated box.")]
+        [SerializeField] private BoxCollider2D _rootCollider;
+        [SerializeField] private Vector2 _standColliderSize = new Vector2(0.8f, 2.4f);
+        [Tooltip("Standing frames repeated while she watches the couple (e.g. Base, Admire, Admire, Dreamy, Admire).")]
+        [SerializeField] private Sprite[] _admire = new Sprite[0];
+        [SerializeField] private float _admireMinHold = 0.6f;
+        [SerializeField] private float _admireMaxHold = 1.2f;
+
         private StorySystemsHost _host;
         private ProposalOnlookerMode _mode;
         private int _frame;
         private float _left;
+        private bool _standing;
+        private Vector3 _seatedPosition;
+        private Vector2 _seatedColliderSize;
+        private Vector2 _seatedColliderOffset;
 
         public ProposalOnlookerMode Mode => _mode;
 
+        /// <summary>Pure rule (tests): where she stands, given the anchor x of the seat Khánh took.</summary>
+        public static float StandXFor(float khanhSeatX, float offsetX) => khanhSeatX + offsetX;
+
         /// <summary>Pure rule (tests): the mode for the proposal flow's state.</summary>
-        public static ProposalOnlookerMode ModeFor(bool flowRunning, bool inProposalDialogue, bool flowDone)
+        public static ProposalOnlookerMode ModeFor(bool flowRunning, bool inProposalDialogue, bool flowDone, bool khanhHasHerSeat = false)
         {
+            if (khanhHasHerSeat)
+            {
+                return ProposalOnlookerMode.Admire;
+            }
             if (inProposalDialogue || flowDone)
             {
                 return ProposalOnlookerMode.Cheer;
@@ -63,11 +93,21 @@ namespace CongQuaExpress.NPC
             {
                 _idleLoop = GetComponent<SpriteFrameLoop>();
             }
+            if (_moveRoot != null)
+            {
+                _seatedPosition = _moveRoot.position;
+            }
+            if (_rootCollider != null)
+            {
+                _seatedColliderSize = _rootCollider.size;
+                _seatedColliderOffset = _rootCollider.offset;
+            }
         }
 
         private void OnDisable()
         {
             SetMode(ProposalOnlookerMode.Idle);
+            SetStanding(null);
         }
 
         private void LateUpdate()
@@ -78,7 +118,10 @@ namespace CongQuaExpress.NPC
             }
 
             KhanhProposalFlow flow = _host != null ? _host.KhanhProposal : null;
-            SetMode(flow == null ? ProposalOnlookerMode.Idle : ModeFor(flow.IsRunning, flow.InProposalDialogue, flow.Done));
+            float? khanhSeatX = flow != null ? flow.KhanhSeatX : null;
+            SetStanding(khanhSeatX);
+            SetMode(flow == null ? ProposalOnlookerMode.Idle
+                : ModeFor(flow.IsRunning, flow.InProposalDialogue, flow.Done, khanhSeatX.HasValue));
 
             if (_target == null)
             {
@@ -89,19 +132,50 @@ namespace CongQuaExpress.NPC
             {
                 _target.sprite = _still;
             }
-            else if (_mode == ProposalOnlookerMode.Cheer && _cheer != null && _cheer.Length > 0)
+            else if (_mode == ProposalOnlookerMode.Cheer)
             {
-                _left -= Time.deltaTime;
-                if (_left <= 0f)
-                {
-                    _frame = SpriteFrameLoop.NextFrame(_frame, _cheer.Length);
-                    _left = SpriteFrameLoop.HoldFor(Random.value, _cheerMinHold, _cheerMaxHold);
-                }
+                Cycle(_cheer, _cheerMinHold, _cheerMaxHold);
+            }
+            else if (_mode == ProposalOnlookerMode.Admire)
+            {
+                Cycle(_admire, _admireMinHold, _admireMaxHold);
+            }
+        }
 
-                if (_cheer[_frame] != null)
-                {
-                    _target.sprite = _cheer[_frame];
-                }
+        private void Cycle(Sprite[] frames, float minHold, float maxHold)
+        {
+            if (frames == null || frames.Length == 0)
+            {
+                return;
+            }
+            _left -= Time.deltaTime;
+            if (_left <= 0f)
+            {
+                _frame = SpriteFrameLoop.NextFrame(_frame, frames.Length);
+                _left = SpriteFrameLoop.HoldFor(Random.value, minHold, maxHold);
+            }
+            if (_frame < frames.Length && frames[_frame] != null)
+            {
+                _target.sprite = frames[_frame];
+            }
+        }
+
+        /// <summary>Moves her off the seat Khánh took (null = back on her own seat).</summary>
+        private void SetStanding(float? khanhSeatX)
+        {
+            bool standing = khanhSeatX.HasValue && _moveRoot != null;
+            if (standing == _standing)
+            {
+                return;
+            }
+            _standing = standing;
+            _moveRoot.position = standing
+                ? new Vector3(StandXFor(khanhSeatX.Value, _standOffsetX), _seatedPosition.y, _seatedPosition.z)
+                : _seatedPosition;
+            if (_rootCollider != null && _standColliderSize != Vector2.zero)
+            {
+                _rootCollider.size = standing ? _standColliderSize : _seatedColliderSize;
+                _rootCollider.offset = standing ? new Vector2(0f, _standColliderSize.y * 0.5f) : _seatedColliderOffset;
             }
         }
 

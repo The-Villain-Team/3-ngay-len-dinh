@@ -78,17 +78,12 @@ namespace CongQuaExpress.Systems
         private NpcWalkAnimator _quanWalk;
         private bool _pairFacing;
 
-        /// <summary>Nhi / Quân talk spot (user 2026-12-13, PROPOSED): at least this far (u) from Nhi's seat.</summary>
-        public const float TalkSpotMinFromSeat = 3.5f;
-
         /// <summary>
-        /// Nhi / Quân talk spot: how far (u) past the chosen door, away from her seat, they stand (user 2026-12-13: right next to the
-        /// old market woman, car 1 x 22.85, instead of in the doorway). PROPOSED.
+        /// Nhi / Quân talk spot (user 2026-12-13, PROPOSED): x from the left end of car 1 (door 2 area, x 18.7). Open floor between the
+        /// player's bench (seats to 14.55, Báo / worker stop 15.4) and the market woman (22.85): Nhi stands at 19.4, Quân at 20.6, so
+        /// they cover no seated passenger.
         /// </summary>
-        public const float TalkSpotPastDoor = 2.4f;
-
-        /// <summary>Nhi / Quân talk spot: no other NPC stands within this distance (u) of it.</summary>
-        public const float TalkSpotClearance = 1.6f;
+        public const float TalkSpotLocalX = 20f;
         private NpcActor _khangActor;
         private bool _khangInteractable;
         private NpcActor _hoaMaiActor;
@@ -827,7 +822,10 @@ namespace CongQuaExpress.Systems
             if (quan != null)
             {
                 QuanEvent = new QuanEventFlow(Director, Runner, StoryState, Merit, _seatSystem.Registry, _player, _npcs.Mover, Investigate,
-                    _gameStateHost.GameState, _tuning.Events, Journey, originalSeat, NearestDoorX, quan.transform.position.y);
+                    _gameStateHost.GameState, _tuning.Events, Journey, originalSeat, NearestDoorX, quan.transform.position.y)
+                {
+                    TalkStandX = () => QuanTalkStandX(originalSeat),
+                };
             }
 
             NpcActor girl = FindActor(GirlSeatChangeFlow.Girl);
@@ -1780,67 +1778,33 @@ namespace CongQuaExpress.Systems
         private float? NearestDoorX(SeatId seat) => NearestAnchorX(seat, CarriageAnchorKind.Door);
 
         /// <summary>
-        /// Where Nhi and Quân talk (user 2026-12-13, PROPOSED): a door area of Nhi's carriage (open floor, no seats in front of it) at
-        /// least <see cref="TalkSpotMinFromSeat"/> from her seat, preferably to the RIGHT of it (away from both old seats, which new
-        /// passengers fill during the talk); a door with no other NPC within <see cref="TalkSpotClearance"/> first, then the nearest.
-        /// Null (no train / seat) = the flow's old positions.
+        /// Where Nhi and Quân talk (user 2026-12-13, PROPOSED): one fixed open floor spot of Nhi's carriage, <see cref="TalkSpotLocalX"/>
+        /// from its left end. Quân also waits there after a refusal (<see cref="QuanEventFlow.TalkStandX"/>), so he walks to one place
+        /// only. Null (no train / seat) = the flows' old positions.
         /// </summary>
         private float? NhiTalkSpotX(SeatId seat)
         {
-            if (_train == null || !_seatSystem.TryGetSeat(seat, out Seat component) || !_seatSystem.Seats.TryGetAnchorPosition(seat, out Vector2 at))
+            if (_train == null || !_seatSystem.TryGetSeat(seat, out Seat component))
             {
                 return null;
             }
 
-            float? best = null;
-            int bestRank = int.MaxValue;
             foreach (Carriage carriage in _train.Carriages)
             {
-                if (carriage == null || carriage.CarIndex != component.CarIndex)
+                if (carriage != null && carriage.CarIndex == component.CarIndex)
                 {
-                    continue;
-                }
-
-                foreach (CarriageAnchor anchor in carriage.GetAnchors())
-                {
-                    float door = anchor.Position.x;
-                    if (anchor.Kind != CarriageAnchorKind.Door || Mathf.Abs(door - at.x) < TalkSpotMinFromSeat)
-                    {
-                        continue;
-                    }
-
-                    float x = door + Mathf.Sign(door - at.x) * TalkSpotPastDoor;
-
-                    // Rank: right + clear, right, left + clear, left.
-                    int rank = (x > at.x ? 0 : 2) + (IsFloorClearOfOthers(x, TalkSpotClearance) ? 0 : 1);
-                    if (rank < bestRank || (rank == bestRank && Mathf.Abs(x - at.x) < Mathf.Abs(best.Value - at.x)))
-                    {
-                        best = x;
-                        bestRank = rank;
-                    }
+                    return carriage.transform.position.x + TalkSpotLocalX;
                 }
             }
 
-            return best;
+            return null;
         }
 
-        /// <summary>True when no visible NPC other than Nhi and Quân stands within <paramref name="clearance"/> of <paramref name="x"/>.</summary>
-        private bool IsFloorClearOfOthers(float x, float clearance)
+        /// <summary>Quân's place at the talk spot of the player's start seat's carriage (Nhi sits in the same car).</summary>
+        private float? QuanTalkStandX(SeatId originalSeat)
         {
-            foreach (NpcActor actor in FindObjectsByType<NpcActor>(FindObjectsInactive.Exclude))
-            {
-                if (actor.Npc == GirlSeatChangeFlow.Girl || actor.Npc == QuanEventFlow.Quan)
-                {
-                    continue;
-                }
-
-                if (Mathf.Abs(actor.transform.position.x - x) < clearance)
-                {
-                    return false;
-                }
-            }
-
-            return true;
+            float? spot = originalSeat.IsValid ? NhiTalkSpotX(originalSeat) : null;
+            return spot.HasValue ? GirlSeatChangeFlow.QuanXAtTalkSpot(spot.Value, _tuning.Events) : (float?)null;
         }
 
         /// <summary>Doors count as open for boarding from this openness (0 = shut, 1 = open).</summary>

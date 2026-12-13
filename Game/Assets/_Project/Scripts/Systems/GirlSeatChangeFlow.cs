@@ -127,6 +127,14 @@ namespace CongQuaExpress.Systems
         /// farther apart). PROPOSED.</summary>
         public const float TalkSpotGapScale = 1.5f;
 
+        /// <summary>
+        /// Where Quân stands at a talk spot centred on <paramref name="spotX"/> (Nhi stands <see cref="EventConfig.GirlStandOffsetX"/> ×
+        /// <see cref="TalkSpotGapScale"/> from him). <see cref="QuanEventFlow"/> sends him there when he steps aside (user 2026-12-13: one
+        /// spot only), so the talk later starts without him walking again.
+        /// </summary>
+        public static float QuanXAtTalkSpot(float spotX, EventConfig config) =>
+            spotX - (config != null ? config.GirlStandOffsetX.Value : EventConfig.DefaultGirlStandOffsetX) * TalkSpotGapScale * 0.5f;
+
         /// <summary>Quân's standing point for the talk (x); null until the pair starts moving.</summary>
         public float? QuanStandX => _quanTargetX;
 
@@ -256,7 +264,7 @@ namespace CongQuaExpress.Systems
             if (spot.HasValue)
             {
                 offset *= TalkSpotGapScale;
-                quanX = spot.Value - offset * 0.5f;
+                quanX = QuanXAtTalkSpot(spot.Value, _config);
             }
 
             _quanTargetX = quanX;
