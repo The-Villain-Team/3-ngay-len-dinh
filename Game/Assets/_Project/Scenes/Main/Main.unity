@@ -131,6 +131,7 @@ GameObject:
   - component: {fileID: 519420031}
   - component: {fileID: 519420029}
   - component: {fileID: 519420030}
+  - component: {fileID: 519420033}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -138,6 +139,26 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &519420033
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 519420028}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b970fab320974a2ea319e5567523c48d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _logo: {fileID: 2800000, guid: 70364885ea474f26b2676ea896effb4c, type: 3}
+  _morning: {fileID: 2800000, guid: 23704ae051624c93b2be92a8da3509d0, type: 3}
+  _sunset: {fileID: 2800000, guid: d6376c22e4854ef1b67da870795adcd4, type: 3}
+  _night: {fileID: 2800000, guid: 15e11d441c2a466da1e65924590b6735, type: 3}
+  _font: {fileID: 11400000, guid: a5b112da8c7fd554f8ea52e597335dcd, type: 2}
+  _pill: {fileID: 21300000, guid: f320b69feb3878341b7715065c563057, type: 3}
+  _amber: {fileID: 21300000, guid: c952570e0ac3a4940b5589707e5e895d, type: 3}
+  _panel: {fileID: 21300000, guid: fb42dc921db484d49859817695da0cba, type: 3}
 --- !u!81 &519420029
 AudioListener:
   m_ObjectHideFlags: 0

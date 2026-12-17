@@ -6,15 +6,11 @@ using UnityEngine.UI;
 namespace CongQuaExpress.UI
 {
     /// <summary>
-    /// DL-569 (user 2026-12-11): the "Bỏ qua ngày" button, top right under the HUD chips, where the system window's old "Bỏ qua" button
-    /// was (that one is gone). Shown only in free play; a click calls <see cref="Clicked"/> (the host asks first, then ends the day).
-    /// Built in code like the system window, with the same outlined pill.
+    /// A ticket beside the settings gear. The story host confirms before ending the day.
     /// </summary>
     public sealed class SkipDayButtonView : MonoBehaviour
     {
-        private static readonly Color Cream = new Color32(0xFF, 0xF1, 0xE6, 0xFF);
-        private static readonly Color DimNavy = new Color32(0x1B, 0x1F, 0x48, 0xCC);
-        private const float PillShadow = 18f; // shadow margin baked into the kit pill (fe-ui)
+        private static readonly Color Navy = new Color32(41, 52, 77, 255);
 
         private GameObject _button;
 
@@ -22,7 +18,7 @@ namespace CongQuaExpress.UI
 
         public bool IsVisible => _button != null && _button.activeSelf;
 
-        public static SkipDayButtonView Create(Transform parent, TMP_FontAsset font, Sprite pillOutline)
+        public static SkipDayButtonView Create(Transform parent, TMP_FontAsset font)
         {
             var go = new GameObject("SkipDayCanvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             go.transform.SetParent(parent, false);
@@ -34,7 +30,7 @@ namespace CongQuaExpress.UI
             scaler.referenceResolution = new Vector2(1920f, 1080f);
             scaler.matchWidthOrHeight = 0.5f;
             SkipDayButtonView view = go.AddComponent<SkipDayButtonView>();
-            view.Build(font, pillOutline);
+            view.Build(font);
             return view;
         }
 
@@ -49,32 +45,21 @@ namespace CongQuaExpress.UI
         /// <summary>Same as a click on the button (tests).</summary>
         public void Click() => Clicked?.Invoke();
 
-        private void Build(TMP_FontAsset font, Sprite pillOutline)
+        private void Build(TMP_FontAsset font)
         {
             RectTransform rect = SystemWindowView.Rect("SkipDay", transform, new Vector2(1f, 1f), new Vector2(1f, 1f),
-                new Vector2(-150f, -170f), new Vector2(240f, 58f));
-            RectTransform back = SystemWindowView.Rect("Back", rect, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            Image image = back.gameObject.AddComponent<Image>();
-            if (pillOutline != null)
-            {
-                SystemWindowView.Stretch(back, -PillShadow);
-                image.sprite = pillOutline;
-                image.type = Image.Type.Sliced;
-                image.color = Color.white;
-            }
-            else
-            {
-                SystemWindowView.Stretch(back, 0f);
-                image.color = DimNavy;
-            }
-
+                new Vector2(-207f, -60f), new Vector2(244f, 60f));
+            rect.localScale = Vector3.one * 0.82f;
+            RawImage image = rect.gameObject.AddComponent<RawImage>();
+            image.texture = Resources.Load<Texture2D>("SkipDayTicket");
             Button button = rect.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
             button.onClick.AddListener(Click);
-            TMP_Text label = SystemWindowView.Label("Text", rect, font, 28f, Cream, TextAlignmentOptions.Center);
+            TMP_Text label = SystemWindowView.Label("Text", rect, font, 26f, Navy, TextAlignmentOptions.Center);
             label.text = UiMessages.SkipDayButton;
             label.fontStyle = FontStyles.Bold;
             SystemWindowView.Stretch(label.rectTransform, 0f);
+            label.rectTransform.offsetMin = new Vector2(59f, 0f);
             _button = rect.gameObject;
             _button.SetActive(false);
         }

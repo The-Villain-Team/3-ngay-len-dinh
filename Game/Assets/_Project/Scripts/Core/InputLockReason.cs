@@ -13,5 +13,6 @@ namespace CongQuaExpress.Core
         StandingUp = 2,
         Ending = 3,
         Transition = 4,
+        Settings = 5,
     }
 }

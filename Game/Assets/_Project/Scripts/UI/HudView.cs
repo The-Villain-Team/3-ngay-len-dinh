@@ -7,8 +7,8 @@ using UnityEngine.UI;
 namespace CongQuaExpress.UI
 {
     /// <summary>
-    /// Corner HUD (DL-504, PROPOSED; the full HUD is P1-42; skin DL-555): two rounded chips in the top-right corner like the REF image —
-    /// the current station ("GA n / N" + name) and the daily Merit total (hidden unless <c>_showMeritChip</c>, user 2026-12-13).
+    /// Corner HUD (DL-504; the full HUD is P1-42): a station and Merit board in the top-left corner —
+    /// the current station ("GA n / N" + name) and the net Merit earned since the current day began.
     /// Merit changes play <see cref="MeritHeadPopupView"/> above the protagonist's head (built here as child <c>MeritHeadPopups</c>).
     /// Display only, no gameplay logic. Builds its own child objects at start, so the only set-up is this component under a Canvas;
     /// sprites and fonts are optional (empty = plain coloured boxes). Missing references are looked up in the scene (story host,
@@ -19,8 +19,10 @@ namespace CongQuaExpress.UI
     public sealed class HudView : MonoBehaviour
     {
         private static readonly Color OffWhite = new Color32(0xFF, 0xF1, 0xE6, 0xFF);
-        private static readonly Color Amber = new Color32(0xF4, 0xBE, 0x8A, 0xFF);
         private static readonly Color Navy = new Color32(0x2D, 0x34, 0x6C, 0xFF);
+        private static readonly Color BoardInk = new Color32(41, 52, 77, 255);
+        private static readonly Color BoardCaption = new Color32(121, 72, 41, 255);
+        private static readonly Vector4 BoardMargin = new Vector4(12f, 0f, 0f, 0f);
 
         [SerializeField] private StorySystemsHost _storyHost;
         [SerializeField] private GameStateHost _gameStateHost;
@@ -37,22 +39,17 @@ namespace CongQuaExpress.UI
         [SerializeField] private float _spritePadding = 18f;
 
         [Header("Layout (reference 1920 × 1080)")]
-        [SerializeField] private Vector2 _cornerOffset = new Vector2(-40f, -32f);
+        [SerializeField] private Vector2 _cornerOffset = new Vector2(32f, -32f);
         [SerializeField] private float _chipHeight = 68f;
-        [SerializeField] private float _stationChipWidth = 470f;
-        [SerializeField] private float _meritChipWidth = 240f;
-        [SerializeField] private float _chipGap = 20f;
-
-        [Header("Merit (user 2026-12-13, PROPOSED)")]
-        [Tooltip("Show the Merit total chip in the corner. Off = hidden for now; changes show above the protagonist's head instead.")]
-        [SerializeField] private bool _showMeritChip;
+        [SerializeField] private float _stationChipWidth = 340f;
+        [SerializeField] private float _meritChipWidth = 210f;
 
         private IMeritLedger _merit;
         private CanvasGroup _group;
         private TextMeshProUGUI _meritLabel;
         private TextMeshProUGUI _stationCaption;
         private TextMeshProUGUI _stationName;
-        private RectTransform _stationChip;
+        private RectTransform _board;
         private MeritHeadPopupView _headPopups;
         private FocusView _focusView;
         private int _shownStation = -1;
@@ -61,7 +58,7 @@ namespace CongQuaExpress.UI
         public string MeritText => _meritLabel != null ? _meritLabel.text : string.Empty;
 
         /// <summary>Text of the station name, empty when hidden (tests, tools).</summary>
-        public string StationText => _stationChip != null && _stationChip.gameObject.activeSelf ? _stationName.text : string.Empty;
+        public string StationText => _board != null && _board.gameObject.activeSelf ? _stationName.text : string.Empty;
 
         /// <summary>The Merit popup above the protagonist's head (tests, tools).</summary>
         public MeritHeadPopupView HeadPopups => _headPopups;
@@ -80,6 +77,7 @@ namespace CongQuaExpress.UI
             if (_merit != null)
             {
                 _merit.DailyMeritChanged -= OnMeritChanged;
+                _storyHost.DayChanged -= OnDayChanged;
             }
         }
 
@@ -104,17 +102,18 @@ namespace CongQuaExpress.UI
 
             _merit = _storyHost.Merit;
             _merit.DailyMeritChanged += OnMeritChanged;
+            _storyHost.DayChanged += OnDayChanged;
             _headPopups.ResetTotal(_merit.DailyMerit);
-            _meritLabel.text = _merit.DailyMerit.ToString();
+            RefreshMerit();
         }
 
         private void UpdateStation()
         {
             TrainJourney journey = _storyHost != null ? _storyHost.Journey : null;
             bool show = journey != null;
-            if (_stationChip.gameObject.activeSelf != show)
+            if (_board.gameObject.activeSelf != show)
             {
-                _stationChip.gameObject.SetActive(show);
+                _board.gameObject.SetActive(show);
             }
 
             if (!show || journey.CurrentStationIndex == _shownStation)
@@ -130,8 +129,12 @@ namespace CongQuaExpress.UI
         private void OnMeritChanged(int total)
         {
             _headPopups.OnTotalChanged(total);
-            _meritLabel.text = total.ToString();
+            RefreshMerit();
         }
+
+        private void OnDayChanged(int day) => RefreshMerit();
+
+        private void RefreshMerit() => _meritLabel.text = _storyHost.DayMerit.ToString();
 
         private bool IsHiddenMode()
         {
@@ -153,22 +156,30 @@ namespace CongQuaExpress.UI
             _group.blocksRaycasts = false;
             _group.interactable = false;
 
-            RectTransform corner = MakeRect("HudCorner", transform);
-            corner.anchorMin = corner.anchorMax = corner.pivot = new Vector2(1f, 1f);
-            corner.anchoredPosition = _cornerOffset;
-            corner.sizeDelta = new Vector2(_stationChipWidth + _chipGap + _meritChipWidth, _chipHeight);
+            _board = MakeRect("Station and Merit Board", transform);
+            _board.anchorMin = _board.anchorMax = _board.pivot = Vector2.up;
+            _board.anchoredPosition = _cornerOffset;
+            _board.sizeDelta = new Vector2(_stationChipWidth + _meritChipWidth, _chipHeight);
+            _board.localScale = Vector3.one * 0.82f;
+            BuildBoardBackground();
 
-            // Merit chip (right, hidden unless _showMeritChip), station chip (left of it, or in the corner).
-            RectTransform merit = MakeChip("MeritChip", corner, 0f, _meritChipWidth);
-            MakeIcon(merit, _meritIcon);
-            MakeLabel("MeritCaption", merit, "CÔNG ĐỨC", 17f, Amber, FontStyles.Bold, 9f, 24f);
-            _meritLabel = MakeLabel("MeritLabel", merit, "0", 30f, OffWhite, FontStyles.Bold, 25f, 42f);
-            merit.gameObject.SetActive(_showMeritChip);
+            RectTransform merit = MakeSection("Merit", _stationChipWidth, _meritChipWidth);
+            var divider = MakeRect("Divider", merit);
+            divider.anchorMin = divider.anchorMax = divider.pivot = new Vector2(0f, 0.5f);
+            divider.sizeDelta = new Vector2(2f, 42f);
+            var dividerImage = divider.gameObject.AddComponent<Image>();
+            dividerImage.color = new Color32(216, 191, 157, 255);
+            dividerImage.raycastTarget = false;
+            MakeIcon(merit, _meritIcon, new Color32(222, 206, 181, 255));
+            var meritCaption = MakeLabel("MeritCaption", merit, "CÔNG ĐỨC", 17f, BoardCaption, FontStyles.Bold, 7f, 24f);
+            _meritLabel = MakeLabel("MeritLabel", merit, "0", 30f, BoardInk, FontStyles.Bold, 25f, 42f);
+            meritCaption.margin = _meritLabel.margin = BoardMargin;
 
-            _stationChip = MakeChip("StationChip", corner, _showMeritChip ? _meritChipWidth + _chipGap : 0f, _stationChipWidth);
-            MakeIcon(_stationChip, _stationIcon);
-            _stationCaption = MakeLabel("StationCaption", _stationChip, "GA", 17f, Amber, FontStyles.Bold, 9f, 24f);
-            _stationName = MakeLabel("StationName", _stationChip, string.Empty, 26f, OffWhite, FontStyles.Bold, 29f, 38f);
+            RectTransform station = MakeSection("Station", 0f, _stationChipWidth);
+            MakeIcon(station, _stationIcon, new Color(OffWhite.r, OffWhite.g, OffWhite.b, 0.1f));
+            _stationCaption = MakeLabel("StationCaption", station, "GA", 17f, BoardCaption, FontStyles.Bold, 7f, 24f);
+            _stationName = MakeLabel("StationName", station, string.Empty, 26f, BoardInk, FontStyles.Bold, 27f, 38f);
+            _stationCaption.margin = _stationName.margin = BoardMargin;
 
             // Merit changes: above the protagonist's head, over the whole HUD area (not inside the corner group, own visibility).
             RectTransform head = MakeRect("MeritHeadPopups", transform);
@@ -180,17 +191,29 @@ namespace CongQuaExpress.UI
             _headPopups.Setup(_font, _meritIcon);
         }
 
-        /// <summary>A chip whose visible box is <paramref name="width"/> × chip height, ending <paramref name="fromRight"/> from the corner.</summary>
-        private RectTransform MakeChip(string name, RectTransform parent, float fromRight, float width)
+        private RectTransform MakeSection(string name, float fromLeft, float width)
         {
-            RectTransform chip = MakeRect(name, parent);
-            chip.anchorMin = chip.anchorMax = chip.pivot = new Vector2(1f, 1f);
-            chip.anchoredPosition = new Vector2(-fromRight, 0f);
+            RectTransform chip = MakeRect(name, _board);
+            chip.anchorMin = chip.anchorMax = chip.pivot = Vector2.up;
+            chip.anchoredPosition = new Vector2(fromLeft, 0f);
             chip.sizeDelta = new Vector2(width, _chipHeight);
+            return chip;
+        }
 
-            RectTransform back = MakeRect("Background", chip);
+        private void BuildBoardBackground()
+        {
+            RectTransform back = MakeRect("Background", _board);
             back.anchorMin = Vector2.zero;
             back.anchorMax = Vector2.one;
+            var texture = Resources.Load<Texture2D>("SettingsStationBoard");
+            if (texture != null)
+            {
+                var board = back.gameObject.AddComponent<RawImage>();
+                board.texture = texture;
+                board.raycastTarget = false;
+                back.offsetMin = back.offsetMax = Vector2.zero;
+                return;
+            }
             back.offsetMin = new Vector2(-Padding, -Padding);
             back.offsetMax = new Vector2(Padding, Padding);
             Image image = back.gameObject.AddComponent<Image>();
@@ -205,10 +228,9 @@ namespace CongQuaExpress.UI
                 image.color = new Color(Navy.r, Navy.g, Navy.b, 0.9f);
             }
 
-            return chip;
         }
 
-        private void MakeIcon(RectTransform chip, Sprite icon)
+        private void MakeIcon(RectTransform chip, Sprite icon, Color backingColor)
         {
             const float size = 48f;
             RectTransform backing = MakeRect("IconBacking", chip);
@@ -218,7 +240,7 @@ namespace CongQuaExpress.UI
             Image backingImage = backing.gameObject.AddComponent<Image>();
             backingImage.raycastTarget = false;
             backingImage.sprite = _iconBacking;
-            backingImage.color = new Color(OffWhite.r, OffWhite.g, OffWhite.b, 0.1f);
+            backingImage.color = backingColor;
             backingImage.enabled = _iconBacking != null;
 
             if (icon == null)
