@@ -4,7 +4,7 @@ namespace CongQuaExpress.UI
     public static class UiMessages
     {
         /// <summary>DL-569 "Bỏ qua ngày" button and its confirmation (button name from the user; the other texts PROPOSED).</summary>
-        public const string SkipDayButton = "Bỏ qua ngày  ›";
+        public const string SkipDayButton = "Bỏ qua ngày";
         public const string SkipDayTitle = "Bỏ qua ngày này?";
         public const string SkipDayBody = "Ngày sẽ kết thúc ngay và chuyển sang bảng tổng kết.";
         public const string SkipDayConfirm = "Bỏ qua";

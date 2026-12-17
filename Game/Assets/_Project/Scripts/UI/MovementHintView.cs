@@ -175,7 +175,7 @@ namespace CongQuaExpress.UI
         }
 
         /// <summary>Placeholder keycap drawn once in code: white outline only (empty middle), thicker lip at the bottom.</summary>
-        private static Sprite KeySprite()
+        internal static Sprite KeySprite()
         {
             if (_keySprite != null)
             {
@@ -213,7 +213,7 @@ namespace CongQuaExpress.UI
         }
 
         /// <summary>Placeholder mouse icon drawn once in code: white outline, left button filled.</summary>
-        private static Sprite MouseSprite()
+        internal static Sprite MouseSprite()
         {
             if (_mouseSprite != null)
             {

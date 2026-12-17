@@ -192,6 +192,7 @@ namespace CongQuaExpress.Systems
         public SkipDayButtonView SkipDayButton { get; private set; }
 
         private GameModeHandle _skipDayMode;
+        private GameSettingsView _settings;
 
         /// <summary>DL-571: about 10 s seated in free play = the next station.</summary>
         public SeatedStationClock SeatedClock { get; private set; }
@@ -1039,7 +1040,7 @@ namespace CongQuaExpress.Systems
                 () => _tuning.Events != null ? _tuning.Events.SeatedStationSeconds.Value : EventConfig.DefaultSeatedStationSeconds,
                 () => SeatedFreePlay() && !SeatRequestRunning());
             Director.EventStateChanged += RestartClockAfterSeatRequest;
-            BuildSkipDayButton();
+            BuildSkipDayButton(new DayCheckpoint(carried));
             ApplyDayRoster();
             if (carried != null)
             {
@@ -1828,7 +1829,7 @@ namespace CongQuaExpress.Systems
             }
 
             _skipDayMode = _gameStateHost.GameState.EnterMode(GameMode.Dialogue, this);
-            _confirmPrompt.Show(UiMessages.SkipDayTitle, UiMessages.SkipDayBody, UiMessages.SkipDayConfirm, UiMessages.SkipDayCancel,
+            _confirmPrompt.ShowSkipDay(
                 () =>
                 {
                     CloseSkipDayPrompt();
@@ -1868,7 +1869,7 @@ namespace CongQuaExpress.Systems
 
         private void OnSkipDayClicked() => AskSkipDay();
 
-        private void BuildSkipDayButton()
+        private void BuildSkipDayButton(DayCheckpoint checkpoint)
         {
             TMP_Text any = _dialogueView != null ? _dialogueView.GetComponentInChildren<TMP_Text>(true) : null;
             if (any == null)
@@ -1876,8 +1877,10 @@ namespace CongQuaExpress.Systems
                 any = FindAnyObjectByType<TMP_Text>(FindObjectsInactive.Include);
             }
 
-            SkipDayButton = SkipDayButtonView.Create(transform, any != null ? any.font : null, _systemWindowSkin?.PillOutline);
+            SkipDayButton = SkipDayButtonView.Create(transform, any != null ? any.font : null);
             SkipDayButton.Clicked += OnSkipDayClicked;
+            _settings = SkipDayButton.gameObject.AddComponent<GameSettingsView>();
+            _settings.Build(this, _gameStateHost, checkpoint, any != null ? any.font : null);
         }
 
         /// <summary>DL-566: "W/S đứng lên ngồi xuống | A/D di chuyển | (mouse) tương tác", shown while gameplay input is free.</summary>
@@ -1900,7 +1903,7 @@ namespace CongQuaExpress.Systems
 
         private void Update()
         {
-            if (!_built)
+            if (!_built || (_settings != null && _settings.IsOpen))
             {
                 return;
             }
