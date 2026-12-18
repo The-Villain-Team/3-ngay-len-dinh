@@ -32,11 +32,11 @@ namespace CongQuaExpress.Tests.EditMode
             _rig.ArriveAtFirstStation();
             Assert.That(_rig.XuanFlow.Step, Is.EqualTo(WorkerEventStep.Approaching), "DL-623: the family comes first");
             Assert.That(_rig.Mover.IsPresent(Day3TestRig.Bi), Is.True);
-            Assert.That(_rig.Mover.IsPresent(Day3TestRig.Xuan), Is.False);
+            Assert.That(_rig.Mover.IsPresent(Day3TestRig.Xuan), Is.True, "user 2026-12-18: Chị Xuân walks in behind Bé Bi");
             _rig.Walk();
             _rig.Tick();
             Assert.That(_rig.Runner.CurrentDialogueId, Is.EqualTo(new DialogueId("D3_BE_BI_INTRO")));
-            Assert.That(_rig.Mover.IsPresent(Day3TestRig.Xuan), Is.False, "only Bé Bi is present during his introduction");
+            Assert.That(_rig.XuanFlow.Step, Is.EqualTo(WorkerEventStep.Intro), "her reaching the waiting spot does not skip Bé Bi's introduction");
             _rig.AdvanceToEnd();
             Assert.That(_rig.Mover.IsMoving(Day3TestRig.Xuan), Is.True, "Chị Xuân runs up once the introduction ends");
             _rig.ReachRequest();

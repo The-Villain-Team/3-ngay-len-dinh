@@ -26,8 +26,9 @@ namespace CongQuaExpress.Tests.PlayMode
                 Is.EqualTo(SeatOccupant.ForNpc(new NpcId(NpcIds.D3Tan))));
             Assert.That(seats.Registry.TryGetAnchorPosition(GuestSeat, out Vector2 guestPosition), Is.True);
 
+            yield return FinishFamilyRequest(); // user 2026-12-18: no standing up before the day's first seat request is over
             yield return Tap(Keyboard.wKey);
-            yield return WaitUntil(() => Player.Pose == PlayerPose.Standing, "standing up before the family arrives");
+            yield return WaitUntil(() => Player.Pose == PlayerPose.Standing, "standing up after the family's request");
             yield return WalkTo(guestPosition.x - 3f);
             yield return new WaitForSeconds(Mathf.Max(0f, StorySystemsHost.HuyAisleOpeningSeconds + 1f - (Time.time - start)));
             Press(Keyboard.dKey, queueEventOnly: true);
@@ -41,7 +42,8 @@ namespace CongQuaExpress.Tests.PlayMode
             yield return WaitUntil(() => Focus.IsShowing, "Gia Huy's Focus View");
             yield return HoldSpot("HUY_BANDAGE", () => Story.StoryState.Get(StoryFlags.HuyBandageMismatch));
             if (Thought.IsShowing) yield return Tap(Keyboard.escapeKey);
-            yield return Tap(Keyboard.escapeKey);
+            if (Focus.IsShowing) yield return Tap(Keyboard.escapeKey); // the short thought may already be gone
+            yield return WaitUntil(() => !Focus.IsShowing, "leaving Gia Huy's Focus View");
             yield return AdvanceUntilChoice("Băng gạc...");
             yield return ChooseWhenLaidOut("Băng gạc...");
             yield return AdvanceUntilChoice("Đồng ý");
@@ -104,13 +106,26 @@ namespace CongQuaExpress.Tests.PlayMode
         private IEnumerator WalletRoute(bool report)
         {
             yield return StartDayThree();
+            yield return FinishFamilyRequest();
             yield return Tap(Keyboard.wKey);
-            yield return WaitUntil(() => Player.Pose == PlayerPose.Standing, "standing up at the start of the day");
+            yield return WaitUntil(() => Player.Pose == PlayerPose.Standing, "standing up after the family's request");
             Assert.That(TryGetNpcPosition(Day3ThiefFlow.Bao, out Vector2 bao), Is.True);
             Press(Keyboard.dKey, queueEventOnly: true);
-            yield return WaitUntil(() => Player.transform.position.x >= bao.x - 1.3f
+            yield return WaitUntil(() => Player.transform.position.x >= bao.x - 1.3f || Story.Runner.CurrentDialogueId == HuyWalking
                 || Story.Runner.CurrentDialogueId == GamerKidFlow.Dialogue, "walking past the guest to Thiên Bảo", 45f);
             Release(Keyboard.dKey, queueEventOnly: true);
+            if (Story.Runner.CurrentDialogueId == HuyWalking)
+            {
+                // User 2026-12-18: the player stands only after the family's request, so Gia Huy already has his turn in car 2.
+                yield return AdvanceUntilChoice("Từ chối");
+                yield return ChooseWhenLaidOut("Từ chối");
+                yield return AdvanceUntilClosed();
+                Press(Keyboard.dKey, queueEventOnly: true);
+                yield return WaitUntil(() => Player.transform.position.x >= bao.x - 1.3f
+                    || Story.Runner.CurrentDialogueId == GamerKidFlow.Dialogue, "walking on to Thiên Bảo after Gia Huy", 45f);
+                Release(Keyboard.dKey, queueEventOnly: true);
+            }
+
             if (Story.Runner.CurrentDialogueId == GamerKidFlow.Dialogue)
             {
                 yield return AdvanceUntilChoice("Xin lỗi em nha.");
@@ -125,7 +140,6 @@ namespace CongQuaExpress.Tests.PlayMode
             Release(Keyboard.dKey, queueEventOnly: true);
             yield return null;
             Assert.That(TryGetNpcPosition(Day3ThiefFlow.Huy, out _), Is.True);
-            Assert.That(Story.Director.GetState(EventIds.GiaHuySeatRequest), Is.EqualTo(EventRunState.NotRun));
             yield return ClickNpc(Day3ThiefFlow.Bao);
             yield return AdvanceUntilChoice("Investigate");
             CollectionAssert.AreEqual(new[] { "Investigate" }, Choices);
@@ -272,6 +286,19 @@ namespace CongQuaExpress.Tests.PlayMode
             yield return Frames(3);
             Canvas.ForceUpdateCanvases();
             yield return Choose(text);
+        }
+
+        /// <summary>Chị Xuân and Bé Bi open day 3; the player stays seated until their request is over (ignored here).</summary>
+        private static readonly DialogueId HuyWalking = new DialogueId("D3_GIA_HUY_WALKING");
+
+        private IEnumerator FinishFamilyRequest()
+        {
+            Assert.That(Player.TryStandFromInput(), Is.False, "the player cannot stand up before the first seat request");
+            Story.Journey.AdvanceTo(1, "test departure");
+            yield return AdvanceUntilChoice("Không để tâm");
+            yield return ChooseWhenLaidOut("Không để tâm");
+            yield return AdvanceUntilClosed();
+            yield return WaitUntil(() => Story.Director.GetState(EventIds.XuanSeatRequest) == EventRunState.Done, "Xuân and Bi to leave");
         }
 
         private IEnumerator StartDayThree()

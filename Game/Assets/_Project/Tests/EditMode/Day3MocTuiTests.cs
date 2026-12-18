@@ -485,7 +485,7 @@ namespace CongQuaExpress.Tests.EditMode
             }
 
             foreach (string text in new[] { "D3_HUY_BANDAGE_MISMATCH", "D3_HUY_TATTOO", "D3_BAO_TATTOO", "D3_BAO_WALLET",
-                         "Sao anh ta lại quấn băng tay trái", "Cái ví này, không lẽ.." })
+                         "Băng gạc ở tay...", "Cái ví này, không lẽ.." })
             {
                 Assert.That(all, Does.Contain(text));
             }

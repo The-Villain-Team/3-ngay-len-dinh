@@ -369,6 +369,11 @@ namespace CongQuaExpress.Systems
         /// <summary>Sideways distance between the requester's stop point and the companion's (DL-528, PROPOSED).</summary>
         public const float CompanionOffsetX = 0.9f;
 
+        /// <summary>How far behind the leading companion the requester waits during the intro (user 2026-12-18, PROPOSED).</summary>
+        public const float RequesterWaitGapX = 1.1f;
+
+        private bool _requesterWalkedIn;
+
         public string Describe() =>
             $"{_spec.Label} ({_spec.EventId}): {State}, step {Step}{(Outcome.Length > 0 ? ", outcome " + Outcome : string.Empty)}";
 
@@ -529,7 +534,7 @@ namespace CongQuaExpress.Systems
             }
 
             Vector2 position = default;
-            bool present = huy && _mover.TryGetPosition(approaching, out position);
+            bool present = (huy || (!companionFirst && _requesterWalkedIn)) && _mover.TryGetPosition(approaching, out position);
             if (huy && HuyEntranceX != null)
             {
                 float entrance = HuyEntranceX(Mathf.Max(_anchor.x, stopX - 1f));
@@ -553,6 +558,15 @@ namespace CongQuaExpress.Systems
                     || !_mover.MoveTo(_spec.Companion.Value, stopX + CompanionOffsetX)))
             {
                 Debug.LogWarning($"[Day2SeatRequest] {_spec.Label}: the companion {_spec.Companion.Value} could not walk in; the request goes on.");
+            }
+
+            // User 2026-12-18 (Chị Xuân came too late after Bé Bi): the requester walks in behind the leading companion and waits a step
+            // behind her, so after the intro she only has a short way to the stop point.
+            if (companionFirst)
+            {
+                float side = _entryX >= stopX ? 1f : -1f;
+                _requesterWalkedIn = _mover.Place(_spec.Npc, new Vector2(_entryX, _floorY))
+                    && _mover.MoveTo(_spec.Npc, stopX + side * RequesterWaitGapX);
             }
 
             Step = WorkerEventStep.Approaching;
@@ -826,7 +840,7 @@ namespace CongQuaExpress.Systems
                 return;
             }
 
-            if (Step == WorkerEventStep.Approaching)
+            if (Step == WorkerEventStep.Approaching && !_companionApproaching) // the requester reaching her waiting spot is not the stop
             {
                 ArrivedAtStop();
             }
