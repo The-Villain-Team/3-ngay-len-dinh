@@ -11,7 +11,7 @@
       },
       "clue": "true",
       "info": "Băng gạc",
-      "thought": "Sao anh ta lại quấn băng tay trái",
+      "thought": "Băng gạc ở tay...",
       "effects": [
         {
           "type": "SetFlag",

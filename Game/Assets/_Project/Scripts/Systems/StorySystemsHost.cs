@@ -678,6 +678,27 @@ namespace CongQuaExpress.Systems
         public int DayMerit => Merit == null ? 0 : Merit.DailyMerit - _meritAtDayStart;
 
         /// <summary>The Day 1 story events (Báo, Quân, the girl, the worker) start only on day 1.</summary>
+        /// <summary>
+        /// User 2026-12-18: every day opens with its first seat request (Báo, Cô Hạnh, Chị Xuân + Bé Bi); the player cannot stand up until
+        /// it is over. Days without a registered first request (day 4, test fixtures) never block.
+        /// </summary>
+        private bool FirstSeatRequestPending()
+        {
+            string first = FirstSeatRequestOf(CurrentDay);
+            return first != null && Director != null && Director.IsRegistered(first) && Director.GetState(first) != EventRunState.Done;
+        }
+
+        private static string FirstSeatRequestOf(int day)
+        {
+            switch (day)
+            {
+                case 1: return EventIds.BaoSeatRequest;
+                case 2: return EventIds.HanhSeatRequest;
+                case 3: return EventIds.XuanSeatRequest;
+                default: return null;
+            }
+        }
+
         private bool IsDayOne() => CurrentDay == 1;
 
         private bool IsDayTwo() => CurrentDay == 2;
@@ -944,6 +965,7 @@ namespace CongQuaExpress.Systems
 
             BuildDayTwo();
             BuildDayThree();
+            _player.StandInputBlocked = FirstSeatRequestPending;
             foreach (Day2SeatRequestFlow flow in _day3Requests)
             {
                 if (flow.Spec.AfterSeatDialogue.HasValue)
