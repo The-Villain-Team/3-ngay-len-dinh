@@ -91,7 +91,7 @@ namespace CongQuaExpress.UI
             Bar(_confirm, 0, 80, 562, 2, Rule);
             Label(_confirm, "Tiến trình sau mốc đã lưu sẽ mất.", 0, 17, 562, 30, Cream);
             _cancel = Action(_confirm, "Ở lại", -173, -139, 216, () => Confirm(false), true);
-            var quit = Action(_confirm, "Thoát game", 173, -139, 216, MainMenuView.Quit);
+            var quit = Action(_confirm, "Thoát game", 173, -139, 216, MetroPosterMenu.Quit);
             Link(_cancel, quit);
             _overlay.gameObject.SetActive(false);
         }

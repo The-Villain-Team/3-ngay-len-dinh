@@ -140,12 +140,10 @@ Contract column = section of [SHARED_INTERFACES.md](SHARED_INTERFACES.md). Histo
 *References to §1.4 – §1.15 in this section point to [ARCHITECTURE_HISTORY](../Archive/ARCHITECTURE_HISTORY.md).*
 
 ### 2.1 Scenes (PROVISIONAL, DL-403, DL-415)
-- `Assets/_Project/Scenes/Main/Main.unity`: the single main gameplay scene. Intended content *(PROPOSED)*: the four-car train,
-  the Player, the camera, a `GameSystems` root object/prefab with the system components, and the UI canvas.
-- `Assets/_Project/Scenes/Test/Prototype1_Test.unity`: the approved test scene. Further sandbox scenes only if a task needs one.
-- `Assets/Scenes/SampleScene.unity` stays as a file.
-- Build Settings: `Main.unity` first; SampleScene removed from the build list once Main exists.
-- *Built in P1-05 (§1.4):* both scenes exist with only a camera and the global 2D light; Main is the only build scene.
+- `Assets/_Project/Scenes/Test/BaoEvent_Test.unity` is the only build scene. It contains the V2 main menu
+  (`MetroPosterMenu` on the EventSystem) and the `Gameplay` root. At launch the menu holds gameplay inactive
+  until the player starts or continues. Day transitions and dev restarts reload the scene directly into gameplay.
+- `Assets/_Project/Scenes/Test/Prototype1_Test.unity` and `Assets/Scenes/SampleScene.unity` stay outside the build.
 
 ### 2.2 Scripts and folders
 *Status: PROVISIONAL (DL-404, DL-405, DL-413).*

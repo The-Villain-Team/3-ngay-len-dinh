@@ -1,15 +1,19 @@
-﻿using TMPro;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
-using UnityEngine.SceneManagement;
+using CongQuaExpress.Core;
+using System.Collections;
 using UnityEngine.UI;
 
 namespace CongQuaExpress.UI
 {
+    [DefaultExecutionOrder(-1000)]
+    [RequireComponent(typeof(EventSystem), typeof(InputSystemUIInputModule))]
     public sealed class MetroPosterMenu : MonoBehaviour
     {
+        [SerializeField] private GameObject _gameplay;
         [SerializeField] private Texture2D _city;
         [SerializeField] private Texture2D _trees;
         [SerializeField] private Texture2D _train;
@@ -21,9 +25,9 @@ namespace CongQuaExpress.UI
 
         private static readonly Color32 Ink = new(45, 52, 108, 255);
         private static readonly Color32 Paper = new(255, 240, 223, 255);
-        private readonly RawImage[] _rows = new RawImage[3];
-        private readonly RawImage[] _stations = new RawImage[3];
-        private readonly TMP_Text[] _labels = new TMP_Text[3];
+        private RawImage[] _rows;
+        private RawImage[] _stations;
+        private TMP_Text[] _labels;
         private RectTransform _carriage;
         private RectTransform _options;
         private RectTransform _guide;
@@ -33,17 +37,41 @@ namespace CongQuaExpress.UI
         private bool _loading;
         private float _elapsed;
 
+        private GameObject _canvas;
+        private DayCheckpoint _saved;
+        private int _firstRowY;
+        private static bool _launching;
+
+        // Only the initial scene gets a menu. Day changes and dev restarts reload gameplay directly.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void BeginLaunch() => _launching = true;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void EndLaunch() => _launching = false;
+
         private void Awake()
         {
+            if (!_launching || DayCarryOver.HasPending)
+            {
+                Destroy(this);
+                return;
+            }
+
+            // Stop the hosts before their Awake methods read the selected day's state.
+            _gameplay.SetActive(false);
+            _saved = DayCheckpoint.Read();
             var root = new GameObject("Metro Poster", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            _canvas = root;
+            var camera = new GameObject("Menu Camera", typeof(Camera), typeof(AudioListener));
+            camera.transform.SetParent(root.transform, false);
+            camera.GetComponent<Camera>().cullingMask = 0;
             root.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
             var scaler = root.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920, 1080);
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
-            var input = new GameObject("Menu Input", typeof(EventSystem), typeof(InputSystemUIInputModule));
-            _events = input.GetComponent<EventSystem>();
-            input.GetComponent<InputSystemUIInputModule>().deselectOnBackgroundClick = false;
+            _events = GetComponent<EventSystem>();
+            GetComponent<InputSystemUIInputModule>().deselectOnBackgroundClick = false;
 
             // Keep the print proportions intact and frame it on wider or taller displays.
             var border = Box(root.transform, "Border", 0, 0, 0, 0);
@@ -63,17 +91,23 @@ namespace CongQuaExpress.UI
             Picture(poster, _logo, 106, 71, 720, 450);
 
             _options = Box(poster, "Line 1", 0, 0, 720, 960);
-            var line = Box(_options, "Route", 139, 642, 6, 230).gameObject.AddComponent<RawImage>();
+            string[] titles = _saved == null
+                ? new[] { "Bắt đầu", "Cách chơi", "Thoát" }
+                : new[] { $"Tiếp tục · Ngày {_saved.Day}", "Chơi mới", "Cách chơi", "Thoát" };
+            _rows = new RawImage[titles.Length];
+            _stations = new RawImage[titles.Length];
+            _labels = new TMP_Text[titles.Length];
+            _firstRowY = _saved == null ? 594 : 546;
+            var line = Box(_options, "Route", 139, _firstRowY + 48, 6, 115 * (titles.Length - 1)).gameObject.AddComponent<RawImage>();
             line.color = Ink;
             line.raycastTarget = false;
-            string[] titles = { "Bắt đầu", "Cách chơi", "Thoát" };
             for (int i = 0; i < titles.Length; i++)
             {
                 int index = i;
-                int y = 594 + 115 * index;
+                int y = _firstRowY + 115 * index;
                 _stations[i] = Picture(_options, _stop, 126, y + 32, 32, 32);
                 _rows[i] = Picture(_options, _active, 189, y, 460, 96);
-                _labels[i] = Text(_rows[i].transform, titles[i], 37, 0, 340, 96, 43);
+                _labels[i] = Text(_rows[i].transform, titles[i], 37, 0, 395, 96, _saved != null && i == 0 ? 38 : 43);
                 var button = MakeButton(_rows[i]);
                 button.onClick.AddListener(() => Choose(index));
             }
@@ -117,45 +151,58 @@ namespace CongQuaExpress.UI
                 var rect = _stations[i].rectTransform;
                 float radius = selected ? 21 : 16;
                 rect.sizeDelta = Vector2.one * (2 * radius);
-                rect.anchoredPosition = new Vector2(142 - radius, radius - 642 - 115 * i);
+                rect.anchoredPosition = new Vector2(142 - radius, radius - _firstRowY - 48 - 115 * i);
             }
         }
 
         private void Choose(int index)
         {
             if (_loading) return;
-            switch (index)
+            if (index == _rows.Length - 1) Quit();
+            else if (index == _rows.Length - 2) ShowGuide(true);
+            else StartCoroutine(Board(index == 0 ? _saved : null));
+        }
+
+        private IEnumerator Board(DayCheckpoint checkpoint)
+        {
+            _loading = true;
+            _canvas.GetComponent<GraphicRaycaster>().enabled = false;
+            _events.SetSelectedGameObject(null);
+            _events.firstSelectedGameObject = null;
+            var shade = Box(_canvas.transform, "Boarding", 0, 0, 0, 0);
+            shade.anchorMin = Vector2.zero;
+            shade.anchorMax = Vector2.one;
+            var fade = shade.gameObject.AddComponent<Image>();
+            for (float t = 0; t < 1f; t += Time.unscaledDeltaTime / .18f)
             {
-                case 0:
-                    const string scene = "BaoEvent_Test";
-                    if (!Application.CanStreamedLevelBeLoaded(scene))
-                    {
-                        Debug.LogError($"Missing scene in build settings: {scene}");
-                        return;
-                    }
-                    _loading = true;
-                    _labels[0].text = "Đang lên tàu…";
-                    Highlight(0);
-                    SceneManager.LoadSceneAsync(scene);
-                    break;
-                case 1:
-                    ShowGuide(true);
-                    break;
-                case 2:
-#if UNITY_EDITOR
-                    UnityEditor.EditorApplication.isPlaying = false;
-#else
-                    Application.Quit();
-#endif
-                    break;
+                fade.color = new Color(0, 0, 0, Mathf.SmoothStep(0, 1, t));
+                yield return null;
             }
+            fade.color = Color.black;
+            yield return null;
+
+            if (checkpoint == null) DayCarryOver.Clear();
+            else checkpoint.PrepareScene();
+            _canvas.SetActive(false);
+            Destroy(_canvas);
+            _gameplay.SetActive(true);
+            Destroy(this);
+        }
+
+        internal static void Quit()
+        {
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
         }
 
         private void ShowGuide(bool visible)
         {
             _options.gameObject.SetActive(!visible);
             _guide.gameObject.SetActive(visible);
-            _events.SetSelectedGameObject(visible ? _return.gameObject : _rows[1].gameObject);
+            _events.SetSelectedGameObject(visible ? _return.gameObject : _rows[_rows.Length - 2].gameObject);
         }
 
         private static Button MakeButton(RawImage image)
