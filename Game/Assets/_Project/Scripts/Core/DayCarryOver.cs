@@ -20,10 +20,11 @@ namespace CongQuaExpress.Core
 
         /// <summary>Remembers the next day and what carries over; replaces anything stored before.</summary>
         /// <param name="yesterdayMerit">The Merit of the day that just ended (DL-623: the day 3 greeting); null = the totals' difference.</param>
-        public static void Store(int day, IEnumerable<string> setFlags, int meritEarned, int meritLost, int? yesterdayMerit = null)
+        public static void Store(int day, IEnumerable<string> setFlags, int meritEarned, int meritLost, int? yesterdayMerit = null,
+            IEnumerable<int> heardRemarks = null)
         {
             _pending = new Snapshot(day, setFlags != null ? new List<string>(setFlags) : new List<string>(), meritEarned, meritLost,
-                yesterdayMerit ?? meritEarned - meritLost);
+                yesterdayMerit ?? meritEarned - meritLost, heardRemarks);
         }
 
         /// <summary>Returns the stored snapshot once and clears it; null when nothing is stored.</summary>
@@ -39,8 +40,10 @@ namespace CongQuaExpress.Core
 
         public sealed class Snapshot
         {
-            public Snapshot(int day, IReadOnlyList<string> setFlags, int meritEarned, int meritLost, int yesterdayMerit)
+            public Snapshot(int day, IReadOnlyList<string> setFlags, int meritEarned, int meritLost, int yesterdayMerit,
+                IEnumerable<int> heardRemarks = null)
             {
+                HeardRemarks = heardRemarks == null ? new List<int>() : new List<int>(heardRemarks);
                 YesterdayMerit = yesterdayMerit;
                 Day = day;
                 SetFlags = setFlags;
@@ -48,6 +51,7 @@ namespace CongQuaExpress.Core
                 MeritLost = meritLost;
             }
 
+            public IReadOnlyList<int> HeardRemarks { get; }
             public int Day { get; }
 
             /// <summary>IDs of the stored story flags that were true.</summary>

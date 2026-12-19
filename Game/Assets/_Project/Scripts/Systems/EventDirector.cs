@@ -103,6 +103,8 @@ namespace CongQuaExpress.Systems
         public EventRunState GetState(string eventId) =>
             eventId != null && _events.TryGetValue(eventId, out EventRecord record) ? record.State : EventRunState.NotRun;
 
+        public string OutcomeOf(string eventId) => _events.TryGetValue(eventId, out EventRecord record) ? record.Outcome : string.Empty;
+
         /// <summary>True once the event has been triggered (it may still be waiting for its conditions).</summary>
         public bool IsTriggered(string eventId) => eventId != null && _events.TryGetValue(eventId, out EventRecord record) && record.Triggered;
 

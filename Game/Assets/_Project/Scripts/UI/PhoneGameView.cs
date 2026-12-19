@@ -34,8 +34,14 @@ namespace CongQuaExpress.UI
         private const float ComboWindow = 1.5f;
         private const string KidName = "Cậu nhóc";
 
-        /// <summary>His face in NPC_GAMER_KID_Stand (px from the top-left).</summary>
-        private static readonly Rect KidFace = new Rect(0f, 0f, 270f, 270f);
+        /// <summary>Keep the portrait centred on the face if Unity scales the 840 x 1871 source texture.</summary>
+        private static Rect KidFace(Sprite kid)
+        {
+            if (kid == null) return Rect.zero;
+
+            float scale = kid.rect.width / 840f;
+            return new Rect(80f * scale, 200f * scale, 650f * scale, 650f * scale);
+        }
 
         private MinigameFrameArt _frameArt;
         private PhoneGameMinigameArt _art;
@@ -188,7 +194,7 @@ namespace CongQuaExpress.UI
 
             _root.gameObject.SetActive(true);
             _phase = Phase.Intro;
-            _introCard.Show("TRỤ 20 GIÂY", _art.Kid, _art.Kid != null ? KidFace : Rect.zero, KidName, "Trụ 20 giây giùm em nha!",
+            _introCard.Show("TRỤ 20 GIÂY", _art.Kid, KidFace(_art.Kid), KidName, "Trụ 20 giây giùm em nha!",
                 "A D: né đá · Chuột: chém lửa", () =>
                 {
                     _phase = Phase.Ready;

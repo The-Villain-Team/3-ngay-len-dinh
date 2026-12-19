@@ -256,6 +256,8 @@ namespace CongQuaExpress.UI
         private Vector2 _mascotSayHome;
         private readonly List<FxBit> _fx = new List<FxBit>();
         private DayEndReaction _reactionOutcome;
+        private ApprovedRemarks.Line[] _replies;
+        private int _replyIndex;
         private int _soundedPanels;
         private bool _gagSounded;
         private int _typedChars;
@@ -306,7 +308,7 @@ namespace CongQuaExpress.UI
         public bool ShowingReaction => _phase == Phase.Reaction;
 
         /// <summary>The full thought under the reaction strip (tests).</summary>
-        public string ReactionText => _thoughtFull;
+        public string ReactionText => _replyIndex > 0 ? _thoughtText.text : _thoughtFull;
 
         /// <summary>Comic panels in the current reaction strip.</summary>
         public int ReactionPanelCount => _panels.Count;
@@ -435,6 +437,9 @@ namespace CongQuaExpress.UI
             }
 
             _reactionOutcome = outcome;
+            _replyIndex = 0;
+            _replies = outcome == DayEndReaction.CrushTaken ? ApprovedRemarks.Lines(7)
+                : outcome == DayEndReaction.Job ? ApprovedRemarks.Lines(25) : null;
             BuildStrip(panels);
             _thoughtFull = thought;
             _thoughtText.text = thought;
@@ -493,8 +498,31 @@ namespace CongQuaExpress.UI
         private float MascotSayAt => MascotAt + MascotSayDelay;
         private float ReactionDoneAt => MascotSayAt + HintAfterMascot;
 
+        // Once the original strip is complete, each click advances exactly one approved reply.
+        private bool NextReply()
+        {
+            if (_replies == null || _replyIndex >= _replies.Length) return false;
+            var line = _replies[_replyIndex++];
+            _thought.alpha = line.Mascot ? 0f : 1f;
+            _mascotSay.alpha = line.Mascot ? 1f : 0f;
+            if (line.Mascot)
+            {
+                _mascotText.text = line.text;
+                FitMascotSay();
+            }
+            else
+            {
+                _thoughtText.text = line.text;
+                _thoughtText.maxVisibleCharacters = int.MaxValue;
+                FitThought();
+            }
+            _hint.alpha = 1f;
+            return true;
+        }
+
         private void TickReaction(float dt)
         {
+            if (_replyIndex > 0) return;
             _curtain.alpha = 1f - Mathf.Clamp01(_time / RevealSeconds);
 
             // Panels slam in (scale down from big with a little overshoot), later ones shake the strip.
@@ -645,6 +673,7 @@ namespace CongQuaExpress.UI
                     }
 
                     Play(SystemSound.Next);
+                    if (NextReply()) return;
                     _hint.alpha = 0f;
                     _mascot.Disappear();
                     _phase = Phase.Ending;

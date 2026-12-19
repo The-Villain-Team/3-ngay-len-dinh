@@ -1,0 +1,358 @@
+{
+  "items": [
+    {
+      "id": 1,
+      "title": "Lần đầu Investigate thành công",
+      "lines": [
+        {
+          "speaker": "Nam (nghĩ)",
+          "text": "Adu, cái hệ thống này thật sự giúp mình soi được người khác."
+        },
+        {
+          "speaker": "Nam (nghĩ)",
+          "text": "Để nghĩ thêm cách farm công đức xem nó cho phần thưởng gì"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Hết lượt Investigate",
+      "lines": [
+        {
+          "speaker": "Nam (nghĩ)",
+          "text": "Hết lượt rồi á? Có nhiêu đó thôi hả?"
+        },
+        {
+          "speaker": "Lốp Trưởng",
+          "text": "Ký chủ có thể sử dụng mắt thường."
+        },
+        {
+          "speaker": "Nam (nghĩ)",
+          "text": "Cảm ơn, hữu ích ghê."
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Phát hiện lời nói dối",
+      "lines": [
+        {
+          "speaker": "Nam (nghĩ)",
+          "text": "Chà, nhìn mặt vậy mà cũng biết diễn dữ ta."
+        },
+        {
+          "speaker": "Nam (nghĩ)",
+          "text": "May hồi đó mình không học ngành tâm lý."
+        },
+        {
+          "speaker": "Nam (nghĩ)",
+          "text": "Đúng là không đánh giá được ai qua vẻ bề ngoài mà."
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Nhường ghế lần đầu",
+      "lines": [
+        {
+          "speaker": "Nam (nghĩ)",
+          "text": "Hóa ra làm người tốt cũng không khó lắm."
+        },
+        {
+          "speaker": "Nam (nghĩ)",
+          "text": "...Nhưng mà hơi mỏi chân."
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Lần đầu từ chối nhường ghế",
+      "lines": [
+        {
+          "speaker": "Nam (nghĩ)",
+          "text": "Ai cũng có nỗi khổ riêng mà."
+        },
+        {
+          "speaker": "Nam (nghĩ)",
+          "text": "Nỗi khổ của mình là muốn ngồi."
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Khánh làm lành với bạn gái",
+      "lines": [
+        {
+          "speaker": "Nam (nghĩ)",
+          "text": "Mình vừa cứu vãn tình yêu của người khác."
+        },
+        {
+          "speaker": "Nam (nghĩ)",
+          "text": "Còn tình yêu của mình thì ai cứu?"
+        },
+        {
+          "speaker": "Lốp Trưởng",
+          "text": "Phát hiện ký chủ có chấp niệm mãnh liệt với tình yêu. Nếu trong hôm nay ký chủ tích đủ số điểm công đức hệ thống sẽ giúp ký chủ thỏa mãn chấp niệm."
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Crush đã có người yêu",
+      "lines": [
+        {
+          "speaker": "Nam",
+          "text": "Có chức năng tắt thông báo không?"
+        },
+        {
+          "speaker": "Lốp Trưởng",
+          "text": "Không."
+        },
+        {
+          "speaker": "Nam",
+          "text": "..."
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "title": "Vạch mặt Khang",
+      "lines": [
+        {
+          "speaker": "Nam (nghĩ)",
+          "text": "Có vẻ mình cũng hợp là một luật sư đại tài đấy."
+        },
+        {
+          "speaker": "Nam (nghĩ)",
+          "text": "Ai ngờ nghe chú Chương nói chuyện hôm qua cũng có ngày dùng tới."
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "title": "Đóng phạt thay Hoa Mai",
+      "lines": [
+        {
+          "speaker": "Nam (nghĩ)",
+          "text": "Thôi thì coi như làm việc tốt."
+        },
+        {
+          "speaker": "Nam (nghĩ)",
+          "text": "Tối nay ăn mì gói vậy."
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "title": "Sửa đồng hồ cho anh Hưng",
+      "lines": [
+        {
+          "speaker": "Nam (nghĩ)",
+          "text": "Học IT, cuối cùng lại đi sửa đồng hồ."
+        },
+        {
+          "speaker": "Nam (nghĩ)",
+          "text": "Thôi, miễn có công đức là được."
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "title": "Được thêm một ga",
+      "lines": [
+        {
+          "speaker": "Nam (nghĩ)",
+          "text": "Khoan... mình vừa mua thêm thời gian bằng việc sửa đồng hồ á?"
+        },
+        {
+          "speaker": "Nam (nghĩ)",
+          "text": "Nghe cũng hợp lý một cách vô lý."
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "title": "Ngày cuối cùng",
+      "lines": [
+        {
+          "speaker": "Nam (nghĩ)",
+          "text": "Mới đó mà ngày cuối rồi à."
+        },
+        {
+          "speaker": "Nam (nghĩ)",
+          "text": "Ê Lốp, hết hôm nay mày đi đâu?"
+        },
+        {
+          "speaker": "Lốp Trưởng",
+          "text": "Thông tin này nằm ngoài phạm vi nhiệm vụ."
+        },
+        {
+          "speaker": "Nam (nghĩ)",
+          "text": "...Được thôi, anh bạn."
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "title": "Thua nhóc chơi game",
+      "lines": [
+        {
+          "speaker": "Lốp Trưởng",
+          "text": "Đang tiến hành thu hồi danh hiệu."
+        },
+        {
+          "speaker": "Nam (nghĩ)",
+          "text": "T-T"
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "title": "Mướp chạy mất lần đầu",
+      "lines": [
+        {
+          "speaker": "Nam (nghĩ)",
+          "text": "Mèo gì như faker vậy."
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "title": "Mướp chạy mất lần hai",
+      "lines": [
+        {
+          "speaker": "Lốp Trưởng",
+          "text": "Phân tích đối thủ hoàn tất."
+        },
+        {
+          "speaker": "Lốp Trưởng",
+          "text": "Mướp thông minh hơn Ký chủ."
+        },
+        {
+          "speaker": "Nam (nghĩ)",
+          "text": "Ai hỏi?"
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "title": "Trả Mướp cho bà",
+      "lines": [
+        {
+          "speaker": "Nam (nghĩ)",
+          "text": "Nhìn bà cười thế này..."
+        },
+        {
+          "speaker": "Nam (nghĩ)",
+          "text": "Tự nhiên thấy chạy nãy giờ cũng đáng."
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "title": "Manh mối hình xăm",
+      "lines": [
+        {
+          "speaker": "Nam (nghĩ)",
+          "text": "Từ từ... cái hình xăm này..."
+        },
+        {
+          "speaker": "Nam (nghĩ)",
+          "text": "Không lẽ hai người này cùng một giuộc?"
+        },
+        {
+          "speaker": "Nam (nghĩ)",
+          "text": "Ban đầu chỉ định đi tàu đi học thôi mà. Ai ngờ giờ kiêm luôn hình sự."
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "title": "Lời cảm ơn cuối hành trình",
+      "lines": [
+        {
+          "speaker": "Nam",
+          "text": "Ê Lốp."
+        },
+        {
+          "speaker": "Lốp Trưởng",
+          "text": "Ký chủ cần hỗ trợ gì?"
+        },
+        {
+          "speaker": "Nam",
+          "text": "Cảm ơn nha."
+        },
+        {
+          "speaker": "Lốp Trưởng",
+          "text": "..."
+        },
+        {
+          "speaker": "Lốp Trưởng",
+          "text": "Ghi nhận lời cảm ơn của Ký chủ."
+        },
+        {
+          "speaker": "Lốp Trưởng",
+          "text": "Không cộng thêm công đức đâu nhé."
+        },
+        {
+          "speaker": "Nam",
+          "text": "Biết thế không cảm ơn mày."
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "title": "Đi qua đi lại",
+      "lines": [
+        {
+          "speaker": "Nam (nghĩ)",
+          "text": "Ủa nãy mình qua đây làm gì ta?"
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "title": "Mỏi chân",
+      "lines": [
+        {
+          "speaker": "Nam (nghĩ)",
+          "text": "Hồi nãy quyết định nhường ghế hơi nhanh thì phải."
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "title": "Thám tử nghiệp dư",
+      "lines": [
+        {
+          "speaker": "Lốp Trưởng",
+          "text": "Ký chủ có hứng thú với nghề thám tử không?"
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "title": "Giữ ghế",
+      "lines": [
+        {
+          "speaker": "Lốp Trưởng",
+          "text": "Ký chủ có dự định mua luôn cái ghế này không?"
+        },
+        {
+          "speaker": "Nam (nghĩ)",
+          "text": "Đi chỗ khác chơi đi."
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "title": "Học thuộc nội quy",
+      "lines": [
+        {
+          "speaker": "Nam (nghĩ)",
+          "text": "Đọc nữa chắc thuộc hơn cả bài thi."
+        }
+      ]
+    }
+  ]
+}

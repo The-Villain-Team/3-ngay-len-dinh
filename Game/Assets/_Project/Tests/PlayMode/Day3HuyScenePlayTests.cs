@@ -12,7 +12,7 @@ namespace CongQuaExpress.Tests.PlayMode
 {
     public sealed class Day3HuyScenePlayTests : StorySceneFixture
     {
-        private static readonly SeatId GuestSeat = new SeatId("T2-02");
+        private static readonly SeatId GuestSeat = new SeatId("T2-04");
         private static readonly NpcId Guest = new NpcId(NpcIds.D3HuyGuest);
 
         [UnityTest]
@@ -29,7 +29,7 @@ namespace CongQuaExpress.Tests.PlayMode
             yield return FinishFamilyRequest(); // user 2026-12-18: no standing up before the day's first seat request is over
             yield return Tap(Keyboard.wKey);
             yield return WaitUntil(() => Player.Pose == PlayerPose.Standing, "standing up after the family's request");
-            yield return WalkTo(guestPosition.x - 3f);
+            yield return WalkTo(guestPosition.x - 5.5f);
             yield return new WaitForSeconds(Mathf.Max(0f, StorySystemsHost.HuyAisleOpeningSeconds + 1f - (Time.time - start)));
             Press(Keyboard.dKey, queueEventOnly: true);
             yield return WaitUntil(() => Dialogue.IsShowing, "Gia Huy to ask the passenger", 10f);
@@ -276,7 +276,8 @@ namespace CongQuaExpress.Tests.PlayMode
             yield return WaitUntil(() => Story.Director.GetState(EventIds.GiaHuySeatRequest) == EventRunState.Done, "Gia Huy to reach his waiting spot", 25f);
             yield return Tap(Keyboard.wKey);
             yield return WaitUntil(() => Player.Pose == PlayerPose.Standing, "standing up after the request");
-            yield return WalkTo(43f);
+            Assert.That(Object.FindAnyObjectByType<SeatSystemHost>().Registry.TryGetAnchorPosition(GuestSeat, out Vector2 guestAt), Is.True);
+            yield return WalkTo(guestAt.x);
             Assert.That(Dialogue.IsShowing, Is.False);
             Assert.That(TryGetNpcPosition(Day3ThiefFlow.Huy, out _), Is.True);
         }
