@@ -589,6 +589,7 @@ namespace CongQuaExpress.Tests.EditMode
                 Assert.That(flow.HasFled, Is.True, "he leaves whatever the outcome");
                 Assert.That(_mover.TryGetPosition(KhangScamFlow.HoaMai, out Vector2 at), Is.True);
                 Assert.That(at.x, Is.EqualTo(40f).Within(0.05f), "she walked to the seat");
+                Assert.That(NpcSeatPose.ShouldSit(_seats, KhangScamFlow.HoaMai, at.x), Is.True);
             }
             finally
             {
@@ -1093,6 +1094,22 @@ namespace CongQuaExpress.Tests.EditMode
                 }
 
                 _story.Set(StoryFlags.MetroRulesRead, true); // user 2026-12-13: he talks again only after the rules sign was read
+            }
+        }
+
+        [Test]
+        public void HoaMai_WhenTrainIsFull_WaitsAndWalksToTheFirstAvailableSeatInAnotherCar()
+        {
+            _mover.Register(KhangScamFlow.HoaMai, new Vector2(45f, 0f), true);
+            _seats.PlaceInitial(OtherCarSeat, SeatOccupant.ForNpc(new NpcId("BG_T2_04")), false);
+            using (var flow = new KhangScamFlow(_director, _mover, _ => null, seats: _seats))
+            {
+                Assert.That(flow.SeatsHoaMai(), Is.False);
+                _player.FinishStandUp();
+                flow.Tick();
+                Assert.That(flow.HoaMaiSeat, Is.EqualTo(PlayerSeat));
+                Assert.That(NpcSeatPose.ShouldSit(_seats, KhangScamFlow.HoaMai, 45f), Is.False);
+                Assert.That(_mover.IsMoving(KhangScamFlow.HoaMai), Is.True);
             }
         }
 
