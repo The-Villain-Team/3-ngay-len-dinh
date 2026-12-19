@@ -429,9 +429,9 @@ MonoBehaviour:
   _meritIcon: {fileID: 21300000, guid: 466353b10bddec54c8c56f92d55efdb4, type: 3}
   _spritePadding: 18
   _cornerOffset: {x: 32, y: -32}
-  _chipHeight: 68
-  _stationChipWidth: 340
-  _meritChipWidth: 210
+  _chipHeight: 80
+  _stationChipWidth: 348
+  _meritChipWidth: 218
   _popupSeconds: 1.6
   _popupRise: 36
 --- !u!1 &8839388045781315775

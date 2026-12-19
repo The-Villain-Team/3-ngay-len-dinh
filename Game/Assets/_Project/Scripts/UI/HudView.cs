@@ -18,11 +18,8 @@ namespace CongQuaExpress.UI
     [RequireComponent(typeof(RectTransform))]
     public sealed class HudView : MonoBehaviour
     {
-        private static readonly Color OffWhite = new Color32(0xFF, 0xF1, 0xE6, 0xFF);
-        private static readonly Color Navy = new Color32(0x2D, 0x34, 0x6C, 0xFF);
-        private static readonly Color BoardInk = new Color32(41, 52, 77, 255);
-        private static readonly Color BoardCaption = new Color32(121, 72, 41, 255);
-        private static readonly Vector4 BoardMargin = new Vector4(12f, 0f, 0f, 0f);
+        private static readonly Color BoardInk = MinigameFrame.Cream;
+        private static readonly Color BoardCaption = SystemWindowView.Amber;
 
         [SerializeField] private StorySystemsHost _storyHost;
         [SerializeField] private GameStateHost _gameStateHost;
@@ -40,9 +37,9 @@ namespace CongQuaExpress.UI
 
         [Header("Layout (reference 1920 × 1080)")]
         [SerializeField] private Vector2 _cornerOffset = new Vector2(32f, -32f);
-        [SerializeField] private float _chipHeight = 68f;
-        [SerializeField] private float _stationChipWidth = 340f;
-        [SerializeField] private float _meritChipWidth = 210f;
+        [SerializeField] private float _chipHeight = 80f;
+        [SerializeField] private float _stationChipWidth = 348f;
+        [SerializeField] private float _meritChipWidth = 218f;
 
         private IMeritLedger _merit;
         private CanvasGroup _group;
@@ -85,7 +82,7 @@ namespace CongQuaExpress.UI
         {
             TryBindMerit();
             UpdateStation();
-            // User 2026-12-11: the station and Merit chips stay hidden on the Investigate screen (also under the mascot's guide).
+            // The station and Merit board stays hidden during Investigate, including under the mascot's guide.
             bool investigating = _focusView != null && _focusView.IsShowing;
             bool hidden = investigating || IsHiddenMode();
             _group.alpha = hidden ? 0f : 1f;
@@ -147,8 +144,6 @@ namespace CongQuaExpress.UI
             return mode == GameMode.FocusView || mode == GameMode.Ending;
         }
 
-        private float Padding => _chipSprite != null ? _spritePadding : 0f;
-
         private void Build()
         {
             _group = gameObject.GetComponent<CanvasGroup>();
@@ -160,26 +155,25 @@ namespace CongQuaExpress.UI
             _board.anchorMin = _board.anchorMax = _board.pivot = Vector2.up;
             _board.anchoredPosition = _cornerOffset;
             _board.sizeDelta = new Vector2(_stationChipWidth + _meritChipWidth, _chipHeight);
-            _board.localScale = Vector3.one * 0.82f;
-            BuildBoardBackground();
+            SystemWindowView.Skinned("Background", _board, _chipSprite, MinigameFrame.Navy, _spritePadding);
+            RectTransform divider = SystemWindowView.Rect("Divider", _board, new Vector2(0f, .5f), new Vector2(0f, .5f),
+                new Vector2(_stationChipWidth, 0f), new Vector2(2f, _chipHeight * .58f));
+            Image dividerImage = divider.gameObject.AddComponent<Image>();
+            dividerImage.color = new Color(BoardInk.r, BoardInk.g, BoardInk.b, .28f);
+            dividerImage.raycastTarget = false;
 
             RectTransform merit = MakeSection("Merit", _stationChipWidth, _meritChipWidth);
-            var divider = MakeRect("Divider", merit);
-            divider.anchorMin = divider.anchorMax = divider.pivot = new Vector2(0f, 0.5f);
-            divider.sizeDelta = new Vector2(2f, 42f);
-            var dividerImage = divider.gameObject.AddComponent<Image>();
-            dividerImage.color = new Color32(216, 191, 157, 255);
-            dividerImage.raycastTarget = false;
-            MakeIcon(merit, _meritIcon, new Color32(222, 206, 181, 255));
-            var meritCaption = MakeLabel("MeritCaption", merit, "CÔNG ĐỨC", 17f, BoardCaption, FontStyles.Bold, 7f, 24f);
-            _meritLabel = MakeLabel("MeritLabel", merit, "0", 30f, BoardInk, FontStyles.Bold, 25f, 42f);
-            meritCaption.margin = _meritLabel.margin = BoardMargin;
+            MakeIcon(merit, _meritIcon);
+            MakeCaption("MeritCaption", merit, "CÔNG ĐỨC");
+            _meritLabel = MakeLabel("MeritLabel", merit, "0", 32f, BoardInk, 32f, 44f);
 
             RectTransform station = MakeSection("Station", 0f, _stationChipWidth);
-            MakeIcon(station, _stationIcon, new Color(OffWhite.r, OffWhite.g, OffWhite.b, 0.1f));
-            _stationCaption = MakeLabel("StationCaption", station, "GA", 17f, BoardCaption, FontStyles.Bold, 7f, 24f);
-            _stationName = MakeLabel("StationName", station, string.Empty, 26f, BoardInk, FontStyles.Bold, 27f, 38f);
-            _stationCaption.margin = _stationName.margin = BoardMargin;
+            MakeIcon(station, _stationIcon);
+            _stationCaption = MakeCaption("StationCaption", station, "GA");
+            _stationName = MakeLabel("StationName", station, string.Empty, 28f, BoardInk, 33f, 42f);
+            _stationName.enableAutoSizing = true;
+            _stationName.fontSizeMin = 18f;
+            _stationName.fontSizeMax = 28f;
 
             // Merit changes: above the protagonist's head, over the whole HUD area (not inside the corner group, own visibility).
             RectTransform head = MakeRect("MeritHeadPopups", transform);
@@ -200,39 +194,9 @@ namespace CongQuaExpress.UI
             return chip;
         }
 
-        private void BuildBoardBackground()
+        private void MakeIcon(RectTransform chip, Sprite icon)
         {
-            RectTransform back = MakeRect("Background", _board);
-            back.anchorMin = Vector2.zero;
-            back.anchorMax = Vector2.one;
-            var texture = Resources.Load<Texture2D>("SettingsStationBoard");
-            if (texture != null)
-            {
-                var board = back.gameObject.AddComponent<RawImage>();
-                board.texture = texture;
-                board.raycastTarget = false;
-                back.offsetMin = back.offsetMax = Vector2.zero;
-                return;
-            }
-            back.offsetMin = new Vector2(-Padding, -Padding);
-            back.offsetMax = new Vector2(Padding, Padding);
-            Image image = back.gameObject.AddComponent<Image>();
-            image.raycastTarget = false;
-            if (_chipSprite != null)
-            {
-                image.sprite = _chipSprite;
-                image.type = Image.Type.Sliced;
-            }
-            else
-            {
-                image.color = new Color(Navy.r, Navy.g, Navy.b, 0.9f);
-            }
-
-        }
-
-        private void MakeIcon(RectTransform chip, Sprite icon, Color backingColor)
-        {
-            const float size = 48f;
+            const float size = 52f;
             RectTransform backing = MakeRect("IconBacking", chip);
             backing.anchorMin = backing.anchorMax = backing.pivot = new Vector2(0f, 0.5f);
             backing.anchoredPosition = new Vector2(12f, 0f);
@@ -240,7 +204,7 @@ namespace CongQuaExpress.UI
             Image backingImage = backing.gameObject.AddComponent<Image>();
             backingImage.raycastTarget = false;
             backingImage.sprite = _iconBacking;
-            backingImage.color = backingColor;
+            backingImage.color = new Color(1f, 1f, 1f, 0.12f);
             backingImage.enabled = _iconBacking != null;
 
             if (icon == null)
@@ -267,8 +231,16 @@ namespace CongQuaExpress.UI
             return rect;
         }
 
-        /// <summary>A one-line label left-aligned after the icon; <paramref name="top"/> is its distance from the chip's top.</summary>
-        private TextMeshProUGUI MakeLabel(string name, RectTransform parent, string text, float size, Color color, FontStyles style,
+        private TextMeshProUGUI MakeCaption(string name, RectTransform parent, string text)
+        {
+            var label = MakeLabel(name, parent, text, 20f, BoardCaption, 5f, 35f);
+            // TMP ellipsis can hide even short captions when the font's line height exceeds the rect.
+            label.overflowMode = TextOverflowModes.Overflow;
+            return label;
+        }
+
+        /// <summary>A one-line label left-aligned after the icon; <paramref name="top"/> is its distance from the board's top.</summary>
+        private TextMeshProUGUI MakeLabel(string name, RectTransform parent, string text, float size, Color color,
             float top, float height)
         {
             RectTransform rect = MakeRect(name, parent);
@@ -280,7 +252,7 @@ namespace CongQuaExpress.UI
             TextMeshProUGUI label = rect.gameObject.AddComponent<TextMeshProUGUI>();
             if (_font != null) label.font = _font;
             label.fontSize = size;
-            label.fontStyle = style;
+            label.fontStyle = FontStyles.Bold;
             label.color = color;
             label.alignment = TextAlignmentOptions.MidlineLeft;
             label.textWrappingMode = TextWrappingModes.NoWrap;
