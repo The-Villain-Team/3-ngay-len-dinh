@@ -25,9 +25,9 @@
         { "text": "Cháu đang bận chút ạ", "next": "busy" }
       ]
     },
-    { "id": "help_nvc", "speaker": "NVC", "text": "Bà cứ ngồi đây đợi, để cháu qua toa 4 bắt nó về cho.", "next": "help_ba" },
+    { "id": "help_nvc", "speaker": "NVC", "text": "Bà đợi cháu ở đây nhé, để cháu qua toa 4 bắt nó về cho.", "next": "help_ba" },
     { "id": "help_ba", "speaker": "Bà cụ", "text": "Cẩn thận nha cháu. Con Mướp hay ngoái lại nhìn lắm, nó quay đi thì cháu hẵng bước." },
-    { "id": "busy", "speaker": "Bà cụ", "text": "Ừ... không sao, bà ngồi đợi nó tự về vậy." },
+    { "id": "busy", "speaker": "Bà cụ", "text": "Ừ... không sao, bà đợi nó tự về vậy." },
     { "id": "waiting", "speaker": "Bà cụ", "text": "Mướp ở toa bên kia đó cháu. Nhớ rón rén thôi nha." },
     {
       "id": "lost",
@@ -64,6 +64,6 @@
     },
     { "id": "give_nvc", "speaker": "NVC", "text": "Của bà đây ạ. Lần sau bà nhớ đóng giỏ kỹ nha.", "next": "give_ba" },
     { "id": "give_ba", "speaker": "Bà cụ", "text": "Bà cảm ơn cháu nhiều lắm. Cháu ngoan quá, trời thương cháu." },
-    { "id": "returned", "speaker": "Bà cụ", "text": "Mướp nằm ngoan trong lòng bà rồi. Cảm ơn cháu nha." }
+    { "id": "returned", "speaker": "Bà cụ", "text": "Mướp ngủ ngoan trong giỏ rồi. Cảm ơn cháu nha." }
   ]
 }

@@ -327,6 +327,13 @@ namespace CongQuaExpress.Tests.EditMode
                 Assert.That(view.ShowingReaction, Is.True);
                 Assert.That(view.MascotText, Is.EqualTo(DayEndChatScript.MascotLine(DayEndReaction.CrushTaken)));
 
+                view.Advance();
+                Assert.That(view.ReactionText, Is.EqualTo("Có chức năng tắt thông báo không?"));
+                Assert.That(view.MascotText, Is.Empty);
+                view.Advance();
+                Assert.That(view.MascotText, Is.EqualTo("Không."));
+                view.Advance();
+                Assert.That(view.ReactionText, Is.EqualTo("..."));
                 view.Advance(); // fade to black, then closed
             }
             finally
@@ -345,6 +352,44 @@ namespace CongQuaExpress.Tests.EditMode
                 Assert.That(samples.Length, Is.GreaterThan(0).And.LessThan(3 * SystemSounds.SampleRate), sound.ToString());
                 Assert.That(samples.All(v => v >= -1f && v <= 1f && !float.IsNaN(v)), Is.True, sound.ToString());
                 Assert.That(samples.Max(System.Math.Abs), Is.GreaterThan(0.05f), sound.ToString());
+            }
+        }
+
+        [Test]
+        public void JobEnding_ThanksTheMascotBeforeFadingOut()
+        {
+            var parent = new GameObject("JobEndingTest");
+            var texture = new Texture2D(6, 4);
+            try
+            {
+                Sprite panel = Sprite.Create(texture, new Rect(0f, 0f, 6f, 4f), Vector2.one * 0.5f);
+                var art = new DayEndPhoneArt { JobPanels = new[] { panel } };
+                DayEndPhoneView view = DayEndPhoneView.Create(parent.transform, null, art, null);
+                view.Show(Day3(7, true, true), () => { });
+                for (int i = 0; i < 30 && !view.ShowingReaction; i++) view.Advance();
+                Assert.That(view.ShowingReaction, Is.True);
+                view.Advance(); // finish the original reaction
+                view.Advance();
+                Assert.That(view.ReactionText, Is.EqualTo("Ê Lốp."));
+                view.Advance();
+                Assert.That(view.MascotText, Is.EqualTo("Ký chủ cần hỗ trợ gì?"));
+                view.Advance();
+                Assert.That(view.ReactionText, Is.EqualTo("Cảm ơn nha."));
+                view.Advance();
+                Assert.That(view.MascotText, Is.EqualTo("..."));
+                view.Advance();
+                Assert.That(view.MascotText, Is.EqualTo("Ghi nhận lời cảm ơn của Ký chủ."));
+                view.Advance();
+                Assert.That(view.MascotText, Is.EqualTo("Không cộng thêm công đức đâu nhé."));
+                view.Advance();
+                Assert.That(view.ReactionText, Is.EqualTo("Biết thế không cảm ơn mày."));
+                view.Advance();
+                Assert.That(view.ShowingReaction, Is.False);
+            }
+            finally
+            {
+                Object.DestroyImmediate(parent);
+                Object.DestroyImmediate(texture);
             }
         }
 

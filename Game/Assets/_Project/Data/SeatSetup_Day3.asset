@@ -92,11 +92,11 @@ MonoBehaviour:
     _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
   - _seat:
       _value: T2-02
-    _kind: 1
+    _kind: 0
     _npc:
-      _value: NPC_D3_HUY_GUEST
+      _value: BG_T2_02
     _status: 2
-    _source: 'Day 3: Gia Huy asks this passenger for her seat'
+    _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
   - _seat:
       _value: T2-03
     _kind: 0
@@ -104,6 +104,13 @@ MonoBehaviour:
       _value: BG_T2_03
     _status: 2
     _source: 'DL-207 rule (most seats NPC-occupied); which seats: placeholder, GD-13'
+  - _seat:
+      _value: T2-04
+    _kind: 1
+    _npc:
+      _value: NPC_D3_HUY_GUEST
+    _status: 2
+    _source: 'Day 3: Gia Huy asks this passenger for her seat'
   - _seat:
       _value: T2-07
     _kind: 0

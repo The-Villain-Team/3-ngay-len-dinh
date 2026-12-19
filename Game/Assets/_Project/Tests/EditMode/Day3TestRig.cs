@@ -23,7 +23,7 @@ namespace CongQuaExpress.Tests.EditMode
     {
         public static readonly SeatId PlayerSeat = new SeatId("T1-03");
         public static readonly SeatId NeighbourSeat = new SeatId("T1-05");
-        public static readonly SeatId GuestSeat = new SeatId("T2-02");
+        public static readonly SeatId GuestSeat = new SeatId("T2-04");
         public static readonly SeatOccupant Guest = SeatOccupant.ForNpc(new NpcId(NpcIds.D3HuyGuest));
 
         public static readonly string[] Dialogues =

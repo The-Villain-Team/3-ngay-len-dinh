@@ -5,6 +5,12 @@
       "id": "win_1",
       "speaker": "Cậu nhóc",
       "text": "Ơ... qua thật rồi! Anh đúng là thợ chơi game đại tài luôn!",
+      "next": "win_thought"
+    },
+    {
+      "id": "win_thought",
+      "speaker": "NVC (nghĩ)",
+      "text": "Hai mươi năm cuộc đời, cuối cùng cũng có người công nhận tài năng của mình.",
       "next": "win_2"
     },
     {
@@ -16,7 +22,7 @@
     {
       "id": "win_3",
       "speaker": "NVC (nghĩ)",
-      "text": "Nhận được một tờ vé số. Danh hiệu thợ chơi game đại tài, vẫn còn nguyên."
+      "text": "Cơ mà... vé số này có trúng được không ta?"
     }
   ]
 }

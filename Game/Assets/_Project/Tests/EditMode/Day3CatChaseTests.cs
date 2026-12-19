@@ -250,7 +250,7 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(_stage.WithGranny, Is.True);
 
             Talk();
-            Assert.That(_view.Lines.Last().Text, Does.StartWith("Mướp nằm ngoan"));
+            Assert.That(_view.Lines.Last().Text, Does.StartWith("Mướp ngủ ngoan"));
             Assert.That(_view.LastWasChoice, Is.False, "nothing more to give");
         }
 

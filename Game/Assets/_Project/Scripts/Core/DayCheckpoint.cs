@@ -14,6 +14,7 @@ namespace CongQuaExpress.Core
         [SerializeField] private int earned;
         [SerializeField] private int lost;
         [SerializeField] private int yesterday;
+        [SerializeField] private List<int> heardRemarks;
 
         public int Day => day;
 
@@ -24,6 +25,7 @@ namespace CongQuaExpress.Core
             earned = start?.MeritEarned ?? 0;
             lost = start?.MeritLost ?? 0;
             yesterday = start?.YesterdayMerit ?? 0;
+            heardRemarks = start == null ? new List<int>() : new List<int>(start.HeardRemarks);
         }
 
         public void Save()
@@ -52,7 +54,7 @@ namespace CongQuaExpress.Core
         public void PrepareScene()
         {
             if (day == 1) DayCarryOver.Clear();
-            else DayCarryOver.Store(day, flags, earned, lost, yesterday);
+            else DayCarryOver.Store(day, flags, earned, lost, yesterday, heardRemarks);
         }
     }
 }

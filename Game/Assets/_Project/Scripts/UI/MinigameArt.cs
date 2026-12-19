@@ -156,6 +156,8 @@ namespace CongQuaExpress.UI
     [Serializable]
     public sealed class CatChaseMinigameArt
     {
+        [Tooltip("After the handoff, Granny holds the sleeping cat in her basket.")]
+        public Sprite GrannyWithCat;
         [Tooltip("NPC_D3_CAT_Away: sits facing right (away from the player), licking a paw. Green light.")]
         public Sprite Away;
         [Tooltip("NPC_D3_CAT_Turn: body right, head turned back to the left. The short warning.")]

@@ -187,6 +187,7 @@ namespace CongQuaExpress.Systems
 
         /// <summary>Day 2 opening system window by yesterday's Merit (DAY2_PLAN §3.1).</summary>
         public DayGreeting Greeting { get; private set; }
+        private JourneyRemarks _remarks;
 
         /// <summary>DL-569: the "Bỏ qua ngày" button (top right, free play only).</summary>
         public SkipDayButtonView SkipDayButton { get; private set; }
@@ -323,7 +324,7 @@ namespace CongQuaExpress.Systems
                 }
             }
 
-            DayCarryOver.Store(target, flags, Merit.TotalEarned, Merit.TotalLost, DayMerit);
+            DayCarryOver.Store(target, flags, Merit.TotalEarned, Merit.TotalLost, DayMerit, _remarks?.Heard);
             Debug.Log($"[StorySystemsHost] Day {CurrentDay} -> day {target}: {flags.Count} flags and Merit {Merit.DailyMerit} carried over.");
             DayView().FadeIn(DayRules.Title(target),
                 DayRules.Subtitle(target, ClockStationReward.BonusStationOn(target, StoryState.Get(StoryFlags.HungClockFixed))), ReloadScene);
@@ -1062,6 +1063,16 @@ namespace CongQuaExpress.Systems
                 () => _tuning.Events != null ? _tuning.Events.SeatedStationSeconds.Value : EventConfig.DefaultSeatedStationSeconds,
                 () => SeatedFreePlay() && !SeatRequestRunning());
             Director.EventStateChanged += RestartClockAfterSeatRequest;
+            if (_dialogueView != null)
+            {
+                Canvas ui = _dialogueView.GetComponentInParent<Canvas>(true);
+                TMP_Text sample = _dialogueView.GetComponentInChildren<TMP_Text>(true);
+                if (ui != null)
+                    _remarks = new JourneyRemarks(this, carried?.HeardRemarks,
+                        () => systemWindowFree() && !IsIntroFading && !Journey.IsAtFinalStation &&
+                              (_thoughtView == null || (!_thoughtView.IsShowing && !_thoughtView.IsFadingOut)),
+                        ui.rootCanvas.transform, sample != null ? sample.font : null, _systemMascotArt);
+            }
             BuildSkipDayButton(new DayCheckpoint(carried));
             ApplyDayRoster();
             if (carried != null)
@@ -1423,6 +1434,14 @@ namespace CongQuaExpress.Systems
 
             public void PlaceCatWithGranny()
             {
+                if (_art != null && _art.GrannyWithCat != null &&
+                    _granny.transform.Find("Body") is Transform body && body.TryGetComponent(out SpriteRenderer renderer))
+                {
+                    // The separate chase actor was hidden when the player caught Mướp.
+                    renderer.sprite = _art.GrannyWithCat;
+                    return;
+                }
+
                 Vector2 at = _granny.transform.position;
                 if (_host._npcs != null && _host._npcs.Mover.TryGetPosition(CatChaseFlow.Granny, out Vector2 position))
                 {
@@ -1993,6 +2012,22 @@ namespace CongQuaExpress.Systems
             Investigate.Tick(Time.deltaTime);
             DayEnd?.Tick(Time.deltaTime);
             SeatedClock?.Tick(Time.deltaTime);
+            if (_remarks != null && _player != null)
+            {
+                int carIndex = 0;
+                if (_train != null)
+                {
+                    float x = _player.transform.position.x;
+                    foreach (Carriage car in _train.Carriages)
+                    {
+                        if (car == null || x < car.InnerLeft || x > car.InnerRight) continue;
+                        carIndex = car.CarIndex;
+                        break;
+                    }
+                }
+                _remarks.Tick(Time.deltaTime, _player.Pose == PlayerPose.Standing,
+                    _player.Pose == PlayerPose.Sitting, carIndex);
+            }
         }
 
         /// <summary>DL-571: the player is seated and in free play (no dialogue, Investigate, mini game, system window or day change).</summary>
@@ -2026,6 +2061,7 @@ namespace CongQuaExpress.Systems
             if (next == EventRunState.Done && System.Array.IndexOf(SeatRequestEvents, eventId) >= 0)
             {
                 SeatedClock?.Restart();
+                _remarks?.SeatResolved(eventId, Director.OutcomeOf(eventId));
             }
         }
 
@@ -2048,6 +2084,7 @@ namespace CongQuaExpress.Systems
                 _player.PointerSitConfirmation = null;
             }
 
+            _remarks?.Dispose();
             SeatChange?.Dispose();
             ReleaseTransitionLock();
             ClockMinigame?.Dispose();
