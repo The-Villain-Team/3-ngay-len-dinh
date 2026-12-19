@@ -195,7 +195,7 @@ namespace CongQuaExpress.UI
         }
 
         /// <summary>
-        /// Marks the choices that cost time (<see cref="IDialogueChoiceCostView"/>): "-N ga" beside the choice, outside its left edge.
+        /// Marks choices that cost time with a "-N ga" badge inside the choice button.
         /// Called right after <see cref="ShowChoices"/>; the marks are destroyed with the buttons.
         /// </summary>
         public void ShowChoiceCosts(IReadOnlyList<int> stationCosts)
@@ -230,13 +230,21 @@ namespace CongQuaExpress.UI
             mark.SetParent(button.transform, false);
             markGo.AddComponent<LayoutElement>().ignoreLayout = true;
 
-            // Left of the choice: the right side is near the Investigate icon.
-            mark.anchorMin = mark.anchorMax = new Vector2(0f, 0.5f);
+            // Keep the dark pill even when the choice switches to its light hover sprite.
+            const float rightInset = 20f;
+            const float sidePadding = 26f;
+            mark.anchorMin = mark.anchorMax = new Vector2(1f, 0.5f);
             mark.pivot = new Vector2(1f, 0.5f);
-            mark.anchoredPosition = new Vector2(-14f, 0f);
+            mark.anchoredPosition = new Vector2(-rightInset, 0f);
+            var plate = markGo.AddComponent<Image>();
+            plate.sprite = button.image != null ? button.image.sprite : null;
+            plate.type = Image.Type.Sliced;
+            plate.pixelsPerUnitMultiplier = 1.5f;
+            plate.color = new Color32(132, 145, 180, 255);
+            plate.raycastTarget = false;
 
-            float x = 0f;
-            float iconSize = _stationCostFontSize * 1.25f;
+            float x = sidePadding;
+            float iconSize = _stationCostFontSize * 1.1f;
             if (_stationCostIcon != null)
             {
                 var iconGo = new GameObject("Icon", typeof(RectTransform), typeof(Image));
@@ -245,12 +253,13 @@ namespace CongQuaExpress.UI
                 iconRect.SetParent(mark, false);
                 iconRect.anchorMin = iconRect.anchorMax = new Vector2(0f, 0.5f);
                 iconRect.pivot = new Vector2(0f, 0.5f);
+                iconRect.anchoredPosition = new Vector2(x, 0f);
                 iconRect.sizeDelta = new Vector2(iconSize, iconSize);
                 Image image = iconGo.GetComponent<Image>();
                 image.sprite = _stationCostIcon;
                 image.preserveAspect = true;
                 image.raycastTarget = false;
-                x = iconSize + 6f;
+                x += iconSize + 5f;
             }
 
             var labelGo = new GameObject("Label", typeof(RectTransform));
@@ -270,12 +279,22 @@ namespace CongQuaExpress.UI
             label.text = text;
             label.fontSize = _stationCostFontSize;
             label.fontStyle = FontStyles.Bold;
+            label.alignment = TextAlignmentOptions.Center;
             label.color = _stationCostColor;
             label.raycastTarget = false;
             label.textWrappingMode = TextWrappingModes.NoWrap;
             Vector2 size = label.GetPreferredValues(text);
             labelRect.sizeDelta = size;
-            mark.sizeDelta = new Vector2(x + size.x, Mathf.Max(size.y, _stationCostIcon != null ? iconSize : 0f));
+            float width = x + size.x + sidePadding;
+            mark.sizeDelta = new Vector2(width, Mathf.Max(64f, size.y + 24f));
+
+            // Reserve space on this instance so long dialogue wraps before the badge.
+            if (button.TryGetComponent(out HorizontalLayoutGroup layout))
+            {
+                RectOffset padding = layout.padding;
+                layout.padding = new RectOffset(padding.left, Mathf.CeilToInt(rightInset + width),
+                    padding.top, padding.bottom);
+            }
         }
 
         /// <summary>Height of the box (the body text's parent) for the current line, in reference pixels (tests).</summary>
