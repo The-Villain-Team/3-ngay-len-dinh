@@ -133,6 +133,7 @@ GameObject:
   - component: {fileID: 4103706}
   - component: {fileID: 4103709}
   - component: {fileID: 4103710}
+  - component: {fileID: 4103711}
   m_Layer: 7
   m_Name: NPC_D2_MILK_TEA_GIRL
   m_TagString: Untagged
@@ -271,6 +272,20 @@ MonoBehaviour:
   _facePlayerWhenStopped: 1
   _walkFramesRight: []
   _restSpriteRight: {fileID: 0}
+--- !u!114 &4103711
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4103704}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c5b6a8e42211f784a81730d2885921d8, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.NpcSeatPose
+  _body: {fileID: 1977614702}
+  _sitSprite: {fileID: 21300000, guid: 3da9407197354651be53af4df3f830f7, type: 3}
 --- !u!1 &9101981
 GameObject:
   m_ObjectHideFlags: 0
@@ -74663,7 +74678,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ea9549089881de44686308ada5139445, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.DayProp
-  _days: 02000000i
+  _days: 03000000i
   _seatPassengers:
   - {fileID: 1845474952}
 --- !u!1 &2200000365
@@ -75016,7 +75031,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ea9549089881de44686308ada5139445, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.DayProp
-  _days: 02000000i
+  _days: 03000000i
   _seatPassengers:
   - {fileID: 387748594}
 --- !u!1 &2200000379
@@ -86312,7 +86327,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ea9549089881de44686308ada5139445, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.DayProp
-  _days: 03000000i
+  _days: 02000000i
   _seatPassengers:
   - {fileID: 1845474952}
 --- !u!1 &2300000314
@@ -86667,7 +86682,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ea9549089881de44686308ada5139445, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CongQuaExpress.Game::CongQuaExpress.NPC.DayProp
-  _days: 03000000i
+  _days: 02000000i
   _seatPassengers:
   - {fileID: 387748594}
 --- !u!1 &2300000328

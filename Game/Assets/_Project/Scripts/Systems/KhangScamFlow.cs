@@ -21,7 +21,7 @@ namespace CongQuaExpress.Systems
     /// he walks off to the nearest car connector and leaves the train.</item>
     /// <item><b>After the argument (user 2026-12-13, DL-602):</b> whatever its outcome (exposed, backed off, lost, paid) the dialogue
     /// data runs <see cref="CommandIds.KhangFlee"/>: he walks off to the car connector and leaves, and Hoa Mai takes the nearest free
-    /// seat in her car (<see cref="SeatsHoaMai"/>; she stands at the seat until she has sit art, like DL-574).</item>
+    /// seat. <see cref="NpcSeatPose"/> switches her pose on arrival.</item>
     /// </list>
     /// Plain C#; the host calls <see cref="Tick"/> every frame.
     /// </summary>
@@ -39,6 +39,7 @@ namespace CongQuaExpress.Systems
         private readonly float _sceneRangeX;
         private readonly SeatRegistry _seats;
         private readonly float _seatRangeX;
+        private bool _retrySeatSearch;
         private bool _leaving;
         private bool _sceneRunning;
 
@@ -67,8 +68,8 @@ namespace CongQuaExpress.Systems
             }
         }
 
-        /// <summary>How far (x) from Hoa Mai a free seat may be; about her own car (PROPOSED).</summary>
-        public const float DefaultSeatRangeX = 18f;
+        /// <summary>Search the whole train by default, including adjacent cars when hers is full.</summary>
+        public const float DefaultSeatRangeX = float.MaxValue;
 
         /// <summary>The seat Hoa Mai took after Khang left; null while she stands.</summary>
         public SeatId? HoaMaiSeat { get; private set; }
@@ -82,15 +83,33 @@ namespace CongQuaExpress.Systems
         public void Dispose()
         {
             _mover.Arrived -= OnArrived;
+            if (_seats != null)
+            {
+                _seats.SeatChanged -= OnSeatChanged;
+            }
             if (_runner != null)
             {
                 _runner.DialogueEnded -= OnDialogueEnded;
             }
         }
 
+        private void OnSeatChanged(SeatChangedArgs change)
+        {
+            // Wait until the next gameplay tick so the current seat transfer can finish.
+            if (change.NewState == SeatState.Free)
+            {
+                _retrySeatSearch = true;
+            }
+        }
+
         /// <summary>Starts the opening scene once the player is in range and nothing else runs.</summary>
         public void Tick()
         {
+            if (_retrySeatSearch && _canStartScene())
+            {
+                SeatsHoaMai();
+            }
+
             if (IntroDone || _sceneRunning || _runner.IsRunning || !_canStartScene() || !PlayerInRange())
             {
                 return;
@@ -155,6 +174,8 @@ namespace CongQuaExpress.Systems
                 return false;
             }
 
+            _retrySeatSearch = false;
+            _seats.SeatChanged -= OnSeatChanged;
             SeatId? best = null;
             float bestDistance = float.MaxValue;
             foreach (SeatId seat in _seats.Seats)
@@ -174,14 +195,14 @@ namespace CongQuaExpress.Systems
 
             if (!best.HasValue || _seats.TryOccupy(best.Value, SeatOccupant.ForNpc(HoaMai)) != SeatRequestResult.Accepted)
             {
-                Debug.Log("[KhangScam] No free seat near Hoa Mai; she stays standing.");
+                _seats.SeatChanged += OnSeatChanged;
                 return false;
             }
 
             HoaMaiSeat = best.Value;
             _seats.TryGetAnchorPosition(best.Value, out Vector2 target);
             _mover.MoveTo(HoaMai, target.x);
-            Debug.Log($"[KhangScam] Hoa Mai sits down on {best.Value}.");
+            Debug.Log($"[KhangScam] Hoa Mai walks to {best.Value}.");
             return true;
         }
 
