@@ -25,6 +25,16 @@ namespace CongQuaExpress.UI
         public Sprite Mouse;
         [Tooltip("UI_Thought_Panel.")]
         public Sprite ThoughtPanel;
+
+        internal Image ButtonFace(RectTransform root, bool primary)
+        {
+            // Keep the baked shadow outside the clickable area.
+            root.gameObject.AddComponent<Image>().color = Color.clear;
+            var face = SystemWindowView.Skinned("Face", root, primary ? PillAmber : PillOutline,
+                primary ? SystemWindowView.Amber : MinigameFrame.Navy, 18f);
+            root.gameObject.AddComponent<ChoiceButtonSkin>().UseScaleOnly();
+            return face;
+        }
     }
 
     /// <summary>
@@ -676,7 +686,7 @@ namespace CongQuaExpress.UI
         private const float PillShadow = 18f;
 
         /// <summary>A kit sprite (9-slice) filling the parent; its baked shadow margin hangs outside. Without the sprite: a flat colour.</summary>
-        private static Image Skinned(string name, Transform parent, Sprite sprite, Color fallback, float shadow)
+        internal static Image Skinned(string name, Transform parent, Sprite sprite, Color fallback, float shadow)
         {
             RectTransform rect = Rect(name, parent, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             Image image = rect.gameObject.AddComponent<Image>();

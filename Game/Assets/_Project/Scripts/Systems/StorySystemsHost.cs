@@ -1857,7 +1857,7 @@ namespace CongQuaExpress.Systems
                     CloseSkipDayPrompt();
                     SkipDay();
                 },
-                CloseSkipDayPrompt);
+                CloseSkipDayPrompt, _systemWindowSkin);
             return true;
         }
 
@@ -1899,10 +1899,10 @@ namespace CongQuaExpress.Systems
                 any = FindAnyObjectByType<TMP_Text>(FindObjectsInactive.Include);
             }
 
-            SkipDayButton = SkipDayButtonView.Create(transform, any != null ? any.font : null);
+            SkipDayButton = SkipDayButtonView.Create(transform, any != null ? any.font : null, _systemWindowSkin);
             SkipDayButton.Clicked += OnSkipDayClicked;
             _settings = SkipDayButton.gameObject.AddComponent<GameSettingsView>();
-            _settings.Build(this, _gameStateHost, checkpoint, any != null ? any.font : null);
+            _settings.Build(this, _gameStateHost, checkpoint, any != null ? any.font : null, _systemWindowSkin);
         }
 
         /// <summary>DL-566: "W/S đứng lên ngồi xuống | A/D di chuyển | (mouse) tương tác", shown while gameplay input is free.</summary>

@@ -4,7 +4,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace CongQuaExpress.UI
@@ -12,18 +11,17 @@ namespace CongQuaExpress.UI
     public sealed class GameSettingsView : MonoBehaviour
     {
         private const string VolumeKey = "audio.masterPercent";
-        private static readonly Color Cream = new Color32(255, 241, 230, 255);
-        private static readonly Color Navy = new Color32(41, 52, 77, 255);
-        private static readonly Color Amber = new Color32(248, 205, 158, 255);
+        private static readonly Color Cream = MinigameFrame.Cream;
+        private static readonly Color Navy = MinigameFrame.Navy;
+        private static readonly Color Amber = SystemWindowView.Amber;
         private static readonly Vector2 Center = new(.5f, .5f);
         private StorySystemsHost _story;
         private GameStateHost _state;
         private DayCheckpoint _checkpoint;
         private TMP_FontAsset _font;
-        private static readonly Color Muted = new Color32(99, 84, 71, 255);
-        private static readonly Color Rule = new Color32(209, 192, 163, 255);
-        private static readonly Color Sand = new Color32(231, 212, 180, 255);
-        private RectTransform _ticket;
+        private static readonly Color Rule = new Color(1f, .95f, .9f, .24f);
+        private SystemWindowSkin _skin;
+        private RectTransform _panel;
         private CanvasGroup _fade;
         private Slider _slider;
         private float _reveal;
@@ -42,36 +40,39 @@ namespace CongQuaExpress.UI
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void ApplyVolume() => AudioListener.volume = Mathf.Clamp(PlayerPrefs.GetInt(VolumeKey, 100), 0, 100) / 100f;
 
-        public void Build(StorySystemsHost story, GameStateHost state, DayCheckpoint checkpoint, TMP_FontAsset font)
+        public void Build(StorySystemsHost story, GameStateHost state, DayCheckpoint checkpoint, TMP_FontAsset font, SystemWindowSkin skin = null)
         {
             _story = story;
             _state = state;
             _checkpoint = checkpoint;
             _font = font;
-            var opener = Box(transform, "Cài đặt", 0, 0, 76, 76);
+            _skin = skin ?? new SystemWindowSkin();
+            var opener = Box(transform, "Cài đặt", 0, 0, 84, 84);
             opener.anchorMin = opener.anchorMax = Vector2.one;
-            opener.anchoredPosition = new Vector2(-61, -60);
-            opener.localScale = Vector3.one * 0.82f;
-            var gear = Picture(opener, "SettingsGear");
+            opener.anchoredPosition = new Vector2(-72, -72);
+            var face = opener.gameObject.AddComponent<RawImage>();
+            face.texture = GearButtonTexture();
+            opener.gameObject.AddComponent<ChoiceButtonSkin>().UseScaleOnly();
             _open = opener.gameObject.AddComponent<Button>();
-            _open.targetGraphic = gear;
+            _open.navigation = new Navigation { mode = Navigation.Mode.None };
+            _open.targetGraphic = face;
             _open.onClick.AddListener(Open);
-            Tint(_open);
             _open.gameObject.SetActive(false);
 
             _overlay = SystemWindowView.Rect("Pause backdrop", transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            _overlay.gameObject.AddComponent<Image>().color = new Color(.046f, .063f, .11f, .76f);
+            _overlay.gameObject.AddComponent<Image>().color = new Color(.082f, .094f, .22f, .8f);
             _fade = _overlay.gameObject.AddComponent<CanvasGroup>();
-            _ticket = Box(_overlay, "Vé hành trình", 0, 0, 920, 540);
-            Picture(_ticket, "SettingsRailTicket").raycastTarget = false;
-            Label(_ticket, "NGÀY", -332, 201, 190, 24, Amber, TextAlignmentOptions.Center);
-            Label(_ticket, checkpoint.Day.ToString("00"), -332, 145, 180, 72, Cream, TextAlignmentOptions.Center);
+            _panel = Box(_overlay, "Pause panel", 0, 0, 680, 560);
+            SystemWindowView.Skinned("Panel", _panel, _skin.Panel, Navy, 28f);
 
-            _settings = Box(_ticket, "Settings", 130, 0, 562, 490);
-            Label(_settings, "Cài đặt", 0, 195, 562, 51, Navy).fontStyle = FontStyles.Bold;
+            _settings = Box(_panel, "Settings", 0, 0, 562, 490);
+            Label(_settings, "Cài đặt", -100, 199, 362, 48, Amber).fontStyle = FontStyles.Bold;
+            var day = Box(_settings, "Day", 203, 199, 156, 54);
+            SystemWindowView.Skinned("Day badge", day, _skin.PillAmber, Amber, 18f);
+            Label(day, $"Ngày {checkpoint.Day:00}", 0, 0, 150, 26, Navy, TextAlignmentOptions.Center).fontStyle = FontStyles.Bold;
             Bar(_settings, 0, 150, 562, 2, Rule);
-            Label(_settings, "Âm lượng", -105, 104, 352, 31, Navy);
-            _volume = Label(_settings, "", 222, 104, 118, 27, Muted, TextAlignmentOptions.Right);
+            Label(_settings, "Âm lượng", -105, 104, 352, 31, Cream);
+            _volume = Label(_settings, "", 222, 104, 118, 27, Cream, TextAlignmentOptions.Right);
             _slider = VolumeSlider();
             Bar(_settings, 0, 13, 562, 2, Rule);
             _controls = Action(_settings, "Điều khiển", 0, -65, 562, () => ShowGuide(true));
@@ -85,10 +86,10 @@ namespace CongQuaExpress.UI
             nav.selectOnLeft = nav.selectOnRight = null;
             _slider.navigation = nav;
 
-            _confirm = Box(_ticket, "Quit confirmation", 130, 0, 562, 490);
-            Label(_confirm, "Thoát game?", 0, 129, 562, 48, Navy).fontStyle = FontStyles.Bold;
+            _confirm = Box(_panel, "Quit confirmation", 0, 0, 562, 490);
+            Label(_confirm, "Thoát game?", 0, 129, 562, 48, Amber).fontStyle = FontStyles.Bold;
             Bar(_confirm, 0, 80, 562, 2, Rule);
-            Label(_confirm, "Tiến trình sau mốc đã lưu sẽ mất.", 0, 17, 562, 30, Muted);
+            Label(_confirm, "Tiến trình sau mốc đã lưu sẽ mất.", 0, 17, 562, 30, Cream);
             _cancel = Action(_confirm, "Ở lại", -173, -139, 216, () => Confirm(false), true);
             var quit = Action(_confirm, "Thoát game", 173, -139, 216, MainMenuView.Quit);
             Link(_cancel, quit);
@@ -102,13 +103,8 @@ namespace CongQuaExpress.UI
             if (IsOpen)
             {
                 _reveal = Mathf.MoveTowards(_reveal, 1f, Time.unscaledDeltaTime * 7f);
-                LayoutTicket();
+                LayoutPanel();
             }
-            if (Keyboard.current?.escapeKey.wasPressedThisFrame != true) return;
-            if (IsOpen && _guide != null && _guide.gameObject.activeSelf) ShowGuide(false);
-            else if (IsOpen && _confirm.gameObject.activeSelf) Confirm(false);
-            else if (IsOpen) Close();
-            else if (available) Open();
         }
 
         private void Open()
@@ -121,9 +117,10 @@ namespace CongQuaExpress.UI
             _previousOrder = canvas.sortingOrder;
             canvas.sortingOrder = 2000;
             _open.gameObject.SetActive(false);
+            GetComponent<SkipDayButtonView>()?.SetVisible(false);
             _overlay.gameObject.SetActive(true);
             _reveal = 0;
-            LayoutTicket();
+            LayoutPanel();
             int percent = Mathf.RoundToInt(AudioListener.volume * 100);
             _slider.SetValueWithoutNotify(percent);
             _volume.text = $"{percent}%";
@@ -153,9 +150,9 @@ namespace CongQuaExpress.UI
 
         private void BuildGuide()
         {
-            _guide = Box(_ticket, "Controls", 130, 0, 562, 490);
-            Label(_guide, "Điều khiển", -41, 202, 480, 46, Navy).fontStyle = FontStyles.Bold;
-            _guideNumber = Label(_guide, "", 226, 202, 110, 25, Muted, TextAlignmentOptions.Right);
+            _guide = Box(_panel, "Controls", 0, 0, 562, 490);
+            Label(_guide, "Điều khiển", -41, 202, 480, 46, Amber).fontStyle = FontStyles.Bold;
+            _guideNumber = Label(_guide, "", 226, 202, 110, 25, Cream, TextAlignmentOptions.Right);
             Bar(_guide, 0, 161, 562, 2, Rule);
             _pages = new[]
             {
@@ -176,8 +173,8 @@ namespace CongQuaExpress.UI
         private GameObject GuidePage(string resource, string title, string instruction, string key, string secondKey = null, float keyWidth = 40)
         {
             var page = Box(_guide, title, 0, 0, 562, 350);
-            Picture(Box(page, title, 0, 47, 562, 200), resource).raycastTarget = false;
-            Label(page, title, 0, -87, 562, 29, Navy).fontStyle = FontStyles.Bold;
+            Picture(Box(page, title, 0, 54, 534, 190), resource).raycastTarget = false;
+            Label(page, title, 0, -67, 562, 29, Amber).fontStyle = FontStyles.Bold;
             GuideIcon(page, -281 + keyWidth / 2, key, keyWidth);
             float left = -266 + keyWidth;
             if (secondKey != null)
@@ -185,19 +182,23 @@ namespace CongQuaExpress.UI
                 GuideIcon(page, -213, secondKey, 40);
                 left += 48;
             }
-            Label(page, instruction, (left + 281) / 2, -134, 281 - left, 23, Muted);
+            var hint = Label(page, instruction, (left + 281) / 2, -121, 281 - left, 23, Cream);
+            hint.rectTransform.sizeDelta = new Vector2(0f, 16f);
+            hint.enableAutoSizing = true;
+            hint.fontSizeMin = 18;
+            hint.fontSizeMax = 23;
             return page.gameObject;
         }
 
         private void GuideIcon(Transform page, float x, string key, float width)
         {
-            var rect = Box(page, key ?? "Chuột trái", x, -134, width, 40);
+            var rect = Box(page, key ?? "Chuột trái", x, -121, width, 40);
             var icon = rect.gameObject.AddComponent<Image>();
             icon.sprite = key == null ? MovementHintView.MouseSprite() : MovementHintView.KeySprite();
-            icon.color = Navy;
+            icon.color = Cream;
             icon.preserveAspect = key == null;
             icon.raycastTarget = false;
-            if (key != null) Label(rect, key, 0, 2, width, 23, Navy, TextAlignmentOptions.Center);
+            if (key != null) Label(rect, key, 0, 2, width, 23, Cream, TextAlignmentOptions.Center);
         }
 
         private void SetPage(int index)
@@ -207,12 +208,12 @@ namespace CongQuaExpress.UI
             _guideNumber.text = $"{_page + 1} / {_pages.Length}";
         }
 
-        private void LayoutTicket()
+        private void LayoutPanel()
         {
-            float fit = Mathf.Min(1f, (_overlay.rect.width - 32f) / 920f, (_overlay.rect.height - 32f) / 540f);
+            float fit = Mathf.Min(1f, (_overlay.rect.width - 32f) / 680f, (_overlay.rect.height - 32f) / 560f);
             float ease = 1f - (1f - _reveal) * (1f - _reveal);
-            _ticket.localScale = Vector3.one * Mathf.Max(.01f, fit);
-            _ticket.anchoredPosition = new Vector2(0, Mathf.Lerp(-14f, 0, ease));
+            _panel.localScale = Vector3.one * Mathf.Max(.01f, fit);
+            _panel.anchoredPosition = new Vector2(0, Mathf.Lerp(-14f, 0, ease));
             _fade.alpha = ease;
         }
 
@@ -242,6 +243,44 @@ namespace CongQuaExpress.UI
         }
 
         private void OnDisable() => Close();
+
+        private static Texture2D _gearButton;
+
+        private static Texture2D GearButtonTexture()
+        {
+            if (_gearButton != null) return _gearButton;
+
+            const int size = 168;
+            var pixels = new Color32[size * size];
+            Color rim = Color.Lerp(Navy, Cream, .28f);
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    // Work in the button's 84-unit coordinate space at double resolution.
+                    var point = new Vector2(x + .5f, y + .5f) * .5f - new Vector2(42f, 42f);
+                    float radius = point.magnitude;
+                    float angle = Mathf.Atan2(point.y, point.x);
+                    float tooth = Mathf.SmoothStep(0f, 1f, .5f + Mathf.Cos(8f * angle));
+                    float edge = 18f + 6f * tooth;
+                    float gear = Mathf.Clamp01(radius - 7.5f) * Mathf.Clamp01(edge + .5f - radius);
+                    Color background = Color.Lerp(Navy, rim, Mathf.Clamp01(radius - 37f));
+                    Color pixel = Color.Lerp(background, Cream, gear);
+                    pixel.a = Mathf.Clamp01(40.5f - radius);
+                    pixels[y * size + x] = pixel;
+                }
+            }
+
+            _gearButton = new Texture2D(size, size, TextureFormat.RGBA32, true)
+            {
+                name = "Settings gear",
+                hideFlags = HideFlags.DontSave,
+                wrapMode = TextureWrapMode.Clamp
+            };
+            _gearButton.SetPixels32(pixels);
+            _gearButton.Apply(true, true);
+            return _gearButton;
+        }
 
         private static RectTransform Box(Transform parent, string name, float x, float y, float w, float h)
             => SystemWindowView.Rect(name, parent, Center, Center, new Vector2(x, y), new Vector2(w, h));
@@ -276,11 +315,11 @@ namespace CongQuaExpress.UI
         {
             var hit = Box(_settings, "Âm lượng", 0, 54, 562, 52);
             hit.gameObject.AddComponent<Image>().color = Color.clear;
-            var track = Bar(hit, 0, 0, 538, 7, Rule);
-            var fill = Bar(track, 0, 0, 0, 0, Navy);
+            var track = Bar(hit, 0, 0, 538, 10, Rule);
+            var fill = Bar(track, 0, 0, 0, 0, Amber);
             SystemWindowView.Stretch(fill, 0);
             var travel = Box(hit, "Handle travel", 0, 0, 538, 30);
-            var handle = Bar(travel, 0, 0, 24, 30, new Color32(171, 102, 55, 255));
+            var handle = Bar(travel, 0, 0, 24, 30, Cream);
             handle.sizeDelta = new Vector2(24, 0);
             var slider = hit.gameObject.AddComponent<Slider>();
             slider.fillRect = fill;
@@ -297,13 +336,12 @@ namespace CongQuaExpress.UI
         private Button Action(Transform parent, string title, float x, float y, float width, UnityAction action, bool primary = false)
         {
             var rect = Box(parent, title, x, y, width, 62);
-            var face = rect.gameObject.AddComponent<Image>();
-            face.color = primary ? Navy : Sand;
+            var face = _skin.ButtonFace(rect, primary);
             var button = rect.gameObject.AddComponent<Button>();
             button.targetGraphic = face;
             button.onClick.AddListener(action);
             Tint(button);
-            Label(rect, title, 0, 0, width, 27, primary ? Cream : Navy, TextAlignmentOptions.Center).fontStyle = FontStyles.Bold;
+            Label(rect, title, 0, 0, width, 27, primary ? Navy : Cream, TextAlignmentOptions.Center).fontStyle = FontStyles.Bold;
             return button;
         }
 
