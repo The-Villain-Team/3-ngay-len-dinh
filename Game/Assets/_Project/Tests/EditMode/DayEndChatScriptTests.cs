@@ -48,24 +48,32 @@ namespace CongQuaExpress.Tests.EditMode
         [TestCase(6, true, false, false)]
         [TestCase(7, false, true, false)]
         [TestCase(7, true, true, true)]
-        public void DayTwo_ScoreAndThuBonusFollowTheirOwnConditions(int merit, bool helpedThu, bool score, bool bonus)
+        [TestCase(8, true, true, true, 8)]
+        [TestCase(7, true, false, false, 8)]
+        public void DayTwo_ScoreAndThuBonusFollowTheirOwnConditions(int merit, bool helpedThu, bool score, bool bonus, int threshold = 7)
         {
-            var summary = new DaySummary(2, new[] { new DaySummaryRow("Ngày 2", merit) }, 7, thuShipperBonus: helpedThu);
+            var summary = new DaySummary(2, new[] { new DaySummaryRow("Ngày 2", merit) }, threshold, thuShipperBonus: helpedThu);
 
             DayEndChat school = DayEndChatScript.OutcomeChat(summary);
             Assert.That(school != null, Is.EqualTo(score));
             if (school != null)
             {
-                Assert.That(school.Messages[0].Text, Does.Contain("9/10"));
+                Assert.That(school.Messages[0].Text, Is.EqualTo("9/10"));
+                Assert.That(school.Messages[1].Text, Is.EqualTo("Ok luôn, vừa đủ đứng top 2 của lớp"));
             }
 
-            DayEndChat reward = DayEndChatScript.ThuBonusChat(summary, 6);
-            Assert.That(reward != null, Is.EqualTo(bonus));
-            if (reward != null)
+            DayEndChat teacher = DayEndChatScript.ThuBonusChat(summary, 3);
+            DayEndChat update = DayEndChatScript.ThuBonusChat(summary, 4);
+            Assert.That(teacher != null, Is.EqualTo(bonus));
+            Assert.That(update != null, Is.EqualTo(bonus));
+            Assert.That(DayEndChatScript.ThuBonusChat(summary, 5), Is.Null);
+            if (bonus)
             {
-                Assert.That(reward.Messages.Count(m => m.Kind == DayEndMessageKind.JournalReward), Is.EqualTo(1));
-                Assert.That(reward.Messages.Any(m => m.Photo == DayEndPhoto.Certificate), Is.True, "the reward is the certificate (user 2026-12-13)");
-                Assert.That(reward.Messages.Any(m => m.Text.Contains(DayEndChatScript.CertificateItem)), Is.True);
+                Assert.That(teacher.Name, Is.EqualTo("Cô giáo"));
+                Assert.That(teacher.Messages.Select(m => m.Outgoing), Is.EqualTo(new[] { false, true, false, true, false, false }));
+                Assert.That(teacher.Messages.Last().Text, Does.EndWith("cô châm chước lên thành 10 nhé."));
+                Assert.That(update.Messages.Select(m => m.Text), Is.EqualTo(new[]
+                    { "9 → 10/10", "Bạn đã đủ điểm <b>nhận học bổng</b>." }));
             }
         }
 
@@ -79,10 +87,11 @@ namespace CongQuaExpress.Tests.EditMode
             var notExposed = new DaySummary(2, new[] { new DaySummaryRow("Ngày 2", merit) }, 7, thuShipperBonus: helpedThu);
 
             var chats = DayEndChatScript.FollowUpChats(exposed);
-            int expected = (merit >= 7 ? 1 : 0) + (merit >= 7 && helpedThu ? 5 : 0) + 1;
+            int expected = (merit >= 7 ? 1 : 0) + (merit >= 7 && helpedThu ? 2 : 0) + 1;
             Assert.That(chats.Count, Is.EqualTo(expected));
             DayEndChat news = chats.Last();
             Assert.That(news.Contact, Is.EqualTo(DayEndContact.News));
+            Assert.That(news.Messages, Has.Count.EqualTo(1));
             Assert.That(news.Messages[0].Kind, Is.EqualTo(DayEndMessageKind.Article));
             Assert.That(news.Messages[0].Photo, Is.EqualTo(DayEndPhoto.NewsArrest));
             Assert.That(news.Messages[0].Text, Is.EqualTo(DayEndChatScript.NewsHeadline));
@@ -122,7 +131,7 @@ namespace CongQuaExpress.Tests.EditMode
         }
 
         [Test]
-        public void DayTwoPhone_RevealsScoreBeforeTheBonusAndAwardsAtTheJournalMessage()
+        public void DayTwoPhone_RecordsTheScoreUpdateWhenTheScholarshipNoticeIsRevealed()
         {
             var parent = new GameObject("DayTwoPhoneTest");
             try
@@ -130,7 +139,7 @@ namespace CongQuaExpress.Tests.EditMode
                 var summary = new DaySummary(2, new[] { new DaySummaryRow("Ngày 2", 7) }, 7, thuShipperBonus: true);
                 DayEndPhoneView view = DayEndPhoneView.Create(parent.transform, null, null, null);
                 int received = 0;
-                view.CertificateReceived = () => received++;
+                view.ThuScoreUpdateSeen = () => received++;
                 view.Show(summary, () => { });
                 view.Advance(); // the black "Tối hôm đó..." screen opens the chain → phone
                 view.Advance(); // reveal the summary
@@ -140,12 +149,12 @@ namespace CongQuaExpress.Tests.EditMode
                 Assert.That(view.Step, Is.EqualTo(2));
                 Assert.That(view.VisibleTexts.Any(line => line.Contains("9/10")), Is.True);
 
-                for (int step = 3; step <= 7; step++)
+                for (int step = 3; step <= 4; step++)
                 {
                     view.Advance();
                     view.Advance();
                     Assert.That(view.Step, Is.EqualTo(step));
-                    Assert.That(received, Is.EqualTo(step >= 6 ? 1 : 0));
+                    Assert.That(received, Is.EqualTo(step == 4 ? 1 : 0));
                 }
             }
             finally
@@ -266,10 +275,10 @@ namespace CongQuaExpress.Tests.EditMode
         [TestCase(2, 3, false, false, DayEndReaction.None)]
         [TestCase(2, 7, false, false, DayEndReaction.Score)]
         [TestCase(2, 7, false, true, DayEndReaction.News)]
-        [TestCase(2, 7, true, false, DayEndReaction.Certificate)]
-        [TestCase(2, 7, true, true, DayEndReaction.Certificate)]
+        [TestCase(2, 7, true, false, DayEndReaction.None)]
+        [TestCase(2, 7, true, true, DayEndReaction.News)]
         [TestCase(2, 3, false, true, DayEndReaction.News)]
-        public void ReactionOf_PicksOneStrip_CertificateBeforeNewsBeforeScore(int day, int merit, bool thu, bool nguyen, DayEndReaction expected)
+        public void ReactionOf_PicksOneStripAfterTheLastChat(int day, int merit, bool thu, bool nguyen, DayEndReaction expected)
         {
             var summary = new DaySummary(day, new[] { new DaySummaryRow("x", merit) }, 7, thuShipperBonus: thu, nguyenExposed: nguyen);
 

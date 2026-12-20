@@ -76,7 +76,7 @@ namespace CongQuaExpress.Systems
         /// <summary>Where the day ended (the final station's name); may be empty.</summary>
         public string Place { get; }
 
-        /// <summary>Day 2: Thư's mini game was won and her reward (the certificate) was not given yet.</summary>
+        /// <summary>Day 2: Thư was helped and the school score update has not been shown yet.</summary>
         public bool ThuShipperBonus { get; }
 
         /// <summary>

@@ -30,8 +30,10 @@ namespace CongQuaExpress.UI
         JournalReward,
         Thought,
 
-        /// <summary>A news article card: source line, headline (<see cref="DayEndMessage.Text"/>), photo, excerpt (<see cref="DayEndMessage.Detail"/>).</summary>
+        /// <summary>A news card with a headline and photo.</summary>
         Article,
+        Score,
+        ScholarshipNotice,
     }
 
     /// <summary>Which picture a <see cref="DayEndMessageKind.Photo"/> bubble shows.</summary>
@@ -106,8 +108,8 @@ namespace CongQuaExpress.UI
         public bool Outgoing;
         public string Text = string.Empty;
 
-        /// <summary>Second text of an <see cref="DayEndMessageKind.Article"/> (the excerpt).</summary>
-        public string Detail = string.Empty;
+        /// <summary>Caption for a score card.</summary>
+        public string Label = string.Empty;
         public bool Seen;
         public DayEndPhoto Photo;
     }
@@ -186,13 +188,9 @@ namespace CongQuaExpress.UI
                 }
 
                 case DayEndOutcome.HighTestScore:
-                    return SchoolChat("Thông báo từ trường", "Kết quả bài kiểm tra",
-                        Incoming("Đã có điểm bài kiểm tra. Điểm của bạn là <b>9/10</b>."),
-                        new DayEndMessage
-                        {
-                            Kind = DayEndMessageKind.Thought,
-                            Text = "Chín điểm… Cái câu cuối mình sửa ngay trước khi nộp, vậy mà đúng thiệt."
-                        });
+                    return SchoolChat("Trường", "Kết quả học tập",
+                        Score("Điểm bài kiểm tra", "9/10"),
+                        Thought("Ok luôn, vừa đủ đứng top 2 của lớp"));
 
                 // Day 3 (user 2026-12-14; wording PROPOSED).
                 case DayEndOutcome.Scholarship:
@@ -224,32 +222,17 @@ namespace CongQuaExpress.UI
             switch (step)
             {
                 case 3:
-                    return SchoolChat("Cô giáo", "Kênh lớp · Tin nhắn riêng",
-                        Incoming("Cô chấm xong bài em rồi. Phần giải thích câu cuối rõ lắm. À, chiều nay em có gặp một bạn tên Thư trên metro không?"),
-                        Outgoing("Dạ có ạ. Em có giúp bạn ấy tìm chỗ anh giao hàng đứng. Sao cô biết vậy cô?"),
-                        Incoming("Vì người đứng ở cổng trường nghe nó bảo quẹo trái tới ba lần là cô. Cô là mẹ Thư. Lúc em nhắc tới tiệm bánh mì, cô nghe giọng quen quen nên mới hỏi thử."));
+                    return SchoolChat("Cô giáo", "Tin nhắn riêng",
+                        Incoming("Nam ơi, chiều nay trên metro, em có giúp một bạn tên Thư tìm chỗ anh giao hàng đang đợi không?"),
+                        Outgoing("Dạ có. Ủa, sao cô biết vậy cô?"),
+                        Incoming("Cô là mẹ Thư mà. Cô đứng ở cổng trường, nghe hai đứa chỉ đường qua điện thoại đó."),
+                        Outgoing("Trời, hóa ra là cô ạ"),
+                        Incoming("Ừ! May mà có em, chứ con bé nhà cô nó hậu đậu lắm."),
+                        Incoming("À, mà bài kiểm tra hôm nay em được 9 điểm phải không. Phần cuối có thiếu một chút nhưng mà cô châm chước lên thành 10 nhé."));
                 case 4:
-                    return SchoolChat("Cô giáo", "Kênh lớp · Tin nhắn riêng",
-                        Outgoing("Dạ?! Vậy người bảo “tiệm bánh mì có cái tủ kính” là cô hả?"),
-                        Incoming("Ừ. Vừa nghe tới tiệm bánh là cô biết phải đi đâu rồi. Em chọn mốc dễ hiểu lắm. Cô cảm ơn em nha."),
-                        Incoming("Thư muốn cảm ơn em đàng hoàng. Cô mở nhóm cho hai đứa nói chuyện nhé?"),
-                        Outgoing("Dạ, được ạ."));
-                case 5:
-                    return SchoolChat("Cô giáo, Thư và bạn", "Nhóm · 3 thành viên",
-                        Incoming("<b>Cô giáo</b>\nThư ơi, đây là bạn trên tàu lúc chiều. Bạn học lớp cô. Hai đứa gặp nhau rồi mà chắc chưa kịp hỏi tên nhau cho đàng hoàng."),
-                        Incoming("<b>Thư</b>\nGiờ tới lượt mình hỏi tên bạn nè. Lúc cúp máy mình nhớ nói tên mình mà quên hỏi tên bạn."),
-                        Outgoing("Mình là Nam. Cô mang vừa dép chưa?"));
-                case 6:
-                    // User 2026-12-13: the teacher (Thư's mother) puts him up for a "Người tốt việc tốt" certificate (replaced the practice set).
-                    return SchoolChat("Cô giáo, Thư và bạn", "Nhóm · 3 thành viên",
-                        Incoming("<b>Thư</b>\nVừa khít. Còn ổ bánh mì thì mình ăn xong rồi. Mẹ nhớ ít ớt thiệt."),
-                        Incoming("<b>Cô giáo</b>\nChuyện chiều nay cô kể với nhà trường rồi. Trường quyết định khen thưởng em danh hiệu “Người tốt việc tốt”. Cô gửi trước bản chụp nè, tuần sau em lên văn phòng nhận bản gốc nha."),
-                        new DayEndMessage { Kind = DayEndMessageKind.Photo, Photo = DayEndPhoto.Certificate },
-                        new DayEndMessage { Kind = DayEndMessageKind.JournalReward, Text = "Đã lưu vào nhật ký\n" + CertificateItem });
-                case 7:
-                    return SchoolChat("Cô giáo, Thư và bạn", "Nhóm · 3 thành viên",
-                        Incoming("<b>Thư</b>\nBữa nào gặp lại trên tàu mình mời bạn ổ bánh mì. Bạn ăn được ớt không để mình còn dặn?"),
-                        Outgoing("Cho mình giống bạn là được."));
+                    return SchoolChat("Trường", "Cập nhật kết quả học tập",
+                        Score("Điểm bài kiểm tra đã cập nhật", "9 → 10/10"),
+                        new DayEndMessage { Kind = DayEndMessageKind.ScholarshipNotice, Text = "Bạn đã đủ điểm <b>nhận học bổng</b>." });
                 default:
                     return null;
             }
@@ -270,11 +253,7 @@ namespace CongQuaExpress.UI
         public const string NewsSource = "Tin Nhanh Metro";
         public const string NewsHeadline = "Bắt giữ nam thanh niên giả danh quyên góp từ thiện trên tàu metro";
 
-        public const string NewsExcerpt =
-            "Chiều nay, một hành khách trẻ phát hiện hộp quyên góp “Quỹ áo ấm cho trẻ em vùng cao” bị dán nhãn đè lên tên một quỹ khác. "
-            + "Nam thanh niên ôm hộp vội xuống tàu và bị công an giữ lại ngay tại ga. Người này thừa nhận đã nhiều lần đổi tên quỹ để xin tiền hành khách.";
-
-        /// <summary>Day 2, when Nguyên was exposed: a news notification about his arrest + the player's thought. Null otherwise.</summary>
+        /// <summary>Day 2, when Nguyên was exposed: a news notification about his arrest.</summary>
         public static DayEndChat NewsChat(DaySummary summary)
         {
             if (summary == null || summary.Day != 2 || !summary.NguyenExposed)
@@ -283,12 +262,7 @@ namespace CongQuaExpress.UI
             }
 
             var chat = new DayEndChat { Contact = DayEndContact.News, Name = NewsSource, Status = "Tin nổi bật · vừa xong" };
-            chat.Messages.Add(new DayEndMessage { Kind = DayEndMessageKind.Article, Text = NewsHeadline, Detail = NewsExcerpt, Photo = DayEndPhoto.NewsArrest });
-            chat.Messages.Add(new DayEndMessage
-            {
-                Kind = DayEndMessageKind.Thought,
-                Text = "“Một hành khách trẻ”... là mình đó hả? Vậy là cái hộp đó hết xin được ai nữa rồi."
-            });
+            chat.Messages.Add(new DayEndMessage { Kind = DayEndMessageKind.Article, Text = NewsHeadline, Photo = DayEndPhoto.NewsArrest });
             return chat;
         }
 
@@ -371,6 +345,9 @@ namespace CongQuaExpress.UI
             return chats;
         }
 
+        private static DayEndMessage Score(string label, string value) =>
+            new DayEndMessage { Kind = DayEndMessageKind.Score, Label = label, Text = value };
+
         private static DayEndChat SchoolChat(string name, string status, params DayEndMessage[] messages)
         {
             var chat = new DayEndChat { Contact = DayEndContact.School, Name = name, Status = status };
@@ -382,8 +359,7 @@ namespace CongQuaExpress.UI
         public const string IntroLine = "Tối hôm đó, về đến nhà...";
 
         /// <summary>
-        /// Which comic strip closes the day on the phone. Day 1 = its outcome. Day 2 (user 2026-12-13/14): the certificate when Thư's reward
-        /// was given, else the news of Nguyên's arrest, else the high score; only one strip shows (priority PROPOSED: certificate > news > score).
+        /// Which comic strip closes the day after the phone chats.
         /// </summary>
         public static DayEndReaction ReactionOf(DaySummary summary)
         {
@@ -401,12 +377,12 @@ namespace CongQuaExpress.UI
                 case DayEndOutcome.QuynhAnh:
                     return DayEndReaction.QuynhAnh;
                 case DayEndOutcome.HighTestScore:
-                    if (summary.ThuShipperBonus)
+                    if (summary.NguyenExposed)
                     {
-                        return DayEndReaction.Certificate;
+                        return DayEndReaction.News;
                     }
 
-                    return summary.NguyenExposed ? DayEndReaction.News : DayEndReaction.Score;
+                    return summary.ThuShipperBonus ? DayEndReaction.None : DayEndReaction.Score;
                 case DayEndOutcome.WalletLost:
                     return DayEndReaction.WalletLost;
                 case DayEndOutcome.Scholarship:

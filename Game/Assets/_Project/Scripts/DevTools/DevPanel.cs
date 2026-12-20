@@ -59,11 +59,26 @@ namespace CongQuaExpress.DevTools
         private readonly List<(float Scale, Image Background)> _speedRows = new List<(float, Image)>();
         private bool _built;
 
+        // Temporary shortcuts for reviewing the day-2 UI changes.
+        private ShipperMapView _shipperPreview;
+        private NguyenComparisonView _comparisonPreview;
+        private DayEndPhoneView _phonePreview;
+        private IGameState _previewGame;
+        private GameModeHandle _previewMode;
+        private Action _hidePreview;
+        private Func<bool> _previewClosed;
+
         public bool IsOpen => _panel != null && _panel.gameObject.activeSelf;
 
         /// <summary>Opens or closes the panel (F1 / F4 / the DEV button; also for tools).</summary>
         public void Toggle()
         {
+            if (_previewMode != null)
+            {
+                CloseDayTwoPreview();
+                return;
+            }
+
             if (!EnsureBuilt())
             {
                 return;
@@ -83,12 +98,24 @@ namespace CongQuaExpress.DevTools
 
         private void OnDestroy()
         {
+            if (_previewMode != null)
+            {
+                _previewGame.ExitMode(_previewMode);
+            }
+
+            _comparisonPreview?.ReleaseTexture();
             Time.timeScale = 1f;
         }
 
         private void Update()
         {
             Keyboard keyboard = Keyboard.current;
+            if (_previewMode != null && (keyboard?.escapeKey.wasPressedThisFrame == true || _previewClosed?.Invoke() == true))
+            {
+                CloseDayTwoPreview();
+                return;
+            }
+
             if (keyboard != null && (keyboard.f1Key.wasPressedThisFrame || keyboard.f4Key.wasPressedThisFrame))
             {
                 Toggle();
@@ -101,6 +128,79 @@ namespace CongQuaExpress.DevTools
         }
 
         // ---------- Actions ----------
+
+        private bool BeginDayTwoPreview()
+        {
+            if (_previewMode != null)
+            {
+                return false;
+            }
+
+            GameStateHost host = FindAnyObjectByType<GameStateHost>();
+            if (host == null || host.GameState.CurrentMode != GameMode.Gameplay || host.GameState.InputLock.IsLocked
+                || _story.Runner.IsRunning || _story.Investigate.IsActive)
+            {
+                Say("Thoát màn đang mở trước khi thử lại.");
+                return false;
+            }
+
+            _previewGame = host.GameState;
+            _previewMode = _previewGame.EnterMode(GameMode.Cutscene, this);
+            _panel.gameObject.SetActive(false);
+            return true;
+        }
+
+        private void CloseDayTwoPreview()
+        {
+            if (_previewMode == null)
+            {
+                return;
+            }
+
+            _hidePreview?.Invoke();
+            _hidePreview = null;
+            _previewClosed = null;
+            _previewGame.ExitMode(_previewMode);
+            _previewMode = null;
+            _previewGame = null;
+            _panel.gameObject.SetActive(true);
+            Refresh();
+        }
+
+        private void PreviewShipperMap()
+        {
+            if (!BeginDayTwoPreview()) return;
+
+            _shipperPreview ??= _story.CreateShipperMap(transform, _font);
+            _hidePreview = _shipperPreview.Hide;
+            _shipperPreview.Show(new ShipperMapSession(), CloseDayTwoPreview);
+        }
+
+        private void PreviewNguyenComparison()
+        {
+            if (!BeginDayTwoPreview()) return;
+
+            _comparisonPreview ??= _story.CreateNguyenComparisonPreview(RootCanvas().transform);
+            if (_comparisonPreview == null)
+            {
+                CloseDayTwoPreview();
+                Say("Scene này chưa có UI đối chiếu chứng từ.");
+                return;
+            }
+
+            _hidePreview = _comparisonPreview.Close;
+            _previewClosed = () => !_comparisonPreview.IsOpen;
+            _comparisonPreview.Open();
+        }
+
+        private void PreviewDayTwoPhone(bool enough, bool thu, bool nguyen, int firstStep)
+        {
+            if (!BeginDayTwoPreview()) return;
+
+            _phonePreview ??= _story.CreateDayEndPhone(transform, _font);
+            _hidePreview = _phonePreview.Hide;
+            _phonePreview.ShowFromStep(SampleDay2Summary(enough, thu, nguyen), CloseDayTwoPreview, firstStep);
+        }
 
         /// <summary>DL-517: a real day change (black "Ngày N" screen, scene reload; flags and Merit carry over). The dev panel may jump
         /// to day 4 without its two conditions.</summary>
@@ -348,8 +448,7 @@ namespace CongQuaExpress.DevTools
         }
 
         private int _dayEndDemoStep;
-        /// <summary>User 2026-12-14: one button per day-2 ending (sample summary, display only, no ledger change). The certificate endings do set
-        /// the certificate flag when the journal message pops in, so the journal button can be tried afterwards.</summary>
+        /// <summary>Preview the day-2 endings with sample Merit and event outcomes.</summary>
         private void PlayDay2End(string label, bool enough, bool thu, bool nguyen)
         {
             if (_story.Runner.IsRunning)
@@ -770,6 +869,14 @@ namespace CongQuaExpress.DevTools
             _status = Label(string.Empty, 22f, Color.white, 60f);
             _message = Label("Chọn một chức năng.", 20f, new Color(0.7f, 0.9f, 1f), 52f);
 
+            Header("Thử nhanh UI ngày 2 (tạm)");
+            Row(("Bản đồ shipper", PreviewShipperMap), ("Đối chiếu chứng từ", PreviewNguyenComparison));
+            Row(("Tin về Nguyên", () => PreviewDayTwoPhone(false, false, true, 2)),
+                ("Thư: điểm và học bổng", () => PreviewDayTwoPhone(true, true, false, 2)));
+            Row(("Không giúp Thư: 9/10", () => PreviewDayTwoPhone(true, false, false, 2)),
+                ("Thiếu Công đức + Thư", () => PreviewDayTwoPhone(false, true, false, 1)));
+            Row(("Thư + tin về Nguyên", () => PreviewDayTwoPhone(true, true, true, 2)));
+
             Header("Ngày");
             Row(("< Ngày trước", () => ChangeDay(-1)), ("Ngày sau >", () => ChangeDay(1)));
             Row(("Hồi lượt Investigate", RefillInvestigate));
@@ -846,9 +953,9 @@ namespace CongQuaExpress.DevTools
             Row(("Popup Công đức +3", () => PreviewMerit(3)), ("Popup Công đức -2", () => PreviewMerit(-2)), ("Spam popup Công đức", SpamMeritPopups));
             Row(("Màn cuối ngày: cả flow (bấm lần lượt 3 kết cục)", PlayDayEndDemo));
             Row(("Cuối ngày 2: đủ → điểm cao", () => PlayDay2End("đủ công đức: điểm cao", true, false, false)),
-                ("Cuối ngày 2: đủ + Thư → giấy khen", () => PlayDay2End("đủ + giúp Thư: giấy khen", true, true, false)));
+                ("Cuối ngày 2: đủ + Thư → cập nhật điểm", () => PlayDay2End("đủ + giúp Thư: cập nhật điểm", true, true, false)));
             Row(("Cuối ngày 2: đủ + vạch trần Nguyên → báo", () => PlayDay2End("đủ + vạch trần Nguyên: tin báo", true, false, true)),
-                ("Cuối ngày 2: đủ + Thư + Nguyên → tất cả", () => PlayDay2End("đủ + Thư + Nguyên: giấy khen + tin báo", true, true, true)));
+                ("Cuối ngày 2: đủ + Thư + Nguyên → tất cả", () => PlayDay2End("đủ + Thư + Nguyên: cập nhật điểm + tin báo", true, true, true)));
             Row(("Cuối ngày 2: thiếu + Nguyên → chỉ báo", () => PlayDay2End("thiếu công đức + vạch trần Nguyên: chỉ tin báo", false, false, true)),
                 ("Cuối ngày 2: thiếu → chỉ tổng kết", () => PlayDay2End("thiếu công đức: chỉ tổng kết", false, false, false)));
             Row(("Cuối ngày 3: thiếu → rớt ví", () => PlayDay3End("thiếu công đức: rớt ví", false, false, false)),

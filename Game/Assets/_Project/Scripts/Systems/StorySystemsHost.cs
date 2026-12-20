@@ -210,6 +210,7 @@ namespace CongQuaExpress.Systems
         /// <summary>Null when the scene has no Anh Hưng (DL-517).</summary>
         public ClockMinigameFlow ClockMinigame { get; private set; }
         private ThuShipperFlow _thuShipper;
+        private bool _recordThuScoreUpdate;
 
         /// <summary>Null when the scene has no gamer kid (DL-527).</summary>
         public GamerKidFlow GamerKid { get; private set; }
@@ -443,14 +444,14 @@ namespace CongQuaExpress.Systems
         private bool ShowDayEndSummary(System.Action closed)
         {
             bool thuBonus = CurrentDay == 2 && StoryState.Get(StoryFlags.ThuShipperCompleted)
-                && !StoryState.Get(StoryFlags.ThuCertificateReceived);
+                && !StoryState.Get(StoryFlags.ThuScoreUpdateSeen);
             bool nguyenExposed = CurrentDay == 2 && StoryState.Get(StoryFlags.NguyenExposed);
             // Day 3 (user 2026-12-14): the kid's game won → lottery ticket; Thiên Ân's wallet returned → job referral (both need enough Merit).
             bool gamerKidWon = CurrentDay == 3 && StoryState.Get(StoryFlags.GamerKidWon);
             bool anHelped = CurrentDay == 3 && StoryState.Get(StoryFlags.AnHelped);
             DaySummary summary = DaySummary.FromLedger(CurrentDay, Merit, RewardThreshold, SharpPhotoCount(), FinalStationName, thuBonus,
                 nguyenExposed, gamerKidWon, anHelped);
-            if (!ShowDaySummary(summary))
+            if (!ShowDaySummary(summary, recordThuScoreUpdate: true))
             {
                 return false;
             }
@@ -483,9 +484,11 @@ namespace CongQuaExpress.Systems
         }
 
         /// <summary>Shows a given summary (dev panel samples, tests).</summary>
-        public bool ShowDaySummary(DaySummary summary)
+        public bool ShowDaySummary(DaySummary summary) => ShowDaySummary(summary, recordThuScoreUpdate: false);
+
+        private bool ShowDaySummary(DaySummary summary, bool recordThuScoreUpdate)
         {
-            if (!_built)
+            if (!_built || DaySummaryWindow?.IsShowing == true)
             {
                 return false;
             }
@@ -504,8 +507,14 @@ namespace CongQuaExpress.Systems
                 IDaySummaryView view;
                 if (_dayEndPhoneArt != null && _dayEndPhoneArt.IsComplete)
                 {
-                    DayEndPhoneView phone = DayEndPhoneView.Create(transform, font, _dayEndPhoneArt, _systemWindowSkin, _systemMascotArt);
-                    phone.CertificateReceived = () => StoryState.Set(StoryFlags.ThuCertificateReceived, true);
+                    DayEndPhoneView phone = CreateDayEndPhone(transform, font);
+                    phone.ThuScoreUpdateSeen = () =>
+                    {
+                        if (_recordThuScoreUpdate)
+                        {
+                            StoryState.Set(StoryFlags.ThuScoreUpdateSeen, true);
+                        }
+                    };
                     view = phone;
                 }
                 else
@@ -515,8 +524,18 @@ namespace CongQuaExpress.Systems
                 DaySummaryWindow = new DaySummaryFlow(_gameStateHost.GameState, view);
             }
 
+            _recordThuScoreUpdate = recordThuScoreUpdate;
             return DaySummaryWindow.Show(summary);
         }
+
+        internal DayEndPhoneView CreateDayEndPhone(Transform parent, TMP_FontAsset font) =>
+            DayEndPhoneView.Create(parent, font, _dayEndPhoneArt, _systemWindowSkin, _systemMascotArt);
+
+        internal ShipperMapView CreateShipperMap(Transform parent, TMP_FontAsset font) =>
+            ShipperMapView.Create(parent, font, _dayEndPhoneArt?.Heart);
+
+        internal NguyenComparisonView CreateNguyenComparisonPreview(Transform parent) =>
+            _focusView != null ? _focusView.CreateNguyenComparison(parent, _minigameFrameArt, () => { }) : null;
 
         /// <summary>
         /// Scene side of <see cref="KhanhProposalFlow"/>: black screen, player placement, Khánh's kneel art and the girlfriend's moved
@@ -1228,7 +1247,7 @@ namespace CongQuaExpress.Systems
             ThuJournalView.Create(transform, font, StoryState, _gameStateHost.GameState, _dayEndPhoneArt?.PhotoCertificate);
             ThuPhonePose pose = thu.gameObject.AddComponent<ThuPhonePose>();
             pose.Bind(Runner, StoryState, _thuPhoneDown);
-            var view = ShipperMapView.Create(transform, font, _dayEndPhoneArt?.Heart);
+            var view = CreateShipperMap(transform, font);
             _thuShipper = new ThuShipperFlow(Director, Runner, StoryState, Merit, _gameStateHost.GameState, view);
             System.Func<NpcId, bool> previous = _npcHandler.Intercept;
             _npcHandler.Intercept = npc => (previous != null && previous(npc)) || (IsDayTwo() && _thuShipper.TryHandleClick(npc));

@@ -16,10 +16,10 @@ namespace CongQuaExpress.UI
         private static readonly Color Paper = new Color32(235, 234, 228, 255);
         private static readonly Color Ink = new Color32(52, 50, 92, 255);
         private static readonly Color MarkInk = new Color32(208, 26, 37, 255);
-        private const string InitialThought = "Nhiều con số quá, mình không biết giấy tờ này đúng không nữa.";
+        private const string Instructions = "Tìm điểm khác biệt giữa hai báo cáo. Bấm chuột trái để khoanh đỏ trên mỗi tờ.";
         private const string WrongThought = "Hmmm, hình như không có gì bất thường";
         private const string SameNumberThought = "Số thì giống nhau… đọc hết dòng xem.";
-        private const float SheetW = 1024f, SheetH = 1536f, PaperHeight = 0.72f, TextSize = 33f;
+        private const float SheetW = 1024f, SheetH = 1536f, PaperHeight = 0.84f, TextSize = 33f;
         private const float L = 120f, R = 900f, LabelGap = 290f, Row = 58f, TableRow = 52f;
 
         private static readonly string[,] Info =
@@ -35,6 +35,7 @@ namespace CongQuaExpress.UI
 
         private readonly Button _open;
         private readonly RectTransform _panel;
+        private readonly RectTransform _thoughtFrame;
         private readonly TMP_Text _thought;
         private readonly TMP_FontAsset _font;
         private readonly RectTransform[] _papers = new RectTransform[2];
@@ -54,8 +55,6 @@ namespace CongQuaExpress.UI
             _markArt = penCircle != null ? penCircle.texture : null;
             _markTexture = _markArt == null ? CreateMarkTexture() : null;
 
-            // Same look as every minigame screen (MinigameFrame, user 2026-12-13: "đồng bộ với trong game"): navy dim, amber title chip,
-            // navy thought pill, navy / amber pill buttons (the mouse hint pill was removed by the user 2026-12-14).
             var parentFrame = new MinigameFrame((RectTransform)parent, frameArt, font);
             _open = Pill(parentFrame, (RectTransform)parent, "Đối chiếu", true, Open);
             var openRect = (RectTransform)_open.transform;
@@ -67,49 +66,48 @@ namespace CongQuaExpress.UI
             Image dim = frame.Img(MinigameFrame.Stretch(MinigameFrame.NewRect("Dim", _panel)), null, new Color(0.082f, 0.094f, 0.22f, 0.86f));
             dim.raycastTarget = true;
 
-            RectTransform chip = MinigameFrame.Place(MinigameFrame.NewRect("Title", _panel), new Vector2(0f, 1f), new Vector2(40f - Shadow, -34f + Shadow),
-                new Vector2(480f + 2f * Shadow, 68f + 2f * Shadow), new Vector2(0f, 1f));
-            frame.Sliced(chip, frame.Art.PillAmber, MinigameFrame.Amber);
-            TMP_Text title = frame.Text(MinigameFrame.Stretch(MinigameFrame.NewRect("Text", chip)), "ĐỐI CHIẾU CHỨNG TỪ", 28f, MinigameFrame.Navy, true);
-            title.characterSpacing = 4f;
-
-            RectTransform thought = MinigameFrame.Place(MinigameFrame.NewRect("Thought", _panel), new Vector2(0.5f, 1f), new Vector2(230f, -34f + Shadow),
-                new Vector2(1060f + 2f * Shadow, 68f + 2f * Shadow), new Vector2(0.5f, 1f));
-            frame.Sliced(thought, frame.Art.Pill, MinigameFrame.Navy);
-            _thought = frame.Text(MinigameFrame.Stretch(MinigameFrame.NewRect("Text", thought)), InitialThought, 26f, MinigameFrame.Cream, false);
-            _thought.fontStyle = FontStyles.Italic;
+            var bottomCenter = new Vector2(0.5f, 0f);
+            _thoughtFrame = MinigameFrame.Place(MinigameFrame.NewRect("Thought", _panel), bottomCenter,
+                new Vector2(0f, 20f - Shadow), new Vector2(0f, 54f + 2f * Shadow), bottomCenter);
+            frame.Sliced(_thoughtFrame, frame.Art.Pill, MinigameFrame.Navy);
+            RectTransform instructionText = MinigameFrame.Stretch(MinigameFrame.NewRect("Text", _thoughtFrame));
+            instructionText.sizeDelta = new Vector2(-InstructionPadding, -2f * Shadow);
+            _thought = frame.Text(instructionText, Instructions, 24f, MinigameFrame.Cream, false);
+            _thought.alignment = TextAlignmentOptions.Center;
+            _thought.textWrappingMode = TextWrappingModes.Normal;
+            _thought.enableAutoSizing = true;
+            _thought.fontSizeMin = 16f;
+            _thought.fontSizeMax = 24f;
 
             AddPaper(0, "Bảng tổng kết", summaryPaper, 0.30f, -1.5f);
             AddPaper(1, "Phiếu bàn giao", handoverPaper, 0.70f, 1.5f);
 
             Button back = Pill(frame, _panel, "Quay lại", false, Close);
             Button confirm = Pill(frame, _panel, "Xác nhận", true, Confirm);
-            PlaceBottomRight(confirm, -40f);
-            PlaceBottomRight(back, -260f);
+            PlaceTopRight(confirm, -24f);
+            PlaceTopRight(back, -222f);
 
-            // Pill backgrounds as see-through as the Investigate cards (FocusView._sideBackgroundAlpha, user 2026-12-13); text stays opaque.
-            foreach (Image image in _panel.GetComponentsInChildren<Image>(true))
+            // Only the buttons inherit the Investigate cards' transparency.
+            foreach (Button button in new[] { _open, back, confirm })
             {
-                if (image.sprite != null && (image.sprite == frame.Art.Pill || image.sprite == frame.Art.PillAmber))
-                {
-                    Color c = image.color;
-                    image.color = new Color(c.r, c.g, c.b, backgroundAlpha);
-                }
+                Image image = button.image;
+                Color c = image.color;
+                image.color = new Color(c.r, c.g, c.b, backgroundAlpha);
             }
 
-            Image openBack = _open.GetComponent<Image>();
-            openBack.color = new Color(openBack.color.r, openBack.color.g, openBack.color.b, backgroundAlpha);
             SetAvailable(false);
             Close();
         }
 
         private const float Shadow = 18f;
+        private const float InstructionPadding = 2f * (Shadow + 16f);
 
-        private static void PlaceBottomRight(Button button, float right)
+        private static void PlaceTopRight(Button button, float right)
         {
             var rect = (RectTransform)button.transform;
-            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(1f, 0f);
-            rect.anchoredPosition = new Vector2(right + Shadow, 30f - Shadow);
+            rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one;
+            rect.sizeDelta = new Vector2(182f + 2f * Shadow, 64f + 2f * Shadow);
+            rect.anchoredPosition = new Vector2(right + Shadow, -16f + Shadow);
         }
 
         /// <summary>A kit pill button: amber with navy text (main action) or navy with cream text.</summary>
@@ -153,11 +151,16 @@ namespace CongQuaExpress.UI
                 mark.gameObject.SetActive(false);
             }
 
-            _thought.text = InitialThought;
+            _thought.text = Instructions;
             _panel.SetAsLastSibling();
             _panel.gameObject.SetActive(true);
             Canvas.ForceUpdateCanvases();
-            float scale = _panel.rect.height * PaperHeight / SheetH;
+            float instructionWidth = Mathf.Ceil(_thought.GetPreferredValues(Instructions).x) + InstructionPadding;
+            float availableWidth = _panel.rect.width - 48f + 2f * Shadow;
+            _thoughtFrame.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, Mathf.Min(instructionWidth, availableWidth));
+            // Reserve space above and below the tilted sheets for the buttons and instructions.
+            float availableHeight = Mathf.Min(_panel.rect.height * PaperHeight, _panel.rect.height - 184f);
+            float scale = Mathf.Min(availableHeight / SheetH, _panel.rect.width * 0.37f / SheetW);
             foreach (RectTransform paper in _papers)
             {
                 paper.localScale = new Vector3(scale, scale, 1f);
@@ -168,7 +171,8 @@ namespace CongQuaExpress.UI
 
         private void AddPaper(int index, string name, Sprite art, float centerX, float tilt)
         {
-            RectTransform paper = AddRect(_panel, name, new Vector2(centerX, 0.47f), new Vector2(centerX, 0.47f));
+            var center = new Vector2(centerX, 0.5f);
+            RectTransform paper = AddRect(_panel, name, center, center);
             paper.sizeDelta = new Vector2(SheetW, SheetH);
             paper.localRotation = Quaternion.Euler(0f, 0f, tilt);
             var image = paper.gameObject.AddComponent<Image>();
@@ -271,7 +275,7 @@ namespace CongQuaExpress.UI
             mark.anchorMax = anchor;
             mark.anchoredPosition = Vector2.zero;
             mark.gameObject.SetActive(true);
-            _thought.text = InitialThought;
+            _thought.text = Instructions;
         }
 
         private void Confirm()

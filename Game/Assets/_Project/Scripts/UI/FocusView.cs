@@ -246,15 +246,19 @@ namespace CongQuaExpress.UI
         public void BindNguyenComparison(IStoryState story, MinigameFrameArt frameArt = null)
         {
             _nguyenStory = story;
-            _nguyenComparison = new NguyenComparisonView(_root.transform, _hintText != null ? _hintText.font : TMP_Settings.defaultFontAsset, () =>
+            _nguyenComparison = CreateNguyenComparison(_root.transform, frameArt, () =>
             {
                 if (_session != null && _session.IsActive && _session.Npc == new NpcId(NpcIds.Nguyen)
                     && NguyenPapersFound() && _nguyenStory.Set(StoryFlags.NguyenPapersCompared, true))
                 {
                     _session.Exit();
                 }
-            }, _nguyenSummaryPaper, _nguyenHandoverPaper, _nguyenPenCircle, frameArt, _sideBackgroundAlpha);
+            });
         }
+
+        internal NguyenComparisonView CreateNguyenComparison(Transform parent, MinigameFrameArt frameArt, Action solved) =>
+            new NguyenComparisonView(parent, _hintText != null ? _hintText.font : TMP_Settings.defaultFontAsset, solved,
+                _nguyenSummaryPaper, _nguyenHandoverPaper, _nguyenPenCircle, frameArt, _sideBackgroundAlpha);
 
         private bool NguyenPapersFound() => _nguyenStory.Get(StoryFlags.NguyenPapersFound);
 
