@@ -83,6 +83,12 @@ namespace CongQuaExpress.UI
                 case DayEndReaction.Score:
                     panels = ScorePanels;
                     break;
+                case DayEndReaction.FailedCourse:
+                    // Both grade reveals start with Nam peeking at his phone in disbelief.
+                    panels = ScorePanels != null && ScorePanels.Length >= 2
+                        ? new[] { ScorePanels[0], ScorePanels[1], Resources.Load<Sprite>("UI_DayEnd_React_FailedCourse_3") }
+                        : null;
+                    break;
                 case DayEndReaction.Certificate:
                     panels = CertificatePanels;
                     break;
@@ -1240,7 +1246,8 @@ namespace CongQuaExpress.UI
         }
 
         /// <summary>The sad endings (crush taken, day-3 lost wallet): gloom lines and the "wah wah" trombone instead of sparkles and the jingle.</summary>
-        private bool IsSadReaction => _reactionOutcome == DayEndReaction.CrushTaken || _reactionOutcome == DayEndReaction.WalletLost;
+        private bool IsSadReaction => _reactionOutcome == DayEndReaction.CrushTaken
+            || _reactionOutcome == DayEndReaction.WalletLost || _reactionOutcome == DayEndReaction.FailedCourse;
 
         /// <summary>Gag effects inside the last panel: gloom lines (sad endings) or sparkles / hearts (happy outcomes).</summary>
         private void BuildFx(RectTransform window, Vector2 size)

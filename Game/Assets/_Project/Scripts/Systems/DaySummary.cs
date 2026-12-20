@@ -30,14 +30,15 @@ namespace CongQuaExpress.Systems
         public const int QuynhAnhPhotos = 3;
 
         public DaySummary(int day, IReadOnlyList<DaySummaryRow> rows, int threshold, int sharpPhotos = 0, string place = null,
-            bool thuShipperBonus = false, bool nguyenExposed = false, bool gamerKidWon = false, bool anHelped = false)
+            bool thuShipperBonus = false, bool nguyenExposed = false, bool gamerKidWon = false, bool anHelped = false,
+            bool thuScoreUpdateSeen = false)
         {
             Day = day;
             Rows = rows ?? Array.Empty<DaySummaryRow>();
             Threshold = Math.Max(0, threshold);
             SharpPhotos = Math.Max(0, sharpPhotos);
             Place = place ?? string.Empty;
-            ThuShipperBonus = thuShipperBonus;
+            ThuShipperBonus = thuShipperBonus && !thuScoreUpdateSeen;
             NguyenExposed = nguyenExposed;
             GamerKidWon = gamerKidWon;
             AnHelped = anHelped;
@@ -125,7 +126,8 @@ namespace CongQuaExpress.Systems
 
         /// <summary>Builds the summary from the ledger's recorded awards (zero-value awards are skipped).</summary>
         public static DaySummary FromLedger(int day, IMeritLedger ledger, int threshold, int sharpPhotos = 0, string place = null,
-            bool thuShipperBonus = false, bool nguyenExposed = false, bool gamerKidWon = false, bool anHelped = false)
+            bool thuShipperBonus = false, bool nguyenExposed = false, bool gamerKidWon = false, bool anHelped = false,
+            bool thuScoreUpdateSeen = false)
         {
             var rows = new List<DaySummaryRow>();
             if (ledger != null)
@@ -139,7 +141,8 @@ namespace CongQuaExpress.Systems
                 }
             }
 
-            return new DaySummary(day, rows, threshold, sharpPhotos, place, thuShipperBonus, nguyenExposed, gamerKidWon, anHelped);
+            return new DaySummary(day, rows, threshold, sharpPhotos, place, thuShipperBonus, nguyenExposed, gamerKidWon, anHelped,
+                thuScoreUpdateSeen);
         }
     }
 

@@ -81,6 +81,8 @@ namespace CongQuaExpress.UI
 
         /// <summary>Day 3: Thiên Ân's IT job referral.</summary>
         Job,
+
+        FailedCourse,
     }
 
     /// <summary>Whose avatar the chat header shows.</summary>
@@ -394,6 +396,11 @@ namespace CongQuaExpress.UI
 
                     return summary.GamerKidWon ? DayEndReaction.Lottery : DayEndReaction.Scholarship;
                 default:
+                    if (summary.Day == 2 && !summary.Eligible)
+                    {
+                        return DayEndReaction.FailedCourse;
+                    }
+
                     return summary.Day == 2 && summary.NguyenExposed ? DayEndReaction.News : DayEndReaction.None;
             }
         }
@@ -411,6 +418,8 @@ namespace CongQuaExpress.UI
                     return "Thợ chụp đại tài... là mình đó hả? Hehe.";
                 case DayEndReaction.Score:
                     return "Chín điểm cơ đấy... Hay là mình có khiếu thiệt ta?";
+                case DayEndReaction.FailedCourse:
+                    return "Rớt môn rồi… Bấm tải lại có đổi điểm không ta?";
                 case DayEndReaction.Certificate:
                     return "Người tốt việc tốt... Treo ở đâu cho đẹp đây ta?";
                 case DayEndReaction.News:
@@ -441,6 +450,8 @@ namespace CongQuaExpress.UI
                     return "Chụp ảnh giúp người cũng là tích đức đó, Ký chủ!";
                 case DayEndReaction.Score:
                     return "Điểm cao cũng nhờ phúc đức đó, Ký chủ. Đừng quên công của Hệ thống nha~";
+                case DayEndReaction.FailedCourse:
+                    return "Ký chủ ơi, lần sau nhớ chừa thời gian ôn bài nha!";
                 case DayEndReaction.Certificate:
                     return "Giúp người, người giúp lại! Luật của Hệ thống Tích Đức mà.";
                 case DayEndReaction.News:

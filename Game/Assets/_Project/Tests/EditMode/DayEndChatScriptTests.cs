@@ -272,12 +272,14 @@ namespace CongQuaExpress.Tests.EditMode
 
         [TestCase(1, 3, false, false, DayEndReaction.CrushTaken)]
         [TestCase(1, 7, false, false, DayEndReaction.CrushYes)]
-        [TestCase(2, 3, false, false, DayEndReaction.None)]
+        [TestCase(2, 6, false, false, DayEndReaction.FailedCourse)]
+        [TestCase(2, 6, true, false, DayEndReaction.FailedCourse)]
         [TestCase(2, 7, false, false, DayEndReaction.Score)]
         [TestCase(2, 7, false, true, DayEndReaction.News)]
         [TestCase(2, 7, true, false, DayEndReaction.None)]
         [TestCase(2, 7, true, true, DayEndReaction.News)]
-        [TestCase(2, 3, false, true, DayEndReaction.News)]
+        [TestCase(2, 6, false, true, DayEndReaction.FailedCourse)]
+        [TestCase(2, 6, true, true, DayEndReaction.FailedCourse)]
         public void ReactionOf_PicksOneStripAfterTheLastChat(int day, int merit, bool thu, bool nguyen, DayEndReaction expected)
         {
             var summary = new DaySummary(day, new[] { new DaySummaryRow("x", merit) }, 7, thuShipperBonus: thu, nguyenExposed: nguyen);

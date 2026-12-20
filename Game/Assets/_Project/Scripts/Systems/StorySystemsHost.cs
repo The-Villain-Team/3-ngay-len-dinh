@@ -415,7 +415,7 @@ namespace CongQuaExpress.Systems
         /// Shows today's end-of-day Merit summary (real ledger and threshold from <see cref="MeritConfig"/>). Also opened by <see cref="DayEnd"/> at the
         /// final station (DL-534). False while a summary is already open.
         /// </summary>
-        public bool ShowDaySummary() => ShowDaySummary(DaySummary.FromLedger(CurrentDay, Merit, RewardThreshold, SharpPhotoCount(), FinalStationName));
+        public bool ShowDaySummary() => ShowDaySummary(CurrentDaySummary());
 
         /// <summary>Day 1: sharp photos taken for Quỳnh Anh (flags <c>D1_PHOTO_SHARP_1..3</c>).</summary>
         public int SharpPhotoCount()
@@ -440,18 +440,20 @@ namespace CongQuaExpress.Systems
         /// <summary>Name of the day's last station ("Bến xe Suối Tiên" on day 1), shown on the day-end phone.</summary>
         public string FinalStationName => Journey != null ? Journey.GetStationName(Journey.FinalStationIndex) : string.Empty;
 
-        /// <summary>DL-534: today's summary for <see cref="DayEnd"/>; <paramref name="closed"/> runs once when the player closes it.</summary>
-        private bool ShowDayEndSummary(System.Action closed)
+        private DaySummary CurrentDaySummary()
         {
-            bool thuBonus = CurrentDay == 2 && StoryState.Get(StoryFlags.ThuShipperCompleted)
-                && !StoryState.Get(StoryFlags.ThuScoreUpdateSeen);
+            bool helpedThu = CurrentDay == 2 && StoryState.Get(StoryFlags.ThuShipperCompleted);
             bool nguyenExposed = CurrentDay == 2 && StoryState.Get(StoryFlags.NguyenExposed);
             // Day 3 (user 2026-12-14): the kid's game won → lottery ticket; Thiên Ân's wallet returned → job referral (both need enough Merit).
             bool gamerKidWon = CurrentDay == 3 && StoryState.Get(StoryFlags.GamerKidWon);
             bool anHelped = CurrentDay == 3 && StoryState.Get(StoryFlags.AnHelped);
-            DaySummary summary = DaySummary.FromLedger(CurrentDay, Merit, RewardThreshold, SharpPhotoCount(), FinalStationName, thuBonus,
-                nguyenExposed, gamerKidWon, anHelped);
-            if (!ShowDaySummary(summary, recordThuScoreUpdate: true))
+            return DaySummary.FromLedger(CurrentDay, Merit, RewardThreshold, SharpPhotoCount(), FinalStationName, helpedThu,
+                nguyenExposed, gamerKidWon, anHelped, StoryState.Get(StoryFlags.ThuScoreUpdateSeen));
+        }
+
+        private bool ShowDayEndSummary(System.Action closed)
+        {
+            if (!ShowDaySummary(CurrentDaySummary(), recordThuScoreUpdate: true))
             {
                 return false;
             }

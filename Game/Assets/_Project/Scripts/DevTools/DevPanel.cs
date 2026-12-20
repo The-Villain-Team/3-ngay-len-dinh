@@ -421,10 +421,10 @@ namespace CongQuaExpress.DevTools
                 return;
             }
 
-            DaySummary summary = sampleMerit < 0
-                ? DaySummary.FromLedger(_story.CurrentDay, _story.Merit, _story.RewardThreshold, _story.SharpPhotoCount(), _story.FinalStationName)
-                : SampleDaySummary(sampleMerit, samplePhotos);
-            Say(_story.ShowDaySummary(summary) ? "Tổng kết ngày: hiện." : "Tổng kết ngày đang mở.");
+            bool shown = sampleMerit < 0
+                ? _story.ShowDaySummary()
+                : _story.ShowDaySummary(SampleDaySummary(sampleMerit, samplePhotos));
+            Say(shown ? "Tổng kết ngày: hiện." : "Tổng kết ngày đang mở.");
         }
 
         /// <summary>A fake summary that only the dev panel shows (never touches the ledger): Merit rows adding up to <paramref name="merit"/>.</summary>
@@ -875,7 +875,8 @@ namespace CongQuaExpress.DevTools
                 ("Thư: điểm và học bổng", () => PreviewDayTwoPhone(true, true, false, 2)));
             Row(("Không giúp Thư: 9/10", () => PreviewDayTwoPhone(true, false, false, 2)),
                 ("Thiếu Công đức + Thư", () => PreviewDayTwoPhone(false, true, false, 1)));
-            Row(("Thư + tin về Nguyên", () => PreviewDayTwoPhone(true, true, true, 2)));
+            Row(("Thư + tin về Nguyên", () => PreviewDayTwoPhone(true, true, true, 2)),
+                ("Rớt môn (3 hình)", () => PreviewDayTwoPhone(false, false, false, 1)));
 
             Header("Ngày");
             Row(("< Ngày trước", () => ChangeDay(-1)), ("Ngày sau >", () => ChangeDay(1)));
@@ -956,8 +957,8 @@ namespace CongQuaExpress.DevTools
                 ("Cuối ngày 2: đủ + Thư → cập nhật điểm", () => PlayDay2End("đủ + giúp Thư: cập nhật điểm", true, true, false)));
             Row(("Cuối ngày 2: đủ + vạch trần Nguyên → báo", () => PlayDay2End("đủ + vạch trần Nguyên: tin báo", true, false, true)),
                 ("Cuối ngày 2: đủ + Thư + Nguyên → tất cả", () => PlayDay2End("đủ + Thư + Nguyên: cập nhật điểm + tin báo", true, true, true)));
-            Row(("Cuối ngày 2: thiếu + Nguyên → chỉ báo", () => PlayDay2End("thiếu công đức + vạch trần Nguyên: chỉ tin báo", false, false, true)),
-                ("Cuối ngày 2: thiếu → chỉ tổng kết", () => PlayDay2End("thiếu công đức: chỉ tổng kết", false, false, false)));
+            Row(("Thiếu điểm: báo + rớt môn", () => PlayDay2End("tin Nguyên + rớt môn", false, false, true)),
+                ("Thiếu điểm: rớt môn", () => PlayDay2End("rớt môn", false, false, false)));
             Row(("Cuối ngày 3: thiếu → rớt ví", () => PlayDay3End("thiếu công đức: rớt ví", false, false, false)),
                 ("Cuối ngày 3: đủ → học bổng", () => PlayDay3End("đủ công đức: học bổng 5 củ", true, false, false)));
             Row(("Cuối ngày 3: đủ + nhóc → vé số", () => PlayDay3End("đủ + giúp nhóc: học bổng + vé số", true, true, false)),
