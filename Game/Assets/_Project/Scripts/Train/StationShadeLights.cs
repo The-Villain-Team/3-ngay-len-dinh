@@ -48,19 +48,26 @@ namespace CongQuaExpress.Train
                 if (_platform == null) return;
             }
 
-            Apply(_platform.Shade);
+            Apply(_platform.Shade, _platform.WeatherDay);
         }
 
-        private void Apply(float shade)
+        private void Apply(float shade, int day = 1)
         {
             if (_baseIntensity == null) return;
+            Color daylight = day switch
+            {
+                2 => new Color(0.89f, 0.95f, 1.02f),
+                3 => new Color(1.08f, 0.96f, 0.88f),
+                4 => new Color(1.03f, 0.96f, 1.06f),
+                _ => Color.white
+            };
             for (int i = 0; i < _lights.Length; i++)
             {
                 if (_lights[i] == null) continue;
                 _lights[i].intensity = _baseIntensity[i] * Mathf.Lerp(1f, _intensityAtStation, shade);
                 Color tinted = _baseColor[i] * _tintAtStation;
                 tinted.a = _baseColor[i].a;
-                _lights[i].color = Color.Lerp(_baseColor[i], tinted, shade);
+                _lights[i].color = Color.Lerp(_baseColor[i] * daylight, tinted, shade);
             }
         }
     }

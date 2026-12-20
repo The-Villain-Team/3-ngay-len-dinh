@@ -330,6 +330,7 @@ MonoBehaviour:
   - {fileID: 3833818523824562024}
   - {fileID: 4115914924029407134}
   _centerPiece: 1
+  _stationDetails: {fileID: 2800000, guid: 5b371f2b716c450b827f53871d3b80ee, type: 3}
   _travel: 16
   _signFormat: GA {0}
   _upperCase: 1
@@ -748,3 +749,4 @@ MonoBehaviour:
   _brakeSeconds: 2.5
   _dwellSeconds: 12
   _accelerateSeconds: 3
+  _weatherShader: {fileID: 4800000, guid: 9f150bd0dd60491b8d5259b3ab4278c2, type: 3}

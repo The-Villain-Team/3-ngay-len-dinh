@@ -18,6 +18,8 @@ namespace CongQuaExpress.Train
         [SerializeField] private SpriteRenderer[] _pieces = new SpriteRenderer[0];
         [Tooltip("Index of the piece centred on the screen at the stop (the one with the main name board).")]
         [Min(0)] [SerializeField] private int _centerPiece;
+        [SerializeField] private Texture2D _stationDetails;
+        private PlatformDressing _dressing;
         [Tooltip("World units the platform travels while the train brakes (and again while it leaves). Must be more than half the screen " +
                  "plus the platform's width to the right of the centre, or its edge shows when it appears.")]
         [SerializeField] private float _travel = 15f;
@@ -31,17 +33,24 @@ namespace CongQuaExpress.Train
         private string _shownName;
         private float _searchCooldown;
         private bool _visible = true;
+        private int? _shownPreview;
+        private int _shownDay;
 
         /// <summary>0 = no platform outside, 1 = the train stands fully under the platform roof.</summary>
         public float Shade { get; private set; }
+        public int WeatherDay => _scroller != null ? _scroller.WeatherDay : 1;
 
         private void Awake()
         {
             _basePosition = transform.localPosition;
             _signs = GetComponentsInChildren<TMP_Text>(true);
             LayOut();
+            if (_stationDetails != null && _pieces.Length == 3 && _centerPiece == 1)
+                _dressing = new PlatformDressing(_pieces[0], _pieces[1], _pieces[2], _stationDetails);
             SetVisible(false);
         }
+
+        private void OnDestroy() => _dressing?.Dispose();
 
         /// <summary>Places the pieces edge to edge, the centre piece at x = 0.</summary>
         private void LayOut()
@@ -79,6 +88,28 @@ namespace CongQuaExpress.Train
                 if (_scroller == null) return;
             }
 
+            // Pin only the scenery. The real stop timer, doors and journey continue independently.
+            if (_scroller.PreviewLayout is int layout)
+            {
+                if (_shownPreview != layout || _shownDay != WeatherDay)
+                {
+                    _dressing?.Arrange(layout, WeatherDay);
+                    _shownPreview = layout;
+                    _shownDay = WeatherDay;
+                }
+                UpdateSigns(_scroller.StationName);
+                SetVisible(true);
+                transform.localPosition = _basePosition;
+                Shade = 1f;
+                return;
+            }
+
+            if (_shownPreview.HasValue)
+            {
+                _shownPreview = null;
+                SetVisible(false);
+            }
+
             float u = _scroller.PhaseProgress;
             float x;
             switch (_scroller.CurrentPhase)
@@ -100,6 +131,12 @@ namespace CongQuaExpress.Train
             }
 
             UpdateSigns(_scroller.StationName);
+            // A second arrival can extend a stop. Keep the set still while the doors are open.
+            if (!_visible || _shownDay != WeatherDay)
+            {
+                _dressing?.Arrange(_scroller.StationIndex, WeatherDay);
+                _shownDay = WeatherDay;
+            }
             SetVisible(true);
             transform.localPosition = _basePosition + new Vector3(x, 0f, 0f);
             float t = Mathf.Clamp01(1f - Mathf.Abs(x) / Mathf.Max(0.01f, _travel));

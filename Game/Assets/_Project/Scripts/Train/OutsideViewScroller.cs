@@ -21,6 +21,14 @@ namespace CongQuaExpress.Train
         [SerializeField] private float _dwellSeconds = 3f;
         [Tooltip("Seconds to speed back up after a station.")]
         [SerializeField] private float _accelerateSeconds = 3f;
+        [SerializeField] private Shader _weatherShader;
+
+        private Material _daylight;
+        private Material _weather;
+        public int WeatherDay { get; private set; } = 1;
+        internal int? PreviewDay { get; set; }
+        internal int? PreviewLayout { get; set; }
+        public Material WeatherMaterial => _weather;
 
         /// <summary>Where the train is in a station stop.</summary>
         public enum Phase { Cruising, Braking, Stopped, Accelerating }
@@ -57,8 +65,10 @@ namespace CongQuaExpress.Train
             _ => 0f,
         };
 
-        /// <summary>Name of the station of the current (or last) stop; empty when the stop came without a journey.</summary>
-        public string StationName => _journey != null && _stationIndex >= 0 ? _journey.GetStationName(_stationIndex) : string.Empty;
+        public int StationIndex => _stationIndex;
+
+        /// <summary>Use the journey's station even before the first arrival event.</summary>
+        public string StationName => _journey?.CurrentStationName ?? string.Empty;
 
         /// <summary>
         /// While this returns true the train stays at the current stop (user 2026-12-13: during the opening scene, so Báo can still board
@@ -87,11 +97,13 @@ namespace CongQuaExpress.Train
         private void Awake()
         {
             _renderer = GetComponent<SpriteRenderer>();
+            _daylight = _renderer.sharedMaterial;
             _basePosition = transform.localPosition;
         }
 
         private void OnDestroy()
         {
+            if (_weather != null) Destroy(_weather);
             if (_journey != null)
             {
                 _journey.StationArrived -= OnStationArrived;
@@ -101,6 +113,8 @@ namespace CongQuaExpress.Train
         private void Update()
         {
             BindJourney();
+            int day = PreviewDay ?? (_host != null ? _host.CurrentDay : 1);
+            if (day != WeatherDay) SetWeather(day);
             float dt = Time.deltaTime;
             _phaseTime += dt;
             switch (_phase)
@@ -133,10 +147,24 @@ namespace CongQuaExpress.Train
                 return;
             }
 
-            _offset -= _cruiseSpeed * _speedFactor * dt;
+            if (!PreviewLayout.HasValue) _offset -= _cruiseSpeed * _speedFactor * dt;
             float half = tile * 0.5f;
             _offset = Mathf.Repeat(_offset + half, tile) - half;
             transform.localPosition = _basePosition + new Vector3(_offset, 0f, 0f);
+        }
+
+        // Keep the original lit material for day one. The same sky pass also draws the Investigate tiles.
+        private void SetWeather(int day)
+        {
+            WeatherDay = day;
+            if (_weather != null) Destroy(_weather);
+            _weather = null;
+            if (day >= 2 && day <= DayRules.SecretDay && _weatherShader != null && _weatherShader.isSupported)
+            {
+                _weather = new Material(_weatherShader);
+                _weather.SetFloat("_Day", day);
+            }
+            _renderer.sharedMaterial = _weather != null ? _weather : _daylight;
         }
 
         private void Enter(Phase phase)
