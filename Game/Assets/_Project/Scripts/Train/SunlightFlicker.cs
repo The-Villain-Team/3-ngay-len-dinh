@@ -61,7 +61,14 @@ namespace CongQuaExpress.Train
             }
 
             // the station roof blocks the sun: fade the patches while the platform slides over the windows
-            _sunLevel = Mathf.Lerp(1f, _stationSunLevel, _platform == null ? 0f : _platform.Shade);
+            float sunlight = (_scroller != null ? _scroller.WeatherDay : 1) switch
+            {
+                2 => 0f,
+                3 => 1.12f,
+                4 => 0.75f,
+                _ => 1f
+            };
+            _sunLevel = sunlight * Mathf.Lerp(1f, _stationSunLevel, _platform == null ? 0f : _platform.Shade);
             float speed = _scroller == null ? 1f : _scroller.SpeedFactor;
             _phase += Time.deltaTime * _rate * (0.3f + 0.7f * speed); // slower swings when slowing down
             Apply(speed);

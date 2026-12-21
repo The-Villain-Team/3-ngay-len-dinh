@@ -5,6 +5,7 @@ using CongQuaExpress.Interaction;
 using CongQuaExpress.NPC;
 using CongQuaExpress.Player;
 using CongQuaExpress.Systems;
+using CongQuaExpress.Train;
 using CongQuaExpress.UI;
 using TMPro;
 using UnityEngine;
@@ -58,6 +59,11 @@ namespace CongQuaExpress.DevTools
         private readonly List<(StoryFlagId Flag, Image Background, TMP_Text Label)> _flagRows = new List<(StoryFlagId, Image, TMP_Text)>();
         private readonly List<(float Scale, Image Background)> _speedRows = new List<(float, Image)>();
         private bool _built;
+        private OutsideViewScroller _outside;
+        private TMP_Text _previewStatus;
+        private bool _cycleStations, _cycleWeather;
+        private float _nextStationPreview, _nextWeatherPreview;
+        private const float PreviewSeconds = 1.5f;
 
         // Temporary shortcuts for reviewing the day-2 UI changes.
         private ShipperMapView _shipperPreview;
@@ -109,6 +115,8 @@ namespace CongQuaExpress.DevTools
 
         private void Update()
         {
+            if (_cycleStations && Time.unscaledTime >= _nextStationPreview) PreviewBackground(true, true);
+            if (_cycleWeather && Time.unscaledTime >= _nextWeatherPreview) PreviewBackground(false, true);
             Keyboard keyboard = Keyboard.current;
             if (_previewMode != null && (keyboard?.escapeKey.wasPressedThisFrame == true || _previewClosed?.Invoke() == true))
             {
@@ -568,8 +576,65 @@ namespace CongQuaExpress.DevTools
             }
         }
 
+        private void ToggleCycle(bool station)
+        {
+            if (station ? _cycleStations : _cycleWeather)
+            {
+                if (station) _cycleStations = false;
+                else _cycleWeather = false;
+                UpdatePreviewStatus();
+                return;
+            }
+            PreviewBackground(station, true);
+        }
+
+        private void PreviewBackground(bool station, bool cycle)
+        {
+            if (_outside == null) _outside = FindAnyObjectByType<OutsideViewScroller>();
+            if (_outside == null)
+            {
+                ResetBackground();
+                Say("Không tìm thấy ngoại cảnh.");
+                return;
+            }
+
+            if (station)
+            {
+                _cycleStations = cycle;
+                _nextStationPreview = Time.unscaledTime + PreviewSeconds;
+                _outside.PreviewLayout = ((_outside.PreviewLayout ?? -1) + 1) % PlatformDressing.LayoutCount;
+            }
+            else
+            {
+                _cycleWeather = cycle;
+                _nextWeatherPreview = Time.unscaledTime + PreviewSeconds;
+                _outside.PreviewDay = (_outside.PreviewDay ?? _outside.WeatherDay) % DayRules.SecretDay + 1;
+            }
+            UpdatePreviewStatus();
+        }
+
+        private void UpdatePreviewStatus()
+        {
+            if (_outside == null || _previewStatus == null) return;
+            string layout = _outside.PreviewLayout is int index ? $"{index + 1}/{PlatformDressing.LayoutCount}" : "thật";
+            string weather = _outside.PreviewDay is int day ? $"ngày {day}" : "thật";
+            _previewStatus.text = $"Ga {layout}{(_cycleStations ? " (tự đổi)" : "")} · Trời {weather}{(_cycleWeather ? " (tự đổi)" : "")}";
+        }
+
+        private void ResetBackground()
+        {
+            _cycleStations = _cycleWeather = false;
+            if (_outside != null)
+            {
+                _outside.PreviewLayout = null;
+                _outside.PreviewDay = null;
+            }
+            if (_previewStatus != null) _previewStatus.text = "Đang theo hành trình";
+        }
+
         private void NextStation()
         {
+            ResetBackground();
             TrainJourney journey = _story.Journey;
             if (journey.IsAtFinalStation)
             {
@@ -884,6 +949,14 @@ namespace CongQuaExpress.DevTools
 
             Header("Tàu");
             Row(("Ga tiếp theo", NextStation));
+
+            Header("Xem thử nền · mỗi 1,5 giây");
+            _previewStatus = Label("Đang theo hành trình", 19f, Color.white, 32f);
+            Row(("Đổi nền ga", () => PreviewBackground(true, false)),
+                ("Spam nền ga", () => ToggleCycle(true)));
+            Row(("Đổi thời tiết", () => PreviewBackground(false, false)),
+                ("Spam thời tiết", () => ToggleCycle(false)));
+            Row(("Trả về nền thật", ResetBackground));
 
             Header("Di chuyển");
             Row(("Đứng dậy", StandUp));

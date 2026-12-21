@@ -142,6 +142,7 @@ namespace CongQuaExpress.UI
         private readonly Dictionary<string, SpotGlow> _glows = new Dictionary<string, SpotGlow>();
 
         private readonly List<RectTransform> _tiles = new List<RectTransform>();
+        private Material _tileWeather;
         private readonly List<RectTransform> _handleRects = new List<RectTransform>();
         private readonly List<float> _handlePhases = new List<float>();
         private readonly RectTransform[] _lights = new RectTransform[LightPatchCount];
@@ -649,6 +650,8 @@ namespace CongQuaExpress.UI
                 tile.pivot = new Vector2(0f, 0.5f);
                 var image = go.GetComponent<RawImage>();
                 image.texture = texture;
+                _tileWeather = _scroller != null ? _scroller.WeatherMaterial : null;
+                image.material = _tileWeather;
                 image.raycastTarget = false;
                 _tiles.Add(tile);
             }
@@ -659,6 +662,13 @@ namespace CongQuaExpress.UI
             if (_tiles.Count == 0 || _outside == null)
             {
                 return;
+            }
+
+            Material weather = _scroller != null ? _scroller.WeatherMaterial : null;
+            if (!ReferenceEquals(weather, _tileWeather))
+            {
+                _tileWeather = weather;
+                foreach (RectTransform tile in _tiles) tile.GetComponent<RawImage>().material = weather;
             }
 
             float height = _outside.rect.height;
@@ -1170,7 +1180,7 @@ namespace CongQuaExpress.UI
                 }
 
                 // Alpha 0 = no light patches at all (user 2026-12-11: the drifting glow is removed).
-                bool lit = _lightColor.a > 0f;
+                bool lit = _lightColor.a > 0f && (_scroller == null || _scroller.WeatherDay != 2);
                 if (_lights[i].gameObject.activeSelf != lit)
                 {
                     _lights[i].gameObject.SetActive(lit);
