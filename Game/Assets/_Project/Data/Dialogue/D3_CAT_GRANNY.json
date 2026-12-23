@@ -8,9 +8,9 @@
     { "condition": "", "node": "ask" }
   ],
   "nodes": [
-    { "id": "ask", "speaker": "Bà cụ", "text": "Cháu ơi... con Mướp của bà sổng khỏi giỏ, chạy tuốt sang toa bên kia rồi.", "next": "ask_2" },
+    { "id": "ask", "expression": "Worried", "speaker": "Bà cụ", "text": "Cháu ơi... con Mướp của bà sổng khỏi giỏ, chạy tuốt sang toa bên kia rồi.", "next": "ask_2" },
     {
-      "id": "ask_2",
+      "id": "ask_2", "expression": "Worried",
       "speaker": "Bà cụ",
       "text": "Chân bà yếu, đuổi không kịp. Nó mà thấy người nhúc nhích là nó chạy mất.",
       "choices": [
@@ -25,12 +25,12 @@
         { "text": "Cháu đang bận chút ạ", "next": "busy" }
       ]
     },
-    { "id": "help_nvc", "speaker": "NVC", "text": "Bà đợi cháu ở đây nhé, để cháu qua toa 4 bắt nó về cho.", "next": "help_ba" },
-    { "id": "help_ba", "speaker": "Bà cụ", "text": "Cẩn thận nha cháu. Con Mướp hay ngoái lại nhìn lắm, nó quay đi thì cháu hẵng bước." },
+    { "id": "help_nvc", "expression": "Firm", "speaker": "NVC", "text": "Bà đợi cháu ở đây nhé, để cháu qua toa 4 bắt nó về cho.", "next": "help_ba" },
+    { "id": "help_ba", "expression": "Worried", "speaker": "Bà cụ", "text": "Cẩn thận nha cháu. Con Mướp hay ngoái lại nhìn lắm, nó quay đi thì cháu hẵng bước." },
     { "id": "busy", "speaker": "Bà cụ", "text": "Ừ... không sao, bà đợi nó tự về vậy." },
-    { "id": "waiting", "speaker": "Bà cụ", "text": "Mướp ở toa bên kia đó cháu. Nhớ rón rén thôi nha." },
+    { "id": "waiting", "expression": "Worried", "speaker": "Bà cụ", "text": "Mướp ở toa bên kia đó cháu. Nhớ rón rén thôi nha." },
     {
-      "id": "lost",
+      "id": "lost", "expression": "Worried",
       "speaker": "Bà cụ",
       "text": "Nó lại chạy mất hả cháu? Con mèo này lì lắm...",
       "choices": [
@@ -45,7 +45,7 @@
         { "text": "Thôi, cháu chịu thua", "next": "give_up" }
       ]
     },
-    { "id": "retry_nvc", "speaker": "NVC", "text": "Bà đợi cháu chút, lần này cháu đứng im như tượng luôn." },
+    { "id": "retry_nvc", "expression": "Firm", "speaker": "NVC", "text": "Bà đợi cháu chút, lần này cháu đứng im như tượng luôn." },
     { "id": "give_up", "speaker": "Bà cụ", "text": "Ừ... thôi để lát nó đói, nó tự mò về." },
     {
       "id": "give",

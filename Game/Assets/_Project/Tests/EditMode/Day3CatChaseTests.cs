@@ -228,10 +228,12 @@ namespace CongQuaExpress.Tests.EditMode
         {
             Accept();
             EnterCarFour();
+            Assert.That(_flow.IsCarryingCat, Is.False);
             PlayToWin();
             Assert.That(_hud.LastResult, Is.True);
             Tick(CatChaseFlow.ResultSeconds + 0.2f);
             Assert.That(_story.Get(StoryFlags.CatCaught), Is.True);
+            Assert.That(_flow.IsCarryingCat, Is.True);
             Assert.That(_stage.Hidden, Is.True, "the player carries it");
             Assert.That(_stage.Framing, Is.False, "the camera follows the player again");
             Assert.That(_hud.Shown, Is.False);
@@ -242,12 +244,14 @@ namespace CongQuaExpress.Tests.EditMode
             int before = _merit.DailyMerit;
             Talk();
             Choose("Trả mèo cho bà");
+            Assert.That(_flow.IsCarryingCat, Is.True, "keep Mướp visible until the basket appears");
             Advance();
             Advance();
             Tick(0.2f);
             Assert.That(_merit.DailyMerit - before, Is.EqualTo(1));
             Assert.That(_story.Get(StoryFlags.CatReturned), Is.True);
             Assert.That(_stage.WithGranny, Is.True);
+            Assert.That(_flow.IsCarryingCat, Is.False);
 
             Talk();
             Assert.That(_view.Lines.Last().Text, Does.StartWith("Mướp ngủ ngoan"));

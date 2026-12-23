@@ -32,6 +32,9 @@ namespace CongQuaExpress.Systems
             { "Báo", NpcIds.Bao },
             { "Chương", NpcIds.Chuong },
             { "Chú Chương", NpcIds.Chuong },
+            { "Cậu nhóc", NpcIds.GamerKid },
+            { "Bà cụ", NpcIds.CatGranny },
+            { "Thư", NpcIds.Thu },
             { "Nhi", NpcIds.PinkHairGirl },
             { "Quân", NpcIds.Quan },
             { "Khánh", NpcIds.Khanh },
@@ -89,6 +92,19 @@ namespace CongQuaExpress.Systems
         /// </summary>
         public static readonly IReadOnlyDictionary<string, KeyValuePair<string, string>> Reactions = new Dictionary<string, KeyValuePair<string, string>>(StringComparer.Ordinal)
         {
+            { "D1_PINK_HAIR_GIRL/warn_1", new KeyValuePair<string, string>("Nhi", "Surprised") },
+            { "D1_PINK_HAIR_GIRL/warn_3", new KeyValuePair<string, string>("Nhi", "Surprised") },
+            { "D1_PINK_HAIR_GIRL/warn_5", new KeyValuePair<string, string>("Nhi", "Shocked") },
+            { "D1_PINK_HAIR_GIRL/warn_7", new KeyValuePair<string, string>("Nhi", "Annoyed") },
+            { "D1_GIRL_CALL_QUAN/call", new KeyValuePair<string, string>("Quân", "Panic") },
+            { "D1_GIRL_CALL_QUAN/answer", new KeyValuePair<string, string>("Nhi", "Annoyed") },
+            { "D1_GIRL_CONFRONT_END/line4_pause", new KeyValuePair<string, string>("Nhi", "Shocked") },
+            { "D3_GAMER_KID/sorry_nvc", new KeyValuePair<string, string>("Cậu nhóc", "Angry") },
+            { "D3_GAMER_KID/play_nvc", new KeyValuePair<string, string>("Cậu nhóc", "Tease") },
+            { "D3_GAMER_KID/retry_nvc", new KeyValuePair<string, string>("Cậu nhóc", "Tease") },
+            { "D3_GAMER_KID_WIN/win_thought", new KeyValuePair<string, string>("Cậu nhóc", "Cheer") },
+            { "D3_GAMER_KID_LOSE/lose_2", new KeyValuePair<string, string>("Cậu nhóc", "Tease") },
+            { "D3_CAT_GRANNY/help_nvc", new KeyValuePair<string, string>("Bà cụ", "Worried") },
             { "D3_THIEN_BAO/confront_tan_1", new KeyValuePair<string, string>("Thiên Bảo", "Startled") },
             { "D3_THIEN_BAO/confront_tan_2", new KeyValuePair<string, string>("Thiên Bảo", "Startled") },
             { "D3_THIEN_AN/when_nvc", new KeyValuePair<string, string>("Thiên Ân", "Worried") },
@@ -128,6 +144,11 @@ namespace CongQuaExpress.Systems
         private DialogueRunner _runner;
         private TalkExpressionSet _set;
         private PlayerController _player;
+        private Func<bool> _carryingCat;
+        private SpriteRenderer _playerBody;
+        private Transform _pointAt;
+        private float _beatEnds;
+        private string _firstBeat;
         private DialogueDefinition _dialogue;
         private DialogueNode _node;
         private string _previousSpeaker;
@@ -152,12 +173,14 @@ namespace CongQuaExpress.Systems
             public Sprite Replaced;
         }
 
-        public static DialogueActing Create(GameObject host, DialogueRunner runner, TalkExpressionSet set, PlayerController player)
+        public static DialogueActing Create(GameObject host, DialogueRunner runner, TalkExpressionSet set, PlayerController player, Func<bool> carryingCat = null)
         {
             DialogueActing acting = host.AddComponent<DialogueActing>();
             acting._runner = runner;
             acting._set = set;
             acting._player = player;
+            acting._playerBody = player != null ? BodyOf(player.transform) : null;
+            acting._carryingCat = carryingCat;
             if (set == null)
             {
                 Debug.LogWarning("[DialogueActing] No TalkExpressionSet assigned: talk expressions are off (facing still works).", host);
@@ -234,6 +257,14 @@ namespace CongQuaExpress.Systems
                         ShowHeld();
                     }
                 }
+            }
+
+            // PlayerController and PlayerWalkAnimator have already selected this frame, including
+            // root motion, sit/stand and facing. Keep Mướp in both arms even during another conversation.
+            if (_playerBody != null && _set != null && _carryingCat?.Invoke() == true)
+            {
+                Sprite carry = _set.Find(_playerBody.sprite, "Carry");
+                if (carry != null) _playerBody.sprite = carry;
             }
 
             if (_node != null)
@@ -425,6 +456,24 @@ namespace CongQuaExpress.Systems
                 Face(speaker, listener.position.x);
             }
 
+            if (_dialogue.Id.Value == "D1_PINK_HAIR_GIRL" && node.Id == "warn_5")
+            {
+                NpcActor quan = FindActor(NpcIds.Quan);
+                if (quan != null && quan.isActiveAndEnabled) _pointAt = quan.transform;
+            }
+
+            // A brief double take before celebrating, or stunned silence before folding her arms.
+            if (_dialogue.Id == GamerKidFlow.WinDialogue && node.Id == "win_1")
+            {
+                _firstBeat = "Startled";
+                _beatEnds = Time.time + 0.35f;
+            }
+            else if (_dialogue.Id.Value == "D1_PINK_HAIR_GIRL" && node.Id == "warn_6")
+            {
+                _firstBeat = "Shocked";
+                _beatEnds = Time.time + 0.2f;
+            }
+
             _previousSpeaker = node.Speaker;
             _target = node.Expression != null && speaker != null ? BodyOf(speaker) : null;
         }
@@ -446,13 +495,20 @@ namespace CongQuaExpress.Systems
                 return;
             }
 
+            if (_firstBeat != null && Time.time >= _beatEnds)
+            {
+                if (_applied != null && _target.sprite == _applied) _target.sprite = _replaced;
+                _firstBeat = null;
+                _applied = null;
+            }
+
             Sprite current = _target.sprite;
             if (current == _applied && current != null)
             {
                 return;
             }
 
-            Sprite art = FindArt(_set, _target, current, _node.Expression);
+            Sprite art = FindArt(_set, _target, current, _firstBeat ?? _node.Expression);
             if (art == null)
             {
                 _applied = null; // a pose without this expression (or a walk frame): keep the normal sprite
@@ -462,6 +518,12 @@ namespace CongQuaExpress.Systems
             _replaced = current;
             _applied = art;
             _target.sprite = art;
+            if (_pointAt != null)
+            {
+                // Both Point poses face left. The walk animator may already mirror the standing body.
+                bool right = _pointAt.position.x > _player.transform.position.x;
+                _target.flipX = right != (_target.transform.lossyScale.x < 0f);
+            }
         }
 
         private void Restore()
@@ -471,6 +533,9 @@ namespace CongQuaExpress.Systems
                 _target.sprite = _replaced;
             }
 
+            if (_pointAt != null && _target != null) _target.flipX = false;
+            _pointAt = null;
+            _firstBeat = null;
             _target = null;
             _applied = null;
             _replaced = null;

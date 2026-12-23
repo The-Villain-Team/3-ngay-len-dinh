@@ -98,19 +98,22 @@ namespace CongQuaExpress.Tests.EditMode
         }
 
         [Test]
-        public void ConfiguredGestures_ChuongMinhAnhKhanh_UseTheirIdleFrames()
+        public void ConfiguredGestures_UseTheirOwnPoseFrames()
         {
             var set = AssetDatabase.LoadAssetAtPath<TalkExpressionSet>("Assets/_Project/Data/TalkExpressions.asset");
             Assert.That(set, Is.Not.Null);
             Assert.That(set.IdleGestures.Select(g => g.Base != null ? g.Base.name : null),
-                Is.EquivalentTo(new[] { "NPC_CHUONG_Stand", "NPC_KHANH_GIRLFRIEND_Sit", "NPC_KHANH_Sit", "NPC_KHANH_Sit" }));
+                Is.EquivalentTo(new[] { "NPC_GAMER_KID_Stand", "NPC_CHUONG_Stand", "NPC_KHANH_GIRLFRIEND_Sit", "NPC_KHANH_Sit", "NPC_KHANH_Sit" }));
             foreach (IdleGesture gesture in set.IdleGestures)
             {
                 Assert.That(gesture.Steps, Is.Not.Empty);
                 foreach (IdleGestureStep step in gesture.Steps)
                 {
                     Assert.That(step.Sprite, Is.Not.Null, gesture.Base.name);
-                    Assert.That(step.Sprite.name, Does.StartWith(gesture.Base.name + "_Idle_"), "frames belong to the gesture's pose");
+                    if (gesture.Base.name == "NPC_GAMER_KID_Stand")
+                        Assert.That(step.Sprite.name, Is.EqualTo("NPC_GAMER_KID_Stand_Focus"));
+                    else
+                        Assert.That(step.Sprite.name, Does.StartWith(gesture.Base.name + "_Idle_"), "frames belong to the gesture's pose");
                     Assert.That(step.Seconds, Is.GreaterThan(0f));
                 }
             }
