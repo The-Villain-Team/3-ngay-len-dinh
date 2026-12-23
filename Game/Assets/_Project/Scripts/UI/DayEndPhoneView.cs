@@ -83,6 +83,12 @@ namespace CongQuaExpress.UI
                 case DayEndReaction.Score:
                     panels = ScorePanels;
                     break;
+                case DayEndReaction.FailedCourse:
+                    // Both grade reveals start with Nam peeking at his phone in disbelief.
+                    panels = ScorePanels != null && ScorePanels.Length >= 2
+                        ? new[] { ScorePanels[0], ScorePanels[1], Resources.Load<Sprite>("UI_DayEnd_React_FailedCourse_3") }
+                        : null;
+                    break;
                 case DayEndReaction.Certificate:
                     panels = CertificatePanels;
                     break;
@@ -232,7 +238,7 @@ namespace CongQuaExpress.UI
             public float At;
             public bool Shown;
             public SystemSound Sound;
-            public bool JournalReward;
+            public bool ScholarshipNotice;
         }
 
         private readonly List<Pop> _pops = new List<Pop>();
@@ -337,8 +343,8 @@ namespace CongQuaExpress.UI
         private int _step;
         private List<DayEndChat> _followUps = new List<DayEndChat>();
 
-        /// <summary>Called once when the "Đã lưu vào nhật ký" message of Thư's certificate pops in.</summary>
-        public Action CertificateReceived { get; set; }
+        /// <summary>Called when the school reveals Thư's updated score and scholarship eligibility.</summary>
+        public Action ThuScoreUpdateSeen { get; set; }
 
         public static DayEndPhoneView Create(Transform parent, TMP_FontAsset font, DayEndPhoneArt art, SystemWindowSkin skin, SystemMascotArt mascotArt = null)
         {
@@ -361,12 +367,14 @@ namespace CongQuaExpress.UI
             return view;
         }
 
-        public void Show(DaySummary summary, Action closed)
+        public void Show(DaySummary summary, Action closed) => ShowFromStep(summary, closed, 1);
+
+        internal void ShowFromStep(DaySummary summary, Action closed, int firstStep)
         {
             _summary = summary ?? throw new ArgumentNullException(nameof(summary));
             _closed = closed;
-            _step = 1;
             _followUps = DayEndChatScript.FollowUpChats(summary);
+            _step = Mathf.Clamp(firstStep, 1, _followUps.Count + 1);
             _pendingChat = null;
             _phase = Phase.Intro;
             gameObject.SetActive(true); // active first: TMP measures text only once it is awake
@@ -384,7 +392,7 @@ namespace CongQuaExpress.UI
             _dayChip.text = "NGÀY " + summary.Day;
             _place.text = string.IsNullOrEmpty(summary.Place) ? "Ga cuối" : "Ga cuối · " + summary.Place;
             FitChip();
-            BuildChat(DayEndChatScript.SystemChat(summary));
+            BuildChat(_step == 1 ? DayEndChatScript.SystemChat(summary) : _followUps[_step - 2]);
             _backdrop.enabled = false;
             if (_art.Background != null)
             {
@@ -402,6 +410,12 @@ namespace CongQuaExpress.UI
             else
             {
                 _phase = Phase.Intro;
+            }
+
+            if (firstStep > 1 && _phase == Phase.Intro)
+            {
+                Advance();
+                Advance();
             }
         }
 
@@ -896,9 +910,9 @@ namespace CongQuaExpress.UI
             }
 
             pop.Shown = true;
-            if (pop.JournalReward)
+            if (pop.ScholarshipNotice)
             {
-                CertificateReceived?.Invoke();
+                ThuScoreUpdateSeen?.Invoke();
             }
         }
 
@@ -1232,7 +1246,8 @@ namespace CongQuaExpress.UI
         }
 
         /// <summary>The sad endings (crush taken, day-3 lost wallet): gloom lines and the "wah wah" trombone instead of sparkles and the jingle.</summary>
-        private bool IsSadReaction => _reactionOutcome == DayEndReaction.CrushTaken || _reactionOutcome == DayEndReaction.WalletLost;
+        private bool IsSadReaction => _reactionOutcome == DayEndReaction.CrushTaken
+            || _reactionOutcome == DayEndReaction.WalletLost || _reactionOutcome == DayEndReaction.FailedCourse;
 
         /// <summary>Gag effects inside the last panel: gloom lines (sad endings) or sparkles / hearts (happy outcomes).</summary>
         private void BuildFx(RectTransform window, Vector2 size)
@@ -1512,14 +1527,14 @@ namespace CongQuaExpress.UI
                 }
 
                 bool result = message.name == "Result";
-                bool journal = message.name == "JournalReward";
+                bool scholarship = message.name == "ScholarshipNotice";
                 bool article = message.name == "Article";
-                AddPop(message, at, result || journal || article ? SystemSound.Ting : SystemSound.Type, journal);
+                AddPop(message, at, result || scholarship || article ? SystemSound.Ting : SystemSound.Type, scholarship);
                 at += MessageInterval;
             }
         }
 
-        private void AddPop(RectTransform rect, float at, SystemSound sound, bool journalReward = false)
+        private void AddPop(RectTransform rect, float at, SystemSound sound, bool scholarshipNotice = false)
         {
             if (!rect.TryGetComponent(out CanvasGroup group))
             {
@@ -1527,7 +1542,7 @@ namespace CongQuaExpress.UI
             }
 
             group.alpha = 0f;
-            _pops.Add(new Pop { Rect = rect, Group = group, At = at, Sound = sound, Home = rect.anchoredPosition, JournalReward = journalReward });
+            _pops.Add(new Pop { Rect = rect, Group = group, At = at, Sound = sound, Home = rect.anchoredPosition, ScholarshipNotice = scholarshipNotice });
         }
 
         private RectTransform BuildMessage(DayEndMessage message, out float height, out bool outgoing)
@@ -1549,6 +1564,11 @@ namespace CongQuaExpress.UI
                     return TypingBubble(out height);
                 case DayEndMessageKind.JournalReward:
                     return TextBubble("JournalReward", message.Text, Amber, true, 0f, 0, out height);
+                case DayEndMessageKind.Score:
+                    return TextBubble("Score", message.Label + "\n<b>" + message.Text + "</b>",
+                        BubbleIn, false, 0f, 1, out height);
+                case DayEndMessageKind.ScholarshipNotice:
+                    return TextBubble("ScholarshipNotice", message.Text, BubbleIn, false, 0f, 1, out height);
                 case DayEndMessageKind.Thought:
                     return TextBubble("Thought", "<i>" + message.Text + "</i>", ScreenPaper, false, 0f, 0, out height);
                 case DayEndMessageKind.Article:
@@ -1729,10 +1749,6 @@ namespace CongQuaExpress.UI
             var body = TopLeft("Body", root, 0f, 0f, w, 10f);
             float y = 12f + 3f;
 
-            TMP_Text source = Label("Source", body, 13f, Minus, true, padX, y, innerW, 18f, TextAlignmentOptions.TopLeft);
-            source.characterSpacing = 6f;
-            source.text = DayEndChatScript.NewsSource.ToUpperInvariant() + "  ·  TIN NÓNG";
-            y += 18f + 6f;
 
             TMP_Text headline = Label("Headline", body, 19.5f, InkText, true, padX, y, innerW, 10f, TextAlignmentOptions.TopLeft);
             headline.lineSpacing = -6f;
@@ -1746,15 +1762,7 @@ namespace CongQuaExpress.UI
             float ph = sprite != null ? Mathf.Round((innerW - 5f) * sprite.rect.height / sprite.rect.width) + 5f : 170f;
             Img("PictureBorder", body, null, Ink, padX, y, innerW, ph);
             Img("Picture", body, sprite, sprite != null ? Color.white : Navy, padX + 2.5f, y + 2.5f, innerW - 5f, ph - 5f);
-            y += ph + 8f;
-
-            TMP_Text excerpt = Label("Excerpt", body, 15f, InkText, false, padX, y, innerW, 10f, TextAlignmentOptions.TopLeft);
-            excerpt.lineSpacing = -4f;
-            excerpt.text = message.Detail;
-            float eh = Mathf.Ceil(excerpt.GetPreferredValues(message.Detail, innerW, 0f).y);
-            excerpt.rectTransform.sizeDelta = new Vector2(innerW, eh);
-            y += eh + 12f + 3f;
-
+            y += ph + 15f;
             height = y;
             root.sizeDelta = new Vector2(w, height);
             Bubble(root, 0f, 0f, w, height, BubbleIn, 18f, 3f, 4f, 1);
