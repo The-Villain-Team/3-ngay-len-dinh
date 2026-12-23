@@ -2,7 +2,7 @@
   "dialogueId": "D2_CO_HANH",
   "nodes": [
     {
-      "id": "start",
+      "id": "start", "expression": "Grateful",
       "speaker": "Cô Hạnh",
       "text": "Cô ngồi được rồi, cảm ơn cháu nha.",
       "choices": [
@@ -52,7 +52,7 @@
       "next": "start"
     },
     {
-      "id": "bye",
+      "id": "bye", "expression": "Grateful",
       "speaker": "Cô Hạnh",
       "text": "Ừ, cháu đi đường cẩn thận nha."
     }

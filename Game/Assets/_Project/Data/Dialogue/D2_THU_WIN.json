@@ -64,13 +64,13 @@
       "next": "win_9"
     },
     {
-      "id": "win_9",
+      "id": "win_9", "expression": "Smug",
       "speaker": "NVC",
       "text": "Ừ, bạn còn kịp dặn ít ớt là được rồi.",
       "next": "win_tease_reply"
     },
     {
-      "id": "win_tease_reply",
+      "id": "win_tease_reply", "expression": "Laugh",
       "speaker": "Thư",
       "text": "Haha, bạn đừng có trêu mình nữa mà"
     }

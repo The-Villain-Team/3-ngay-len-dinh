@@ -86,19 +86,19 @@ namespace CongQuaExpress.Tests.EditMode
         [Test]
         public void EveryDayOneExpression_HasASpriteForItsSpeaker()
         {
-            Assert.That(CheckDayExpressions("D1_*.json"), Is.EqualTo(76), "Day 1 lines with an expression (DL-598; +9 in round 2, team feedback 2026-12-13; +3 Quỳnh Anh, user 2026-12-13)");
+            Assert.That(CheckDayExpressions("D1_*.json"), Is.EqualTo(88), "Day 1 lines with an expression");
         }
 
         [Test]
         public void EveryDayTwoExpression_HasASpriteForItsSpeaker()
         {
-            Assert.That(CheckDayExpressions("D2_*.json"), Is.EqualTo(74), "Day 2 lines with an expression (user 2026-12-14)");
+            Assert.That(CheckDayExpressions("D2_*.json"), Is.EqualTo(78), "Day 2 lines with an expression");
         }
 
         [Test]
         public void EveryDayThreeExpression_HasASpriteForItsSpeaker()
         {
-            Assert.That(CheckDayExpressions("D3_*.json"), Is.GreaterThan(0));
+            Assert.That(CheckDayExpressions("D3_*.json"), Is.GreaterThanOrEqualTo(126));
         }
 
         /// <summary>Asserts every tagged line of the matching files has a sprite for its speaker; returns how many lines were checked.</summary>
@@ -154,6 +154,64 @@ namespace CongQuaExpress.Tests.EditMode
             Assert.That(set.Find(sit, "Smug").name, Is.EqualTo("PLAYER_Sit_Smug"));
             Assert.That(set.Find(sit, "Concerned"), Is.Null, "no seated variant: the normal sprite stays");
             Assert.That(set.Find(null, "Smug"), Is.Null);
+        }
+
+        [Test]
+        public void Player_CarriesMuopThroughEveryStep_AndCanPointFromEitherPose()
+        {
+            const string dir = "Assets/_Project/Frontend/WorldArt/Characters/";
+            var set = AssetDatabase.LoadAssetAtPath<TalkExpressionSet>(SetPath);
+            foreach (string pose in new[] { "Stand", "Sit", "Walk_01", "Walk_02", "Walk_03", "Walk_04" })
+            {
+                Sprite original = AssetDatabase.LoadAssetAtPath<Sprite>(dir + "PLAYER_" + pose + ".png");
+                Sprite carry = set.Find(original, "Carry");
+                Assert.That(carry, Is.Not.Null, pose);
+                if (pose.StartsWith("Walk"))
+                {
+                    Assert.That(carry.pivot, Is.EqualTo(original.pivot), pose);
+                    Assert.That(carry.pixelsPerUnit, Is.EqualTo(original.pixelsPerUnit), pose);
+                    Assert.That(carry.rect, Is.EqualTo(original.rect), pose);
+                }
+                else
+                {
+                    Assert.That(set.Find(original, "Point"), Is.Not.Null, pose);
+                }
+            }
+        }
+
+        [TestCase("NPC_CHU_TRAN", "Warm", "Sad")]
+        [TestCase("NPC_ANH_HUNG", "Teach", "Praise")]
+        public void SeatedLoops_CanShowExpressionsFromEveryFrame(string actor, string first, string second)
+        {
+            var set = AssetDatabase.LoadAssetAtPath<TalkExpressionSet>(SetPath);
+            for (int frame = 1; frame <= 3; frame++)
+            {
+                string path = $"Assets/_Project/Frontend/WorldArt/Characters/{actor}_Sit_0{frame}.png";
+                Sprite sit = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+                Assert.That(set.Find(sit, first), Is.Not.Null, path);
+                Assert.That(set.Find(sit, second), Is.Not.Null, path);
+            }
+        }
+
+        [Test]
+        public void Nhi_RespondsBeforeSpeaking_AndQuanCanReactWhileSeated()
+        {
+            var set = AssetDatabase.LoadAssetAtPath<TalkExpressionSet>(SetPath);
+            const string dir = "Assets/_Project/Frontend/WorldArt/Characters/";
+            Sprite nhi = AssetDatabase.LoadAssetAtPath<Sprite>(dir + "NPC_PINK_HAIR_GIRL_Sit.png");
+            Sprite phone1 = AssetDatabase.LoadAssetAtPath<Sprite>(dir + "NPC_PINK_HAIR_GIRL_Sit_Phone1.png");
+            Sprite phone2 = AssetDatabase.LoadAssetAtPath<Sprite>(dir + "NPC_PINK_HAIR_GIRL_Sit_Phone2.png");
+            Sprite quan = AssetDatabase.LoadAssetAtPath<Sprite>(dir + "NPC_QUAN_Sit.png");
+            foreach (string node in new[] { "warn_1", "warn_3", "warn_5", "warn_7" })
+            {
+                var reaction = DialogueActing.Reactions["D1_PINK_HAIR_GIRL/" + node];
+                Assert.That(reaction.Key, Is.EqualTo("Nhi"));
+                Sprite expected = set.Find(nhi, reaction.Value);
+                Assert.That(expected, Is.Not.Null, node);
+                Assert.That(set.Find(phone1, reaction.Value), Is.EqualTo(expected), node);
+                Assert.That(set.Find(phone2, reaction.Value), Is.EqualTo(expected), node);
+            }
+            Assert.That(set.Find(quan, "Panic"), Is.Not.Null);
         }
 
         [Test]

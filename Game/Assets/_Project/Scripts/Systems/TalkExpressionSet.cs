@@ -57,7 +57,17 @@ namespace CongQuaExpress.Systems
                 }
             }
 
-            return _byName.TryGetValue(SpriteName(baseSprite.name, expression), out Sprite found) ? found : null;
+            // SpriteFrameLoop writes the current seated idle frame even during a conversation.
+            // Share each character's seated expressions across those frames, leaving walking poses alone.
+            string pose = baseSprite.name switch
+            {
+                "NPC_PINK_HAIR_GIRL_Sit_Phone1" or "NPC_PINK_HAIR_GIRL_Sit_Phone2" => "NPC_PINK_HAIR_GIRL_Sit",
+                "NPC_CHU_TRAN_Sit_01" or "NPC_CHU_TRAN_Sit_02" or "NPC_CHU_TRAN_Sit_03" => "NPC_CHU_TRAN_Sit",
+                "NPC_ANH_HUNG_Sit_01" or "NPC_ANH_HUNG_Sit_02" or "NPC_ANH_HUNG_Sit_03" => "NPC_ANH_HUNG_Sit",
+                _ => baseSprite.name,
+            };
+
+            return _byName.TryGetValue(SpriteName(pose, expression), out Sprite found) ? found : null;
         }
 
         /// <summary>Name of the expression sprite: <c>PLAYER_Stand</c> + <c>Smug</c> → <c>PLAYER_Stand_Smug</c>.</summary>

@@ -6,7 +6,7 @@
     { "id": "start", "speaker": "NVC", "text": "Chào chú, chú là nhân viên ga tàu ạ?", "next": "greet" },
     { "id": "open_first", "speaker": "NVC (nghĩ)", "text": "Có vẻ chú ấy là nhân viên của ga tàu này.", "next": "start" },
     {
-      "id": "greet",
+      "id": "greet", "expression": "Listening",
       "speaker": "Chương",
       "text": "Đúng rồi, con cần chú hỗ trợ gì không?",
       "choices": [
@@ -50,7 +50,7 @@
       ]
     },
     {
-      "id": "menu_after",
+      "id": "menu_after", "expression": "Listening",
       "speaker": "Chương",
       "text": "Con còn cần chú giúp gì nữa không?",
       "choices": [
@@ -78,7 +78,7 @@
     { "id": "lc_chuong_1", "speaker": "Chương", "text": "À, ở đây nhân viên nào cũng mã LC hết con", "next": "lc_chuong_2" },
     { "id": "lc_chuong_2", "speaker": "Chương", "text": "Nghe đâu cái này là ông chủ yêu cầu. Ý của ổng LC là viết tắt cho Liêm Chính.", "next": "lc_chuong_3" },
     { "id": "lc_chuong_3", "expression": "Laugh", "speaker": "Chương", "text": "Ban đầu chú thấy mắc cười lắm, mà dần rồi cái thấy nó cũng hay.", "next": "lc_nvc_2" },
-    { "id": "lc_nvc_2", "speaker": "NVC", "text": "Dạ dạ, con thấy nó hay thiệt á chú", "next": "menu_after" },
+    { "id": "lc_nvc_2", "expression": "Happy", "speaker": "NVC", "text": "Dạ dạ, con thấy nó hay thiệt á chú", "next": "menu_after" },
     { "id": "bye_chuong", "speaker": "Chương", "text": "Ừ, cần gì cứ gọi chú nhé." },
     { "id": "bye_after_nvc", "speaker": "NVC", "text": "Dạ thôi, con chúc chú làm việc vui nhen", "next": "bye_after_chuong" },
     { "id": "bye_after_chuong", "speaker": "Chương", "text": "Ừ, cảm ơn con nhen. Có gì cần giúp đỡ cứ nói với chú" }

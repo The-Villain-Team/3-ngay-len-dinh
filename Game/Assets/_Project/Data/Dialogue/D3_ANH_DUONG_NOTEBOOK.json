@@ -8,13 +8,13 @@
   ],
   "nodes": [
     {
-      "id": "start",
+      "id": "start", "expression": "Concerned",
       "speaker": "NVC (nghĩ)",
       "text": "(Cô gái hay vẽ tranh vừa xuống tàu... hình như cô ấy làm rơi cuốn sổ.)",
       "next": "pages"
     },
     {
-      "id": "pages",
+      "id": "pages", "expression": "Happy",
       "speaker": "NVC (nghĩ)",
       "text": "(Trong sổ toàn tranh vẽ: nhà ga, hàng cây, những gương mặt trên tàu... đẹp thật.)",
       "next": "cover"
@@ -42,13 +42,13 @@
       "clickOutsideToLeave": true
     },
     {
-      "id": "start_known",
+      "id": "start_known", "expression": "Concerned",
       "speaker": "NVC (nghĩ)",
       "text": "(Cô gái hay vẽ tranh vừa xuống tàu... hình như cô ấy làm rơi cuốn sổ.)",
       "next": "pages_known"
     },
     {
-      "id": "pages_known",
+      "id": "pages_known", "expression": "Happy",
       "speaker": "NVC (nghĩ)",
       "text": "(Trong sổ toàn tranh vẽ: nhà ga, hàng cây, những gương mặt trên tàu... đẹp thật.)",
       "next": "cover_known"
@@ -60,7 +60,7 @@
       "next": "known"
     },
     {
-      "id": "known",
+      "id": "known", "expression": "Surprised",
       "speaker": "NVC (nghĩ)",
       "text": "(Ánh Dương... giống tên con gái chú Trần hôm qua!)",
       "choices": [

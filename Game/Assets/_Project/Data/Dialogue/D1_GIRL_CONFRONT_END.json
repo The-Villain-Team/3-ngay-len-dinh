@@ -1,7 +1,7 @@
 {
   "dialogueId": "D1_GIRL_CONFRONT_END",
   "nodes": [
-    { "id": "line4_shock", "speaker": "Nhi", "text": "Trời, bạn chụp mình nhiều như vậy à...", "next": "line4_pause" },
+    { "id": "line4_shock", "expression": "Shocked", "speaker": "Nhi", "text": "Trời, bạn chụp mình nhiều như vậy à...", "next": "line4_pause" },
     { "id": "line4_pause", "expression": "Ashamed", "speaker": "Quân", "text": "...", "next": "line4_reveal" },
     { "id": "line4_reveal", "expression": "Embarrassed", "speaker": "Nhi", "text": "Thật ra... cũng đẹp đấy.", "next": "line5" },
     { "id": "line5", "expression": "Embarrassed", "speaker": "Nhi", "text": "Sau này cứ đường đường chính chính mà chụp hình cho mình nhé.", "next": "line6" },

@@ -117,6 +117,9 @@ namespace CongQuaExpress.Systems
 
         public bool IsPlaying => Current != null;
 
+        // The handoff happens after the thank-you dialogue, a little later than the return flag.
+        public bool IsCarryingCat => !_catWithGranny && _story.Get(StoryFlags.CatCaught);
+
         /// <summary>True while the game waits for the screen to be free again (a dialogue, Investigate, …).</summary>
         public bool IsPaused => IsPlaying && _paused;
 

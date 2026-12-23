@@ -868,7 +868,8 @@ namespace CongQuaExpress.Systems
             }
 
             BuildPictures(sets);
-            DialogueActing.Create(gameObject, Runner, _talkExpressions, _player); // DL-598: talk expressions + facing
+            DialogueActing.Create(gameObject, Runner, _talkExpressions, _player,
+                () => IsDayThree() && CatChase != null && CatChase.IsCarryingCat); // DL-598: talk expressions + facing
             IdleGestures.Create(gameObject, Runner, _talkExpressions); // team feedback 2026-12-13: idle gestures (PROPOSED)
 
             var npcDialogueMap = new Dictionary<NpcId, DialogueId>();
@@ -1837,6 +1838,9 @@ namespace CongQuaExpress.Systems
             }
 
             Canvas canvas = _dialogueView.GetComponentInParent<Canvas>(true);
+            if (!_gamerKidActor.TryGetComponent<GamerKidPose>(out _))
+                _gamerKidActor.gameObject.AddComponent<GamerKidPose>();
+
             PhoneGameView view = PhoneGameView.Create(canvas != null ? canvas.rootCanvas.transform : _dialogueView.transform.parent,
                 _minigameFrameArt, _phoneGameMinigameArt);
             // Walking past him plays the bump once (user 2026-11-30); until it ended he cannot be clicked.
